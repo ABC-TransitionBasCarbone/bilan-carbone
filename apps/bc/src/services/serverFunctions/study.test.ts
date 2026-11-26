@@ -1134,7 +1134,7 @@ describe('study', () => {
         expect(mockCreateUserOnStudy).not.toHaveBeenCalled()
       })
 
-      it('should activate a new environment account for an already active study contributor', async () => {
+      it('requires an active study contributor to confirm access to a new environment', async () => {
         const study = {
           id: 'study-id',
           organizationVersionId: 'target-organization-version-id',
@@ -1145,7 +1145,7 @@ describe('study', () => {
           },
           allowedUsers: [],
         }
-        const account = { id: 'new-environment-account-id', status: UserStatus.ACTIVE }
+        const account = { id: 'new-environment-account-id', status: UserStatus.VALIDATED }
         mockGetStudyById.mockResolvedValue(study)
         mockGetOrganizationVersionById.mockResolvedValue(study.organizationVersion)
         mockGetAccountByEmailAndOrganizationVersionId.mockResolvedValue(null)
@@ -1166,7 +1166,7 @@ describe('study', () => {
 
         expect(result).toEqual({ success: true, data: undefined })
         expect(mockAddAccount).toHaveBeenCalledWith(
-          expect.objectContaining({ environment: Environment.TILT, status: UserStatus.ACTIVE }),
+          expect.objectContaining({ environment: Environment.TILT, status: UserStatus.VALIDATED }),
         )
         expect(mockSendInvitation).toHaveBeenCalledWith(
           expect.any(String),
@@ -1221,7 +1221,7 @@ describe('study', () => {
         expect(mockSendInvitation).toHaveBeenCalled()
       })
 
-      it('activates a new environment account for an existing active contributor', async () => {
+      it('requires an existing active contributor to confirm access to a new environment', async () => {
         setupInvitationMocks()
         mockGetUserByEmail.mockResolvedValue({
           id: 'existing-user-id',
@@ -1236,7 +1236,7 @@ describe('study', () => {
         expect(mockAddAccount).toHaveBeenCalledWith(
           expect.objectContaining({
             role: Role.COLLABORATOR,
-            status: UserStatus.ACTIVE,
+            status: UserStatus.VALIDATED,
           }),
         )
       })
