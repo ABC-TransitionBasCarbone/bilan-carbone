@@ -16,7 +16,7 @@ import {
 } from '@/types/importEmissionSources.types'
 import { getEmissionFactorFullName, getEmissionFactorValue } from '@/utils/emissionFactors'
 import { EmissionFactorMatchType, findEmissionFactorMatch } from '@/utils/findEmissionFactor.utils'
-import { formatPrefixedUnitDisplay } from '@/utils/import.utils'
+import { formatPrefixedUnitDisplay, matchImportName } from '@/utils/import.utils'
 import {
   getImportEmissionSourcesTranslations,
   parseEmissionSourcesFile,
@@ -80,6 +80,21 @@ type NewEmissionSourceRow = {
 const TOTAL_EXCEL_COLS = Object.keys(SOURCE_IMPORT_COLUMNS).length
 const CAS_DEFAULT_DURATION = 20
 
+const getTagMatches = (tagNames: string | undefined, tags: { id: string; name: string }[]) => {
+  return (tagNames ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .map((name) => ({ name, match: matchImportName(name, tags) }))
+}
+
+export const getResolvedTags = (tagNames: string | undefined, tags: { id: string; name: string }[]) => {
+  const resolved = getTagMatches(tagNames, tags).flatMap(({ match }) =>
+    match.status === 'matched' ? [match.item] : [],
+  )
+  return Array.from(new Map(resolved.map((tag) => [tag.id, tag])).values())
+}
+
 function getHectareAndDuration(isCAS: boolean, value: number | undefined) {
   if (!isCAS || value == null) {
     return { hectare: null, duration: null }
@@ -130,31 +145,37 @@ export async function validateEmissionSourcesFromFile(
   ])
 
   const allTags = tagFamilies.flatMap((f) => f.tags)
+  const siteWarnings: ImportWarning[] = result.rows.flatMap((row) => {
+    const site = study.sites.find((s) => s.id === row.studySiteId)?.site
+    return site && site.name !== row.siteName
+      ? [{ type: 'siteReplaced', lineNumber: row.lineNumber, searchedName: row.siteName, foundTitle: site.name }]
+      : []
+  })
   const tagWarnings: ImportWarning[] = result.rows.flatMap((row) => {
-    if (!row.tag) {
-      return []
-    }
-    return row.tag
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean)
-      .filter((name) => !allTags.some((t) => t.name.toLowerCase() === name.toLowerCase()))
-      .map((name) => ({
-        type: 'tagNotFound' as const,
-        lineNumber: row.lineNumber,
-        sourceName: row.name,
-        searchedName: name,
-      }))
+    return getTagMatches(row.tag, allTags).flatMap(({ name, match }): ImportWarning[] => {
+      if (match.status !== 'matched') {
+        return [
+          {
+            type: match.status === 'ambiguous' ? 'tagAmbiguous' : 'tagNotFound',
+            lineNumber: row.lineNumber,
+            searchedName: name,
+          },
+        ]
+      }
+      return name !== match.item.name
+        ? [{ type: 'tagReplaced', lineNumber: row.lineNumber, searchedName: name, foundTitle: match.item.name }]
+        : []
+    })
   })
 
   const efWarnings = resolved.type === 'warnings' ? resolved.warnings : []
-  const allWarnings = [...efWarnings, ...tagWarnings]
+  const allWarnings = [...efWarnings, ...siteWarnings, ...tagWarnings]
 
   if (allWarnings.length > 0) {
     return {
       status: 'warnings',
       warnings: allWarnings,
-      ambiguousRows: resolved.type === 'warnings' ? resolved.ambiguousRows : [],
+      ambiguousRows: resolved.type === 'resolved' ? [] : resolved.ambiguousRows,
     }
   }
 
@@ -189,14 +210,18 @@ export async function resolveEmissionSourcesFromFile(
   const organizationId = await getStudyParentOrganizationId(studyId, account.organizationVersionId)
   const versionIds = study.emissionFactorVersions.map((v) => v.importVersionId)
 
-  const resolved = await resolveEmissionFactorRows(
-    result.rows,
-    choices,
-    locale,
-    organizationId,
-    versionIds,
-    study.organizationVersion.environment,
-  )
+  const [resolved, tagFamilies] = await Promise.all([
+    resolveEmissionFactorRows(
+      result.rows,
+      choices,
+      locale,
+      organizationId,
+      versionIds,
+      study.organizationVersion.environment,
+    ),
+    getFamilyTagsForStudy(studyId),
+  ])
+  const allTags = tagFamilies.flatMap((family) => family.tags)
 
   const bc = getBcTranslations(locale)
   const postTranslations = bc.emissionFactors.post as unknown as Record<string, string>
@@ -205,8 +230,10 @@ export async function resolveEmissionSourcesFromFile(
   const rows: PreviewEmissionSourceRow[] = result.rows.map((row) => {
     const post = getPost(row.subPost)
     const ef = resolvedByLine.get(row.lineNumber)
+    const tags = getResolvedTags(row.tag, allTags)
     return {
-      site: row.siteName,
+      site: study.sites.find((site) => site.id === row.studySiteId)?.site?.name ?? row.siteName,
+      tags: tags.map((tag) => tag.name).join(', '),
       post: post ? (postTranslations[post] ?? post) : '',
       subPost: postTranslations[row.subPost],
       name: row.name,
@@ -244,12 +271,14 @@ export async function importEmissionSourcesFromFile(
     return result
   }
 
+  const tagFamilies = await getFamilyTagsForStudy(studyId)
+  const allTags = tagFamilies.flatMap((f) => f.tags)
+  const tagsByRow = result.rows.map((row) => getResolvedTags(row.tag, allTags))
   const organizationId = await getStudyParentOrganizationId(studyId, account.organizationVersionId)
 
   const versionIds = study.emissionFactorVersions.map((v) => v.importVersionId)
 
   const newEmissionSourceRows: NewEmissionSourceRow[] = []
-  const tagNamesByRowIndex: string[][] = []
 
   for (const row of result.rows) {
     const lineNumber = row.lineNumber
@@ -346,28 +375,13 @@ export async function importEmissionSourcesFromFile(
       duration: casFields.duration ?? undefined,
       validated,
     })
-    tagNamesByRowIndex.push(
-      row.tag
-        ? row.tag
-            .split(',')
-            .map((t) => t.trim())
-            .filter(Boolean)
-        : [],
-    )
   }
-
-  const tagFamilies = await getFamilyTagsForStudy(studyId)
-  const allTags = tagFamilies.flatMap((f) => f.tags)
 
   await prismaClient.$transaction(async (tx) => {
     const createdSources = await createEmissionSourcesWithReturn(newEmissionSourceRows, tx)
 
     const emissionSourceTagsData = createdSources.flatMap((source, index) => {
-      const tagNames = tagNamesByRowIndex[index] ?? []
-      return tagNames.flatMap((name) => {
-        const tag = allTags.find((t) => t.name.toLowerCase() === name.toLowerCase())
-        return tag ? [{ emissionSourceId: source.id, tagId: tag.id }] : []
-      })
+      return tagsByRow[index].map((tag) => ({ emissionSourceId: source.id, tagId: tag.id }))
     })
     if (emissionSourceTagsData.length > 0) {
       await createEmissionSourceTags(emissionSourceTagsData, tx)

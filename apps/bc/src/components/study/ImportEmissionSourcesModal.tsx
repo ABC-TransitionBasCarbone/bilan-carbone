@@ -40,6 +40,7 @@ const ImportEmissionSourcesModal = ({ studyId, post, siteId, open, onClose, onSu
           <TableCell className={styles.groupEmpty} />
           <TableCell className={styles.groupEmpty} />
           <TableCell className={styles.groupEmpty} />
+          <TableCell className={styles.groupEmpty} />
           <TableCell colSpan={3} className={styles.groupHeader}>
             {t('groupActivityData')}
           </TableCell>
@@ -49,6 +50,7 @@ const ImportEmissionSourcesModal = ({ studyId, post, siteId, open, onClose, onSu
         </TableRow>
         <TableRow className={styles.subHeader}>
           <TableCell>{t('columnSite')}</TableCell>
+          <TableCell>{t('columnTag')}</TableCell>
           <TableCell>{t('columnPost')}</TableCell>
           <TableCell>{t('columnSubPost')}</TableCell>
           <TableCell className={styles.groupFirstCell}>{t('columnName')}</TableCell>
@@ -64,6 +66,7 @@ const ImportEmissionSourcesModal = ({ studyId, post, siteId, open, onClose, onSu
         {rows.map((row, i) => (
           <TableRow key={i}>
             <TableCell>{row.site}</TableCell>
+            <TableCell>{row.tags}</TableCell>
             <TableCell>{row.post}</TableCell>
             <TableCell>{row.subPost}</TableCell>
             <TableCell className={classNames('ellipsis', styles.cellName, styles.groupFirstCell)}>{row.name}</TableCell>
