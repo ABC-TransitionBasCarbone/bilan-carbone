@@ -21,7 +21,7 @@ import {
   ensureProfessorCorrectionClient,
 } from './trainingCorrection'
 
-  jest.mock('@abc-transitionbascarbone/common/db/client', () => {
+jest.mock('@abc-transitionbascarbone/common/db/client', () => {
   const prismaClient = {
     organizationVersion: {
       findFirst: jest.fn(),

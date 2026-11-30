@@ -42,7 +42,7 @@ import {
   getSitesForDuplication,
 } from './studyDuplication'
 
-  jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: {} }))
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: {} }))
 jest.mock('@/db/emissionSource', () => ({
   createEmissionSourcesWithReturn: jest.fn(),
   getFamilyTagsForStudy: jest.fn(),
