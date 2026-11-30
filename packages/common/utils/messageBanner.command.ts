@@ -17,9 +17,3 @@ export const CommonMessageBannerCommandValidation = z
   })
 
 export type MessageBannerCommand = z.infer<typeof CommonMessageBannerCommandValidation>
-
-export const makeMessageBannerCommandValidation = (allowedEnvironments: Environment[]) =>
-  CommonMessageBannerCommandValidation.refine(
-    (data) => data.environments.every((environment) => allowedEnvironments.includes(environment)),
-    { path: ['environments'], message: 'notAuthorized' },
-  )

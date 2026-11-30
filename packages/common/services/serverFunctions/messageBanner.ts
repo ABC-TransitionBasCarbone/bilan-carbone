@@ -1,24 +1,28 @@
 import {
   deleteManagedMessageBanner,
-  getActiveMessageBanners as dbGetActiveMessageBanners,
+  getActiveMessageBanners,
   getManagedMessageBanners,
   saveManagedMessageBanner,
 } from '@abc-transitionbascarbone/common/db/db'
-import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import type { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import type { MessageBannerCommand } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 import {
-  makeMessageBannerCommandValidation,
+  CommonMessageBannerCommandValidation,
   messageBannerEnvironments,
 } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 
-const MessageBannerCommandValidation = makeMessageBannerCommandValidation(messageBannerEnvironments)
+export const getCurrentBanners = async (userId: string | undefined, environment: Environment | undefined) => {
+  if (!userId || !environment) {
+    console.error('getCurrentBanners: NOT_AUTHORIZED', { userId: userId ?? 'anonymous' })
+    throw new Error(NOT_AUTHORIZED)
+  }
+  return getActiveMessageBanners(environment)
+}
 
-export const getCurrentMessageBanners = (environment: Environment) => dbGetActiveMessageBanners(environment)
+export const getBannersForManagement = async () => getManagedMessageBanners(messageBannerEnvironments)
 
-export const getMessageBannersForManagement = () => getManagedMessageBanners(messageBannerEnvironments)
+export const saveBanner = async (input: MessageBannerCommand) =>
+  saveManagedMessageBanner(messageBannerEnvironments, CommonMessageBannerCommandValidation.parse(input))
 
-export const saveMessageBannerForManagement = (input: MessageBannerCommand) =>
-  saveManagedMessageBanner(messageBannerEnvironments, MessageBannerCommandValidation.parse(input))
-
-export const deleteMessageBannerForManagement = (id: string) =>
-  deleteManagedMessageBanner(messageBannerEnvironments, id)
+export const deleteBanner = async (id: string) => deleteManagedMessageBanner(messageBannerEnvironments, id)

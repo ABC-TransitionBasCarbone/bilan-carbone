@@ -18,7 +18,10 @@ const SuperAdmin = async ({ user }: UserSessionProps) => {
   if (user?.role !== RoleMip.SUPER_ADMIN) {
     return <NotFound />
   }
-  const [allModelCampaigns, banners] = await Promise.all([getAllModelCampaigns(), getMessageBannersForManagement()])
+  const [allModelCampaigns, banners] = await Promise.all([
+    getAllModelCampaigns(),
+    getMessageBannersForManagement(),
+  ])
   if (!banners.success) {
     console.error('SuperAdmin: failed to load message banners', { error: banners.errorMessage })
   }

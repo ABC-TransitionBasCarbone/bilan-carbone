@@ -1,5 +1,11 @@
 import { dbActualizedAuth } from '@/services/auth'
 import {
+  deleteMessageBannerForManagement,
+  getCurrentMessageBanners,
+  getMessageBannersForManagement,
+  saveMessageBannerForManagement,
+} from '@/services/serverFunctions/messageBanner'
+import {
   deleteManagedMessageBanner,
   getActiveMessageBanners,
   getManagedMessageBanners,
@@ -8,12 +14,6 @@ import {
 import { Environment, Role } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { messageBannerEnvironments } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
-import {
-  deleteMessageBannerForManagement,
-  getCurrentMessageBanners,
-  getMessageBannersForManagement,
-  saveMessageBannerForManagement,
-} from './messageBanner'
 
 jest.mock('@abc-transitionbascarbone/common/db/db', () => ({
   deleteManagedMessageBanner: jest.fn(),
@@ -88,6 +88,9 @@ it('rejects invalid input before writing and reports database errors', async () 
   expect((await saveMessageBannerForManagement({ ...command, endDate: command.startDate })).success).toBe(false)
   expect((await saveMessageBannerForManagement({ ...command, environments: [] })).success).toBe(false)
   expect((await saveMessageBannerForManagement({ ...command, message: '  ' })).success).toBe(false)
+  expect((await saveMessageBannerForManagement({ ...command, environments: ['invalid' as Environment] })).success).toBe(
+    false,
+  )
   expect(saveManagedMessageBanner).not.toHaveBeenCalled()
 
   expect(
@@ -107,6 +110,12 @@ it('rejects invalid input before writing and reports database errors', async () 
 })
 
 it('only reads banners for the authenticated environment', async () => {
+  expect(await getCurrentMessageBanners()).toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
+  expect(getActiveMessageBanners).not.toHaveBeenCalled()
+
+  jest.mocked(dbActualizedAuth).mockResolvedValue({
+    user: { id: 'user' },
+  } as Awaited<ReturnType<typeof dbActualizedAuth>>)
   expect(await getCurrentMessageBanners()).toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
   expect(getActiveMessageBanners).not.toHaveBeenCalled()
 
