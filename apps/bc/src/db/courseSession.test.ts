@@ -1,4 +1,5 @@
 import { getMockedAccount } from '@/tests/utils/models/user'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   CourseSessionTraineeOrganizationStatus,
   CourseSessionType,
@@ -7,7 +8,6 @@ import {
   UserSource,
   UserStatus,
 } from '@abc-transitionbascarbone/common/db/enums'
-import { prismaClient } from './client'
 import {
   getCourseSessionForProfessor,
   getCourseSessionStudies,

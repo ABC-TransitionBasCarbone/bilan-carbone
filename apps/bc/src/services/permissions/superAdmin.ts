@@ -4,9 +4,8 @@ import { requireSuperAdminUser } from '@abc-transitionbascarbone/common/services
 
 export const requireSuperAdmin = async () => {
   const user = (await dbActualizedAuth())?.user
-  return requireSuperAdminUser(
-    user,
-    user?.role === Role.SUPER_ADMIN,
-    { userId: user?.id ?? 'anonymous', accountId: user?.accountId },
-  )
+  return requireSuperAdminUser(user, user?.role === Role.SUPER_ADMIN, {
+    userId: user?.id ?? 'anonymous',
+    accountId: user?.accountId,
+  })
 }

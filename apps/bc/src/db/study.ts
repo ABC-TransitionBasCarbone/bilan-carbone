@@ -18,6 +18,7 @@ import type {
   StudyTagFamily,
   SubPost,
 } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   CommentStatus,
   ControlMode,
@@ -32,7 +33,6 @@ import { UserSession } from 'next-auth'
 import { cache } from 'react'
 import { getAccountOrganizationVersions } from './account'
 import { AccountWithUserSelect } from './account.select'
-import { prismaClient } from './client'
 import { OrganizationVersionCourseAccessSelect } from './organization.select'
 import { getOrganizationVersionsByIds } from './organizationVersions'
 import { StudyCourseAccessSelect } from './study.select'

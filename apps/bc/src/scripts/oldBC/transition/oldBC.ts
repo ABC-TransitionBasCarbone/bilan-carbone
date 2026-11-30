@@ -1,6 +1,6 @@
 import { getAccountByEmailAndOrganizationVersionId } from '@/db/account'
-import { prismaClient } from '@/db/client'
 import { getOrganizationVersionById, getOrganizationWithSitesById } from '@/db/organization'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { uploadEmissionFactors } from './emissionFactors'
 import { OldNewPostAndSubPostsMapping } from './newPostAndSubPosts'

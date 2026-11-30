@@ -5,6 +5,7 @@ import { unique } from '@/utils/array'
 import { getEmissionFactorSubPostsMap, isMonetaryEmissionFactor } from '@/utils/emissionFactors'
 import { flattenSubposts } from '@/utils/post'
 import { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   EmissionFactorBase,
   EmissionFactorStatus,
@@ -15,7 +16,6 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { Session } from 'next-auth'
-import { prismaClient } from './client'
 import { getOrgVersionWithOrgId } from './organization'
 
 const versionsSelect = {

@@ -1,5 +1,5 @@
-import { prismaClient } from '@/db/client'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 export const createDocument = (document: Prisma.DocumentCreateInput) => prismaClient.document.create({ data: document })
 

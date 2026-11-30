@@ -1,5 +1,5 @@
-import { prismaClient } from '@/db/client'
 import { getValidSubPostsForEnvironment } from '@/utils/importEmissionSources.utils'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 
 /**

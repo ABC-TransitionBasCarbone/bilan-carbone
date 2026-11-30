@@ -1,45 +1,35 @@
 'use server'
 
-import { prismaClient } from '@/db/client'
 import { dbActualizedAuth } from '@/services/auth'
 import { requireSuperAdmin } from '@/services/permissions/superAdmin'
 import { withServerResponse } from '@/utils/serverResponse'
-import {
-  deleteManagedMessageBanner,
-  getActiveMessageBanners,
-  getManagedMessageBanners,
-  saveManagedMessageBanner,
-} from '@abc-transitionbascarbone/common/db/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
-import type { MessageBannerCommand } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 import {
-  makeMessageBannerCommandValidation,
-  messageBannerEnvironments,
-} from '@abc-transitionbascarbone/common/utils/messageBanner.command'
-
-const MIPMessageBannerCommandValidation = makeMessageBannerCommandValidation(messageBannerEnvironments)
+  deleteMessageBannerForManagement as commonDeleteMessageBannerForManagement,
+  getCurrentMessageBanners as commonGetCurrentMessageBanners,
+  getMessageBannersForManagement as commonGetMessageBannersForManagement,
+  saveMessageBannerForManagement as commonSaveMessageBannerForManagement,
+} from '@abc-transitionbascarbone/common/services/serverFunctions/messageBanner'
 
 export const getMessageBannersForManagement = async () =>
   withServerResponse('getMessageBannersForManagement', async () => {
     await requireSuperAdmin()
-    return getManagedMessageBanners(prismaClient, messageBannerEnvironments)
+    return commonGetMessageBannersForManagement()
   })
 
-export const saveMessageBannerForManagement = async (input: MessageBannerCommand) =>
+export const saveMessageBannerForManagement = async (
+  input: Parameters<typeof commonSaveMessageBannerForManagement>[0],
+) =>
   withServerResponse('saveMessageBannerForManagement', async () => {
     await requireSuperAdmin()
-    return saveManagedMessageBanner(
-      prismaClient,
-      messageBannerEnvironments,
-      MIPMessageBannerCommandValidation.parse(input),
-    )
+    return commonSaveMessageBannerForManagement(input)
   })
 
 export const deleteMessageBannerForManagement = async (id: string) =>
   withServerResponse('deleteMessageBannerForManagement', async () => {
     await requireSuperAdmin()
-    return deleteManagedMessageBanner(prismaClient, messageBannerEnvironments, id)
+    return commonDeleteMessageBannerForManagement(id)
   })
 
 export const getCurrentMessageBanners = async () =>
@@ -50,5 +40,5 @@ export const getCurrentMessageBanners = async () =>
       throw new Error(NOT_AUTHORIZED)
     }
 
-    return getActiveMessageBanners(prismaClient, Environment.MIP)
+    return commonGetCurrentMessageBanners(Environment.MIP)
   })

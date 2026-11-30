@@ -1,11 +1,11 @@
-import { prismaClient } from '@/db/client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { CourseSessionTraineeOrganizationStatus } from '@abc-transitionbascarbone/common/db/enums'
 import {
   getCourseSessionTraineeOrganizationData,
   updateCourseSessionTraineeOrganizationStatuses,
 } from './courseSessionTraineeOrganization'
 
-jest.mock('@/db/client', () => {
+jest.mock('@abc-transitionbascarbone/common/db/client', () => {
   const courseSessionTraineeOrganization = { updateMany: jest.fn(), deleteMany: jest.fn() }
   const transaction = { courseSessionTraineeOrganization }
   return {

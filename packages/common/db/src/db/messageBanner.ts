@@ -1,27 +1,27 @@
 import { Environment } from '../enums'
-import type { Prisma, PrismaClient } from '../generated/prisma/client'
+import { prismaClient } from './client'
+import type { Prisma } from '../generated/prisma/client'
 
 export const getMessageBannerManagementWhereCondition = (
   environments: Environment[],
 ): Prisma.MessageBannerWhereInput => ({ environments: { hasSome: environments } })
 
-export const getManagedMessageBanners = (client: PrismaClient, environments: Environment[]) =>
-  client.messageBanner.findMany({
+export const getManagedMessageBanners = (environments: Environment[]) =>
+  prismaClient.messageBanner.findMany({
     where: getMessageBannerManagementWhereCondition(environments),
     orderBy: { startDate: 'desc' },
   })
 
 export const saveManagedMessageBanner = (
-  client: PrismaClient,
   environments: Environment[],
   { id, ...data }: Prisma.MessageBannerUncheckedCreateInput,
 ) =>
   id
-    ? client.messageBanner.update({ where: { ...getMessageBannerManagementWhereCondition(environments), id }, data })
-    : client.messageBanner.create({ data })
+    ? prismaClient.messageBanner.update({ where: { ...getMessageBannerManagementWhereCondition(environments), id }, data })
+    : prismaClient.messageBanner.create({ data })
 
-export const deleteManagedMessageBanner = (client: PrismaClient, environments: Environment[], id: string) =>
-  client.messageBanner.delete({ where: { ...getMessageBannerManagementWhereCondition(environments), id } })
+export const deleteManagedMessageBanner = (environments: Environment[], id: string) =>
+  prismaClient.messageBanner.delete({ where: { ...getMessageBannerManagementWhereCondition(environments), id } })
 
 export const getActiveMessageBannerWhere = (
   environment: Environment,
@@ -32,8 +32,8 @@ export const getActiveMessageBannerWhere = (
   endDate: { gte: now },
 })
 
-export const getActiveMessageBanners = (client: PrismaClient, environment: Environment) =>
-  client.messageBanner.findMany({
+export const getActiveMessageBanners = (environment: Environment) =>
+  prismaClient.messageBanner.findMany({
     where: getActiveMessageBannerWhere(environment),
     orderBy: { startDate: 'asc' },
   })

@@ -1,4 +1,3 @@
-import { prismaClient } from '@/db/client'
 import { createEmissionSourcesWithReturn, getFamilyTagsForStudy } from '@/db/emissionSource'
 import { getOrganizationWithSitesById } from '@/db/organization'
 import {
@@ -24,6 +23,7 @@ import {
   TEST_IDS,
 } from '@/tests/utils/models/study'
 import type { ActionWithRelations } from '@/types/trajectory.types'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   ActionIndicatorType,
   ActionPotentialDeduction,
@@ -42,7 +42,7 @@ import {
   getSitesForDuplication,
 } from './studyDuplication'
 
-jest.mock('@/db/client', () => ({ prismaClient: {} }))
+  jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: {} }))
 jest.mock('@/db/emissionSource', () => ({
   createEmissionSourcesWithReturn: jest.fn(),
   getFamilyTagsForStudy: jest.fn(),

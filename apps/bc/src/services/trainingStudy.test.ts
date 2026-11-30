@@ -1,9 +1,9 @@
-import { prismaClient } from '@/db/client'
 import { getStudyTemplates } from '@/db/study'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { assignTrainingCorrectionExerciseStudy, assignTrainingExerciseStudy } from './trainingStudy'
 
-jest.mock('@/db/client', () => ({ prismaClient: { account: { findMany: jest.fn() } } }))
+  jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: { account: { findMany: jest.fn() } } }))
 jest.mock('@/db/study', () => ({
   getStudyById: jest.fn(),
   getStudyTemplates: jest.fn(),

@@ -1,6 +1,5 @@
 'use server'
 
-import { prismaClient } from '@/db/client'
 import { getStudyStartDate } from '@/db/study'
 import {
   createTrajectoryWithObjectives as dbCreateTrajectoryWithObjectives,
@@ -13,6 +12,7 @@ import {
 import { TrajectoryWithObjectivesAndScope } from '@/types/trajectory.types'
 import { withServerResponse } from '@/utils/serverResponse'
 import { getDefaultObjectivesForTrajectoryType } from '@/utils/trajectory'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { TrajectoryType } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import type { ApiResponse } from '@abc-transitionbascarbone/common/utils/serverResponse'

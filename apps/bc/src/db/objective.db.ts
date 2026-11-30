@@ -1,5 +1,5 @@
 import { Prisma, SubPost } from '@abc-transitionbascarbone/common/db'
-import { prismaClient } from './client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 export const getSubObjectives = async (trajectoryId: string, targetYear: number, excludeObjectiveId?: string) => {
   return prismaClient.objective.findMany({

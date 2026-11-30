@@ -1,4 +1,3 @@
-import { prismaClient } from '@/db/client'
 import { dbActualizedAuth } from '@/services/auth'
 import {
   deleteManagedMessageBanner,
@@ -16,7 +15,6 @@ import {
   saveMessageBannerForManagement,
 } from './messageBanner'
 
-jest.mock('@/db/client', () => ({ prismaClient: {} }))
 jest.mock('@abc-transitionbascarbone/common/db/db', () => ({
   deleteManagedMessageBanner: jest.fn(),
   getActiveMessageBanners: jest.fn(),
@@ -68,18 +66,18 @@ it('allows super admins to list, create, update and delete banners', async () =>
 
   expect(await getMessageBannersForManagement()).toEqual({ success: true, data: [] })
   expect((await saveMessageBannerForManagement(command)).success).toBe(true)
-  expect(saveManagedMessageBanner).toHaveBeenLastCalledWith(prismaClient, messageBannerEnvironments, {
+  expect(saveManagedMessageBanner).toHaveBeenLastCalledWith(messageBannerEnvironments, {
     ...command,
     message: 'Maintenance',
   })
   expect((await saveMessageBannerForManagement({ ...command, id })).success).toBe(true)
-  expect(saveManagedMessageBanner).toHaveBeenLastCalledWith(prismaClient, messageBannerEnvironments, {
+  expect(saveManagedMessageBanner).toHaveBeenLastCalledWith(messageBannerEnvironments, {
     ...command,
     id,
     message: 'Maintenance',
   })
   expect((await deleteMessageBannerForManagement(id)).success).toBe(true)
-  expect(deleteManagedMessageBanner).toHaveBeenCalledWith(prismaClient, messageBannerEnvironments, id)
+  expect(deleteManagedMessageBanner).toHaveBeenCalledWith(messageBannerEnvironments, id)
 })
 
 it('rejects invalid input before writing and reports database errors', async () => {
@@ -95,7 +93,7 @@ it('rejects invalid input before writing and reports database errors', async () 
   expect(
     (await saveMessageBannerForManagement({ ...command, environments: [Environment.BC, Environment.MIP] })).success,
   ).toBe(true)
-  expect(saveManagedMessageBanner).toHaveBeenLastCalledWith(prismaClient, messageBannerEnvironments, {
+  expect(saveManagedMessageBanner).toHaveBeenLastCalledWith(messageBannerEnvironments, {
     ...command,
     message: 'Maintenance',
     environments: [Environment.BC, Environment.MIP],
@@ -117,5 +115,5 @@ it('only reads banners for the authenticated environment', async () => {
   } as Awaited<ReturnType<typeof dbActualizedAuth>>)
   jest.mocked(getActiveMessageBanners).mockResolvedValue([])
   expect(await getCurrentMessageBanners()).toEqual({ success: true, data: [] })
-  expect(getActiveMessageBanners).toHaveBeenCalledWith(prismaClient, Environment.TILT)
+  expect(getActiveMessageBanners).toHaveBeenCalledWith(Environment.TILT)
 })

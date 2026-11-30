@@ -1,4 +1,3 @@
-import { prismaClient } from '@/db/client'
 import { getStudyById, getStudyTemplates } from '@/db/study'
 import {
   getMockedFullStudy,
@@ -6,6 +5,7 @@ import {
   mockedEmissionSourceEmissionFactor,
   TEST_IDS,
 } from '@/tests/utils/models/study'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   DuplicableStudy,
   EmissionFactorPartType,
@@ -21,7 +21,7 @@ import {
   ensureProfessorCorrectionClient,
 } from './trainingCorrection'
 
-jest.mock('@/db/client', () => {
+  jest.mock('@abc-transitionbascarbone/common/db/client', () => {
   const prismaClient = {
     organizationVersion: {
       findFirst: jest.fn(),

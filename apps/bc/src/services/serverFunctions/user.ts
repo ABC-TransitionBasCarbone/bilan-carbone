@@ -12,7 +12,6 @@ import {
   getAccountsFromUser,
   removeOtherAccountActivation,
 } from '@/db/account'
-import { prismaClient } from '@/db/client'
 import { findCncByCncCode } from '@/db/cnc'
 import { isFeatureActiveForEnvironment } from '@/db/deactivableFeatures'
 import {
@@ -57,6 +56,7 @@ import { getRoleToSetForUntrained } from '@/utils/user'
 import { accountWithUserToUserSession, hasOrganizationVersion, userSessionToDbUser } from '@/utils/userAccounts'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
 import { Organization } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { updateUserResetTokenForEmail } from '@abc-transitionbascarbone/common/db/db'
 import {
   Country,

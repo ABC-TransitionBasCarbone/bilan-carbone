@@ -1,5 +1,5 @@
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { DuplicableStudy, Environment } from '@abc-transitionbascarbone/common/db/enums'
-import { prismaClient } from './client'
 import { getStudyTemplates, upsertStudyTemplate } from './study'
 
 jest.mock('./client', () => ({

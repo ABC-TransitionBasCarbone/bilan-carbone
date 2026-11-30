@@ -1,6 +1,6 @@
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { getAccountOrganizationVersions } from './account'
-import { prismaClient } from './client'
 import { OrganizationVersionWithOrganizationSelect } from './organization.select'
 
 jest.mock('./client', () => ({
