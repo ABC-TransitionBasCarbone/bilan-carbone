@@ -9,10 +9,8 @@ import { withServerResponse } from '@/utils/serverResponse'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { computePasswordValidation } from '@abc-transitionbascarbone/common/utils/auth'
-import { hashResetToken } from '@abc-transitionbascarbone/common/utils/userTokens'
+import { hashResetToken, STUDY_INVITATION_ACTIVATION_PURPOSE } from '@abc-transitionbascarbone/common/utils/userTokens'
 import jwt from 'jsonwebtoken'
-
-const STUDY_INVITATION_ACTIVATION_PURPOSE = 'study-invitation-activation'
 
 const getStudyInvitationActivationPayload = (token: string) => {
   try {
@@ -21,18 +19,12 @@ const getStudyInvitationActivationPayload = (token: string) => {
       return null
     }
 
-    const { email, resetToken, accountId, environment } = payload
-    if (
-      typeof email !== 'string' ||
-      typeof resetToken !== 'string' ||
-      typeof accountId !== 'string' ||
-      typeof environment !== 'string' ||
-      !Object.values(Environment).includes(environment as Environment)
-    ) {
+    const { email, resetToken, accountId } = payload
+    if (typeof email !== 'string' || typeof resetToken !== 'string' || typeof accountId !== 'string') {
       return null
     }
 
-    return { email, resetToken, accountId, environment: environment as Environment }
+    return { email, resetToken, accountId }
   } catch {
     return null
   }
@@ -68,12 +60,7 @@ export const activateStudyInvitation = async (token: string) =>
       throw new Error(NOT_AUTHORIZED)
     }
 
-    await activateStudyInvitationAccount(
-      payload.email,
-      payload.accountId,
-      payload.environment,
-      hashResetToken(payload.resetToken),
-    )
+    await activateStudyInvitationAccount(payload.email, payload.accountId, hashResetToken(payload.resetToken))
   })
 
 export const reset = async (password: string, token: string, userEnv: Environment | undefined) =>

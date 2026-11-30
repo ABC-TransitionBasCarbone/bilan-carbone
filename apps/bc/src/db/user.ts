@@ -167,12 +167,7 @@ const updatePassword = async (
   return updatedUser
 }
 
-export const activateStudyInvitationAccount = async (
-  email: string,
-  accountId: string,
-  environment: Environment,
-  resetTokenHash: string,
-) =>
+export const activateStudyInvitationAccount = async (email: string, accountId: string, resetTokenHash: string) =>
   prismaClient.$transaction(
     async (transaction) => {
       const user = await transaction.user.findUnique({
@@ -183,27 +178,25 @@ export const activateStudyInvitationAccount = async (
       if (!user || user.resetToken !== resetTokenHash) {
         console.error('activateStudyInvitationAccount: invitation token mismatch', {
           accountId,
-          environment,
           userId: user?.id,
         })
         throw new Error(NOT_AUTHORIZED)
       }
 
       const account = await transaction.account.findFirst({
-        where: { id: accountId, userId: user.id, environment },
-        select: { id: true, organizationVersionId: true, role: true, status: true },
+        where: { id: accountId, userId: user.id },
+        select: { id: true, organizationVersionId: true, role: true, status: true, environment: true },
       })
 
       if (!account || account.status !== UserStatus.VALIDATED) {
         console.error('activateStudyInvitationAccount: account is not awaiting invitation activation', {
           accountId,
-          environment,
           userId: user.id,
         })
         throw new Error(NOT_AUTHORIZED)
       }
 
-      const firstActivationRole = await getFirstActivationRole(transaction, account, user.level, environment)
+      const firstActivationRole = await getFirstActivationRole(transaction, account, user.level, account.environment)
 
       await Promise.all([
         createActivationChecklistSteps(transaction, user.id),

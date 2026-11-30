@@ -45,7 +45,6 @@ const getStudyInvitationToken = () =>
       email,
       resetToken,
       accountId: 'invited-account-id',
-      environment: Environment.TILT,
       purpose: 'study-invitation-activation',
     },
     process.env.NEXTAUTH_SECRET as string,
@@ -99,7 +98,6 @@ describe('password reset server functions', () => {
     expect(mockActivateStudyInvitationAccount).toHaveBeenCalledWith(
       email,
       'invited-account-id',
-      Environment.TILT,
       hashResetToken(resetToken),
     )
     expect(mockUpdateUserPasswordForEmail).not.toHaveBeenCalled()

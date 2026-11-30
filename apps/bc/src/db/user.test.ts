@@ -203,13 +203,14 @@ describe('activateStudyInvitationAccount', () => {
       status: UserStatus.VALIDATED,
       role: Role.DEFAULT,
       organizationVersionId: 'organization-version-id',
+      environment: Environment.BC,
     })
     mockTransaction.account.findMany.mockResolvedValue([{ id: 'bc-account-id', environment: Environment.BC }])
     mockTransaction.account.count.mockResolvedValue(0)
   })
 
   it('activates the validated account, clears its token, and promotes the first BC member', async () => {
-    await activateStudyInvitationAccount('user@example.com', 'account-id', Environment.BC, 'stored-token-hash')
+    await activateStudyInvitationAccount('user@example.com', 'account-id', 'stored-token-hash')
 
     expect(mockTransaction.account.update).toHaveBeenCalledWith({
       where: { id: 'account-id' },
@@ -233,14 +234,11 @@ describe('activateStudyInvitationAccount', () => {
   it('does not activate an account when the invitation token no longer matches', async () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
 
-    await expect(
-      activateStudyInvitationAccount('user@example.com', 'account-id', Environment.BC, 'stale-token-hash'),
-    ).rejects.toThrow()
+    await expect(activateStudyInvitationAccount('user@example.com', 'account-id', 'stale-token-hash')).rejects.toThrow()
 
     expect(mockTransaction.account.update).not.toHaveBeenCalled()
     expect(consoleError).toHaveBeenCalledWith('activateStudyInvitationAccount: invitation token mismatch', {
       accountId: 'account-id',
-      environment: Environment.BC,
       userId: 'user-id',
     })
     consoleError.mockRestore()
