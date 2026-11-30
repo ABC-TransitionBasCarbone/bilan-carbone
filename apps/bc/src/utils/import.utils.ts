@@ -25,13 +25,13 @@ export function groupImportMessages<T extends ImportError | ImportWarning>(
       groupedMessage = { item: importMessage, lineNumbers: [] }
       groupsByMessage.set(groupKey, groupedMessage)
     }
-    if (lineNumber !== null && !groupedMessage.lineNumbers.includes(lineNumber)) {
+    if (lineNumber !== null) {
       groupedMessage.lineNumbers.push(lineNumber)
     }
   }
   return Array.from(groupsByMessage.values(), (groupedMessage) => ({
     ...groupedMessage,
-    lineNumbers: groupedMessage.lineNumbers.sort((a, b) => a - b),
+    lineNumbers: Array.from(new Set(groupedMessage.lineNumbers)).sort((a, b) => a - b),
   }))
 }
 
