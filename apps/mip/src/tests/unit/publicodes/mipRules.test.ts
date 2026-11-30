@@ -539,7 +539,23 @@ describe('mip-rules', () => {
     ])
   })
 
-  it('evaluates each question applicability only once while building the form', () => {
+  it('uses a folded question default to find follow-ups without saving it as an answer', () => {
+    const engine = createMipEngine({
+      bilan: { somme: ['transport'] },
+      transport: { somme: ['transport . voiture'] },
+      'transport . voiture': { 'applicable si': 'transport . voiture . présent', valeur: 'transport . voiture . km' },
+      'transport . voiture . présent': { question: 'Voiture ?', 'par défaut': 'oui' },
+      'transport . voiture . km': { question: 'Distance ?' },
+    })
+    const meta = getRulesMeta(engine)
+
+    expect(getFormQuestions(engine, meta, ['transport . voiture . présent']).remainingQuestions).toContain(
+      'transport . voiture . km',
+    )
+    expect(engine.getSituation()).toEqual({})
+  })
+
+  it('memoizes question applicability within each form build', () => {
     const engine = createMipEngine({
       bilan: { valeur: 'transport' },
       transport: { valeur: 'confirmation' },
@@ -552,13 +568,20 @@ describe('mip-rules', () => {
       'transport . confirmation . ok': { titre: 'OK' },
     })
     engine.setSituation({ 'transport . confirmation': "'ok'" })
+    const meta = getRulesMeta(engine)
     const evaluate = jest.spyOn(engine, 'evaluate')
 
-    getFormQuestions(engine, getRulesMeta(engine), [])
+    getFormQuestions(engine, meta, [])
 
     expect(
       evaluate.mock.calls.filter(([input]) => typeof input === 'object' && input !== null && 'est applicable' in input),
     ).toHaveLength(1)
+
+    getFormQuestions(engine, meta, [])
+
+    expect(
+      evaluate.mock.calls.filter(([input]) => typeof input === 'object' && input !== null && 'est applicable' in input),
+    ).toHaveLength(2)
   })
 
   it('shows the defaulted DT two-wheel passenger question with its label', () => {

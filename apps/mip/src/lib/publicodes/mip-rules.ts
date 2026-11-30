@@ -132,11 +132,27 @@ const isApplicable = (engine: Engine, ruleName: string): boolean => {
   }
 }
 
+// Memoizes applicability per form build: one build checks the same question several times,
+// but the engine situation can change between builds, so results must not outlive the checker.
+const createApplicabilityChecker = (engine: Engine): ((question: string) => boolean) => {
+  const applicabilityByQuestion = new Map<string, boolean>()
+  return (question) => {
+    const cached = applicabilityByQuestion.get(question)
+    if (cached !== undefined) {
+      return cached
+    }
+
+    const result = isApplicable(engine, question)
+    applicabilityByQuestion.set(question, result)
+    return result
+  }
+}
+
 const getEngineWithFoldedDefaults = (engine: Engine, foldedSteps: string[]): Engine => {
   const situation = engine.getSituation()
   const rules = getParsedRules(engine)
   const defaults: Situation<string> = {}
-  // Use folded questions' defaults only to discover follow-ups; keep them out of the user's actual situation.
+  // A folded question is skipped, so use its default only to discover follow-ups, not as a user answer.
   for (const step of foldedSteps) {
     if (situation[step] !== undefined || !Object.hasOwn(rules[step]?.rawNode ?? {}, 'par défaut')) {
       continue
@@ -245,20 +261,9 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
   const questionEngine = getEngineWithFoldedDefaults(engine, foldedSteps)
   const mosaicChildren = Object.values(meta.mosaicChildrenWithParent).flat()
   const mosaicChildSet = new Set(mosaicChildren)
-  const applicability = new Map<string, boolean>()
-  const isQuestionApplicable = (question: string): boolean => {
-    const cached = applicability.get(question)
-    if (cached !== undefined) {
-      return cached
-    }
-
-    const result = isApplicable(questionEngine, question)
-    applicability.set(question, result)
-    return result
-  }
+  const isQuestionApplicable = createApplicabilityChecker(questionEngine)
   // Keep temporary folded defaults out of applicability checks for already answered questions.
-  const isAnswerApplicable =
-    questionEngine === engine ? isQuestionApplicable : (question: string) => isApplicable(engine, question)
+  const isAnswerApplicable = questionEngine === engine ? isQuestionApplicable : createApplicabilityChecker(engine)
   const rules = getParsedRules(questionEngine)
   const missingVariables = Object.fromEntries(
     Object.entries(getRootMissingVariables(questionEngine, meta.root)).filter(([ruleName]) =>
@@ -266,7 +271,7 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
     ),
   )
 
-  // Keep single-option confirmations visible when evaluation omits them; group mosaic children below.
+  // Keep single-option confirmations visible when evaluation omits them; mosaic children are grouped below.
   for (const question of meta.everyQuestions) {
     const choice = getChoiceOption(rules[question]?.rawNode)
     const possibilities =
