@@ -32,19 +32,19 @@ export const getCurrentMessageBanners = async () =>
 
 export const getMessageBannersForManagement = async () =>
   withServerResponse('getMessageBannersForManagement', async () => {
-    await requireSuperAdmin('getMessageBannersForManagement')
+    await requireSuperAdmin()
     return getManagedMessageBanners(prismaClient, messageBannerEnvironments)
   })
 
 export const saveMessageBannerForManagement = async (input: MessageBannerCommand) =>
   withServerResponse('saveMessageBannerForManagement', async () => {
-    await requireSuperAdmin('saveMessageBannerForManagement')
+    await requireSuperAdmin()
     const command = BCMessageBannerCommandValidation.parse(input)
     return saveManagedMessageBanner(prismaClient, messageBannerEnvironments, command)
   })
 
 export const deleteMessageBannerForManagement = async (id: string) =>
   withServerResponse('deleteMessageBannerForManagement', async () => {
-    await requireSuperAdmin('deleteMessageBannerForManagement')
+    await requireSuperAdmin()
     return deleteManagedMessageBanner(prismaClient, messageBannerEnvironments, id)
   })

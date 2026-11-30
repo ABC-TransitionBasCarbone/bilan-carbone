@@ -2,6 +2,7 @@
 
 import { prismaClient } from '@/db/client'
 import { dbActualizedAuth } from '@/services/auth'
+import { requireSuperAdmin } from '@/services/permissions/superAdmin'
 import { withServerResponse } from '@/utils/serverResponse'
 import {
   deleteManagedMessageBanner,
@@ -9,7 +10,7 @@ import {
   getManagedMessageBanners,
   saveManagedMessageBanner,
 } from '@abc-transitionbascarbone/common/db/db'
-import { Environment, RoleMip } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import type { MessageBannerCommand } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 import {
@@ -19,23 +20,15 @@ import {
 
 const MIPMessageBannerCommandValidation = makeMessageBannerCommandValidation(messageBannerEnvironments)
 
-const requireSuperAdmin = async (functionName: string) => {
-  const session = await dbActualizedAuth()
-  if (!session?.user || session.user.role !== RoleMip.SUPER_ADMIN) {
-    console.error(`${functionName}: NOT_AUTHORIZED`, { userId: session?.user?.id ?? 'anonymous' })
-    throw new Error(NOT_AUTHORIZED)
-  }
-}
-
 export const getMessageBannersForManagement = async () =>
   withServerResponse('getMessageBannersForManagement', async () => {
-    await requireSuperAdmin('getMessageBannersForManagement')
+    await requireSuperAdmin()
     return getManagedMessageBanners(prismaClient, messageBannerEnvironments)
   })
 
 export const saveMessageBannerForManagement = async (input: MessageBannerCommand) =>
   withServerResponse('saveMessageBannerForManagement', async () => {
-    await requireSuperAdmin('saveMessageBannerForManagement')
+    await requireSuperAdmin()
     return saveManagedMessageBanner(
       prismaClient,
       messageBannerEnvironments,
@@ -45,7 +38,7 @@ export const saveMessageBannerForManagement = async (input: MessageBannerCommand
 
 export const deleteMessageBannerForManagement = async (id: string) =>
   withServerResponse('deleteMessageBannerForManagement', async () => {
-    await requireSuperAdmin('deleteMessageBannerForManagement')
+    await requireSuperAdmin()
     return deleteManagedMessageBanner(prismaClient, messageBannerEnvironments, id)
   })
 

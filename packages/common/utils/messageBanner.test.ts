@@ -4,8 +4,8 @@ import {
   readMessageBannerDismissal,
   startMessageBannerRefresh,
   writeMessageBannerDismissal,
-} from '@abc-transitionbascarbone/common/utils/messageBanner'
-import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils/time'
+} from './messageBanner'
+import { DAY, TIME_IN_MS } from './time'
 
 beforeEach(() => {
   window.localStorage.clear()

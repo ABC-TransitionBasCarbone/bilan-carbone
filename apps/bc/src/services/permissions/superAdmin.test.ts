@@ -16,7 +16,7 @@ it('returns the authenticated super-admin user', async () => {
   const user = { id: 'super-admin', accountId: 'account', role: Role.SUPER_ADMIN }
   jest.mocked(dbActualizedAuth).mockResolvedValue({ user } as Awaited<ReturnType<typeof dbActualizedAuth>>)
 
-  await expect(requireSuperAdmin('manageBanners')).resolves.toEqual(user)
+  await expect(requireSuperAdmin()).resolves.toEqual(user)
 })
 
 it.each([null, { user: { id: 'user', role: Role.ADMIN } }])(
@@ -24,8 +24,8 @@ it.each([null, { user: { id: 'user', role: Role.ADMIN } }])(
   async (session) => {
     jest.mocked(dbActualizedAuth).mockResolvedValue(session as Awaited<ReturnType<typeof dbActualizedAuth>>)
 
-    await expect(requireSuperAdmin('manageBanners')).rejects.toThrow(NOT_AUTHORIZED)
-    expect(console.error).toHaveBeenCalledWith('manageBanners: NOT_AUTHORIZED', {
+    await expect(requireSuperAdmin()).rejects.toThrow(NOT_AUTHORIZED)
+    expect(console.error).toHaveBeenCalledWith('requireSuperAdminUser: NOT_AUTHORIZED', {
       userId: session?.user?.id ?? 'anonymous',
       accountId: undefined,
     })

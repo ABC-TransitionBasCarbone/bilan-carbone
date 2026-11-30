@@ -18,7 +18,7 @@ import { requireSuperAdmin } from '../permissions/superAdmin'
 
 export const getDeactivableFeaturesRestrictionValues = async () =>
   withServerResponse('getDeactivableFeaturesRestrictionValues', async () => {
-    await requireSuperAdmin('getDeactivableFeaturesRestrictionValues')
+    await requireSuperAdmin()
     const featuresStatuses = await getFeaturesRestictions()
     if (featuresStatuses.length === Object.values(DeactivatableFeature).length) {
       return featuresStatuses
@@ -32,7 +32,7 @@ export const getDeactivableFeaturesRestrictionValues = async () =>
 
 export const changeDeactivableFeatureStatus = async (feature: DeactivatableFeature, status: boolean) =>
   withServerResponse('changeDeactivableFeatureStatus', async () => {
-    const user = await requireSuperAdmin('changeDeactivableFeatureStatus')
+    const user = await requireSuperAdmin()
 
     await createOrUpdateDeactivableFeature(feature, status, user.accountId)
   })
@@ -43,7 +43,7 @@ export const changeDeactivableFeatureRestriction = async (
   status: boolean,
 ) =>
   withServerResponse('changeDeactivableFeatureRestriction', async () => {
-    await requireSuperAdmin('changeDeactivableFeatureRestriction')
+    await requireSuperAdmin()
 
     const active = await isFeatureActive(feature)
     if (!active) {
