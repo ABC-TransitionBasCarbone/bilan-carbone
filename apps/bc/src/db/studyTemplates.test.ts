@@ -2,7 +2,7 @@ import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { DuplicableStudy, Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { getStudyTemplates, upsertStudyTemplate } from './study'
 
-jest.mock('./client', () => ({
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: { studyTemplate: { findMany: jest.fn(), upsert: jest.fn() } },
 }))
 jest.mock('@/services/permissions/study', () => ({}))

@@ -11,7 +11,7 @@ const mockTransaction = {
   userCheckedStep: { upsert: jest.fn() },
 }
 
-jest.mock('./client', () => ({
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: {
     get user() {
       return mockTransaction.user

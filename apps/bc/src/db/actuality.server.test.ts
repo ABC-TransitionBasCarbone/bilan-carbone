@@ -8,7 +8,7 @@ jest.mock('@/i18n/locale', () => ({
   getLocale: jest.fn(),
 }))
 
-jest.mock('./client', () => ({
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: {
     actuality: {
       findMany: jest.fn(),
