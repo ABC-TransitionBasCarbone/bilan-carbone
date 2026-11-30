@@ -90,27 +90,20 @@ const getFirstActivationRole = async (
   level: Level | null,
   env: Environment,
 ) => {
-  if (env !== Environment.BC && env !== Environment.TILT) {
-    return
+  const isBCOrTiltAccount = env === Environment.BC || env === Environment.TILT
+  const isValidatedDefaultAccount = account.status === UserStatus.VALIDATED && account.role === Role.DEFAULT
+  const organizationVersionId = account.organizationVersionId
+
+  if (isBCOrTiltAccount && isValidatedDefaultAccount && organizationVersionId) {
+    const hasActiveAccountInOrganizationVersion =
+      (await transaction.account.count({
+        where: { organizationVersionId, status: UserStatus.ACTIVE },
+      })) > 0
+
+    if (!hasActiveAccountInOrganizationVersion) {
+      return level ? Role.ADMIN : Role.GESTIONNAIRE
+    }
   }
-
-  if (account.status !== UserStatus.VALIDATED || account.role !== Role.DEFAULT) {
-    return
-  }
-
-  if (!account.organizationVersionId) {
-    return
-  }
-
-  const activeAccountsCount = await transaction.account.count({
-    where: { organizationVersionId: account.organizationVersionId, status: UserStatus.ACTIVE },
-  })
-
-  if (activeAccountsCount > 0) {
-    return
-  }
-
-  return level ? Role.ADMIN : Role.GESTIONNAIRE
 }
 
 const createActivationChecklistSteps = async (transaction: Prisma.TransactionClient, userId: string) => {
