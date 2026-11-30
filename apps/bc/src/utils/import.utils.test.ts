@@ -41,7 +41,7 @@ describe('import.utils.ts', () => {
     })
 
     it('returns ambiguous for close matches even when one is closer', () => {
-      expect(matchImportName('abcdefgh', [{ name: 'abcxefgh' }, { name: 'abcyefgz' }])).toEqual({
+      expect(matchImportName('abcdefghij', [{ name: 'abcxefghij' }, { name: 'abcyefghiz' }])).toEqual({
         status: 'ambiguous',
       })
     })

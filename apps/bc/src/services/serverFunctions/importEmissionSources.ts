@@ -88,7 +88,7 @@ const getTagMatches = (tagNames: string | undefined, tags: { id: string; name: s
     .map((name) => ({ name, match: matchImportName(name, tags) }))
 }
 
-export const getResolvedTags = (tagNames: string | undefined, tags: { id: string; name: string }[]) => {
+export const getResolvedTags = async (tagNames: string | undefined, tags: { id: string; name: string }[]) => {
   const resolved = getTagMatches(tagNames, tags).flatMap(({ match }) =>
     match.status === 'matched' ? [match.item] : [],
   )
@@ -187,11 +187,11 @@ export async function validateEmissionSourcesFromFile(
 }
 
 // Preview-only: parse the file, apply user choices, and return display rows without persisting anything
-export async function resolveEmissionSourcesFromFile(
+export const resolveEmissionSourcesFromFile = async (
   file: File,
   studyId: string,
   choices: FEChoices,
-): Promise<ResolveEmissionSourcesResult> {
+): Promise<ResolveEmissionSourcesResult> => {
   const account = await getAuthenticatedAccountWithOrga()
 
   const study = await getStudyOrThrow(studyId, account)
@@ -227,25 +227,27 @@ export async function resolveEmissionSourcesFromFile(
   const postTranslations = bc.emissionFactors.post as unknown as Record<string, string>
 
   const resolvedByLine = resolved.type !== 'ambiguous' ? resolved.resolvedByLine : new Map<number, never>()
-  const rows: PreviewEmissionSourceRow[] = result.rows.map((row) => {
-    const post = getPost(row.subPost)
-    const ef = resolvedByLine.get(row.lineNumber)
-    const tags = getResolvedTags(row.tag, allTags)
-    return {
-      site: study.sites.find((site) => site.id === row.studySiteId)?.site?.name ?? row.siteName,
-      tags: tags.map((tag) => tag.name).join(', '),
-      post: post ? (postTranslations[post] ?? post) : '',
-      subPost: postTranslations[row.subPost],
-      name: row.name,
-      value: row.value !== undefined ? String(row.value) : '',
-      unit: row.unit ?? '',
-      emissionFactorId: ef?.efId ?? '',
-      emissionFactorName: ef?.efName ?? '',
-      emissionFactorValue: ef?.efValue ?? '',
-      emissionFactorUnit: ef?.efUnit ?? '',
-      emissionFactorIsWaste: ef?.efIsWaste ?? false,
-    }
-  })
+  const rows: PreviewEmissionSourceRow[] = await Promise.all(
+    result.rows.map(async (row) => {
+      const post = getPost(row.subPost)
+      const ef = resolvedByLine.get(row.lineNumber)
+      const tags = await getResolvedTags(row.tag, allTags)
+      return {
+        site: study.sites.find((site) => site.id === row.studySiteId)?.site?.name ?? row.siteName,
+        tags: tags.map((tag) => tag.name).join(', '),
+        post: post ? (postTranslations[post] ?? post) : '',
+        subPost: postTranslations[row.subPost],
+        name: row.name,
+        value: row.value !== undefined ? String(row.value) : '',
+        unit: row.unit ?? '',
+        emissionFactorId: ef?.efId ?? '',
+        emissionFactorName: ef?.efName ?? '',
+        emissionFactorValue: ef?.efValue ?? '',
+        emissionFactorUnit: ef?.efUnit ?? '',
+        emissionFactorIsWaste: ef?.efIsWaste ?? false,
+      }
+    }),
+  )
 
   return { status: 'ok', rows }
 }
@@ -273,7 +275,7 @@ export async function importEmissionSourcesFromFile(
 
   const tagFamilies = await getFamilyTagsForStudy(studyId)
   const allTags = tagFamilies.flatMap((f) => f.tags)
-  const tagsByRow = result.rows.map((row) => getResolvedTags(row.tag, allTags))
+  const tagsByRow = await Promise.all(result.rows.map((row) => getResolvedTags(row.tag, allTags)))
   const organizationId = await getStudyParentOrganizationId(studyId, account.organizationVersionId)
 
   const versionIds = study.emissionFactorVersions.map((v) => v.importVersionId)
