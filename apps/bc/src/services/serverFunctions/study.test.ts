@@ -245,6 +245,7 @@ const {
   editEngagementAction,
   deleteEngagementAction,
   newStudyContributor,
+  getStudyCreationEmissionFactorOptions,
 } = jest.requireActual('./study')
 
 it('does not expose training jobs or template administration as Server Actions', () => {
@@ -317,6 +318,72 @@ const mockGetLinkedAndExternalStudies = (
     getLinkedAndExternalStudies: jest.Mock
   }
 ).getLinkedAndExternalStudies
+
+describe('getStudyCreationEmissionFactorOptions', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockDbActualizedAuth.mockResolvedValue(mockedSession)
+    mockCanSelectEmissionFactorVersions.mockResolvedValue(false)
+  })
+
+  it('rejects unauthenticated requests before checking permissions or loading versions', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    mockDbActualizedAuth.mockResolvedValue(null)
+
+    expect(await getStudyCreationEmissionFactorOptions()).toEqual({
+      success: false,
+      errorMessage: NOT_AUTHORIZED,
+    })
+    expect(mockCanSelectEmissionFactorVersions).not.toHaveBeenCalled()
+    expect(mockGetStudyCreationEmissionFactorVersions).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+
+  it('does not load version history when selection is not allowed', async () => {
+    expect(await getStudyCreationEmissionFactorOptions()).toEqual({
+      success: true,
+      data: { canSelectEmissionFactorVersions: false, emissionFactorVersions: [] },
+    })
+    expect(mockGetStudyCreationEmissionFactorVersions).not.toHaveBeenCalled()
+  })
+
+  it('checks permissions and loads versions using the authenticated user', async () => {
+    const versions = [{ id: 'old-version', source: Import.BaseEmpreinte, name: 'Old' }]
+    mockCanSelectEmissionFactorVersions.mockResolvedValue(true)
+    mockGetStudyCreationEmissionFactorVersions.mockResolvedValue(versions)
+
+    expect(await getStudyCreationEmissionFactorOptions()).toEqual({
+      success: true,
+      data: { canSelectEmissionFactorVersions: true, emissionFactorVersions: versions },
+    })
+    expect(mockCanSelectEmissionFactorVersions).toHaveBeenCalledWith(
+      mockedSession.user.organizationVersionId,
+      mockedSession.user.environment,
+      mockedSession.user.role,
+    )
+    expect(mockGetStudyCreationEmissionFactorVersions).toHaveBeenCalledWith(mockedSession.user.environment)
+  })
+
+  it('does not load version history when duplicating a study', async () => {
+    mockCanSelectEmissionFactorVersions.mockResolvedValue(true)
+
+    expect(await getStudyCreationEmissionFactorOptions(true)).toEqual({
+      success: true,
+      data: { canSelectEmissionFactorVersions: true, emissionFactorVersions: [] },
+    })
+    expect(mockGetStudyCreationEmissionFactorVersions).not.toHaveBeenCalled()
+  })
+
+  it('surfaces version lookup errors', async () => {
+    mockCanSelectEmissionFactorVersions.mockResolvedValue(true)
+    mockGetStudyCreationEmissionFactorVersions.mockRejectedValueOnce(new Error('Version lookup failed'))
+
+    expect(await getStudyCreationEmissionFactorOptions()).toEqual({
+      success: false,
+      errorMessage: 'Version lookup failed',
+    })
+  })
+})
 
 describe('engagement action edit rights', () => {
   beforeEach(() => {

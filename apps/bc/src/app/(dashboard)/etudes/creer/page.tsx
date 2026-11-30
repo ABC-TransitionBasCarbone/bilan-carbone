@@ -4,10 +4,10 @@ import NewStudyPage from '@/components/pages/NewStudy'
 import TiltSimplifiedComingSoon from '@/components/pages/TiltSimplifiedComingSoon'
 import { getAccountOrganizationVersions } from '@/db/account'
 import { getOrganizationVersionAccounts, getOrganizationVersionForRightsCheck } from '@/db/organization'
-import { getStudyCreationEmissionFactorVersions } from '@/db/study'
 import { isTilt } from '@/services/permissions/environment'
 import { isTiltSimplifiedFeatureActive } from '@/services/permissions/environmentFeature'
-import { canCreateAStudy, canSelectEmissionFactorVersions } from '@/services/permissions/study'
+import { canCreateAStudy } from '@/services/permissions/study'
+import { getStudyCreationEmissionFactorOptions } from '@/services/serverFunctions/study'
 import { getUserSettings } from '@/services/serverFunctions/user'
 import { defaultCAUnit } from '@/utils/number'
 import { hasActiveLicence } from '@/utils/organization'
@@ -31,13 +31,11 @@ const NewStudy = async ({ user, duplicateStudyId, isSimplified }: UserSessionPro
     getOrganizationVersionAccounts(user.organizationVersionId),
   ])
 
-  const canSelectVersions = await canSelectEmissionFactorVersions(
-    user.organizationVersionId,
-    user.environment,
-    user.role,
-  )
-  const emissionFactorVersions =
-    canSelectVersions && !duplicateStudyId ? await getStudyCreationEmissionFactorVersions(user.environment) : []
+  const emissionFactorOptions = await getStudyCreationEmissionFactorOptions(!!duplicateStudyId)
+  if (!emissionFactorOptions.success) {
+    throw new Error(emissionFactorOptions.errorMessage)
+  }
+  const { canSelectEmissionFactorVersions, emissionFactorVersions } = emissionFactorOptions.data
 
   const organizationVersionId = organizationVersions.find(
     (organizationVersion) => organizationVersion.id === user.organizationVersionId,
@@ -58,7 +56,7 @@ const NewStudy = async ({ user, duplicateStudyId, isSimplified }: UserSessionPro
       organizationVersions={organizationVersions}
       user={user}
       accounts={accounts}
-      canSelectEmissionFactorVersions={canSelectVersions}
+      canSelectEmissionFactorVersions={canSelectEmissionFactorVersions}
       emissionFactorVersions={emissionFactorVersions}
       caUnit={caUnit}
       duplicateStudyId={duplicateStudyId}

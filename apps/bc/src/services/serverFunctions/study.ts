@@ -200,6 +200,25 @@ import {
 import { getLinkedAndExternalStudies } from './transitionPlan'
 import { addUserChecklistItem, getUserActiveAccounts, sendInvitation } from './user'
 
+export const getStudyCreationEmissionFactorOptions = async (isDuplication = false) =>
+  withServerResponse('getStudyCreationEmissionFactorOptions', async () => {
+    const session = await dbActualizedAuth()
+    if (!session?.user) {
+      console.error('getStudyCreationEmissionFactorOptions: unauthenticated request')
+      throw new Error(NOT_AUTHORIZED)
+    }
+
+    const canSelectVersions = await canSelectEmissionFactorVersions(
+      session.user.organizationVersionId,
+      session.user.environment,
+      session.user.role,
+    )
+    const emissionFactorVersions =
+      canSelectVersions && !isDuplication ? await getStudyCreationEmissionFactorVersions(session.user.environment) : []
+
+    return { canSelectEmissionFactorVersions: canSelectVersions, emissionFactorVersions }
+  })
+
 export const getStudy = async (studyId: string) =>
   withServerResponse('getStudy', async () => {
     const session = await dbActualizedAuth()
