@@ -234,7 +234,6 @@ describe('signUpWithSiretOrCNC', () => {
       expect(jwt.verify(activationToken, process.env.NEXTAUTH_SECRET as string)).toMatchObject({
         accountId: 'target-account-id',
         email: testEmail,
-        environment: Environment.CUT,
         purpose: 'study-invitation-activation',
       })
       expect(updateUserResetTokenForEmail).toHaveBeenCalledWith(testEmail, expect.any(String))

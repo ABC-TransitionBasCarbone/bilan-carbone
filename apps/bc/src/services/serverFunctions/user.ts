@@ -88,7 +88,11 @@ import { AddMemberCommand } from '@abc-transitionbascarbone/common/services/serv
 import { DAY, HOUR, MIN, TIME_IN_MS, YEAR } from '@abc-transitionbascarbone/common/utils'
 import { computePasswordValidation } from '@abc-transitionbascarbone/common/utils/auth'
 import { environmentsWithChecklist, isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
-import { generateResetToken, hashResetToken } from '@abc-transitionbascarbone/common/utils/userTokens'
+import {
+  generateResetToken,
+  hashResetToken,
+  STUDY_INVITATION_ACTIVATION_PURPOSE,
+} from '@abc-transitionbascarbone/common/utils/userTokens'
 import jwt from 'jsonwebtoken'
 import { UserSession } from 'next-auth'
 import { getCompanyName, getValidAssociationNameBySiret } from '../associationApi'
@@ -134,25 +138,7 @@ export const sendEmailToAddedUser = async (
     return sendNewUserEmail(email, token, `${user.firstName} ${user.lastName}`, newUserName, env)
   })
 
-const STUDY_INVITATION_ACTIVATION_PURPOSE = 'study-invitation-activation'
 const ACTIVATION_RESERVATION_WINDOW_IN_MS = DAY * TIME_IN_MS
-
-const createStudyInvitationActivationToken = async (email: string, accountId: string, environment: Environment) => {
-  const resetToken = generateResetToken()
-  await updateUserResetTokenForEmail(email, hashResetToken(resetToken))
-
-  return jwt.sign(
-    {
-      email,
-      resetToken,
-      accountId,
-      environment,
-      purpose: STUDY_INVITATION_ACTIVATION_PURPOSE,
-      exp: Math.round(Date.now() / TIME_IN_MS) + DAY,
-    },
-    process.env.NEXTAUTH_SECRET as string,
-  )
-}
 
 const getOrganizationActivationReservation = async (
   organizationVersionId: string,
@@ -225,7 +211,10 @@ export const sendInvitation = async (
         throw new Error('An existing account is required for an active user invitation')
       }
 
-      const token = await createStudyInvitationActivationToken(existingAccount.user.email, existingAccount.id, env)
+      const token = await updateUserResetToken(existingAccount.user.email, 1 * DAY, {
+        accountId: existingAccount.id,
+        purpose: STUDY_INVITATION_ACTIVATION_PURPOSE,
+      })
       return sendActiveUserOnStudyInvitationEmail(
         email,
         token,
