@@ -15,9 +15,6 @@ type AssociationResponse = {
 
 export const getAssociationByIdentifier = async (identifier: string) => {
   const normalizedIdentifier = identifier.trim().toUpperCase()
-  if (!/^(?:\d{9}|\d{14}|W\d{9})$/.test(normalizedIdentifier)) {
-    return null
-  }
 
   try {
     const { data } = await axios.get<AssociationResponse>(
