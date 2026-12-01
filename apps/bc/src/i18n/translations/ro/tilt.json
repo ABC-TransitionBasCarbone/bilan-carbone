@@ -10,14 +10,14 @@
     }
   },
   "signup": {
-    "description": "Creați un cont pe Tilt introducând email-ul dvs. și un Siret",
-    "siret": "Siret",
-    "siretPlaceholder": "Siret-ul dvs.",
-    "siretRequired": "Introduceți un Siret",
-    "Not authorized": "Acest email este deja înregistrat cu un cont Tilt sau acest SIRET nu este valid. Nu ezitați să consultați <link>întrebările frecvente</link> sau să contactați <support>asistența</support> dacă credeți că este o eroare.",
+    "description": "Creați un cont pe Tilt introducând emailul dvs. și identificatorul asociației (SIRET, SIREN sau RNA)",
+    "siret": "SIRET, SIREN sau RNA",
+    "siretPlaceholder": "SIRET, SIREN sau RNA al asociației dvs.",
+    "siretRequired": "Introduceți un SIRET, SIREN sau RNA",
+    "Not authorized": "Acest email este deja înregistrat cu un cont Tilt sau acest identificator (SIRET, SIREN sau RNA) nu este valid. Nu ezitați să consultați <link>întrebările frecvente</link> sau să contactați <support>asistența</support> dacă credeți că este o eroare.",
     "Not association SIRET": "Utilizarea acestui instrument este rezervată asociațiilor. Utilizați versiunea clasică a Bilan Carbone®+",
     "validation": {
-      "siret": "Introduceți un Siret"
+      "siret": "Introduceți un SIRET, SIREN sau RNA"
     },
     "emailPlaceholder": "Adresa dvs. de email"
   },
