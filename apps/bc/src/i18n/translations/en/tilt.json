@@ -17,15 +17,15 @@
     }
   },
   "signup": {
-    "description": "Create a Tilt account with your email and a Siret",
-    "siret": "Siret",
-    "siretPlaceholder": "Your Siret",
+    "description": "Create a Tilt account with your email and your association's identifier (SIRET, SIREN or RNA)",
+    "siret": "SIRET, SIREN or RNA",
+    "siretPlaceholder": "Your association's SIRET, SIREN or RNA",
     "emailPlaceholder": "Your email",
-    "siretRequired": "Please enter a Siret",
-    "Not authorized": "This email is already used for Tilt or there's an issue with the account creation. Please see <link>the FAQ</link> or <support>contact support</support> if you think this is an error.",
+    "siretRequired": "Please enter a SIRET, SIREN or RNA",
+    "Not authorized": "This email is already used for Tilt or this identifier (SIRET, SIREN or RNA) is invalid. Please see <link>the FAQ</link> or <support>contact support</support> if you think this is an error.",
     "Not association SIRET": "This tool is reserved for non-profit organisations. Please use the classic version of Bilan Carbone®+",
     "validation": {
-      "siret": "Please enter a Siret"
+      "siret": "Please enter a SIRET, SIREN or RNA"
     }
   },
   "home": {

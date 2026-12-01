@@ -10,14 +10,14 @@
     }
   },
   "signup": {
-    "description": "Stvorite račun na Tiltu unosom svog emaila te broja Siret",
-    "siret": "Siret",
-    "siretPlaceholder": "Vaš Siret",
-    "siretRequired": "Unesite Siret",
-    "Not authorized": "Ovaj email već je registriran s Tilt računom ili ovaj SIRET nije valjan. Slobodno pogledajte <link>česta pitanja</link> ili se obratite <support>podršci</support> ako mislite da je riječ o pogrešci.",
+    "description": "Stvorite račun na Tiltu unosom e-adrese i identifikatora svoje udruge (SIRET, SIREN ili RNA)",
+    "siret": "SIRET, SIREN ili RNA",
+    "siretPlaceholder": "SIRET, SIREN ili RNA vaše udruge",
+    "siretRequired": "Unesite SIRET, SIREN ili RNA",
+    "Not authorized": "Ovaj email već je registriran s Tilt računom ili ovaj identifikator (SIRET, SIREN ili RNA) nije valjan. Pogledajte <link>česta pitanja</link> ili se obratite <support>podršci</support> ako mislite da je riječ o pogrešci.",
     "Not association SIRET": "Korištenje ovog alata rezervirano je za udruge. Molimo koristite klasičnu verziju Bilan Carbone®+.",
     "validation": {
-      "siret": "Unesite Siret"
+      "siret": "Unesite SIRET, SIREN ili RNA"
     },
     "emailPlaceholder": "Vaša e-adresa"
   },

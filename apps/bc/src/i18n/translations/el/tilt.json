@@ -10,14 +10,14 @@
     }
   },
   "signup": {
-    "description": "Δημιουργήστε λογαριασμό στο Tilt εισάγοντας το email σας καθώς και έναν αριθμό Siret",
-    "siret": "Siret",
-    "siretPlaceholder": "Το Siret σας",
-    "siretRequired": "Εισαγάγετε ένα Siret",
-    "Not authorized": "Αυτό το email είναι ήδη καταχωρημένο με λογαριασμό Tilt ή αυτό το SIRET δεν είναι έγκυρο. Μη διστάσετε να συμβουλευτείτε τις <link>συχνές ερωτήσεις</link> ή να επικοινωνήσετε με την <support>υποστήριξη</support> εάν πιστεύετε ότι πρόκειται για σφάλμα.",
+    "description": "Δημιουργήστε λογαριασμό στο Tilt με το email σας και το αναγνωριστικό του συλλόγου σας (SIRET, SIREN ή RNA)",
+    "siret": "SIRET, SIREN ή RNA",
+    "siretPlaceholder": "Το SIRET, SIREN ή RNA του συλλόγου σας",
+    "siretRequired": "Εισαγάγετε ένα SIRET, SIREN ή RNA",
+    "Not authorized": "Αυτό το email είναι ήδη καταχωρημένο με λογαριασμό Tilt ή αυτό το αναγνωριστικό (SIRET, SIREN ή RNA) δεν είναι έγκυρο. Συμβουλευτείτε τις <link>συχνές ερωτήσεις</link> ή επικοινωνήστε με την <support>υποστήριξη</support> εάν πιστεύετε ότι πρόκειται για σφάλμα.",
     "Not association SIRET": "Η χρήση αυτού του εργαλείου προορίζεται για συλλόγους. Χρησιμοποιήστε την κλασική έκδοση του Bilan Carbone®+.",
     "validation": {
-      "siret": "Εισαγάγετε ένα Siret"
+      "siret": "Εισαγάγετε ένα SIRET, SIREN ή RNA"
     },
     "emailPlaceholder": "Το email σας"
   },

@@ -10,14 +10,14 @@
     }
   },
   "signup": {
-    "description": "Hozzon létre fiókot a Tilten e-mail-címe, valamint Siret-száma megadásával",
-    "siret": "Siret",
-    "siretPlaceholder": "Az Ön Siret-száma",
-    "siretRequired": "Adjon meg egy Siret-számot",
-    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy Tilt-fiókkal, vagy ez a SIRET nem érvényes. Nyugodtan tekintse meg a <link>gyakori kérdéseket</link>, vagy forduljon az <support>ügyfélszolgálathoz</support>, ha úgy gondolja, hogy hibáról van szó.",
+    "description": "Hozzon létre Tilt-fiókot az e-mail-címe és az egyesület azonosítója (SIRET, SIREN vagy RNA) megadásával",
+    "siret": "SIRET, SIREN vagy RNA",
+    "siretPlaceholder": "Az egyesület SIRET-, SIREN- vagy RNA-azonosítója",
+    "siretRequired": "Adjon meg egy SIRET-, SIREN- vagy RNA-azonosítót",
+    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy Tilt-fiókkal, vagy ez az azonosító (SIRET, SIREN vagy RNA) érvénytelen. Tekintse meg a <link>gyakori kérdéseket</link>, vagy forduljon az <support>ügyfélszolgálathoz</support>, ha úgy gondolja, hogy hiba történt.",
     "Not association SIRET": "Ennek az eszköznek a használata egyesületek számára van fenntartva. Kérjük, használja a Bilan Carbone®+ klasszikus verzióját.",
     "validation": {
-      "siret": "Adjon meg egy Siret-számot"
+      "siret": "Adjon meg egy SIRET-, SIREN- vagy RNA-azonosítót"
     },
     "emailPlaceholder": "Az Ön e-mail-címe"
   },
