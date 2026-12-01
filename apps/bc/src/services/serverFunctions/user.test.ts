@@ -1158,9 +1158,8 @@ describe('signUpWithSiretOrCNC', () => {
       expect(mockGetAssociationByIdentifier).toHaveBeenCalledWith(identifier)
     })
 
-    it('allows signup with RNA and stores the association SIRET as its identifier', async () => {
+    it('allows signup with an RNA-only association and preserves its RNA as the identifier', async () => {
       const rna = 'W123456789'
-      const associationSiret = '12345678901234'
       mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
       mockGetUserByEmail.mockResolvedValue(null)
       mockAddUser.mockResolvedValue({
@@ -1171,7 +1170,7 @@ describe('signUpWithSiretOrCNC', () => {
       mockGetRawOrganizationBySiret.mockResolvedValue(null)
       mockGetAssociationByIdentifier.mockResolvedValue({
         name: 'Test Association',
-        identifier: associationSiret,
+        identifier: rna,
       })
       mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockValidateUser.mockResolvedValue(undefined)
@@ -1179,9 +1178,9 @@ describe('signUpWithSiretOrCNC', () => {
       const result = await signUpWithSiretOrCNC(testEmail, rna, Environment.TILT)
 
       expect(mockGetAssociationByIdentifier).toHaveBeenCalledWith(rna)
-      expect(mockGetRawOrganizationBySiret).toHaveBeenCalledWith(associationSiret)
+      expect(mockGetRawOrganizationBySiret).toHaveBeenCalledWith(rna)
       expect(mockCreateOrganizationWithVersion).toHaveBeenCalledWith(
-        { wordpressId: associationSiret, name: 'Test Association' },
+        { wordpressId: rna, name: 'Test Association' },
         { environment: Environment.TILT },
       )
       expect(result.success).toBe(true)
