@@ -52,7 +52,7 @@ export const SignUpTiltCommandValidation = z.object({
     .email()
     .trim()
     .transform((email) => email.toLowerCase()),
-  siret: z.string().min(14).max(14).trim(),
+  siret: z.string().trim().min(1).max(14),
 })
 
 export type SignUpTiltCommand = z.infer<typeof SignUpTiltCommandValidation>
