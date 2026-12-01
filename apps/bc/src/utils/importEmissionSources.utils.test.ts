@@ -10,6 +10,7 @@ import {
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import xlsx from 'node-xlsx'
 import { EmissionFactorMatchType, findEmissionFactorMatch } from './findEmissionFactor.utils'
+import { groupImportMessages, matchImportName } from './import.utils'
 import { parseEmissionSourcesFile, resolveEmissionFactorRows } from './importEmissionSources.utils'
 
 jest.mock('@/db/emissionFactors', () => ({
@@ -275,10 +276,25 @@ describe('parseEmissionSourcesFile', () => {
       }
     })
 
-    it('resolves studySiteId with a fuzzy site name match', () => {
+    it('resolves close site names conservatively', () => {
       const buffer = makeBuffer([{ ...VALID_ROW, site: 'Site pricipal' }])
       const result = parseEmissionSourcesFile(buffer, Locale.FR, TEST_STUDY_SITES, Environment.BC)
       expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.rows[0].studySiteId).toBe('study-site-a')
+      }
+      const items = [{ name: 'École principale' }, { name: 'Maison 1' }, { name: 'Maison 2' }]
+      expect(matchImportName('ecole   principale', items)).toEqual({ status: 'matched', item: items[0] })
+      expect(matchImportName('Ecole princpiale', items)).toEqual({ status: 'matched', item: items[0] })
+      expect(matchImportName('Maison 3', items)).toEqual({ status: 'notFound' })
+      expect(matchImportName('marbre', [{ name: 'maison' }])).toEqual({ status: 'notFound' })
+      expect(matchImportName('abc', [{ name: 'abd' }])).toEqual({ status: 'notFound' })
+      expect(matchImportName('maiso', [{ name: 'maison' }, { name: 'maisonn' }])).toEqual({
+        status: 'matched',
+        item: { name: 'maison' },
+      })
+      expect(matchImportName('maisom', [{ name: 'maison' }, { name: 'maisos' }])).toEqual({ status: 'ambiguous' })
+      expect(matchImportName('ecole', [{ name: 'école' }, { name: 'École' }])).toEqual({ status: 'ambiguous' })
     })
   })
 
@@ -304,7 +320,7 @@ describe('parseEmissionSourcesFile', () => {
       }
     })
 
-    it('accumulates multiple errors from the same row', () => {
+    it('accumulates errors and groups identical messages', () => {
       const buffer = makeBuffer([{ ...VALID_ROW, site: '', name: '' }])
       const result = parseEmissionSourcesFile(buffer, Locale.FR, TEST_STUDY_SITES, Environment.BC)
       expect(result.success).toBe(false)
@@ -312,6 +328,34 @@ describe('parseEmissionSourcesFile', () => {
         expect(result.errors.some((e) => e.key === 'missingSite')).toBe(true)
         expect(result.errors.some((e) => e.key === 'missingName')).toBe(true)
       }
+      expect(
+        groupImportMessages([
+          { lineNumber: 5, key: 'siteNotFound', value: 'Maison' },
+          { lineNumber: 2, key: 'siteNotFound', value: 'Maison' },
+          { lineNumber: 2, key: 'siteNotFound', value: 'Maison' },
+          { lineNumber: 3, key: 'siteNotFound', value: 'Marbre' },
+          { lineNumber: null, key: 'siteNotFound', value: 'Maison' },
+        ]).map(({ item, lineNumbers }) => ({ value: item.value, lineNumbers })),
+      ).toEqual([
+        { value: 'Maison', lineNumbers: [2, 5] },
+        { value: 'Marbre', lineNumbers: [3] },
+      ])
+      expect(
+        groupImportMessages([
+          { type: 'tagReplaced', lineNumber: 4, searchedName: 'transportt', foundTitle: 'transport', sourceName: 'A' },
+          { type: 'tagReplaced', lineNumber: 2, searchedName: 'transportt', foundTitle: 'transport', sourceName: 'B' },
+          { type: 'tagReplaced', lineNumber: 3, searchedName: 'transportt', foundTitle: 'transports', sourceName: 'C' },
+          { type: 'tagReplaced', lineNumber: 7, searchedName: 'transportt', foundTitle: 'transport', sourceName: 'A' },
+          { type: 'tagReplaced', lineNumber: 8, searchedName: 'transportt', foundTitle: 'transport' },
+        ]).map(({ lineNumbers }) => lineNumbers),
+      ).toEqual([[4, 7], [2], [3], [8]])
+      expect(
+        groupImportMessages([
+          { type: 'efNotFound', lineNumber: 1, candidates: [{ id: '1', foundTitle: 'A' }] },
+          { candidates: [{ foundTitle: 'A', id: '1' }], lineNumber: 2, type: 'efNotFound' },
+          { type: 'efNotFound', lineNumber: 3, candidates: [{ id: '1', foundTitle: 'B' }] },
+        ]).map(({ lineNumbers }) => lineNumbers),
+      ).toEqual([[1, 2], [3]])
     })
 
     it('parses a recognized emission factor unit without kgCO2e/ prefix', () => {

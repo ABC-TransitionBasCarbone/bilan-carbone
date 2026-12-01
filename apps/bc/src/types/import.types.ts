@@ -18,7 +18,16 @@ export type AmbiguousRow = {
 export type FEChoices = Record<number, string | null>
 
 export type ImportWarning = {
-  type: 'efNotFound' | 'efMissingUnit' | 'efMissing' | 'validationSkipped' | 'unitMissingPrefix' | 'tagNotFound'
+  type:
+    | 'efNotFound'
+    | 'efMissingUnit'
+    | 'efMissing'
+    | 'validationSkipped'
+    | 'unitMissingPrefix'
+    | 'tagNotFound'
+    | 'tagAmbiguous'
+    | 'siteReplaced'
+    | 'tagReplaced'
   lineNumber: number | null
   sourceName?: string
   searchedName?: string
@@ -32,6 +41,8 @@ export type ImportWarning = {
 }
 
 export type ImportError = { lineNumber: number | null; key: string; value?: string }
+
+export type GroupedImportMessage<T> = { item: T; lineNumbers: number[] }
 
 export type ImportResult = { success: boolean; errors?: ImportError[]; warnings?: ImportWarning[] }
 

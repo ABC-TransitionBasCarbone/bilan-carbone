@@ -19,7 +19,7 @@ import { EmissionFactorMatchType, findEmissionFactorMatch } from './findEmission
 import {
   buildLabelMap,
   formatPrefixedUnitDisplayOptional,
-  matchLabelFromMap,
+  matchImportName,
   matchLabelFromTranslations,
   matchUnitLabelFromTranslations,
 } from './import.utils'
@@ -40,21 +40,6 @@ export function getExampleRowPrefixes(): string[] {
     const translations = getImportEmissionSourcesTranslations(locale)
     return translations.examplePrefix ? [translations.examplePrefix] : []
   })
-}
-
-function buildStudySiteNameMap(sites: StudySiteForImport[]): Record<string, string> {
-  const map: Record<string, string> = {}
-  for (const studySite of sites) {
-    const name = studySite.site?.name
-    if (name) {
-      map[name.toLowerCase()] = studySite.id
-    }
-  }
-  return map
-}
-
-function resolveStudySiteId(siteName: string, siteMap: Record<string, string>): string | null {
-  return matchLabelFromMap(siteName, siteMap)
 }
 
 function matchTypeLabelFromTranslations(
@@ -169,7 +154,8 @@ export function parseEmissionSourcesFile(
   const errors: ImportError[] = []
   const parsedRows: ParsedEmissionSourceRow[] = []
   const exampleRowPrefixes = getExampleRowPrefixes()
-  const studySiteNameMap = buildStudySiteNameMap(studySites)
+  const sites = studySites.flatMap(({ id, site }) => (site?.name ? [{ id, name: site.name }] : []))
+  const siteMatches = new Map<string, ReturnType<typeof matchImportName<(typeof sites)[number]>>>()
   const validSubPosts = getValidSubPostsForEnvironment(environment)
 
   for (let i = 0; i < dataRows.length; i++) {
@@ -185,11 +171,14 @@ export function parseEmissionSourcesFile(
     }
 
     const siteName = col('site')
-    const resolvedStudySiteId = siteName ? resolveStudySiteId(siteName, studySiteNameMap) : null
+    if (siteName && !siteMatches.has(siteName)) {
+      siteMatches.set(siteName, matchImportName(siteName, sites))
+    }
+    const siteMatch = siteMatches.get(siteName)
     if (!siteName) {
       rowErrors.push({ key: 'missingSite' })
-    } else if (!resolvedStudySiteId) {
-      rowErrors.push({ key: 'siteNotFound', value: siteName })
+    } else if (siteMatch?.status !== 'matched') {
+      rowErrors.push({ key: siteMatch?.status === 'ambiguous' ? 'siteAmbiguous' : 'siteNotFound', value: siteName })
     }
 
     const subPostLabel = col('subPost')
@@ -238,14 +227,14 @@ export function parseEmissionSourcesFile(
       }
     }
 
-    if (rowErrors.length > 0) {
+    if (rowErrors.length > 0 || !siteMatch || siteMatch.status !== 'matched') {
       errors.push(...rowErrors.map((e) => ({ lineNumber, ...e })))
       continue
     }
 
     parsedRows.push({
       lineNumber: lineNumber,
-      studySiteId: resolvedStudySiteId!,
+      studySiteId: siteMatch.item.id,
       siteName,
       subPost: subPost!,
       name,
