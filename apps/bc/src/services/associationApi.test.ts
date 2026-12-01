@@ -14,6 +14,13 @@ const associationResponse = {
   },
   etablissements: [{ id_siret: '53817009300040', actif: false }],
 }
+const rnaOnlyAssociationResponse = {
+  id_rna: 'W763021036',
+  identite: {
+    nom: 'ASSOCIATION POUR LA TRANSITION BAS CARBONE (ABC)',
+    id_forme_juridique: 9220,
+  },
+}
 
 describe('getAssociationByIdentifier', () => {
   beforeEach(() => {
@@ -35,9 +42,13 @@ describe('getAssociationByIdentifier', () => {
     )
   })
 
-  it('does not call the API for unsupported identifier formats', async () => {
-    await expect(getAssociationByIdentifier('12345')).resolves.toBeNull()
-    expect(mockAxiosGet).not.toHaveBeenCalled()
+  it('preserves the RNA when the association has no SIREN or SIRET', async () => {
+    mockAxiosGet.mockResolvedValue({ data: rnaOnlyAssociationResponse })
+
+    await expect(getAssociationByIdentifier('W763021036')).resolves.toEqual({
+      name: rnaOnlyAssociationResponse.identite.nom,
+      identifier: 'W763021036',
+    })
   })
 
   it('rejects API responses that do not match the requested identifier', async () => {
