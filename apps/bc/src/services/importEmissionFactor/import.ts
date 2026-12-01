@@ -13,6 +13,7 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { serializeSimpleCsvRecord } from '@abc-transitionbascarbone/common/utils/csv'
 import { getEnvVar } from '@abc-transitionbascarbone/common/utils/environment'
+import { fallBackEnvironment, isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import { unitsMatrix } from './historyUnits'
 import { additionalParts } from './parts.config'
 import { elementsBySubPost } from './posts.config'
@@ -816,10 +817,15 @@ export const addSourceToStudies = async (source: Import, transaction: Prisma.Tra
 }
 
 export const isSourceForEnv = async (env: Environment): Promise<Import[]> => {
-  const envVar = await getEnvVar('FE_SOURCES_IMPORT', env)
-
+  let envVar = await getEnvVar('FE_SOURCES_IMPORT', env)
   if (!envVar) {
-    return []
+    if (isCourseEnvironment(env)) {
+      envVar = await getEnvVar('FE_SOURCES_IMPORT', fallBackEnvironment[env])
+    }
+
+    if (!envVar) {
+      return []
+    }
   }
   return envVar
     .split(',')

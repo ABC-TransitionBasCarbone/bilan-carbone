@@ -7,6 +7,7 @@ import { getOrganizationVersionAccounts, getOrganizationVersionForRightsCheck } 
 import { isTilt } from '@/services/permissions/environment'
 import { isTiltSimplifiedFeatureActive } from '@/services/permissions/environmentFeature'
 import { canCreateAStudy } from '@/services/permissions/study'
+import { getStudyCreationEmissionFactorOptions } from '@/services/serverFunctions/study'
 import { getUserSettings } from '@/services/serverFunctions/user'
 import { defaultCAUnit } from '@/utils/number'
 import { hasActiveLicence } from '@/utils/organization'
@@ -30,6 +31,12 @@ const NewStudy = async ({ user, duplicateStudyId, isSimplified }: UserSessionPro
     getOrganizationVersionAccounts(user.organizationVersionId),
   ])
 
+  const emissionFactorOptions = await getStudyCreationEmissionFactorOptions(!!duplicateStudyId)
+  if (!emissionFactorOptions.success) {
+    throw new Error(emissionFactorOptions.errorMessage)
+  }
+  const { canSelectEmissionFactorVersions, emissionFactorVersions } = emissionFactorOptions.data
+
   const organizationVersionId = organizationVersions.find(
     (organizationVersion) => organizationVersion.id === user.organizationVersionId,
   )?.id
@@ -49,6 +56,8 @@ const NewStudy = async ({ user, duplicateStudyId, isSimplified }: UserSessionPro
       organizationVersions={organizationVersions}
       user={user}
       accounts={accounts}
+      canSelectEmissionFactorVersions={canSelectEmissionFactorVersions}
+      emissionFactorVersions={emissionFactorVersions}
       caUnit={caUnit}
       duplicateStudyId={duplicateStudyId}
     />

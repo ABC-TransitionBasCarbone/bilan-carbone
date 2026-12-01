@@ -6,6 +6,7 @@ import {
   SubPost,
   Unit,
 } from '@abc-transitionbascarbone/common/db/enums'
+import { getEnvVar } from '@abc-transitionbascarbone/common/utils/environment'
 import { expect } from '@jest/globals'
 import { mkdtempSync, rmdirSync, unlinkSync } from 'fs'
 import { tmpdir } from 'os'
@@ -31,6 +32,7 @@ jest.mock('../../utils/study', () => ({ getAccountRoleOnStudy: jest.fn() }))
 jest.mock('next-intl/server', () => ({
   getTranslations: jest.fn(() => (key: string) => key),
 }))
+jest.mock('@abc-transitionbascarbone/common/utils/environment', () => ({ getEnvVar: jest.fn() }))
 
 describe('import Service', () => {
   describe('parseEmissionFactorFile', () => {
@@ -67,9 +69,17 @@ describe('import Service', () => {
   })
 
   describe('isSourceForEnv', () => {
+    const mockGetEnvVar = jest.mocked(getEnvVar)
+
+    beforeEach(() => {
+      mockGetEnvVar.mockReset()
+    })
+
     it('should retrieve sources for env', async () => {
-      process.env.BC_FE_SOURCES_IMPORT = 'BaseEmpreinte,Legifrance,NegaOctet,Manual,ADEME,CUT,ABC'
+      mockGetEnvVar.mockResolvedValue('BaseEmpreinte,Legifrance,NegaOctet,Manual,ADEME,CUT,ABC')
+
       const result = await isSourceForEnv(Environment.BC)
+
       expect(result).toEqual([
         Import.BaseEmpreinte,
         Import.Legifrance,
@@ -79,12 +89,30 @@ describe('import Service', () => {
         Import.CUT,
         Import.ABC,
       ])
+      expect(mockGetEnvVar).toHaveBeenCalledWith('FE_SOURCES_IMPORT', Environment.BC)
     })
 
     it('should not retrieve sources when env has no import', async () => {
-      process.env.BC_FE_SOURCES_IMPORT = ''
+      mockGetEnvVar.mockResolvedValue('')
+
       const result = await isSourceForEnv(Environment.BC)
+
       expect(result).toEqual([])
+    })
+
+    it('uses the base environment sources for a course environment when no course-specific sources are configured', async () => {
+      mockGetEnvVar.mockResolvedValueOnce('').mockResolvedValueOnce('BaseEmpreinte,ABC')
+
+      expect(await isSourceForEnv(Environment.COURSE_BC)).toEqual([Import.BaseEmpreinte, Import.ABC])
+      expect(mockGetEnvVar).toHaveBeenNthCalledWith(1, 'FE_SOURCES_IMPORT', Environment.COURSE_BC)
+      expect(mockGetEnvVar).toHaveBeenNthCalledWith(2, 'FE_SOURCES_IMPORT', Environment.BC)
+    })
+
+    it('prefers course-specific sources over the base environment sources', async () => {
+      mockGetEnvVar.mockResolvedValueOnce('ABC')
+
+      expect(await isSourceForEnv(Environment.COURSE_BC)).toEqual([Import.ABC])
+      expect(mockGetEnvVar).toHaveBeenCalledTimes(1)
     })
   })
 
