@@ -13,7 +13,7 @@ import {
   MipQuestionType,
   sortQuestions,
 } from '@/lib/publicodes/mip-rules'
-import { describe, expect, it, jest } from '@jest/globals'
+import { describe, expect, it } from '@jest/globals'
 import { getEvaluatedFormElement } from '@publicodes/forms'
 import seedModel from '../../../../prisma/seed/co2-model.FR-lang.fr-opti.json'
 
@@ -555,35 +555,6 @@ describe('mip-rules', () => {
     expect(engine.getSituation()).toEqual({})
   })
 
-  it('memoizes question applicability within each form build', () => {
-    const engine = createMipEngine({
-      bilan: { valeur: 'transport' },
-      transport: { valeur: 'confirmation' },
-      'transport . confirmation': {
-        question: 'Information',
-        'par défaut': "'ok'",
-        'une possibilité': ['ok'],
-        'applicable si': 'oui',
-      },
-      'transport . confirmation . ok': { titre: 'OK' },
-    })
-    engine.setSituation({ 'transport . confirmation': "'ok'" })
-    const meta = getRulesMeta(engine)
-    const evaluate = jest.spyOn(engine, 'evaluate')
-
-    getFormQuestions(engine, meta, [])
-
-    expect(
-      evaluate.mock.calls.filter(([input]) => typeof input === 'object' && input !== null && 'est applicable' in input),
-    ).toHaveLength(1)
-
-    getFormQuestions(engine, meta, [])
-
-    expect(
-      evaluate.mock.calls.filter(([input]) => typeof input === 'object' && input !== null && 'est applicable' in input),
-    ).toHaveLength(2)
-  })
-
   it('shows the defaulted DT two-wheel passenger question with its label', () => {
     const engine = createMipEngine(seedModel)
     const meta = getRulesMeta(engine)
@@ -613,9 +584,20 @@ describe('mip-rules', () => {
       'transport . voiture . présent': 'oui',
     })
 
+    const distance = 'transport . voiture . km'
+    const sameCar = 'transport . voiture . meme voiture'
+    const copiedEngine = engine.shallowCopy().setSituation({ ...engine.getSituation(), [distance]: 200 })
+    const originalMissing = engine.evaluate('bilan').missingVariables
+    const copiedMissing = copiedEngine.evaluate('bilan').missingVariables
+    expect(originalMissing[distance]).toBeDefined()
+    expect(originalMissing[sameCar]).toBeUndefined()
+    expect(copiedMissing[distance]).toBeUndefined()
+    expect(copiedMissing[sameCar]).toBeDefined()
+
     const questions = getFormQuestions(engine, meta, ['transport . voiture . km'])
 
     expect(questions.remainingQuestions).toContain('transport . voiture . meme voiture')
+    expect(engine.getSituation()[distance]).toBeUndefined()
 
     const availableQuestions = [...new Set([...questions.relevantQuestions, ...questions.remainingQuestions])]
     const questionOrder = getStableQuestionOrder(

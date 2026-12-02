@@ -132,22 +132,6 @@ const isApplicable = (engine: Engine, ruleName: string): boolean => {
   }
 }
 
-// Memoizes applicability per form build: one build checks the same question several times,
-// but the engine situation can change between builds, so results must not outlive the checker.
-const createApplicabilityChecker = (engine: Engine): ((question: string) => boolean) => {
-  const applicabilityByQuestion = new Map<string, boolean>()
-  return (question) => {
-    const cached = applicabilityByQuestion.get(question)
-    if (cached !== undefined) {
-      return cached
-    }
-
-    const result = isApplicable(engine, question)
-    applicabilityByQuestion.set(question, result)
-    return result
-  }
-}
-
 const getEngineWithFoldedDefaults = (engine: Engine, foldedSteps: string[]): Engine => {
   const situation = engine.getSituation()
   const rules = getParsedRules(engine)
@@ -261,9 +245,6 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
   const questionEngine = getEngineWithFoldedDefaults(engine, foldedSteps)
   const mosaicChildren = Object.values(meta.mosaicChildrenWithParent).flat()
   const mosaicChildSet = new Set(mosaicChildren)
-  const isQuestionApplicable = createApplicabilityChecker(questionEngine)
-  // Keep temporary folded defaults out of applicability checks for already answered questions.
-  const isAnswerApplicable = questionEngine === engine ? isQuestionApplicable : createApplicabilityChecker(engine)
   const rules = getParsedRules(questionEngine)
   const missingVariables = Object.fromEntries(
     Object.entries(getRootMissingVariables(questionEngine, meta.root)).filter(([ruleName]) =>
@@ -276,7 +257,7 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
     const choice = getChoiceOption(rules[question]?.rawNode)
     const possibilities =
       choice && typeof choice === 'object' && 'possibilités' in choice ? choice.possibilités : choice
-    if (Array.isArray(possibilities) && possibilities.length === 1 && isQuestionApplicable(question)) {
+    if (Array.isArray(possibilities) && possibilities.length === 1 && isApplicable(questionEngine, question)) {
       missingVariables[question] ??= 1
     }
   }
@@ -296,7 +277,7 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
         !mosaicChildSet.has(question) &&
         !foldedSteps.includes(question) &&
         question in missingVariables &&
-        isQuestionApplicable(question),
+        isApplicable(questionEngine, question),
     ),
     meta,
     missingVariables,
@@ -310,7 +291,7 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
       question in meta.rawMissingVariables ||
       (meta.mosaicChildrenWithParent[question] ?? []).some((child) => child in meta.rawMissingVariables)
 
-    return !isMosaicChild && isAnswered && (wasMissingBeforeAnswers || isAnswerApplicable(question))
+    return !isMosaicChild && isAnswered && (wasMissingBeforeAnswers || isApplicable(engine, question))
   })
 
   const relevantQuestions = sortQuestions(
@@ -329,6 +310,9 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
 
   return { missingVariables, remainingQuestions, relevantAnsweredQuestions, relevantQuestions }
 }
+
+const isBranchQuestion = (question: string, branches: string[]): boolean =>
+  branches.some((branch) => question.startsWith(`${branch} . `))
 
 export const getStableQuestionOrder = (
   currentOrder: string[],
@@ -355,9 +339,8 @@ export const getStableQuestionOrder = (
 
   for (const [parent, children] of parents) {
     const branches = children.map((child) => child.split(' . ').slice(0, -1).join(' . '))
-    const isBranchQuestion = (question: string) => branches.some((branch) => question.startsWith(`${branch} . `))
     const groupedQuestions = new Set(
-      sortedQuestions.filter((question) => available.has(question) && isBranchQuestion(question)),
+      sortedQuestions.filter((question) => available.has(question) && isBranchQuestion(question, branches)),
     )
     if (groupedQuestions.size === 0) {
       continue
