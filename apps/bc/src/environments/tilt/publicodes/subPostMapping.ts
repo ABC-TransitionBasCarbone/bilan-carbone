@@ -429,7 +429,7 @@ export const SUBPOST_TO_FORM_LAYOUTS: Partial<Record<SubPost, FormLayout<TiltRul
       [
         ['déplacements . bénéficiaires . voiture', 'déplacements . bénéficiaires . voiture'],
         ['déplacements . bénéficiaires . TER', 'déplacements . bénéficiaires . TER'],
-        ['déplacements . bénéficiaires . TGV', 'déplacements . bénéficiaires . TGV'],       
+        ['déplacements . bénéficiaires . TGV', 'déplacements . bénéficiaires . TGV'],
         ['déplacements . bénéficiaires . bus', 'déplacements . bénéficiaires . bus'],
         ['déplacements . bénéficiaires . deux roues', 'déplacements . bénéficiaires . deux roues'],
         ['déplacements . bénéficiaires . transport en commun', 'déplacements . bénéficiaires . transport en commun'],
@@ -539,10 +539,7 @@ export const SUBPOST_TO_FORM_LAYOUTS: Partial<Record<SubPost, FormLayout<TiltRul
           'déplacements . DM-salariés . sans . transports en commun . distance',
         ],
         ['déplacements . DM-salariés . sans . deux roues', 'déplacements . DM-salariés . sans . deux roues . distance'],
-        [
-          'déplacements . DM-salariés . sans . avion',
-          'déplacements . DM-salariés . sans . avion . distance',
-        ],
+        ['déplacements . DM-salariés . sans . avion', 'déplacements . DM-salariés . sans . avion . distance'],
       ],
       'DeplacementsDansLeCadreDUneMissionAssociativeSalaries.description',
     ),
