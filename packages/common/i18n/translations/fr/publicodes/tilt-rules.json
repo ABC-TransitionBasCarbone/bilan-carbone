@@ -25,9 +25,9 @@
     "an": "an",
     "kgCO2e/quantité": "kgCO2e/quantité",
     "quantité": "quantité",
+    "litre/m²/an": "litre/m².an",
     "kWh/m²/an": "kWh/m².an",
     "m³/m²/an": "m³/m².an",
-    "litre/m²/an": "litre/m².an",
     "kgCO2e/stère": "kgCO2e/stère",
     "stère": "stère",
     "kgCO2e/kg": "kgCO2e/kg",
@@ -43,6 +43,7 @@
     "kgCO2e/mail": "kgCO2e/mail",
     "Go": "Go",
     "kgCO2e/Go": "kgCO2e/Go",
+    "unité": "unité",
     "kgCO2e/unité": "kgCO2e/unité",
     "kgCO2e/climatiseur": "kgCO2e/climatiseur",
     "climatiseur": "climatiseur",
@@ -53,7 +54,6 @@
     "kgCO2e/tonnes": "kgCO2e/tonnes",
     "poids lourds": "poids lourds",
     "tonnes/poids lourds": "tonnes/poids lourds",
-    "unité": "unité",
     "kgCO2e/t/km": "kgCO2e/t.km",
     "kgCO2e/kg/km": "kgCO2e/kg.km",
     "%": "%",
@@ -71,6 +71,7 @@
     "kgCO2e/m²": "kgCO2e/m²",
     "place": "place",
     "m²": "m²",
+    "postes": "postes",
     "jours": "jours"
   },
   "publicodes-rules": {
@@ -201,7 +202,7 @@
       "mosaic alimentation": {
         "titre": "Empreinte des repas",
         "description": "L'option \"Repas moyen\" sert uniquement si vous n'avez aucune idée des types de repas consommés.",
-        "question": "Combien de ces différents types de repas ont étés consommés au cours de l'événement ?",
+        "question": "Combien de ces différents types de repas ont étés consommés au cours des événements ?",
         "végétalien": {
           "titre": "Végétalien",
           "FE": {
@@ -276,7 +277,7 @@
       "déplacements": {
         "voiture": {
           "titre": "Voiture",
-          "question": "Combien de km (AR) ont étés parcourus en voiture pour accéder à l'événement ?"
+          "question": "Combien de km (AR) ont étés parcourus en voiture pour accéder aux événements ?"
         },
         "train": {
           "titre": "Train (TER)",
@@ -284,23 +285,27 @@
         },
         "TGV": {
           "titre": "TGV",
-          "question": "Combien de km (AR) ont étés parcourus en TGV pour accéder à l'événement ?"
+          "question": "Combien de km (AR) ont étés parcourus en TGV pour accéder aux événements ?"
         },
         "bus": {
           "titre": "Bus",
-          "question": "Combien de km (AR) ont étés parcourus en bus pour accéder à l'événement ?"
+          "question": "Combien de km (AR) ont étés parcourus en bus pour accéder aux événements ?"
         },
         "deux roues": {
           "titre": "Deux roues (moto, scooter, ...)",
-          "question": "Combien de km (AR) ont étés parcourus en deux roues (moto, scooter, ...) pour accéder à l'événement ?"
+          "question": "Combien de km (AR) ont étés parcourus en deux roues (moto, scooter, ...) pour accéder aux événements ?"
         },
         "transport en commun": {
           "titre": "Transport en commun (Métro, tramway, RER, bus, ...)",
-          "question": "Combien de km (AR) ont étés parcourus en transport en commun (métro, tramway, ...) pour accéder à l'événement ?"
+          "question": "Combien de km (AR) ont étés parcourus en transport en commun (métro, tramway, ...) pour accéder aux événements ?"
         },
         "avion": {
           "titre": "Avion",
-          "question": "Combien de km (AR) ont étés parcourus en avion pour accéder à l'événement ?"
+          "question": "Combien de km (AR) ont étés parcourus en avion pour accéder aux événements ?"
+        },
+        "TER": {
+          "titre": "TER",
+          "question": "Combien de km (AR) ont étés parcourus en TER pour accéder aux événements ?"
         }
       },
       "énergie": {
@@ -317,27 +322,27 @@
           }
         },
         "électricité": {
-          "titre": "Quelle a été la consommation d'électricité au cours de l'événement ?",
+          "titre": "Quelle a été la consommation d'électricité au cours des événements ?",
           "consommation": {
-            "question": "Quelle a été la consommation d'électricité au cours de l'événement ?"
+            "question": "Quelle a été la consommation d'électricité au cours des événements ?"
           }
         },
         "gaz": {
-          "titre": "Quelle a été la consommation de gaz au cours de l'événement ?",
+          "titre": "Quelle a été la consommation de gaz au cours des événements ?",
           "consommation": {
-            "question": "Quelle a été la consommation de gaz au cours de l'événement ?"
+            "question": "Quelle a été la consommation de gaz au cours des événements ?"
           }
         },
         "fioul": {
-          "titre": "Quelle a été la consommation de fioul domestique au cours de l'événement ?",
+          "titre": "Quelle a été la consommation de fioul domestique au cours des événements ?",
           "consommation": {
-            "question": "Quelle a été la consommation de fioul au cours de l'événement ?"
+            "question": "Quelle a été la consommation de fioul au cours des événements ?"
           }
         }
       },
       "hébergement": {
         "existant": {
-          "question": "Est-ce que les participant.es campent ou dorment à l'hôtel au cours de l'événement ?"
+          "question": "Est-ce que les participant.es campent ou dorment à l'hôtel au cours des événements ?"
         },
         "camping": {
           "titre": "Camping",
@@ -351,6 +356,9 @@
             "question": "Hôtel"
           }
         }
+      },
+      "énergie présente": {
+        "question": "Est-ce que certains des événements organisés consomment des quantités d'énergie non négligeables (concerts, ...)"
       }
     },
     "équipements et immobilisations": {
@@ -455,8 +463,8 @@
           "question": "Réseau de froid"
         },
         "chauffage électrique": {
-          "description": "Cette information sert à proposer des estimations de consommations pour l'électricité par la suite. Les estimations incluent le chauffage si celui-ci est électrique.",
-          "question": "Le chauffage de vos locaux est-il électrique ?"
+          "description": "Cette information sert à proposer des estimations de consommations pour l'électricité par la suite. Les estimations incluent le chauffage si celui-ci est électrique. 7",
+          "question": "Le chauffage de vos locaux est-il électrique ? Cette question sert uniquement à adapter les consommations par défaut dans les mosaïques suivantes."
         },
         "description": "Seules les consommations des types d'énergie cochés ici vous serons demandées par la suite."
       },
@@ -527,6 +535,10 @@
         "autoconsommation": {
           "question": "Quelle est votre autoconsommation annuelle d'électricité ?"
         }
+      },
+      "connu": {
+        "description": "Par défaut, si vous ne les connaissez pas, une consommation d'électricité et un chauffage au fioul seront renseignés.",
+        "question": "Connaissez-vous les types d'énergies utilisés par vos locaux ?"
       }
     },
     "utilisation": {
@@ -622,13 +634,13 @@
           "description": "La liste est non exhaustive : si vous n’avez pas comptabilisé l’ensemble de vos dépenses, c’est tout à fait normal. Il peut s’agir de dépenses très faiblement émissives ou dont les émissions sont déjà prises en compte dans d’autres postes ou via d’autres questions reposant sur des données plus précises.",
           "question": "Quel montant avez-vous dépensé dans les services immatériels suivants en [Année] ?",
           "spectacles-musées": {
-            "titre": "Spectacles, musées et autres services culturels",
+            "titre": "Spectacles, musées et autres services culturels (bibliothèques, sites historiques, création artistique, ...)",
             "montant-dépensé": {
               "question": "Montant dépensé en services de spectacles, musées et autres services culturels"
             }
           },
           "assurance-reassurance": {
-            "titre": "Services d'assurance",
+            "titre": "Services d'assurance (automobile, responsabilité civile, réassurance, ...)",
             "montant-dépensé": {
               "question": "Montant dépensé en services d'assurance et réassurance"
             }
@@ -636,11 +648,11 @@
           "telecom": {
             "titre": "Services de télécommunications",
             "montant-dépensé": {
-              "question": "Montant dépensé en services de télécommunications"
+              "question": "Montant dépensé en services de télécommunications (téléphone, internet, ...)"
             }
           },
           "sante-humaine": {
-            "titre": "Services de santé humaine",
+            "titre": "Services de santé humaine (hospitalier, médecine générale et spécialisée, ...)",
             "montant-dépensé": {
               "question": "Montant dépensé en services de santé humaine"
             }
@@ -648,7 +660,7 @@
           "edition": {
             "titre": "Services d'édition",
             "montant-dépensé": {
-              "question": "Montant dépensé en services d'édition"
+              "question": "Montant dépensé en services d'édition (livres, revues, presse, ...)"
             }
           },
           "poste-courrier": {
@@ -664,7 +676,7 @@
             }
           },
           "formation": {
-            "titre": "Services de formation",
+            "titre": "Services de formation (éducation, formation professionnelle, ...)",
             "montant-dépensé": {
               "question": "Montant dépensé en services de formation"
             }
@@ -676,7 +688,7 @@
             }
           },
           "juridique-comptable": {
-            "titre": "Services juridiques et comptables",
+            "titre": "Services juridiques et comptables (avocats, notaires, conseil juridique, comptabilité, ...)",
             "montant-dépensé": {
               "question": "Montant dépensé en services juridiques, comptables et assurances"
             }
@@ -778,7 +790,7 @@
           "titre": "Intrants biens et matières",
           "question": "Quels biens et matières avez-vous achetés en approche monétaire ?",
           "petites-fournitures": {
-            "titre": "Petites fournitures",
+            "titre": "Petites fournitures (Stylos, crayons, agrafes, ...)",
             "nombre": {
               "question": "Montant dépensé (k€) en petites fournitures"
             }
@@ -790,31 +802,31 @@
             }
           },
           "machines-équipements": {
-            "titre": "Machines et équipements",
+            "titre": "Machines et équipements (pompes, robinetterie, fours, ...)",
             "nombre": {
               "question": "Montant dépensé (k€) en machines et équipements"
             }
           },
           "textiles": {
-            "titre": "Textiles",
+            "titre": "Textiles (matières premières, vêtements hors sport, accessoires, ...)",
             "nombre": {
               "question": "Montant dépensé (k€) en textiles"
             }
           },
           "produits-pharmaceutiques": {
-            "titre": "Produits pharmaceutiques",
+            "titre": "Produits pharmaceutiques (Médicaments, désinfectant, ...)",
             "nombre": {
               "question": "Montant dépensé (k€) en produits pharmaceutiques"
             }
           },
           "produits-chimiques": {
-            "titre": "Produits chimiques",
+            "titre": "Produits chimiques (Produits ménagers, phytosanitaires, peintures, colles, ...)",
             "nombre": {
               "question": "Montant dépensé (k€) en produits chimiques"
             }
           },
           "papier-carton": {
-            "titre": "Papier et carton",
+            "titre": "Papier et carton (emballages, assiettes, gobelets, papeterie, ...)",
             "nombre": {
               "question": "Montant dépensé (k€) en papier et carton"
             }
@@ -829,6 +841,12 @@
             "titre": "Autres produits manufacturés",
             "nombre": {
               "question": "Montant dépensé (k€) en autres produits manufacturés"
+            }
+          },
+          "meubles et autres produits manufacturés": {
+            "titre": "Meubles et autres produits manufacturés (bijouterie, articles de sport, intruments de musiques, jeux, parapluies, bougies, ...)",
+            "nombre": {
+              "question": "Montant dépensé (k€) en meubles"
             }
           }
         }
@@ -1039,6 +1057,37 @@
             "distance": {
               "question": "Combien de km sont parcourus en moyenne par salarié en transports en commun par jour (A/R) pour des déplacements domicile-association ?"
             }
+          },
+          "part actif": {
+            "titre": "Modes actifs",
+            "question": "Quand les salariés se déplacent, quel pourcentage d'entre eux utilise un mode de mobilité actif (à pied, vélo, trotinette, ...) ?"
+          },
+          "part TER": {
+            "titre": "TER",
+            "question": "Quand les salariés se déplacent, quel pourcentage d'entre eux utilise le TER ?"
+          },
+          "part TGV": {
+            "titre": "TGV",
+            "question": "Quand les salariés se déplacent, quel pourcentage d'entre eux utilise le TGV ?"
+          },
+          "actif": {
+            "titre": "Modes actifs",
+            "description": "On considère ici la marche et le vélo, en nous basant sur la moyenne nationale de ces deux modes actifs.",
+            "distance": {
+              "question": "Quand les salariés se déplacent en mode actifs, combien de km parcourent-ils en moyenne par jour (A/R) ?"
+            }
+          },
+          "TER": {
+            "titre": "TER",
+            "distance": {
+              "question": "Quand les salariés se déplacent en TER, combien de km parcourent-ils en moyenne par jour (A/R) ?"
+            }
+          },
+          "TGV": {
+            "titre": "TGV",
+            "distance": {
+              "question": "Quand les salariés se déplacent en TGV, combien de km parcourent-ils en moyenne par jour (A/R) ?"
+            }
           }
         }
       },
@@ -1082,7 +1131,7 @@
           "bus": {
             "titre": "Bus",
             "distance": {
-              "question": "Quand les bénévoles se déplacent en train, combien de km parcourent-ils en moyenne par jour (A/R) ?"
+              "question": "Quand les bénévoles se déplacent en bus, combien de km parcourent-ils en moyenne par jour (A/R) ?"
             }
           },
           "transports en commun": {
@@ -1095,6 +1144,37 @@
             "titre": "Deux roues (Moto, scooter, ...)",
             "distance": {
               "question": "Quand les bénévoles se déplacent en deux roues, combien de km parcourent-ils en moyenne par jour (A/R) ?"
+            }
+          },
+          "part actif": {
+            "titre": "Modes actifs",
+            "question": "Quand les bénévoles se déplacent, quel pourcentage d'entre eux utilise un mode de mobilité actif (à pied, vélo, trotinette, ...) ?"
+          },
+          "part TER": {
+            "titre": "TER",
+            "question": "Quand les bénévoles se déplacent, quel pourcentage d'entre eux utilise le TER ?"
+          },
+          "part TGV": {
+            "titre": "TGV",
+            "question": "Quand les bénévoles se déplacent, quel pourcentage d'entre eux utilise le TGV ?"
+          },
+          "actif": {
+            "titre": "Modes actifs",
+            "description": "On considère ici la marche et le vélo, en nous basant sur la moyenne nationale de ces deux modes actifs.",
+            "distance": {
+              "question": "Quand les bénévoles se déplacent en mode actifs, combien de km parcourent-ils en moyenne par jour (A/R) ?"
+            }
+          },
+          "TER": {
+            "titre": "TER",
+            "distance": {
+              "question": "Quand les bénévoles se déplacent en TER, combien de km parcourent-ils en moyenne par jour (A/R) ?"
+            }
+          },
+          "TGV": {
+            "titre": "TGV",
+            "distance": {
+              "question": "Quand les bénévoles se déplacent en TGV, combien de km parcourent-ils en moyenne par jour (A/R) ?"
             }
           }
         }
@@ -1152,6 +1232,29 @@
               "distance": {
                 "question": "Combien de km ont été parcourus cette année par salarié en avion long courrier pour des déplacements liés à des missions ?"
               }
+            },
+            "titre": "Avion, court courrier, par an",
+            "distance": {
+              "question": "Combien de km ont été parcourus cette année par salarié en avion court courrier pour des déplacements liés à des missions ?"
+            }
+          },
+          "actif": {
+            "titre": "Actif",
+            "description": "Les mobilités activent sont considérées comme non émissives.",
+            "distance": {
+              "question": "Combien de km sont parcourus en moyenne par mois par salarié via des modes actifs (à pied, vélo, trottinette) pour des déplacements liés à des missions ?"
+            }
+          },
+          "TER": {
+            "titre": "TER, par mois",
+            "distance": {
+              "question": "Combien de km sont parcourus en moyenne par mois par salarié en TER pour des déplacements liés à des missions ?"
+            }
+          },
+          "TGV": {
+            "titre": "TGV, par mois",
+            "distance": {
+              "question": "Combien de km sont parcourus en moyenne par mois par salarié en TGV pour des déplacements liés à des missions ?"
             }
           }
         }
@@ -1215,6 +1318,22 @@
         "actif": {
           "titre": "Modes actifs (à pied, trottinette, ...)",
           "question": "Combien de km parcourent en moyenne sur l'année vos bénéficiaires via des modes actifs (à pied, vélo, trottinette) ?"
+        },
+        "part TER": {
+          "titre": "TER",
+          "question": "Quel pourcentage des trajets se fait en TER ?"
+        },
+        "part TGV": {
+          "titre": "TGV",
+          "question": "Quel pourcentage des trajets se fait en TGV ?"
+        },
+        "TER": {
+          "titre": "TER",
+          "question": "Combien de km parcourent en moyenne sur l'année vos bénéficiaires en TER ?"
+        },
+        "TGV": {
+          "titre": "TGV",
+          "question": "Combien de km parcourent en moyenne sur l'année vos bénéficiaires en TGV ?"
         }
       }
     },
@@ -1270,18 +1389,50 @@
           "locaux seuls": {
             "titre": "J'utilise des locaux qui sont entièrement dédiés à mon association",
             "surface": {
-              "description": "Vous devez renseigner la surface totale de vos locaux. Si vous êtes implantés sur différents sites, vous pouvez soit sommer l'ensemble des surfaces ici, soit créer plusieurs sites dans votre organisation et renseigner les données sur chaque site indépendemment. Si vos locaux datent de plus de 50 ans (on parle bien de leur construction), vous ne devez pas renseigner leur surface ici, car ils sont déjà considérés comme complètement amortis ! Que les locaux soient possédés ou loués ne fait aucune différence ici, tant que les locaux sont utilisés à l'année. <br></br><br></br>La donnée renseignée ici sert également à calculer des consommations énergétiques par défaut, il est donc normal que des émissions apparaissent dans le poste Énergie. Vous pourrez évidemment modifier ces valeurs par défaut par la suite.",
+              "description": "Vous devez renseigner la surface totale de vos locaux (bâtiments uniquement). Si vous êtes implantés sur différents sites, vous pouvez soit sommer l'ensemble des surfaces ici, soit créer plusieurs sites dans votre organisation et renseigner les données sur chaque site indépendemment. Que les locaux soient possédés ou loués ne fait aucune différence ici, tant que les locaux sont utilisés à l'année. <br></br><br></br>La donnée renseignée ici sert également à calculer des consommations énergétiques par défaut, il est donc normal que des émissions apparaissent dans le poste Énergie. Vous pourrez évidemment modifier ces valeurs par défaut par la suite.",
               "question": "Quelle est la surface de ces locaux ?"
+            },
+            "age": {
+              "description": "Si vos locaux datent de plus de 50 ans (on parle bien de leur construction), ils sont déjà considérés comme complètement amortis, et ne sont associés à aucune émission.",
+              "question": "Vos locaux ont-ils été construits il y a plus de 50 ans ?",
+              "options": {
+                "ancien": "Oui, ils ont plus de 50 ans",
+                "neuf": "Non, ils ont moins de 50 ans",
+                "ne sait pas": "Je ne sais pas"
+              },
+              "ancien": {
+                "titre": "Oui, ils ont plus de 50 ans"
+              },
+              "neuf": {
+                "titre": "Non, ils ont moins de 50 ans"
+              },
+              "ne sait pas": {
+                "titre": "Je ne sais pas"
+              }
             }
           },
           "locaux partagés": {
             "titre": "Mes locaux sont partagés avec d'autres structures (co-working, open-space partagés, ...)",
             "surface": {
               "description": "Vous devez renseigner la surface totale de vos locaux. Si vous êtes implantés sur différents sites et que ces différents sites ont tous des locaux partagés, vous devez créer plusieurs sites dans votre organisation et renseigner les données sur chaque site indépendemment. Si vos locaux datent de plus de 50 ans (on parle bien de leur construction), vous ne devez pas renseigner leur surface ici, car ils sont déjà considérés comme complètement amortis ! Que les locaux soient possédés ou loués ne fait aucune différence ici, tant que les locaux sont utilisés à l'année. Seule une partie de l'impact carbone sera pris en compte, en fonction du pourcentage des locaux utilisé par votre association à renseigner dans la question suivante. <br></br><br></br>La donnée renseignée ici sert également à calculer des consommations énergétiques par défaut, il est donc normal que des émissions apparaissent dans le poste Énergie. Vous pourrez évidemment modifier ces valeurs par défaut par la suite.",
-              "question": "Quelle est la surface de ces locaux ?"
+              "question": "Quelle est la surface de ces locaux ?",
+              "surface connue": {
+                "description": "Vous devez renseigner la surface totale des locaux. Si vous êtes implantés sur différents sites et que ces différents sites ont tous des locaux partagés, vous devez créer plusieurs sites dans votre organisation et renseigner les données sur chaque site indépendemment. Si vos locaux datent de plus de 50 ans (on parle bien de leur construction), vous ne devez pas renseigner leur surface ici, car ils sont déjà considérés comme complètement amortis ! Que les locaux soient possédés ou loués ne fait aucune différence ici, tant que les locaux sont utilisés à l'année. Seule une partie de l'impact carbone sera pris en compte, en fonction du pourcentage des locaux utilisé par votre association à renseigner dans la question suivante. <br></br><br></br>La donnée renseignée ici sert également à calculer des consommations énergétiques par défaut, il est donc normal que des émissions apparaissent dans le poste Énergie. Vous pourrez évidemment modifier ces valeurs par défaut par la suite.",
+                "question": "Quelle est la surface de ces locaux ?"
+              },
+              "pourcentage": {
+                "question": "Quelle est la part de la surface de ces locaux attribuables à votre association ?"
+              },
+              "nombre de postes": {
+                "description": "Un poste est estimé par défaut à 15 m², ce qui devrait être majorant pour la plupart des lieux partagés. Les recommandations classiques estiment souvent la surface par poste à une dizaine de m². Si vous estimez que cela ne correspond pas à vos locaux, nous vous conseillons de passer directement par la saisie des m² totaux.",
+                "question": "Combien de postes occupez-vous dans ces locaux ?"
+              }
             },
             "pourcentage": {
               "question": "Quelle est la part de la surface de ces locaux attribuables à votre association ?"
+            },
+            "choix": {
+              "question": "Connaissez-vous la surface de ces locaux partagés ?"
             }
           },
           "pas de locaux": {
