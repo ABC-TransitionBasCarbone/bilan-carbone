@@ -20,7 +20,6 @@ intrants-biens-et-matières . textiles:
 intrants-biens-et-matières . textiles . t-shirt polyester: 
   titre: T-shirts (polyester)
   formule: FE * nombre 
-  unité: unité
   avec: 
     FE:
       valeur: 5.5
@@ -32,6 +31,7 @@ intrants-biens-et-matières . textiles . t-shirt polyester:
     nombre:
       question: T-shirts en polyester
       par défaut: 0
+      unité: unité
 
 intrants-biens-et-matières . textiles . t-shirt coton: 
   titre: T-shirts (coton)
@@ -47,11 +47,11 @@ intrants-biens-et-matières . textiles . t-shirt coton:
     nombre:
       question: T-shirts en coton
       par défaut: 0
+      unité: unité
 
 intrants-biens-et-matières . textiles . chaussures de sport: 
   titre: Chaussures de sport
   formule: FE * nombre 
-  unité: unité
   avec: 
     FE:
       valeur: 18.7
@@ -63,11 +63,11 @@ intrants-biens-et-matières . textiles . chaussures de sport:
     nombre:
       question: Chaussures de sport
       par défaut: 0
+      unité: unité
 
 intrants-biens-et-matières . textiles . chaussures en tissu: 
   titre: Chaussures en tissu
   formule: FE * nombre
-  unité: unité
   avec: 
     FE:
       valeur: 17.3
@@ -79,11 +79,11 @@ intrants-biens-et-matières . textiles . chaussures en tissu:
     nombre:
       question: Chaussures en tissu
       par défaut: 0
+      unité: unité
 
 intrants-biens-et-matières . textiles . sweat en coton: 
   titre: Sweat en coton
   formule: FE * nombre 
-  unité: unité
   avec: 
     FE:
       valeur: 27.4
@@ -95,11 +95,11 @@ intrants-biens-et-matières . textiles . sweat en coton:
     nombre:
       question: T-shirts (coton)
       par défaut: 0
+      unité: unité
 
 intrants-biens-et-matières . textiles . polo: 
   titre: Polo
   formule: FE * nombre 
-  unité: unité
   avec: 
     FE:
       valeur: 8.20
@@ -111,11 +111,11 @@ intrants-biens-et-matières . textiles . polo:
     nombre:
       question: Polo
       par défaut: 0
+      unité: unité
 
 intrants-biens-et-matières . textiles . manteau: 
   titre: Manteau
   formule: FE * nombre 
-  unité: unité
   avec: 
     FE:
       valeur: 85.8
@@ -127,6 +127,7 @@ intrants-biens-et-matières . textiles . manteau:
     nombre:
       question: Manteau
       par défaut: 0
+      unité: unité
 
 intrants-biens-et-matières . ratios monétaires:
   formule: 

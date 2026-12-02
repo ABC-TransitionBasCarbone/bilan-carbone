@@ -24,16 +24,27 @@
       "équipes reçues": {
         "nombre équipes": {
           "question": "Combien d'équipes de films avez-vous reçues en 2025 ?"
+        },
+        "titre": "Équipes reçues",
+        "description": "Émissions liées aux déplacements et repas des équipes de films reçues lors des tournées avant-premières en 2025.",
+        "transport": {
+          "titre": "Transport équipes reçues"
+        },
+        "repas": {
+          "titre": "Repas équipes reçues"
         }
-      }
+      },
+      "titre": "Tournées avant-premières"
     },
     "salles et cabines": {
       "autre matériel": {
         "lunettes 3D": {
           "nombre": {
             "question": "De combien de lunettes 3D disposez-vous ?"
-          }
-        }
+          },
+          "titre": "Lunettes 3D"
+        },
+        "titre": "Autre matériel des salles et cabines"
       },
       "matériel technique": {
         "salles": {
@@ -54,7 +65,23 @@
               "options": {
                 "xénon": "Projecteur xénon",
                 "laser": "Projecteur laser"
+              },
+              "xénon": {
+                "titre": "Projecteur xénon",
+                "FE": {
+                  "titre": "Facteur d'émission du projecteur xénon"
+                }
+              },
+              "laser": {
+                "titre": "Projecteur laser",
+                "FE": {
+                  "titre": "Facteur d'émission du projecteur laser"
+                }
               }
+            },
+            "titre": "Projecteur",
+            "FE": {
+              "titre": "Facteur d'émission du projecteur"
             }
           },
           "écran": {
@@ -70,7 +97,23 @@
               "options": {
                 "écran 2D": "Écran 2D",
                 "écran 3D": "Écran 3D"
+              },
+              "écran 2D": {
+                "titre": "Écran 2D",
+                "FE": {
+                  "titre": "Facteur d'émission de l'écran 2D"
+                }
+              },
+              "écran 3D": {
+                "titre": "Écran 3D",
+                "FE": {
+                  "titre": "Facteur d'émission de l'écran 3D"
+                }
               }
+            },
+            "titre": "Ecran",
+            "FE": {
+              "titre": "Facteur d'émission de l'écran"
             }
           },
           "fauteuils": {
@@ -86,7 +129,23 @@
               "options": {
                 "fauteuils classiques": "Fauteuils classiques",
                 "fauteuils 4DX": "Fauteuils 4DX"
+              },
+              "fauteuils classiques": {
+                "titre": "Fauteuils classiques",
+                "FE": {
+                  "titre": "Facteur d'émission des fauteuils classiques"
+                }
+              },
+              "fauteuils 4DX": {
+                "titre": "Fauteuils 4DX",
+                "FE": {
+                  "titre": "Facteur d'émission des fauteuils 4DX"
+                }
               }
+            },
+            "titre": "Fauteuils",
+            "FE": {
+              "titre": "Facteur d'émission des fauteuils"
             }
           },
           "système son": {
@@ -104,27 +163,88 @@
                 "imax": "IMAX",
                 "auro 3dIce": "Auro 3D / Ice",
                 "dtsx": "DTS : X"
+              },
+              "stéréo": {
+                "titre": "Son Stéréo",
+                "FE": {
+                  "titre": "Facteur d'émission du son stéréo"
+                }
+              },
+              "dolby 51": {
+                "titre": "Dolby 5.1",
+                "FE": {
+                  "titre": "Facteur d'émission du Dolby 5.1"
+                }
+              },
+              "dolby 71": {
+                "titre": "Dolby 7.1",
+                "FE": {
+                  "titre": "Facteur d'émission du Dolby 7.1"
+                }
+              },
+              "dolby atmos": {
+                "titre": "Dolby Atmos",
+                "FE": {
+                  "titre": "Facteur d'émission du Dolby Atmos"
+                }
+              },
+              "imax": {
+                "titre": "IMAX",
+                "FE": {
+                  "titre": "Facteur d'émission de l'IMAX"
+                }
+              },
+              "auro 3dIce": {
+                "titre": "Auro 3D / Ice",
+                "FE": {
+                  "titre": "Facteur d'émission de l'Auro 3D / Ice"
+                }
+              },
+              "dtsx": {
+                "titre": "DTS : X",
+                "FE": {
+                  "titre": "Facteur d'émission du DTS : X"
+                }
               }
+            },
+            "titre": "Système son",
+            "FE": {
+              "titre": "Facteur d'émission du système son"
             }
-          }
+          },
+          "titre": "Salle"
         },
         "cloud": {
           "stockage": {
             "question": "Combien de données stockez-vous dans un cloud externe ?"
+          },
+          "titre": "Cloud",
+          "FE": {
+            "titre": "Facteur d'émission d'un Go stocké dans un cloud externe"
           }
         },
         "disques durs": {
           "nombre": {
             "question": "De combien de disques durs disposez-vous ?"
-          }
+          },
+          "titre": "Disques durs"
         },
         "films": {
           "nombre films dématérialisés": {
             "description": "Vous pouvez par défaut renseigner 90% des films programmés totaux (ce nombre de films est disponible dans vos données générales), qui est la valeur moyenne issue des Bilans Carbone® qui ont étés réalisés sur plusieurs cinémas français. Si vous détenez une information plus précise pour votre cinéma, nous vous invitons à l'utiliser plutôt que la valeur par défaut.",
             "question": "Combien de films avez-vous reçu en dématérialisé cette année ?"
+          },
+          "titre": "Films dématérialisés et physiques",
+          "dématérialisés": {
+            "titre": "Films dématérialisés"
+          },
+          "DCP": {
+            "titre": "Film phyisque (Digital Cinema Package)"
           }
-        }
-      }
+        },
+        "titre": "Matériel technique des salles et cabines"
+      },
+      "titre": "Salles et cabines"
     },
     "mobilité spectateurs": {
       "résultat précis": {
@@ -207,7 +327,8 @@
               "question": "Distance (km)"
             }
           }
-        }
+        },
+        "description": "Calcul de l'empreinte basé sur les résultats d'une enquête mobilité spectateur·ices"
       },
       "résultat estimé": {
         "proximité spectateurs": {
@@ -216,6 +337,15 @@
             "zone très touristique": "Le cinéma est situé dans une zone touristique et 80% ou + des spectateurs ne résident pas à proximité du cinéma à l'année.",
             "zone moyennement touristique": "Le cinéma est situé dans une ville de destination de week-end et / ou station balnéaire attirant environ 25% de spectateurs \"non-locaux\".",
             "majoritairement locaux": "Le cinéma accueille majoritairement des spectateurs locaux"
+          },
+          "zone très touristique": {
+            "titre": "Le cinéma est situé dans une zone touristique et 80% ou + des spectateurs ne résident pas à proximité du cinéma à l'année."
+          },
+          "zone moyennement touristique": {
+            "titre": "Le cinéma est situé dans une ville de destination de week-end et / ou station balnéaire attirant environ 25% de spectateurs \"non-locaux\"."
+          },
+          "majoritairement locaux": {
+            "titre": "Le cinéma accueille majoritairement des spectateurs locaux"
           }
         },
         "profil établissement": {
@@ -226,7 +356,26 @@
             "distances longues": "Les spectateurs parcourent autour de 20-25 km aller-retour pour se\nrendre au cinéma. Il s'agit essentiellement d'un public de proximité\nvenant en grande partie en voiture. Autour de 25% d'entre eux viennent\nà pied.",
             "majoritairement en voiture": "Plus de 80% des spectateurs viennent en voiture. Pas ou peu viennent en\ntransports en commun, peu viennent à pied. La distance moyenne\nparcourue est autour de 15 km aller-retour.",
             "uniquement accessible en voiture": "Le cinéma n'est accessible qu'en voiture."
+          },
+          "distances courtes": {
+            "titre": "Les spectateurs parcourent des distances très courtes pour venir au cinéma (moins de 10km aller-retour). Très peu viennent en voiture (- de 10%) et la grande majorité des spectateurs vient à pied ou en transports en commun."
+          },
+          "distances moyennes": {
+            "titre": "Les spectateurs parcourent autour de 10 km aller-retour pour se rendre\nau cinéma. Il s'agit essentiellement d'un public de proximité venant en\ngrande partie en voiture. Autour de 25% d'entre eux viennent à pied."
+          },
+          "distances longues": {
+            "titre": "Les spectateurs parcourent autour de 20-25 km aller-retour pour se\nrendre au cinéma. Il s'agit essentiellement d'un public de proximité\nvenant en grande partie en voiture. Autour de 25% d'entre eux viennent\nà pied."
+          },
+          "majoritairement en voiture": {
+            "titre": "Plus de 80% des spectateurs viennent en voiture. Pas ou peu viennent en\ntransports en commun, peu viennent à pied. La distance moyenne\nparcourue est autour de 15 km aller-retour."
+          },
+          "uniquement accessible en voiture": {
+            "titre": "Le cinéma n'est accessible qu'en voiture."
           }
+        },
+        "description": "Calcul de l'empreinte basé sur des profils types de cinémas comparables",
+        "empreinte": {
+          "titre": "Empreinte estimée"
         }
       },
       "précision": {
@@ -235,13 +384,24 @@
           "résultat précis": "Oui et je peux entrer les résultats",
           "besoin": "Non mais je voudrais le faire pour estimer l'impact du cinéma",
           "estimation": "Non mais je préfère m'identifier dans des profils de cinéma comparables"
+        },
+        "résultat précis": {
+          "titre": "Oui et je peux entrer les résultats"
+        },
+        "besoin": {
+          "titre": "Non mais je voudrais le faire pour estimer l'impact du cinéma"
+        },
+        "estimation": {
+          "titre": "Non mais je préfère m'identifier dans des profils de cinéma comparables"
         }
       },
       "mobilité spectateurs": {
         "contact": {
           "question": "Si vous souhaitez réaliser une enquête mobilité spectateur, vous pouvez nous envoyer un mail pour récupérer un modèle d'enquête qui vous permettra de remplir d'ici quelques semaines les informations demandées"
-        }
-      }
+        },
+        "titre": "Mobilité spectateurs"
+      },
+      "titre": "Mobilité spectateurs"
     },
     "fonctionnement": {
       "équipe": {
@@ -279,38 +439,45 @@
               }
             }
           }
-        }
+        },
+        "titre": "Équipe"
       },
       "énergie": {
         "électricité": {
           "consommation": {
             "question": "Combien de kWh d'électricité ont étés consommés par le cinéma cette année ?"
-          }
+          },
+          "titre": "Électricité"
         },
         "gaz": {
           "consommation": {
             "question": "Combien de m³ de gaz ont étés consommés par le cinéma cette année ?"
-          }
+          },
+          "titre": "Gaz"
         },
         "fioul": {
           "consommation": {
             "question": "Combien de litres de fioul ont étés consommés par le cinéma cette année ?"
-          }
+          },
+          "titre": "Fioul"
         },
         "réseau de chaleur": {
           "consommation": {
             "question": "Combien de KWh issus de réseau de chaleur ont été consommés par le cinéma cette année ?"
-          }
+          },
+          "titre": "Réseau de chaleur"
         },
         "réseau de froid": {
           "consommation": {
             "question": "Combien de KWh issus de réseau de froid ont été consommés par le cinéma cette année ?"
-          }
+          },
+          "titre": "Réseau de froid"
         },
         "granulés": {
           "consommation": {
             "question": "Combien de kWh issus de la combustion de granulés de bois ont étés consommés par le cinéma cette année ?"
-          }
+          },
+          "titre": "Granulés de bois"
         },
         "est équipé climatisation": {
           "question": "Votre cinéma est-il équipé de la climatisation ?"
@@ -318,7 +485,8 @@
         "groupes électrogènes": {
           "consommation": {
             "question": "Quelle est votre consommation annuelle de diesel ?"
-          }
+          },
+          "titre": "Groupes électrogènes"
         },
         "équipement groupes électrogènes": {
           "question": "Le cinéma dispose-t-il d’un ou plusieurs groupes électrogènes ?",
@@ -326,7 +494,20 @@
             "utilisation régulière": "Oui et je l’utilise plusieurs fois par an",
             "équipé sans utilisation": "Oui mais je ne l'utilise pas",
             "aucun": "Non"
+          },
+          "utilisation régulière": {
+            "titre": "Oui et je l’utilise plusieurs fois par an"
+          },
+          "équipé sans utilisation": {
+            "titre": "Oui mais je ne l'utilise pas"
+          },
+          "aucun": {
+            "titre": "Non"
           }
+        },
+        "titre": "Énergie",
+        "climatisation": {
+          "titre": "Climatisation"
         }
       },
       "déplacements pro": {
@@ -380,9 +561,28 @@
               "hotel 3 étoiles": "Hôtel 3*",
               "hotel 4 étoiles": "Hôtel 4*",
               "hotel 5 étoiles": "Hôtel 5*"
+            },
+            "appartement": {
+              "titre": "Appartement"
+            },
+            "hotel 1 étoile": {
+              "titre": "Hôtel 1*"
+            },
+            "hotel 2 étoiles": {
+              "titre": "Hôtel 2*"
+            },
+            "hotel 3 étoiles": {
+              "titre": "Hôtel 3*"
+            },
+            "hotel 4 étoiles": {
+              "titre": "Hôtel 4*"
+            },
+            "hotel 5 étoiles": {
+              "titre": "Hôtel 5*"
             }
           }
-        }
+        },
+        "titre": "Déplacements professionnels"
       },
       "bâtiment": {
         "construction": {
@@ -391,7 +591,8 @@
           },
           "surface": {
             "question": "Quelle est la surface plancher du cinéma ? (La somme des surfaces des différents niveaux)"
-          }
+          },
+          "titre": "Construction"
         },
         "rénovation": {
           "type": {
@@ -406,7 +607,8 @@
             },
             "aucun": {
               "question": "Je n'ai pas réalisé ces rénovations durant les dix dernières années"
-            }
+            },
+            "titre": "Rénovation"
           },
           "empreinte travaux": {
             "montant": {
@@ -417,12 +619,14 @@
             "surface": {
               "question": "Dans le cas d'un agrandissement durant ces 10 dernières années, quelle est la surface supplémentaire ajoutée ?"
             }
-          }
+          },
+          "titre": "Rénovation"
         },
         "autre activité": {
           "surface": {
             "question": "Quelle est la surface totale du bâtiment (cinéma inclus) ?"
-          }
+          },
+          "titre": "Autre activité"
         },
         "est partagé": {
           "question": "Le bâtiment est-il partagé avec une autre activité ?"
@@ -430,23 +634,27 @@
         "parking": {
           "nombre de places": {
             "question": "Si oui, de combien de places ?"
-          }
+          },
+          "titre": "Parking"
         },
         "parking présent": {
           "question": "Le cinéma dispose-t-il d’un parking ?"
-        }
+        },
+        "titre": "Bâtiment"
       },
       "activités de bureau": {
         "petites fournitures": {
           "montant": {
             "question": "Quel montant avez-vous dépensé en petites fournitures de bureau ? (Exemples: crayon, cartouche d’encre, papier hors programme, cahier, etc.)"
-          }
+          },
+          "titre": "Petites fournitures de bureau"
         },
         "services": {
           "montant": {
             "description": "Les services incluent par exemple les dépenses de ménage, sécurité, comptabilité, frais bancaires, etc. Vous pouvez utiliser une valeur par défaut pour cette réponse (25286€) qui est issue des Bilans Carbone® qui ont étés réalisés sur plusieurs cinémas français. Si vous détenez une information plus précise pour votre cinéma, nous vous invitons à l'utiliser plutôt que la valeur par défaut.",
             "question": "Quel montant avez-vous dépensé en services ?"
-          }
+          },
+          "titre": "Services"
         },
         "informatique": {
           "titre": "Informatique",
@@ -461,7 +669,9 @@
             },
             "durée location": {
               "question": "Durée de location des appareils (jours à l'année)"
-            }
+            },
+            "titre": "Empreinte appareil informatique type",
+            "description": "Calcul de l'empreinte d'un appareil informatique type en fonction de son nombre, de sa date d'achat ou de sa durée de location.\nRègle de calcul utilisée pour chaque type d'appareil informatique."
           },
           "équipement": {
             "titre": "Type d'équipement informatique",
@@ -474,10 +684,33 @@
               "téléphones fixes": "Téléphones fixes",
               "téléphones portables": "Téléphones portables",
               "tablettes": "Tablettes"
+            },
+            "ordinateurs fixes": {
+              "titre": "Ordinateurs fixes"
+            },
+            "ordinateurs portables": {
+              "titre": "Ordinateurs portables"
+            },
+            "photocopieurs": {
+              "titre": "Photocopieurs"
+            },
+            "imprimantes": {
+              "titre": "Imprimantes"
+            },
+            "téléphones fixes": {
+              "titre": "Téléphones fixes"
+            },
+            "téléphones portables": {
+              "titre": "Téléphones portables"
+            },
+            "tablettes": {
+              "titre": "Tablettes"
             }
           }
-        }
-      }
+        },
+        "titre": "Activités de bureau"
+      },
+      "titre": "Fonctionnement"
     },
     "déchets": {
       "ordinaires": {
@@ -493,6 +726,10 @@
           "fréquence ramassage": {
             "description": "Fréquence de ramassage des ordures ménagères par semaine.",
             "question": "Fréquence de ramassage"
+          },
+          "FE": {
+            "titre": "Facteur d'émission",
+            "description": "Facteur d'émission des ordures ménagères (déchets non triés / sans filière)."
           }
         },
         "emballages et papier": {
@@ -507,6 +744,10 @@
           "fréquence ramassage": {
             "description": "Fréquence de ramassage des ordures ménagères par semaine.",
             "question": "Fréquence de ramassage"
+          },
+          "FE": {
+            "titre": "Facteur d'émission",
+            "description": "Facteur d'émission des emballages et papier (plastique, métal, papier et carton)."
           }
         },
         "biodéchets": {
@@ -521,6 +762,10 @@
           "fréquence ramassage": {
             "description": "Fréquence de ramassage des ordures ménagères par semaine.",
             "question": "Fréquence de ramassage"
+          },
+          "FE": {
+            "titre": "Facteur d'émission",
+            "description": "Facteur d'émission des biodéchets (restes alimentaires)."
           }
         },
         "verre": {
@@ -535,7 +780,18 @@
           "fréquence ramassage": {
             "description": "Fréquence de ramassage des ordures ménagères par semaine.",
             "question": "Fréquence de ramassage"
+          },
+          "densité": {
+            "description": "Densité du verre."
+          },
+          "FE": {
+            "titre": "Facteur d'émission",
+            "description": "Facteur d'émission des déchets de verre."
           }
+        },
+        "titre": "Déchets ordinaires",
+        "densité par défaut": {
+          "description": "Densité par défaut des déchets."
         }
       },
       "exceptionnels": {
@@ -543,14 +799,33 @@
           "nombre": {
             "titre": "Nombre de lampes",
             "question": "Quelle quantité de lampes Xenon avez vous jeté cette année ?"
+          },
+          "titre": "Lampes Xenon",
+          "description": "Impact annuel des déchets de lampes Xenon.",
+          "poids": {
+            "titre": "Poids moyen"
+          },
+          "FE": {
+            "titre": "Facteur d'émission",
+            "description": "Facteur d'émission des lampes Xenon."
           }
         },
         "matériel technique": {
           "quantité": {
             "question": "Quelle quantité de matériel technique avez vous jeté cette année ?"
+          },
+          "titre": "Matériel technique",
+          "description": "Impact annuel des déchets de matériel technique (écrans, ordinateurs, etc.).",
+          "FE": {
+            "titre": "Facteur d'émission",
+            "description": "Facteur d'émission du matériel technique (écrans, ordinateurs, etc.)."
           }
-        }
-      }
+        },
+        "titre": "Déchets exceptionnels",
+        "description": "Impact annuels des déchets exceptionnels."
+      },
+      "titre": "Déchets",
+      "description": "Calcul de l'impact des déchets."
     },
     "confiseries et boissons": {
       "électroménager": {
@@ -563,7 +838,9 @@
           },
           "durée location": {
             "question": "Durée de location des appareils (jours à l'année)"
-          }
+          },
+          "titre": "Empreinte appareil électroménager type",
+          "description": "Calcul de l'empreinte d'un appareil électroménager type en fonction de\nson nombre, de sa date d'achat ou de sa durée de location.\n\nRègle de calcul utilisée pour chaque type d'appareil électroménager."
         },
         "réfrigérateurs": {
           "titre": "Réfrigérateurs",
@@ -612,7 +889,8 @@
           "année achat": {
             "question": "Année d'achat des distributeurs snack et boissons"
           }
-        }
+        },
+        "titre": "Électroménager"
       },
       "fret": {
         "distance": {
@@ -630,9 +908,19 @@
             "un peu": "Un peu de confiseries et de boissons (~30g)",
             "standard": "Une part standard de confiseries et de boissons (~120g)",
             "significatif": "Une part significative de confiseries et de boissons (~200g)"
+          },
+          "un peu": {
+            "titre": "Un peu de confiseries et de boissons (~30g)"
+          },
+          "standard": {
+            "titre": "Une part standard de confiseries et de boissons (~120g)"
+          },
+          "significatif": {
+            "titre": "Une part significative de confiseries et de boissons (~200g)"
           }
         }
-      }
+      },
+      "titre": "Confiseries et boissons"
     },
     "billetterie et communication": {
       "matériel distributeurs": {
@@ -648,7 +936,8 @@
             "nombre": {
               "question": "Quantité"
             }
-          }
+          },
+          "titre": "Affiches"
         },
         "PLV": {
           "PLV comptoir": {
@@ -662,8 +951,10 @@
             "nombre": {
               "question": "Quantité"
             }
-          }
-        }
+          },
+          "titre": "PLV"
+        },
+        "titre": "Matériel distributeurs"
       },
       "matériel cinéma": {
         "production": {
@@ -684,8 +975,10 @@
             "nombre": {
               "question": "Quantité"
             }
-          }
-        }
+          },
+          "titre": "Production cinéma"
+        },
+        "titre": "Matériel cinéma"
       },
       "communication digitale": {
         "newsletters": {
@@ -694,33 +987,118 @@
           },
           "destinataires": {
             "question": "En moyenne, à combien de personnes sont adressées ces newsletters ?"
-          }
+          },
+          "titre": "Newsletters"
         },
         "affichage dynamique": {
           "nombre": {
             "question": "Combien de caissons d’affichage dynamique sont présents dans le cinéma ?"
-          }
+          },
+          "titre": "Affichage dynamique"
         },
         "écrans": {
           "nombre": {
             "question": "Combien d’écrans se trouvent dans les espaces de circulation ?"
-          }
+          },
+          "titre": "Écrans"
         },
         "affichage extérieur": {
           "surface": {
             "question": "Si le cinéma dispose d'un affichage extérieur, quelle est sa surface ?"
-          }
-        }
+          },
+          "titre": "Affichage extérieur"
+        },
+        "titre": "Communication digitale"
       },
       "caisses et bornes": {
         "caisses libre service": {
           "nombre": {
             "question": "De combien de bornes de caisse libre-service dispose le cinéma ?"
-          }
+          },
+          "titre": "Caisses libre service"
         },
         "caisse classique": {
           "nombre": {
             "question": "De combien de systèmes de caisse classique dispose le cinéma ?"
+          },
+          "titre": "Caisse classique"
+        },
+        "titre": "Caisses et bornes"
+      },
+      "titre": "Billetterie et communication"
+    },
+    "commun": {
+      "titre": "Règles communes",
+      "nombre de mois par an": {
+        "titre": "Nombre de mois par an",
+        "description": "Nombre de mois pris en compte pour le calcul annuel."
+      },
+      "nombre de semaines par an": {
+        "titre": "Nombre de semaines par an",
+        "description": "Nombre de semaines prises en compte pour le calcul annuel."
+      },
+      "nombre de semaines travaillées par an": {
+        "titre": "Nombre de semaines travaillées par an"
+      },
+      "nombre de jours par an": {
+        "titre": "Nombre de jours par an",
+        "description": "Nombre de jours pris en compte pour le calcul annuel."
+      },
+      "année actuelle": {
+        "titre": "Année actuelle",
+        "description": "Année de référence pour le calcul des amortissements."
+      },
+      "FE": {
+        "description": "On regroupe ici les facteurs d'émission communs à plusieurs postes.",
+        "repas": {
+          "titre": "Facteur d'émission d'un repas moyen"
+        },
+        "moyen de transport": {
+          "titre": "Facteur d'émission moyens de transport",
+          "RER et transilien": {
+            "titre": "Facteur d'émission RER et transilien"
+          },
+          "métro ou tram": {
+            "titre": "Facteur d'émission métro, tramway"
+          },
+          "bus": {
+            "titre": "Facteur d'émission bus"
+          },
+          "vélo électrique": {
+            "titre": "Facteur d'émission vélo électrique"
+          },
+          "vélo classique": {
+            "titre": "Facteur d'émission vélo classique"
+          },
+          "marche": {
+            "titre": "Facteur d'émission marche"
+          },
+          "voiture diesel": {
+            "titre": "Facteur d'émission voiture diesel"
+          },
+          "voiture essence": {
+            "titre": "Facteur d'émission voiture essence"
+          },
+          "voiture hybride": {
+            "titre": "Facteur d'émission voiture hybride"
+          },
+          "voiture électrique": {
+            "titre": "Facteur d'émission voiture électrique"
+          },
+          "moto": {
+            "titre": "Facteur d'émission moto"
+          },
+          "scooter": {
+            "titre": "Facteur d'émission scooter"
+          },
+          "trottinette électrique": {
+            "titre": "Facteur d'émission trottinette électrique"
+          },
+          "TGV": {
+            "titre": "Facteur d'émission TGV"
+          },
+          "avion": {
+            "titre": "Facteur d'émission avion moyen-courrier"
           }
         }
       }
@@ -733,26 +1111,52 @@
     "film": "film",
     "km": "km",
     "écran": "écran",
+    "mois": "mois",
+    "semaine": "semaine",
+    "kgCO2e/repas": "kgCO2e/repas",
+    "kgCO2e/km": "kgCO2e/km",
+    "kgCO2e": "kgCO2e",
     "équipe": "équipe",
+    "personne/équipe": "personne/équipe",
+    "repas/personne": "repas/personne",
+    "kgCO2e/unité": "kgCO2e/unité",
     "unité": "unité",
-    "kgCO2e": "kgCO₂e",
-    "m2": "m²",
+    "an": "an",
+    "m2": "m2",
+    "kgCO2e/m2": "kgCO2e/m2",
+    "kgCO2e/Go": "kgCO2e/Go",
     "Go": "Go",
     "jour/semaine": "jour/semaine",
     "km/jour": "km/jour",
     "kWh": "kWh",
-    "m3": "m³",
+    "kgCO2e/kWh": "kgCO2e/kWh",
+    "m3": "m3",
+    "kgCO2e/m3": "kgCO2e/m3",
     "litre": "litre",
+    "kgCO2e/litre": "kgCO2e/litre",
     "kg": "kg",
+    "kgCO2e/kg": "kgCO2e/kg",
+    "kgCO2e/climatisation": "kgCO2e/climatisation",
     "nuitée": "nuitée",
+    "kgCO2e/nuitée": "kgCO2e/nuitée",
     "€": "€",
+    "kgCO2e/k€": "kgCO2e/k€",
     "place": "place",
+    "kgCO2e/€": "kgCO2e/€",
+    "kg/l": "kg/l",
     "benne/ramassage": "benne/ramassage",
     "l/benne": "l/benne",
     "ramassage/semaine": "ramassage/semaine",
+    "kgCO2e/tonne": "kgCO2e/tonne",
+    "kg/unité": "kg/unité",
+    "tonne": "tonne",
+    "kgCO2e/tonne/km": "kgCO2e/tonne.km",
+    "kgCO2e/entrée": "kgCO2e/entrée",
+    "kg/entrée": "kg/entrée",
     "unité/semaine": "unité/semaine",
     "unité/mois": "unité/mois",
     "newsletter/personne": "newsletter/personne",
-    "personne": "personne"
+    "personne": "personne",
+    "kgCO2e/newsletter": "kgCO2e/newsletter"
   }
 }

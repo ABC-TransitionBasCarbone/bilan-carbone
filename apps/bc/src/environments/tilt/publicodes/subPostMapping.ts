@@ -457,6 +457,7 @@ export const SUBPOST_TO_FORM_LAYOUTS: Partial<Record<SubPost, FormLayout<TiltRul
           'déplacements . DT-salariés . sans . part transport en commun',
         ],
         ['déplacements . DT-salariés . sans . part deux roues', 'déplacements . DT-salariés . sans . part deux roues'],
+        ['déplacements . DT-salariés . sans . part actif', 'déplacements . DT-salariés . sans . part actif'],
       ],
     ),
     table(
@@ -472,6 +473,7 @@ export const SUBPOST_TO_FORM_LAYOUTS: Partial<Record<SubPost, FormLayout<TiltRul
           'déplacements . DT-salariés . sans . transports en commun . distance',
         ],
         ['déplacements . DT-salariés . sans . deux roues', 'déplacements . DT-salariés . sans . deux roues . distance'],
+        ['déplacements . DT-salariés . sans . actif', 'déplacements . DT-salariés . sans . actif . distance'],
       ],
       'DomicileTravailSalaries.description',
     ),
@@ -495,6 +497,10 @@ export const SUBPOST_TO_FORM_LAYOUTS: Partial<Record<SubPost, FormLayout<TiltRul
           'déplacements . DT-bénévoles . sans . part deux roues',
           'déplacements . DT-bénévoles . sans . part deux roues',
         ],
+                [
+          'déplacements . DT-bénévoles . sans . part actif',
+          'déplacements . DT-bénévoles . sans . part actif',
+        ],
       ],
     ),
     table(
@@ -512,6 +518,10 @@ export const SUBPOST_TO_FORM_LAYOUTS: Partial<Record<SubPost, FormLayout<TiltRul
         [
           'déplacements . DT-bénévoles . sans . deux roues',
           'déplacements . DT-bénévoles . sans . deux roues . distance',
+        ],
+                [
+          'déplacements . DT-bénévoles . sans . actif',
+          'déplacements . DT-bénévoles . sans . actif . distance',
         ],
       ],
       'DeplacementsDomicileTravailBenevoles.description',
@@ -539,6 +549,7 @@ export const SUBPOST_TO_FORM_LAYOUTS: Partial<Record<SubPost, FormLayout<TiltRul
           'déplacements . DM-salariés . sans . transports en commun . distance',
         ],
         ['déplacements . DM-salariés . sans . deux roues', 'déplacements . DM-salariés . sans . deux roues . distance'],
+        ['déplacements . DM-salariés . sans . actif', 'déplacements . DM-salariés . sans . actif . distance'],
         ['déplacements . DM-salariés . sans . avion', 'déplacements . DM-salariés . sans . avion . distance'],
       ],
       'DeplacementsDansLeCadreDUneMissionAssociativeSalaries.description',

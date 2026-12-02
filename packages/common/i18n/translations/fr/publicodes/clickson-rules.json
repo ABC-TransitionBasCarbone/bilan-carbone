@@ -31,7 +31,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "février": {
           "consommation": {
@@ -39,7 +40,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "mars": {
           "consommation": {
@@ -47,7 +49,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "avril": {
           "consommation": {
@@ -55,7 +58,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "mai": {
           "consommation": {
@@ -63,7 +67,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "juin": {
           "consommation": {
@@ -71,7 +76,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "juillet": {
           "consommation": {
@@ -79,7 +85,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "août": {
           "consommation": {
@@ -87,7 +94,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "septembre": {
           "consommation": {
@@ -95,7 +103,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "octobre": {
           "consommation": {
@@ -103,7 +112,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "novembre": {
           "consommation": {
@@ -111,7 +121,8 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
+          },
+          "titre": "Électricité"
         },
         "décembre": {
           "consommation": {
@@ -119,40 +130,49 @@
           },
           "FE": {
             "question": "Facteur d'émission de l'électricité"
-          }
-        }
+          },
+          "titre": "Électricité"
+        },
+        "titre": "Électricité"
       },
       "combustibles": {
         "fioul domestique": {
           "consommation": {
             "question": "Consommation annuelle de fioul domestique"
-          }
+          },
+          "titre": "Fioul domestique"
         },
         "fioul lourd": {
           "consommation": {
             "question": "Consommation annuelle de fioul lourd/commercial"
-          }
+          },
+          "titre": "Fioul lourd/commercial"
         },
         "gaz naturel": {
           "consommation": {
             "question": "Consommation annuelle de gaz naturel"
-          }
+          },
+          "titre": "Gaz naturel"
         },
         "granulés de bois": {
           "consommation": {
             "question": "Consommation annuelle de granulés de bois"
-          }
+          },
+          "titre": "Granulés de bois (8% d'humidité)"
         },
         "biopropane": {
           "consommation": {
             "question": "Consommation annuelle de biopropane"
-          }
+          },
+          "titre": "Biopropane"
         },
         "réseau de chaleur": {
           "consommation": {
             "question": "Consommation annuelle de réseau de chaleur"
-          }
-        }
+          },
+          "titre": "Réseau de chaleur"
+        },
+        "titre": "Combustibles fossiles"
       },
       "autres gaz": {
         "gaz réfrigérants": {
@@ -171,7 +191,35 @@
               "R32": "R32",
               "R407c": "R407c",
               "R410a": "R410a"
+            },
+            "R134a": {
+              "titre": "R134a",
+              "FE": {
+                "titre": "R134a"
+              }
+            },
+            "R32": {
+              "titre": "R32",
+              "FE": {
+                "titre": "R32"
+              }
+            },
+            "R407c": {
+              "titre": "R407c",
+              "FE": {
+                "titre": "R407c"
+              }
+            },
+            "R410a": {
+              "titre": "R410a",
+              "FE": {
+                "titre": "R410a"
+              }
             }
+          },
+          "titre": "Gaz réfrigérant",
+          "FE": {
+            "titre": "Facteur d'émission du projecteur"
           }
         },
         "gaz effet de serre principaux": {
@@ -192,10 +240,52 @@
               "N2O": "N2O",
               "SF6": "SF6",
               "NF3": "NF3"
+            },
+            "CO2": {
+              "titre": "CO2",
+              "FE": {
+                "titre": "CO2"
+              }
+            },
+            "CH4 fossile": {
+              "titre": "CH4 fossile",
+              "FE": {
+                "titre": "CH4 fossile"
+              }
+            },
+            "CH4 biogénique": {
+              "titre": "CH4 biogénique",
+              "FE": {
+                "titre": "CH4 biogénique"
+              }
+            },
+            "N2O": {
+              "titre": "N2O",
+              "FE": {
+                "titre": "N2O"
+              }
+            },
+            "SF6": {
+              "titre": "SF6",
+              "FE": {
+                "titre": "SF6"
+              }
+            },
+            "NF3": {
+              "titre": "NF3",
+              "FE": {
+                "titre": "NF3"
+              }
             }
+          },
+          "titre": "Gaz à effet de serre principal",
+          "FE": {
+            "titre": "Facteur d'émission du projecteur"
           }
-        }
-      }
+        },
+        "titre": "Autres gaz"
+      },
+      "titre": "Énergies"
     },
     "restauration": {
       "types de repas servis": {
@@ -205,7 +295,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par repas moyen"
-          }
+          },
+          "titre": "Repas - Moyen"
         },
         "végétarien": {
           "nombre": {
@@ -213,7 +304,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par repas végétarien"
-          }
+          },
+          "titre": "Repas - Végétarien"
         },
         "végétalien": {
           "nombre": {
@@ -221,7 +313,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par repas végétalien"
-          }
+          },
+          "titre": "Repas - Végétalien"
         },
         "viande rouge": {
           "nombre": {
@@ -229,7 +322,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par repas à base de viande rouge"
-          }
+          },
+          "titre": "Repas - Viande rouge"
         },
         "viande blanche": {
           "nombre": {
@@ -237,7 +331,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par repas à base de viande blanche"
-          }
+          },
+          "titre": "Repas - Viande blanche"
         },
         "poisson": {
           "nombre": {
@@ -245,32 +340,40 @@
           },
           "FE": {
             "question": "Facteur d'émission par repas à base de poisson blanc"
-          }
-        }
+          },
+          "titre": "Repas - Poisson"
+        },
+        "titre": "Type de repas"
       },
       "fret": {
         "routier": {
           "consommation": {
             "question": "Distance parcourue en fret routier"
-          }
+          },
+          "titre": "Camion fret 45 m3"
         },
         "ferroviaire": {
           "consommation": {
             "question": "Distance parcourue en fret ferroviaire"
-          }
-        }
+          },
+          "titre": "Fret ferroviaire"
+        },
+        "titre": "Fret"
       },
       "fin de vie moyenne": {
         "déchets résiduels": {
           "quantité": {
             "question": "Quantité de déchets résiduels"
-          }
+          },
+          "titre": "déchet résiduels"
         },
         "déchets organiques": {
           "quantité": {
             "question": "Quantité de déchets organiques"
-          }
-        }
+          },
+          "titre": "déchet organiques"
+        },
+        "titre": "Fin de vie moyenne"
       },
       "distributeur automatiques": {
         "bouteille d'eau": {
@@ -279,7 +382,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par bouteille d'eau"
-          }
+          },
+          "titre": "Bouteille d'eau"
         },
         "soda": {
           "nombre": {
@@ -287,7 +391,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par soda"
-          }
+          },
+          "titre": "Soda"
         },
         "biscuits": {
           "nombre": {
@@ -295,7 +400,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par kg de poids net de biscuits"
-          }
+          },
+          "titre": "Biscuits"
         },
         "paquet de chips": {
           "nombre": {
@@ -303,7 +409,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par paquet de chips"
-          }
+          },
+          "titre": "Paquet de chips"
         },
         "café noir": {
           "nombre": {
@@ -311,7 +418,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par kg de poids net de café noir"
-          }
+          },
+          "titre": "Café noir"
         },
         "café au lait": {
           "nombre": {
@@ -319,7 +427,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par kg de poids net de café a lait"
-          }
+          },
+          "titre": "Café a lait"
         },
         "thé infusé": {
           "nombre": {
@@ -327,7 +436,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par kg de poids net de thé infusé"
-          }
+          },
+          "titre": "Thé infusé"
         },
         "sandwich pain de mie": {
           "nombre": {
@@ -335,7 +445,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par kg de poids net de sandwich pain de mie"
-          }
+          },
+          "titre": "Sandwich pain de mie"
         },
         "barre chocolatée": {
           "nombre": {
@@ -343,9 +454,12 @@
           },
           "FE": {
             "question": "Facteur d'émission par kg de poids net de barre chocolatée"
-          }
-        }
-      }
+          },
+          "titre": "Barre chocolatée"
+        },
+        "titre": "Distributeur automatiques"
+      },
+      "titre": "Restauration"
     },
     "immobilisations": {
       "rénovation": {
@@ -355,8 +469,10 @@
           },
           "FE": {
             "question": "Facteur d'émission par m² de bâtiment scolaire rénové (structure béton)"
-          }
-        }
+          },
+          "titre": "Bâtiment scolaire rénové (structure béton)"
+        },
+        "titre": "Rénovation"
       },
       "équipements informatique audiovisuel": {
         "ordinateur de bureau": {
@@ -484,7 +600,8 @@
           "FE": {
             "question": "Facteur d'émission par écran 23,8 pouces"
           }
-        }
+        },
+        "titre": "Équipements"
       },
       "équipements divers": {
         "chaise bois": {
@@ -493,7 +610,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par chaise (bois)"
-          }
+          },
+          "titre": "Chaise (bois)"
         },
         "chaise plastique": {
           "nombre": {
@@ -501,7 +619,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par chaise (plastique)"
-          }
+          },
+          "titre": "Chaise (plastique)"
         },
         "table standard": {
           "nombre": {
@@ -509,7 +628,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par table (standard)"
-          }
+          },
+          "titre": "Table (standard)"
         },
         "armoire standard": {
           "nombre": {
@@ -517,8 +637,10 @@
           },
           "FE": {
             "question": "Facteur d'émission par armoire (standard)"
-          }
-        }
+          },
+          "titre": "Armoire (standard)"
+        },
+        "titre": "Équipements divers"
       },
       "divers": {
         "tondeuse gazon thermique": {
@@ -767,7 +889,8 @@
           "immo": {
             "question": "Immobilisation de gymnastique, agrès barres parallèles"
           }
-        }
+        },
+        "titre": "Divers"
       },
       "construction": {
         "bâtiment scolaire structure béton": {
@@ -776,7 +899,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par m² de bâtiment scolaire (structure béton)"
-          }
+          },
+          "titre": "Bâtiment scolaire (structure béton)"
         },
         "parking bâtiment structure béton": {
           "surface": {
@@ -784,7 +908,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par m² de parking (bâtiment - structure béton)"
-          }
+          },
+          "titre": "Parking (bâtiment - structure béton)"
         },
         "parking surface bitume": {
           "surface": {
@@ -792,7 +917,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par m² de parking (surface bitume)"
-          }
+          },
+          "titre": "Parking (surface bitume)"
         },
         "parking surface semi-dure": {
           "surface": {
@@ -800,7 +926,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par m² de parking (surface semi-dure)"
-          }
+          },
+          "titre": "Parking (surface semi-dure)"
         },
         "garage structure béton": {
           "surface": {
@@ -808,7 +935,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par m² de garage (structure béton)"
-          }
+          },
+          "titre": "Garage (structure béton)"
         },
         "garage structure métal": {
           "surface": {
@@ -816,9 +944,12 @@
           },
           "FE": {
             "question": "Facteur d'émission par m² de garage (structure métal)"
-          }
-        }
-      }
+          },
+          "titre": "Garage (structure métal)"
+        },
+        "titre": "Construction"
+      },
+      "titre": "Immobilisations"
     },
     "déplacements": {
       "voyages scolaires": {
@@ -869,7 +1000,8 @@
           "distance": {
             "question": "Passagers (par km)"
           }
-        }
+        },
+        "titre": "Voyages scolaires"
       },
       "transport des élèves": {
         "RER transilien métro tram": {
@@ -937,7 +1069,8 @@
           "distance": {
             "question": "Passagers (par km)"
           }
-        }
+        },
+        "titre": "Transport des élèves"
       },
       "transport du personnel": {
         "RER transilien métro tram": {
@@ -1005,91 +1138,110 @@
           "distance": {
             "question": "Passagers (par km)"
           }
-        }
-      }
+        },
+        "titre": "Transport du personnel"
+      },
+      "titre": "Déplacements"
     },
     "achats": {
       "produits chimiques": {
         "produit vaisselle liquide": {
           "consommation": {
             "question": "Consommation annuelle de produit vaisselle liquide"
-          }
+          },
+          "titre": "Produit vaisselle liquide"
         },
         "savon liquide": {
           "consommation": {
             "question": "Consommation annuelle de savon liquide"
-          }
+          },
+          "titre": "Savon liquide"
         },
         "produit vitre": {
           "consommation": {
             "question": "Consommation annuelle de produit vitre"
-          }
+          },
+          "titre": "Produit vitre"
         },
         "nettoyant sols": {
           "consommation": {
             "question": "Consommation annuelle de nettoyant sols"
-          }
+          },
+          "titre": "Nettoyant sols"
         },
         "nettoyant multi-usages": {
           "consommation": {
             "question": "Consommation annuelle de nettoyant multi-usages"
-          }
+          },
+          "titre": "Nettoyant multi-usages"
         },
         "détergent sanitaire": {
           "consommation": {
             "question": "Consommation annuelle de détergent sanitaire"
-          }
+          },
+          "titre": "Détergent sanitaire"
         },
         "désinfectant": {
           "consommation": {
             "question": "Consommation annuelle de désinfectant"
-          }
+          },
+          "titre": "Désinfectant"
         },
         "chlore": {
           "consommation": {
             "question": "Consommation annuelle de chlore"
-          }
+          },
+          "titre": "Chlore"
         },
         "bicarbonate de soude": {
           "consommation": {
             "question": "Consommation annuelle de bicarbonate de soude"
-          }
+          },
+          "titre": "Bicarbonate de soude"
         },
         "peinture revêtement mural intérieur": {
           "consommation": {
             "question": "Consommation annuelle de peinture - revêtement mural intérieur"
-          }
+          },
+          "titre": "Peinture - revêtement mural intérieur"
         },
         "peinture revêtement mural extérieur": {
           "consommation": {
             "question": "Consommation annuelle de peinture - revêtement mural extérieur"
-          }
+          },
+          "titre": "Peinture - revêtement mural extérieur"
         },
         "savon solide": {
           "consommation": {
             "question": "Consommation annuelle de savon solide"
-          }
+          },
+          "titre": "Savon solide"
         },
         "vinaigre blanc": {
           "consommation": {
             "question": "Consommation annuelle de vinaigre blanc"
-          }
+          },
+          "titre": "Vinaigre blanc"
         },
         "soude solide": {
           "consommation": {
             "question": "Consommation annuelle de soude solide (poudre, granulés)"
-          }
+          },
+          "titre": "Soude solide (poudre, granulés)"
         },
         "acide sulfurique": {
           "consommation": {
             "question": "Consommation annuelle d'acide sulfurique"
-          }
+          },
+          "titre": "Acide sulfurique"
         },
         "acide chlorhydrique": {
           "consommation": {
             "question": "Consommation annuelle d'acide chlorhydrique"
-          }
-        }
+          },
+          "titre": "Acide chlorhydrique"
+        },
+        "titre": "Produits chimiques"
       },
       "fournitures": {
         "petites fournitures": {
@@ -1098,7 +1250,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par euro de petites fournitures"
-          }
+          },
+          "titre": "Petites fournitures (stylos...)"
         },
         "livres": {
           "nombre": {
@@ -1106,7 +1259,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par livre"
-          }
+          },
+          "titre": "Livres"
         },
         "papier ramette": {
           "nombre": {
@@ -1114,7 +1268,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par ramette de papier"
-          }
+          },
+          "titre": "Papier (ramette)"
         },
         "consommables": {
           "montant": {
@@ -1122,7 +1277,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par euro de consommables"
-          }
+          },
+          "titre": "Consommables (cartouches d'encre…)"
         },
         "piles aaa": {
           "nombre": {
@@ -1130,7 +1286,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par pile AAA"
-          }
+          },
+          "titre": "Piles AAA (alcalines)"
         },
         "piles aa": {
           "nombre": {
@@ -1138,7 +1295,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par pile AA"
-          }
+          },
+          "titre": "Piles AA (alcalines)"
         }
       },
       "fin de vie moyenne": {
@@ -1148,7 +1306,8 @@
           },
           "FE": {
             "question": "Facteur d'émission du carton"
-          }
+          },
+          "titre": "Carton"
         },
         "plastique moyen": {
           "nombre": {
@@ -1156,7 +1315,8 @@
           },
           "FE": {
             "question": "Facteur d'émission du plastique moyen"
-          }
+          },
+          "titre": "Plastique moyen"
         },
         "verre": {
           "nombre": {
@@ -1164,7 +1324,8 @@
           },
           "FE": {
             "question": "Facteur d'émission du verre"
-          }
+          },
+          "titre": "Verre"
         },
         "bois": {
           "nombre": {
@@ -1172,8 +1333,10 @@
           },
           "FE": {
             "question": "Facteur d'émission du bois"
-          }
-        }
+          },
+          "titre": "Bois"
+        },
+        "titre": "Fin de vie moyenne"
       },
       "équipements de sport": {
         "ballon de volley": {
@@ -1182,7 +1345,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par ballon de volley"
-          }
+          },
+          "titre": "Ballon de volley"
         },
         "ballon de handball": {
           "nombre": {
@@ -1190,7 +1354,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par ballon de handball"
-          }
+          },
+          "titre": "Ballon de handball"
         },
         "kimono judo": {
           "nombre": {
@@ -1198,7 +1363,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par kimono (judo)"
-          }
+          },
+          "titre": "Kimono (judo)"
         },
         "shorts tous sports": {
           "nombre": {
@@ -1206,7 +1372,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par short tous sports"
-          }
+          },
+          "titre": "Shorts tous sports"
         },
         "maillots tous sports": {
           "nombre": {
@@ -1214,7 +1381,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par maillot tous sports"
-          }
+          },
+          "titre": "Maillots tous sports"
         },
         "t-shirt polyester": {
           "nombre": {
@@ -1222,7 +1390,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par t-shirt en polyester"
-          }
+          },
+          "titre": "T-shirt en polyester"
         },
         "ballon de basket": {
           "nombre": {
@@ -1230,7 +1399,8 @@
           },
           "FE": {
             "question": "Facteur d'émission par ballon de basket"
-          }
+          },
+          "titre": "Ballon de basket"
         },
         "ballon de football": {
           "nombre": {
@@ -1238,43 +1408,163 @@
           },
           "FE": {
             "question": "Facteur d'émission par ballon de football"
+          },
+          "titre": "Ballon de football"
+        },
+        "titre": "Équipements de sport"
+      },
+      "titre": "Achats"
+    },
+    "commun": {
+      "FE": {
+        "électricité": {
+          "par pays": {
+            "titre": "Par pays électricité",
+            "FRANCE": {
+              "titre": "FRANCE"
+            },
+            "HONGRIE": {
+              "titre": "HONGRIE"
+            },
+            "ROUMANIE": {
+              "titre": "ROUMANIE"
+            },
+            "CROATIE": {
+              "titre": "CROATIE"
+            }
+          }
+        },
+        "réseau de chaleur": {
+          "par pays": {
+            "titre": "Par pays réseau de chaleur",
+            "FRANCE": {
+              "titre": "FRANCE"
+            },
+            "HONGRIE": {
+              "titre": "HONGRIE"
+            },
+            "ROUMANIE": {
+              "titre": "ROUMANIE"
+            },
+            "CROATIE": {
+              "titre": "CROATIE"
+            }
+          }
+        },
+        "titre": "Facteur d'émission communs",
+        "description": "Facteurs d'émission communs à plusieurs sous postes.",
+        "moyen de transport": {
+          "titre": "Facteur d'émission moyens de transport",
+          "RER transilien métro tram": {
+            "titre": "Facteur d'émission Transilien, RER, Métro, Tramway"
+          },
+          "vélo électrique": {
+            "titre": "Facteur d'émission Vélo à assistance électrique"
+          },
+          "trottinette électrique": {
+            "titre": "Facteur d'émission Trottinette électrique"
+          },
+          "moto essence": {
+            "titre": "Facteur d'émission Moto essence"
+          },
+          "véhicule compact électrique": {
+            "titre": "Facteur d'émission Véhicule compact électrique"
+          },
+          "voiture individuelle essence": {
+            "titre": "Facteur d'émission Voiture individuelle – essence"
+          },
+          "voiture individuelle diesel": {
+            "titre": "Facteur d'émission Voiture individuelle – diesel"
+          },
+          "autobus moyen": {
+            "titre": "Facteur d'émission Autobus moyen"
+          },
+          "autobus électrique": {
+            "titre": "Facteur d'émission Autobus moyen"
+          },
+          "TER": {
+            "titre": "Facteur d'émission TER"
+          },
+          "TGV": {
+            "titre": "Facteur d'émission TGV"
+          },
+          "avion court courrier": {
+            "titre": "Facteur d'émission Avion/Court courrier"
+          },
+          "avion moyen courrier": {
+            "titre": "Facteur d'émission Avion/Moyen courrier"
+          },
+          "avion long courrier": {
+            "titre": "Facteur d'émission Avion/Long courrier"
           }
         }
+      },
+      "titre": "Règles communes",
+      "nombre de mois par an": {
+        "titre": "Nombre de mois par an",
+        "description": "Nombre de mois pris en compte pour le calcul annuel."
+      },
+      "nombre de jours dans une semaine scolaire": {
+        "titre": "Nombre de jours dans une semaine scolaire",
+        "description": "Nombre de jours pris en compte pour le calcul hebdomadaire."
+      },
+      "nombre de semaines par an": {
+        "titre": "Nombre de semaines par an",
+        "description": "Nombre de semaines prises en compte pour le calcul annuel."
+      },
+      "nombre de semaines scolaire par an": {
+        "titre": "Nombre de semaines scolaire par an",
+        "description": "Nombre de semaines scolaires prises en compte pour le calcul annuel."
+      },
+      "année actuelle": {
+        "titre": "Année actuelle",
+        "description": "Année de référence pour le calcul des amortissements."
       }
     }
   },
   "publicodes-units": {
+    "kgCO2e/kWh": "kgCO2e/kWh",
     "étudiant": "étudiant",
     "personne": "personne",
-    "année": "année",
     "pays": "pays",
+    "mois": "mois",
+    "jour/semaine": "jour/semaine",
+    "semaine": "semaine",
+    "semaine/an": "semaine/an",
+    "kgCO2e/passagers/km": "kgCO2e/passagers.km",
+    "kgCO2e/km": "kgCO2e/km",
+    "kgCO2e": "kgCO2e",
     "kWh": "kWh",
     "litre": "litre",
+    "kgCO2e/L": "kgCO2e/L",
     "kWh PCI": "kWh PCI",
-    "kgCO2e/kg": "kgCO₂e/kg",
-    "repas": "repas",
-    "kgCO2e/repas": "kgCO₂e/repas",
-    "m3/km": "m³.km",
-    "t/km": "t.km",
-    "t": "t",
-    "bouteille": "bouteille",
-    "kgCO2e/bouteille": "kgCO₂e/bouteille",
-    "canette": "canette",
-    "kgCO2e/canette": "kgCO₂e/canette",
-    "kg de poids net": "kg de poids net",
-    "kgCO2e/kg de poids net": "kgCO₂e/kg de poids net",
-    "paquet": "paquet",
-    "kgCO2e/paquet": "kgCO₂e/paquet",
-    "barre": "barre",
-    "m2": "m²",
-    "kgCO2e/m2": "kgCO₂e/m²",
-    "kgCO2e": "kgCO₂e",
-    "unité": "unité",
-    "kgCO2e/unité": "kgCO₂e/unité",
-    "km": "km",
+    "kgCO2e/kWh PCI": "kgCO2e/kWh PCI",
     "kg": "kg",
+    "kgCO2e/kg": "kgCO2e/kg",
+    "repas": "repas",
+    "kgCO2e/repas": "kgCO2e/repas",
+    "m3/km": "m3.km",
+    "kgCO2e/m3/km": "kgCO2e/m3.km",
+    "t/km": "t.km",
+    "kgCO2e/t/km": "kgCO2e/t.km",
+    "t": "t",
+    "kgCO2e/t": "kgCO2e/t",
+    "bouteille": "bouteille",
+    "kgCO2e/bouteille": "kgCO2e/bouteille",
+    "canette": "canette",
+    "kgCO2e/canette": "kgCO2e/canette",
+    "kg de poids net": "kg de poids net",
+    "kgCO2e/kg de poids net": "kgCO2e/kg de poids net",
+    "paquet": "paquet",
+    "kgCO2e/paquet": "kgCO2e/paquet",
+    "an": "an",
+    "m2": "m2",
+    "kgCO2e/m2": "kgCO2e/m2",
+    "unité": "unité",
+    "kgCO2e/unité": "kgCO2e/unité",
+    "km": "km",
+    "kgCO2e/litre": "kgCO2e/litre",
     "€": "€",
-    "kgCO2e/€": "kgCO₂e/€",
-    "kgCO2e/t": "kgCO₂e/t"
+    "kgCO2e/€": "kgCO2e/€"
   }
 }

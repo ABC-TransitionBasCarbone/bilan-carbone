@@ -31,7 +31,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "février": {
           "consommation": {
@@ -39,7 +40,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "mars": {
           "consommation": {
@@ -47,7 +49,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "avril": {
           "consommation": {
@@ -55,7 +58,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "mai": {
           "consommation": {
@@ -63,7 +67,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "juin": {
           "consommation": {
@@ -71,7 +76,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "juillet": {
           "consommation": {
@@ -79,7 +85,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "août": {
           "consommation": {
@@ -87,7 +94,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "septembre": {
           "consommation": {
@@ -95,7 +103,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "octobre": {
           "consommation": {
@@ -103,7 +112,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "novembre": {
           "consommation": {
@@ -111,7 +121,8 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
         },
         "décembre": {
           "consommation": {
@@ -119,40 +130,49 @@
           },
           "FE": {
             "question": "Factor de emisie al electricității"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Électricité"
+        },
+        "titre": "[TO_TRANSLATE] Électricité"
       },
       "combustibles": {
         "fioul domestique": {
           "consommation": {
             "question": "Consumul anual de păcură domestică"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Fioul domestique"
         },
         "fioul lourd": {
           "consommation": {
             "question": "Consumul anual de păcură grea/comercială"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Fioul lourd/commercial"
         },
         "gaz naturel": {
           "consommation": {
             "question": "Consumul anual de gaz natural"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Gaz naturel"
         },
         "granulés de bois": {
           "consommation": {
             "question": "Consumul anual de peleți din lemn"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Granulés de bois (8% d'humidité)"
         },
         "biopropane": {
           "consommation": {
             "question": "Consumul anual de biopropan"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Biopropane"
         },
         "réseau de chaleur": {
           "consommation": {
             "question": "Consumul anual de rețea de căldură"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Réseau de chaleur"
+        },
+        "titre": "[TO_TRANSLATE] Combustibles fossiles"
       },
       "autres gaz": {
         "gaz réfrigérants": {
@@ -171,7 +191,35 @@
               "R32": "R32",
               "R407c": "R407c",
               "R410a": "R410a"
+            },
+            "R134a": {
+              "titre": "[TO_TRANSLATE] R134a",
+              "FE": {
+                "titre": "[TO_TRANSLATE] R134a"
+              }
+            },
+            "R32": {
+              "titre": "[TO_TRANSLATE] R32",
+              "FE": {
+                "titre": "[TO_TRANSLATE] R32"
+              }
+            },
+            "R407c": {
+              "titre": "[TO_TRANSLATE] R407c",
+              "FE": {
+                "titre": "[TO_TRANSLATE] R407c"
+              }
+            },
+            "R410a": {
+              "titre": "[TO_TRANSLATE] R410a",
+              "FE": {
+                "titre": "[TO_TRANSLATE] R410a"
+              }
             }
+          },
+          "titre": "[TO_TRANSLATE] Gaz réfrigérant",
+          "FE": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission du projecteur"
           }
         },
         "gaz effet de serre principaux": {
@@ -192,10 +240,52 @@
               "N2O": "N2O",
               "SF6": "SF6",
               "NF3": "NF3"
+            },
+            "CO2": {
+              "titre": "[TO_TRANSLATE] CO2",
+              "FE": {
+                "titre": "[TO_TRANSLATE] CO2"
+              }
+            },
+            "CH4 fossile": {
+              "titre": "[TO_TRANSLATE] CH4 fossile",
+              "FE": {
+                "titre": "[TO_TRANSLATE] CH4 fossile"
+              }
+            },
+            "CH4 biogénique": {
+              "titre": "[TO_TRANSLATE] CH4 biogénique",
+              "FE": {
+                "titre": "[TO_TRANSLATE] CH4 biogénique"
+              }
+            },
+            "N2O": {
+              "titre": "[TO_TRANSLATE] N2O",
+              "FE": {
+                "titre": "[TO_TRANSLATE] N2O"
+              }
+            },
+            "SF6": {
+              "titre": "[TO_TRANSLATE] SF6",
+              "FE": {
+                "titre": "[TO_TRANSLATE] SF6"
+              }
+            },
+            "NF3": {
+              "titre": "[TO_TRANSLATE] NF3",
+              "FE": {
+                "titre": "[TO_TRANSLATE] NF3"
+              }
             }
+          },
+          "titre": "[TO_TRANSLATE] Gaz à effet de serre principal",
+          "FE": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission du projecteur"
           }
-        }
-      }
+        },
+        "titre": "[TO_TRANSLATE] Autres gaz"
+      },
+      "titre": "[TO_TRANSLATE] Énergies"
     },
     "restauration": {
       "types de repas servis": {
@@ -205,7 +295,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per masă medie"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Repas - Moyen"
         },
         "végétarien": {
           "nombre": {
@@ -213,7 +304,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per masă vegetariană"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Repas - Végétarien"
         },
         "végétalien": {
           "nombre": {
@@ -221,7 +313,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per masă vegană"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Repas - Végétalien"
         },
         "viande rouge": {
           "nombre": {
@@ -229,7 +322,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per masă cu carne roșie"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Repas - Viande rouge"
         },
         "viande blanche": {
           "nombre": {
@@ -237,7 +331,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per masă cu carne albă"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Repas - Viande blanche"
         },
         "poisson": {
           "nombre": {
@@ -245,32 +340,40 @@
           },
           "FE": {
             "question": "Factorul de emisii per masă cu pește alb"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Repas - Poisson"
+        },
+        "titre": "[TO_TRANSLATE] Type de repas"
       },
       "fret": {
         "routier": {
           "consommation": {
             "question": "Distanța parcursă prin transport rutier de marfă"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Camion fret 45 m3"
         },
         "ferroviaire": {
           "consommation": {
             "question": "Distanța parcursă prin transport feroviar de marfă"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Fret ferroviaire"
+        },
+        "titre": "[TO_TRANSLATE] Fret"
       },
       "fin de vie moyenne": {
         "déchets résiduels": {
           "quantité": {
             "question": "Cantitatea de deșeuri reziduale"
-          }
+          },
+          "titre": "[TO_TRANSLATE] déchet résiduels"
         },
         "déchets organiques": {
           "quantité": {
             "question": "Cantitatea de deșeuri organice"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] déchet organiques"
+        },
+        "titre": "[TO_TRANSLATE] Fin de vie moyenne"
       },
       "distributeur automatiques": {
         "bouteille d'eau": {
@@ -279,7 +382,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per sticlă de apă"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Bouteille d'eau"
         },
         "soda": {
           "nombre": {
@@ -287,7 +391,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per suc"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Soda"
         },
         "biscuits": {
           "nombre": {
@@ -295,7 +400,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per pachet de biscuiți"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Biscuits"
         },
         "paquet de chips": {
           "nombre": {
@@ -303,7 +409,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per pachet de chipsuri"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Paquet de chips"
         },
         "café noir": {
           "nombre": {
@@ -311,7 +418,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per cafea neagră"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Café noir"
         },
         "café au lait": {
           "nombre": {
@@ -319,7 +427,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per kg de cafea cu lapte net"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Café a lait"
         },
         "thé infusé": {
           "nombre": {
@@ -327,7 +436,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per ceai infuzat"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Thé infusé"
         },
         "sandwich pain de mie": {
           "nombre": {
@@ -335,7 +445,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per sandwich cu pâine toast"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Sandwich pain de mie"
         },
         "barre chocolatée": {
           "nombre": {
@@ -343,9 +454,12 @@
           },
           "FE": {
             "question": "Factorul de emisii per baton de ciocolată"
-          }
-        }
-      }
+          },
+          "titre": "[TO_TRANSLATE] Barre chocolatée"
+        },
+        "titre": "[TO_TRANSLATE] Distributeur automatiques"
+      },
+      "titre": "[TO_TRANSLATE] Restauration"
     },
     "immobilisations": {
       "rénovation": {
@@ -355,8 +469,10 @@
           },
           "FE": {
             "question": "Factorul de emisii per m² de clădire școlară renovată (structură beton)"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Bâtiment scolaire rénové (structure béton)"
+        },
+        "titre": "[TO_TRANSLATE] Rénovation"
       },
       "équipements informatique audiovisuel": {
         "ordinateur de bureau": {
@@ -484,7 +600,8 @@
           "FE": {
             "question": "Factorul de emisii per ecran 23,8 inch"
           }
-        }
+        },
+        "titre": "[TO_TRANSLATE] Équipements"
       },
       "équipements divers": {
         "chaise bois": {
@@ -493,7 +610,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per scaun de birou din lemn"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Chaise (bois)"
         },
         "chaise plastique": {
           "nombre": {
@@ -501,7 +619,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per masă de ședință"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Chaise (plastique)"
         },
         "table standard": {
           "nombre": {
@@ -509,7 +628,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per dulap de depozitare"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Table (standard)"
         },
         "armoire standard": {
           "nombre": {
@@ -517,8 +637,10 @@
           },
           "FE": {
             "question": "Factorul de emisii per fotoliu de recepție"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Armoire (standard)"
+        },
+        "titre": "[TO_TRANSLATE] Équipements divers"
       },
       "divers": {
         "tondeuse gazon thermique": {
@@ -767,7 +889,8 @@
           "immo": {
             "question": "Imobilizarea barelor paralele"
           }
-        }
+        },
+        "titre": "[TO_TRANSLATE] Divers"
       },
       "construction": {
         "bâtiment scolaire structure béton": {
@@ -776,7 +899,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per m² de clădire școlară (structură beton)"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Bâtiment scolaire (structure béton)"
         },
         "parking bâtiment structure béton": {
           "surface": {
@@ -784,7 +908,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per m² de parcare (clădire - structură beton)"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Parking (bâtiment - structure béton)"
         },
         "parking surface bitume": {
           "surface": {
@@ -792,7 +917,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per m² de parcare (suprafață bitum)"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Parking (surface bitume)"
         },
         "parking surface semi-dure": {
           "surface": {
@@ -800,7 +926,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per m² de parcare (suprafață semi-dură)"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Parking (surface semi-dure)"
         },
         "garage structure béton": {
           "surface": {
@@ -808,7 +935,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per m² de garaj (structură beton)"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Garage (structure béton)"
         },
         "garage structure métal": {
           "surface": {
@@ -816,9 +944,12 @@
           },
           "FE": {
             "question": "Factorul de emisii per m² de garaj (structură metal)"
-          }
-        }
-      }
+          },
+          "titre": "[TO_TRANSLATE] Garage (structure métal)"
+        },
+        "titre": "[TO_TRANSLATE] Construction"
+      },
+      "titre": "[TO_TRANSLATE] Immobilisations"
     },
     "déplacements": {
       "voyages scolaires": {
@@ -869,7 +1000,8 @@
           "distance": {
             "question": "Distanța (km)"
           }
-        }
+        },
+        "titre": "[TO_TRANSLATE] Voyages scolaires"
       },
       "transport des élèves": {
         "RER transilien métro tram": {
@@ -937,7 +1069,8 @@
           "distance": {
             "question": "Distanța (km)"
           }
-        }
+        },
+        "titre": "[TO_TRANSLATE] Transport des élèves"
       },
       "transport du personnel": {
         "RER transilien métro tram": {
@@ -1005,91 +1138,110 @@
           "distance": {
             "question": "Distanța (km)"
           }
-        }
-      }
+        },
+        "titre": "[TO_TRANSLATE] Transport du personnel"
+      },
+      "titre": "[TO_TRANSLATE] Déplacements"
     },
     "achats": {
       "produits chimiques": {
         "produit vaisselle liquide": {
           "consommation": {
             "question": "Consumul anual de detergent lichid pentru vase"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Produit vaisselle liquide"
         },
         "savon liquide": {
           "consommation": {
             "question": "Consumul anual de săpun lichid"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Savon liquide"
         },
         "produit vitre": {
           "consommation": {
             "question": "Consumul anual de detergent pentru geamuri"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Produit vitre"
         },
         "nettoyant sols": {
           "consommation": {
             "question": "Consumul anual de detergent pentru pardoseli"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Nettoyant sols"
         },
         "nettoyant multi-usages": {
           "consommation": {
             "question": "Consumul anual de detergent universal"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Nettoyant multi-usages"
         },
         "détergent sanitaire": {
           "consommation": {
             "question": "Consumul anual de detergent sanitar"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Détergent sanitaire"
         },
         "désinfectant": {
           "consommation": {
             "question": "Consumul anual de dezinfectant"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Désinfectant"
         },
         "chlore": {
           "consommation": {
             "question": "Consumul anual de clor"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Chlore"
         },
         "bicarbonate de soude": {
           "consommation": {
             "question": "Consumul anual de bicarbonat de sodiu"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Bicarbonate de soude"
         },
         "peinture revêtement mural intérieur": {
           "consommation": {
             "question": "Consumul anual de vopsea - acoperire perete interior"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Peinture - revêtement mural intérieur"
         },
         "peinture revêtement mural extérieur": {
           "consommation": {
             "question": "Consumul anual de vopsea - acoperire perete exterior"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Peinture - revêtement mural extérieur"
         },
         "savon solide": {
           "consommation": {
             "question": "Consumul anual de săpun solid"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Savon solide"
         },
         "vinaigre blanc": {
           "consommation": {
             "question": "Consumul anual de oțet alb"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Vinaigre blanc"
         },
         "soude solide": {
           "consommation": {
             "question": "Consumul anual de sodă solidă (pudră, granule)"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Soude solide (poudre, granulés)"
         },
         "acide sulfurique": {
           "consommation": {
             "question": "Consumul anual de acid sulfuric"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Acide sulfurique"
         },
         "acide chlorhydrique": {
           "consommation": {
             "question": "Consumul anual de acid clorhidric"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Acide chlorhydrique"
+        },
+        "titre": "[TO_TRANSLATE] Produits chimiques"
       },
       "fournitures": {
         "petites fournitures": {
@@ -1098,7 +1250,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per euro pentru rechizite mici"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Petites fournitures (stylos...)"
         },
         "livres": {
           "nombre": {
@@ -1106,7 +1259,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per carte"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Livres"
         },
         "papier ramette": {
           "nombre": {
@@ -1114,7 +1268,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per top de hârtie"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Papier (ramette)"
         },
         "consommables": {
           "montant": {
@@ -1122,7 +1277,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per euro pentru consumabile"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Consommables (cartouches d'encre…)"
         },
         "piles aaa": {
           "nombre": {
@@ -1130,7 +1286,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per baterie AAA"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Piles AAA (alcalines)"
         },
         "piles aa": {
           "nombre": {
@@ -1138,7 +1295,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per baterie AA"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Piles AA (alcalines)"
         }
       },
       "fin de vie moyenne": {
@@ -1148,7 +1306,8 @@
           },
           "FE": {
             "question": "Factorul de emisii pentru carton"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Carton"
         },
         "plastique moyen": {
           "nombre": {
@@ -1156,7 +1315,8 @@
           },
           "FE": {
             "question": "Factorul de emisii pentru plastic mediu"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Plastique moyen"
         },
         "verre": {
           "nombre": {
@@ -1164,7 +1324,8 @@
           },
           "FE": {
             "question": "Factorul de emisii pentru sticlă"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Verre"
         },
         "bois": {
           "nombre": {
@@ -1172,8 +1333,10 @@
           },
           "FE": {
             "question": "Factorul de emisii pentru lemn"
-          }
-        }
+          },
+          "titre": "[TO_TRANSLATE] Bois"
+        },
+        "titre": "[TO_TRANSLATE] Fin de vie moyenne"
       },
       "équipements de sport": {
         "ballon de volley": {
@@ -1182,7 +1345,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per minge de volei"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Ballon de volley"
         },
         "ballon de handball": {
           "nombre": {
@@ -1190,7 +1354,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per minge de handbal"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Ballon de handball"
         },
         "kimono judo": {
           "nombre": {
@@ -1198,7 +1363,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per kimono (judo)"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Kimono (judo)"
         },
         "shorts tous sports": {
           "nombre": {
@@ -1206,7 +1372,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per șort pentru toate sporturile"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Shorts tous sports"
         },
         "maillots tous sports": {
           "nombre": {
@@ -1214,7 +1381,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per tricou pentru toate sporturile"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Maillots tous sports"
         },
         "t-shirt polyester": {
           "nombre": {
@@ -1222,7 +1390,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per tricou din poliester"
-          }
+          },
+          "titre": "[TO_TRANSLATE] T-shirt en polyester"
         },
         "ballon de basket": {
           "nombre": {
@@ -1230,7 +1399,8 @@
           },
           "FE": {
             "question": "Factorul de emisii per minge de baschet"
-          }
+          },
+          "titre": "[TO_TRANSLATE] Ballon de basket"
         },
         "ballon de football": {
           "nombre": {
@@ -1238,43 +1408,163 @@
           },
           "FE": {
             "question": "Factorul de emisii per minge de fotbal"
+          },
+          "titre": "[TO_TRANSLATE] Ballon de football"
+        },
+        "titre": "[TO_TRANSLATE] Équipements de sport"
+      },
+      "titre": "[TO_TRANSLATE] Achats"
+    },
+    "commun": {
+      "FE": {
+        "électricité": {
+          "par pays": {
+            "titre": "[TO_TRANSLATE] Par pays électricité",
+            "FRANCE": {
+              "titre": "[TO_TRANSLATE] FRANCE"
+            },
+            "HONGRIE": {
+              "titre": "[TO_TRANSLATE] HONGRIE"
+            },
+            "ROUMANIE": {
+              "titre": "[TO_TRANSLATE] ROUMANIE"
+            },
+            "CROATIE": {
+              "titre": "[TO_TRANSLATE] CROATIE"
+            }
+          }
+        },
+        "réseau de chaleur": {
+          "par pays": {
+            "titre": "[TO_TRANSLATE] Par pays réseau de chaleur",
+            "FRANCE": {
+              "titre": "[TO_TRANSLATE] FRANCE"
+            },
+            "HONGRIE": {
+              "titre": "[TO_TRANSLATE] HONGRIE"
+            },
+            "ROUMANIE": {
+              "titre": "[TO_TRANSLATE] ROUMANIE"
+            },
+            "CROATIE": {
+              "titre": "[TO_TRANSLATE] CROATIE"
+            }
+          }
+        },
+        "titre": "[TO_TRANSLATE] Facteur d'émission communs",
+        "description": "[TO_TRANSLATE] Facteurs d'émission communs à plusieurs sous postes.",
+        "moyen de transport": {
+          "titre": "[TO_TRANSLATE] Facteur d'émission moyens de transport",
+          "RER transilien métro tram": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Transilien, RER, Métro, Tramway"
+          },
+          "vélo électrique": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Vélo à assistance électrique"
+          },
+          "trottinette électrique": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Trottinette électrique"
+          },
+          "moto essence": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Moto essence"
+          },
+          "véhicule compact électrique": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Véhicule compact électrique"
+          },
+          "voiture individuelle essence": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Voiture individuelle – essence"
+          },
+          "voiture individuelle diesel": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Voiture individuelle – diesel"
+          },
+          "autobus moyen": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Autobus moyen"
+          },
+          "autobus électrique": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Autobus moyen"
+          },
+          "TER": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission TER"
+          },
+          "TGV": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission TGV"
+          },
+          "avion court courrier": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Avion/Court courrier"
+          },
+          "avion moyen courrier": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Avion/Moyen courrier"
+          },
+          "avion long courrier": {
+            "titre": "[TO_TRANSLATE] Facteur d'émission Avion/Long courrier"
           }
         }
+      },
+      "titre": "[TO_TRANSLATE] Règles communes",
+      "nombre de mois par an": {
+        "titre": "[TO_TRANSLATE] Nombre de mois par an",
+        "description": "[TO_TRANSLATE] Nombre de mois pris en compte pour le calcul annuel."
+      },
+      "nombre de jours dans une semaine scolaire": {
+        "titre": "[TO_TRANSLATE] Nombre de jours dans une semaine scolaire",
+        "description": "[TO_TRANSLATE] Nombre de jours pris en compte pour le calcul hebdomadaire."
+      },
+      "nombre de semaines par an": {
+        "titre": "[TO_TRANSLATE] Nombre de semaines par an",
+        "description": "[TO_TRANSLATE] Nombre de semaines prises en compte pour le calcul annuel."
+      },
+      "nombre de semaines scolaire par an": {
+        "titre": "[TO_TRANSLATE] Nombre de semaines scolaire par an",
+        "description": "[TO_TRANSLATE] Nombre de semaines scolaires prises en compte pour le calcul annuel."
+      },
+      "année actuelle": {
+        "titre": "[TO_TRANSLATE] Année actuelle",
+        "description": "[TO_TRANSLATE] Année de référence pour le calcul des amortissements."
       }
     }
   },
   "publicodes-units": {
-    "étudiant": "elev",
-    "personne": "persoană",
-    "année": "an",
-    "pays": "țară",
+    "kgCO2e/kWh": "[TO_TRANSLATE] kgCO2e/kWh",
+    "étudiant": "[UPDATED] étudiant",
+    "personne": "[UPDATED] personne",
+    "pays": "[UPDATED] pays",
+    "mois": "[TO_TRANSLATE] mois",
+    "jour/semaine": "[TO_TRANSLATE] jour/semaine",
+    "semaine": "[TO_TRANSLATE] semaine",
+    "semaine/an": "[TO_TRANSLATE] semaine/an",
+    "kgCO2e/passagers/km": "[TO_TRANSLATE] kgCO2e/passagers.km",
+    "kgCO2e/km": "[TO_TRANSLATE] kgCO2e/km",
+    "kgCO2e": "[UPDATED] kgCO2e",
     "kWh": "kWh",
-    "litre": "litru",
+    "litre": "[UPDATED] litre",
+    "kgCO2e/L": "[TO_TRANSLATE] kgCO2e/L",
     "kWh PCI": "kWh PCI",
-    "kgCO2e/kg": "kgCO₂e/kg",
-    "repas": "masă",
-    "kgCO2e/repas": "kgCO₂e/masă",
-    "m3/km": "m³.km",
-    "t/km": "t.km",
-    "t": "t",
-    "bouteille": "sticlă",
-    "kgCO2e/bouteille": "kgCO₂e/sticlă",
-    "canette": "doză",
-    "kgCO2e/canette": "kgCO₂e/doză",
-    "kg de poids net": "kg greutate netă",
-    "kgCO2e/kg de poids net": "kgCO₂e/kg greutate netă",
-    "paquet": "pachet",
-    "kgCO2e/paquet": "kgCO₂e/pachet",
-    "barre": "batoană",
-    "m2": "m²",
-    "kgCO2e/m2": "kgCO₂e/m²",
-    "kgCO2e": "kgCO₂e",
-    "unité": "unitate",
-    "kgCO2e/unité": "kgCO₂e/unitate",
-    "km": "km",
+    "kgCO2e/kWh PCI": "[TO_TRANSLATE] kgCO2e/kWh PCI",
     "kg": "kg",
+    "kgCO2e/kg": "[UPDATED] kgCO2e/kg",
+    "repas": "[UPDATED] repas",
+    "kgCO2e/repas": "[UPDATED] kgCO2e/repas",
+    "m3/km": "[TO_TRANSLATE] m3.km",
+    "kgCO2e/m3/km": "[TO_TRANSLATE] kgCO2e/m3.km",
+    "t/km": "[TO_TRANSLATE] t.km",
+    "kgCO2e/t/km": "[TO_TRANSLATE] kgCO2e/t.km",
+    "t": "t",
+    "kgCO2e/t": "[UPDATED] kgCO2e/t",
+    "bouteille": "[UPDATED] bouteille",
+    "kgCO2e/bouteille": "[UPDATED] kgCO2e/bouteille",
+    "canette": "[UPDATED] canette",
+    "kgCO2e/canette": "[UPDATED] kgCO2e/canette",
+    "kg de poids net": "[UPDATED] kg de poids net",
+    "kgCO2e/kg de poids net": "[UPDATED] kgCO2e/kg de poids net",
+    "paquet": "[UPDATED] paquet",
+    "kgCO2e/paquet": "[UPDATED] kgCO2e/paquet",
+    "an": "[TO_TRANSLATE] an",
+    "m2": "[UPDATED] m2",
+    "kgCO2e/m2": "[UPDATED] kgCO2e/m2",
+    "unité": "[UPDATED] unité",
+    "kgCO2e/unité": "[UPDATED] kgCO2e/unité",
+    "km": "km",
+    "kgCO2e/litre": "[TO_TRANSLATE] kgCO2e/litre",
     "€": "€",
-    "kgCO2e/€": "kgCO₂e/€",
-    "kgCO2e/t": "kgCO₂e/t"
+    "kgCO2e/€": "[UPDATED] kgCO2e/€"
   }
 }
