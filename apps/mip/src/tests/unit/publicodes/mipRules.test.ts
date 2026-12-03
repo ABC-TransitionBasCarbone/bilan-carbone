@@ -2,6 +2,7 @@ import { buildGroupedElements } from '@/components/survey/surveyGrouping'
 import { createMipEngine, createMipEngineWithoutDefaults } from '@/lib/publicodes/mip-engine'
 import {
   getActions,
+  getFamilyLodgingNotification,
   getFormQuestions,
   getMosaicResetSituation,
   getNextQuestion,
@@ -363,6 +364,23 @@ describe('mip-rules', () => {
     engine.setSituation({ [`${prefix} . présent`]: 'non', [question]: 2 })
     expect(engine.evaluate({ 'est applicable': question }).nodeValue).toBe(false)
     expect(getFormQuestions(engine, meta, [question]).relevantQuestions).not.toContain(question)
+  })
+
+  it('shows the family or friends lodging notification only while selected on the lodging question', () => {
+    const engine = createMipEngine(seedModel)
+    const question = 'transport . hébergement . nuitées'
+    const familyLodging = `${question} . famille ou amis . présent`
+
+    expect(getFamilyLodgingNotification(engine, question)).toBeNull()
+
+    engine.setSituation({ [familyLodging]: 'oui' })
+    expect(getFamilyLodgingNotification(engine, question)).toBe(
+      'Vous avez renseigné "Famille ou amis" : l\'empreinte associée à ces nuits sera nulle, nous le comptons dans l\'empreinte des accueillants !\n',
+    )
+    expect(getFamilyLodgingNotification(engine, 'transport . voiture')).toBeNull()
+
+    engine.setSituation({ [familyLodging]: 'non' })
+    expect(getFamilyLodgingNotification(engine, question)).toBeNull()
   })
 
   it.each([
@@ -740,5 +758,7 @@ describe('mip-rules', () => {
   it('reads somme from formule and variations', () => {
     expect(getSomme({ formule: { somme: ['a'] } })).toEqual(['a'])
     expect(getSomme({ variations: [{ alors: { somme: ['b'] } }] })).toEqual(['b'])
+    expect(getSomme({ variations: [{ alors: 'other rule' }] })).toBeUndefined()
+    expect(getSomme({ somme: ['a', 1] })).toBeUndefined()
   })
 })

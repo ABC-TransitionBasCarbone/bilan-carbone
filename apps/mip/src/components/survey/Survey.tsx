@@ -179,7 +179,12 @@ const Survey = () => {
                   completionLabel={t('progress.complete', { percent: form.progression })}
                 />
 
-                <SurveyQuestionList groupedElements={groupedElements} engine={engine} setValue={setValue} />
+                <SurveyQuestionList
+                  groupedElements={groupedElements}
+                  currentQuestion={form.currentQuestion}
+                  engine={engine}
+                  setValue={setValue}
+                />
                 <SurveyNavigation
                   hasPreviousPage={hasPreviousPage}
                   canGoBackToExplanation={!hasPreviousPage}

@@ -1,24 +1,8 @@
 import { getSurveyCategoryKeysFromParsedRules } from '@/lib/publicodes/mip-engine'
 import { getRuleCategoryKey, getRuleSubCategoryKey } from '@abc-transitionbascarbone/common/publicodes/form/utils'
 import { safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
-import Engine, { Situation, utils } from 'publicodes'
-
-type RuleRawNode = {
-  question?: unknown
-  mosaique?: { options?: string[] }
-  unité?: unknown
-  'une possibilité'?: unknown
-  ordre?: number | string
-  plancher?: number
-  avertissement?: string
-  formule?: unknown
-  somme?: unknown
-  variations?: unknown
-  'applicable si'?: unknown
-  'non applicable si'?: unknown
-}
-
-type ParsedRules = Record<string, { rawNode?: RuleRawNode }>
+import { isObject } from '@abc-transitionbascarbone/common/utils/object'
+import Engine, { Rule, Situation, utils } from 'publicodes'
 
 export enum MipQuestionType {
   NoRenderableQuestion = 'noRenderableQuestion',
@@ -39,22 +23,45 @@ export type MipRulesMeta = {
   rawMissingVariables: MissingVariables
 }
 
-type SommeVariations = Array<{ alors?: { somme?: string[] } }>
-
 const MAX = Number.MAX_SAFE_INTEGER
 
-const getParsedRules = (engine: Engine) => engine.getParsedRules() as ParsedRules
+const lodgingQuestion = 'transport . hébergement . nuitées'
+const familyLodgingNotificationRule = `${lodgingQuestion} . famille ou amis . notif`
 
 const booleanSecureTypes = ['présent', 'propriétaire']
 
-const getChoiceOption = (rawNode?: RuleRawNode): unknown => {
+export const getFamilyLodgingNotification = (engine: Engine, currentQuestion: string | null): string | null => {
+  if (currentQuestion !== lodgingQuestion) {
+    return null
+  }
+
+  const notification = engine.getParsedRules()[familyLodgingNotificationRule]?.rawNode
+  if (
+    notification?.type !== 'notification' ||
+    typeof notification.description !== 'string' ||
+    typeof notification.valeur !== 'string'
+  ) {
+    return null
+  }
+
+  const referencedRule = utils.disambiguateReference(
+    engine.getParsedRules(),
+    familyLodgingNotificationRule,
+    notification.valeur,
+  )
+
+  const isSelected = engine.evaluate(referencedRule).nodeValue
+  return isSelected === true || isSelected === 'oui' ? notification.description : null
+}
+
+const getChoiceOption = (rawNode?: Rule): unknown => {
   const formula = rawNode?.formule
-  const source = formula && typeof formula === 'object' ? (formula as Record<string, unknown>) : rawNode
+  const source = isObject(formula) ? formula : rawNode
   return source && Object.hasOwn(source, 'une possibilité') ? source['une possibilité'] : undefined
 }
 
 export const getQuestionType = (engine: Engine, ruleName: string): MipQuestionType => {
-  const rules = getParsedRules(engine)
+  const rules = engine.getParsedRules()
   const rule = rules[ruleName]
   if (!rule?.rawNode) {
     return MipQuestionType.NoRenderableQuestion
@@ -82,38 +89,47 @@ export const getQuestionType = (engine: Engine, ruleName: string): MipQuestionTy
 }
 
 // Optimized models unfold `formule`, so `somme` can sit at the root, in `formule` or in `variations`.
-export const getSomme = (rawNode?: RuleRawNode): string[] | undefined => {
+export const getSomme = (rawNode?: Rule): string[] | undefined => {
   if (!rawNode) {
     return undefined
   }
-  const source = rawNode.formule && typeof rawNode.formule === 'object' ? (rawNode.formule as RuleRawNode) : rawNode
-  if (Array.isArray(source.somme)) {
-    return source.somme as string[]
+  const source = isObject(rawNode.formule) ? rawNode.formule : rawNode
+  if (isStringArray(source.somme)) {
+    return source.somme
   }
   if (Array.isArray(source.variations)) {
-    return (source.variations as SommeVariations)[0]?.alors?.somme
+    const first = source.variations[0]
+    if (isObject(first) && isObject(first.alors) && isStringArray(first.alors.somme)) {
+      return first.alors.somme
+    }
   }
   return undefined
 }
+
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string')
 
 const disambiguate = (engine: Engine, referencedIn: string, names: string[]): string[] =>
   names.map((name) => utils.disambiguateReference(engine.getParsedRules(), referencedIn, name))
 
 export const getEveryQuestions = (engine: Engine): string[] =>
-  Object.entries(getParsedRules(engine))
+  Object.entries(engine.getParsedRules())
     .filter(([, rule]) => rule.rawNode?.question)
     .map(([ruleName]) => ruleName)
 
 export const getMosaicChildrenWithParent = (engine: Engine): Record<string, string[]> =>
   Object.fromEntries(
-    Object.entries(getParsedRules(engine))
-      .filter(([, rule]) => rule.rawNode?.mosaique?.options)
-      .map(([ruleName, rule]) => [ruleName, disambiguate(engine, ruleName, rule.rawNode?.mosaique?.options ?? [])]),
+    Object.entries(engine.getParsedRules()).flatMap(([ruleName, rule]) => {
+      const mosaic = rule.rawNode?.mosaique
+      return isObject(mosaic) && isStringArray(mosaic.options)
+        ? [[ruleName, disambiguate(engine, ruleName, mosaic.options)]]
+        : []
+    }),
   )
 
 export const getSubcategories = (engine: Engine, categories: string[]): string[] =>
   categories.flatMap((category) =>
-    disambiguate(engine, category, getSomme(getParsedRules(engine)[category]?.rawNode) ?? []),
+    disambiguate(engine, category, getSomme(engine.getParsedRules()[category]?.rawNode) ?? []),
   )
 
 const getRootMissingVariables = (engine: Engine, root: string): MissingVariables => {
@@ -134,7 +150,7 @@ const isApplicable = (engine: Engine, ruleName: string): boolean => {
 
 const getEngineWithFoldedDefaults = (engine: Engine, foldedSteps: string[]): Engine => {
   const situation = engine.getSituation()
-  const rules = getParsedRules(engine)
+  const rules = engine.getParsedRules()
   const defaults: Situation<string> = {}
   // A folded question is skipped, so use its default only to discover follow-ups, not as a user answer.
   for (const step of foldedSteps) {
@@ -157,7 +173,7 @@ const getEngineWithFoldedDefaults = (engine: Engine, foldedSteps: string[]): Eng
 
 // Unconditional questions stay relevant once answered, even if their own answer disables them.
 const getRawMissingVariables = (engine: Engine, root: string, everyQuestions: string[]): MissingVariables => {
-  const rules = getParsedRules(engine)
+  const rules = engine.getParsedRules()
   const pristineEngine = engine.shallowCopy().setSituation({})
   return Object.fromEntries(
     Object.entries(getRootMissingVariables(pristineEngine, root)).filter(
@@ -197,8 +213,9 @@ export const hasRuleAnswer = (
   })
 }
 
-const getRuleOrder = (rawNode?: RuleRawNode): number => {
-  const value = typeof rawNode?.ordre === 'number' ? rawNode.ordre : Number.parseFloat(rawNode?.ordre ?? '')
+const getRuleOrder = (rawNode?: Rule): number => {
+  const order = rawNode?.ordre
+  const value = typeof order === 'number' ? order : typeof order === 'string' ? Number.parseFloat(order) : NaN
   return Number.isFinite(value) ? value : MAX
 }
 
@@ -213,7 +230,7 @@ export const sortQuestions = (
   meta: MipRulesMeta,
   missingVariables: MissingVariables,
 ): string[] => {
-  const rules = getParsedRules(engine)
+  const rules = engine.getParsedRules()
   return [...questions].sort((a, b) => {
     const categoryDiff =
       getIndex(meta.categories, getRuleCategoryKey(a)) - getIndex(meta.categories, getRuleCategoryKey(b))
@@ -245,7 +262,7 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
   const questionEngine = getEngineWithFoldedDefaults(engine, foldedSteps)
   const mosaicChildren = Object.values(meta.mosaicChildrenWithParent).flat()
   const mosaicChildSet = new Set(mosaicChildren)
-  const rules = getParsedRules(questionEngine)
+  const rules = questionEngine.getParsedRules()
   const missingVariables = Object.fromEntries(
     Object.entries(getRootMissingVariables(questionEngine, meta.root)).filter(([ruleName]) =>
       meta.everyQuestions.includes(ruleName),
@@ -409,8 +426,8 @@ export const getMosaicResetSituation = (
 
 // `plancher` clamps the evaluated value, so the raw situation input is compared instead.
 export const getPlancherWarning = (engine: Engine, ruleName: string): string | null => {
-  const rawNode = getParsedRules(engine)[ruleName]?.rawNode
-  if (rawNode?.plancher === undefined || !rawNode.avertissement) {
+  const rawNode = engine.getParsedRules()[ruleName]?.rawNode
+  if (typeof rawNode?.plancher !== 'number' || typeof rawNode.avertissement !== 'string' || !rawNode.avertissement) {
     return null
   }
   const value = Number(engine.getSituation()[ruleName])
@@ -418,7 +435,7 @@ export const getPlancherWarning = (engine: Engine, ruleName: string): string | n
 }
 
 export const getActions = (engine: Engine, actionsRule = 'actions'): string[] => {
-  const somme = getSomme(getParsedRules(engine)[actionsRule]?.rawNode)
+  const somme = getSomme(engine.getParsedRules()[actionsRule]?.rawNode)
   if (!somme) {
     return []
   }

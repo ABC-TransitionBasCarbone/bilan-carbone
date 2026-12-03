@@ -1,5 +1,6 @@
 import { GroupedElement } from '@/components/survey/surveyGrouping'
 import { createMipEngine } from '@/lib/publicodes/mip-engine'
+import { getFamilyLodgingNotification } from '@/lib/publicodes/mip-rules'
 import { InputQuestion, MosaicQuestion } from '@abc-transitionbascarbone/common/components/publicodes/form'
 import { Alert } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -9,12 +10,14 @@ type MipEngine = ReturnType<typeof createMipEngine>
 
 interface Props {
   groupedElements: GroupedElement[]
+  currentQuestion: string | null
   engine: MipEngine
   setValue: (ruleName: string, value: string | number | boolean | undefined) => void
 }
 
-const SurveyQuestionList = ({ groupedElements, engine, setValue }: Props) => {
+const SurveyQuestionList = ({ groupedElements, currentQuestion, engine, setValue }: Props) => {
   const t = useTranslations('survey')
+  const notification = getFamilyLodgingNotification(engine, currentQuestion)
 
   return (
     <div className="p0">
@@ -48,6 +51,7 @@ const SurveyQuestionList = ({ groupedElements, engine, setValue }: Props) => {
           </Fragment>
         ),
       )}
+      {notification ? <Alert severity="info">{notification}</Alert> : null}
     </div>
   )
 }
