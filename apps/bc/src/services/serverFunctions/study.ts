@@ -10,7 +10,6 @@ import {
   getAccountsFromOrganization,
   getAccountsUserLevel,
 } from '@/db/account'
-import { prismaClient } from '@/db/client'
 import { findCncByCncCode, updateNumberOfProgrammedFilms } from '@/db/cnc'
 import { getCourseSessionsForTrainee } from '@/db/courseOrganism'
 import { isCourseProfessor } from '@/db/courseSession'
@@ -106,6 +105,7 @@ import {
 import { mapStudyForReport } from '@/utils/studyReport.utils'
 import { isAdmin } from '@/utils/user'
 import { accountWithUserToUserSession } from '@/utils/userAccounts'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'

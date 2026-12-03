@@ -4,6 +4,7 @@ import { AuthorizedInOrgaUserStatus } from '@/services/users'
 import { getRoleToSetForUntrained } from '@/utils/user'
 import { userSessionToDbUser } from '@/utils/userAccounts'
 import { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   DeactivatableFeature,
   Environment,
@@ -17,7 +18,6 @@ import { signPassword } from '@abc-transitionbascarbone/common/utils/auth'
 import { environmentsWithChecklist } from '@abc-transitionbascarbone/common/utils/environments'
 import { UserSession } from 'next-auth'
 import { addAccount, getAccountByEmailAndEnvironment, getAccountByEmailAndOrganizationVersionId } from './account'
-import { prismaClient } from './client'
 
 export const getUserByEmailWithSensibleInformations = (email: string) =>
   prismaClient.user.findUnique({

@@ -1,5 +1,5 @@
-import { prismaClient } from '@/db/client'
 import { mapCncToStudySite } from '@/utils/cnc'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 const fillStudySiteDataFromCNC = async () => {
   try {

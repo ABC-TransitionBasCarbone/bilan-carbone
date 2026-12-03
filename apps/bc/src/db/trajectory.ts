@@ -1,6 +1,6 @@
 import type { TrajectoryWithObjectives } from '@/types/trajectory.types'
 import { Prisma, TrajectoryType } from '@abc-transitionbascarbone/common/db'
-import { prismaClient } from './client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 export const createTrajectoryWithObjectives = async (data: Prisma.TrajectoryCreateInput) => {
   return prismaClient.trajectory.create({

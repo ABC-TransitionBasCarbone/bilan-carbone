@@ -2,7 +2,7 @@ import { StudyResultUnit, SubPost } from '@abc-transitionbascarbone/common/db/en
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { expect } from '@jest/globals'
 import { Theme } from '@mui/material'
-import { translationMock } from '../tests/utils/models/translationsMock'
+import { translationMock } from '../tooling/tests/utils/models/translationsMock'
 import {
   BasicTypeCharts,
   formatValueAndUnit,
@@ -14,20 +14,6 @@ import {
   processBarChartData,
   processPieChartData,
 } from './charts'
-
-// TODO : remove these mocks. Should not be mocked but tests fail if not
-jest.mock('../services/file', () => ({ download: jest.fn() }))
-jest.mock('../services/auth', () => ({ auth: jest.fn() }))
-jest.mock('uuid', () => ({ v4: jest.fn() }))
-
-jest.mock('../services/permissions/study', () => ({ canReadStudy: jest.fn() }))
-jest.mock('./study', () => ({
-  getAccountRoleOnStudy: jest.fn(),
-  STUDY_UNIT_VALUES: { K: 1, T: 1000 },
-}))
-jest.mock('next-intl/server', () => ({
-  getTranslations: jest.fn(() => (key: string) => key),
-}))
 
 // Test helpers
 const createMockTheme = (customProps: Record<string, unknown> = {}): Theme =>

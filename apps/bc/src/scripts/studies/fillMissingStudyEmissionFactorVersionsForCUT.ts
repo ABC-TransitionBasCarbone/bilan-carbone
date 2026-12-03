@@ -1,6 +1,6 @@
-import { prismaClient } from '@/db/client'
 import { getSourceCutImportVersionIds } from '@/db/study'
 import { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 
 /**

@@ -10,7 +10,6 @@ import {
   getAccountsFromOrganizationForActivation,
   removeOtherAccountActivation,
 } from '@/db/account'
-import { prismaClient } from '@/db/client'
 import { findCncByCncCode } from '@/db/cnc'
 import {
   createOrganizationWithVersion,
@@ -37,6 +36,7 @@ import {
 import { mockedOrganizationVersionId } from '@/tests/utils/models/organization'
 import { mockedAccountId } from '@/tests/utils/models/user'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   sendAccountActivatedEmail,
   sendActivationEmail,
@@ -67,7 +67,7 @@ jest.mock('@/services/checklist', () => ({}))
 jest.mock('@/db/account')
 jest.mock('@/db/cnc')
 jest.mock('@/db/deactivableFeatures')
-jest.mock('@/db/client', () => ({
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: {
     $transaction: jest.fn((callback) => callback({})),
     courseSession: { findFirst: jest.fn() },

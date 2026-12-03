@@ -1,5 +1,5 @@
-import { prismaClient } from '@/db/client'
 import type { CourseSession } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { CourseSessionTraineeOrganizationStatus } from '@abc-transitionbascarbone/common/db/enums'
 
 export const getCourseSessionTraineeOrganizationData = (

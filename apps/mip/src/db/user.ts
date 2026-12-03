@@ -1,13 +1,13 @@
 import { sendEmailToAddedUser } from '@/services/serverFunctions/user'
 import { userSessionToDbUser } from '@/utils/userAccounts'
 import { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { RoleMip, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { AddMemberCommand } from '@abc-transitionbascarbone/common/services/serverFunctions/user.command'
 import { signPassword } from '@abc-transitionbascarbone/common/utils/auth'
 import { UserSession } from 'next-auth'
 import { addAccountMip, getAccountMipByEmailAndOrganizationVersionMipId, updateAccountMip } from './accountMip'
-import { prismaClient } from './client'
 
 export type UserWithAccountsMip = Prisma.UserGetPayload<{ include: { accountsMip: true } }>
 

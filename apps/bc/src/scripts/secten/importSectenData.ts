@@ -1,8 +1,8 @@
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Command } from 'commander'
 import * as fs from 'fs'
 import { stdin as input, stdout as output } from 'node:process'
 import * as readline from 'node:readline/promises'
-import { prismaClient } from '../../db/client.node'
 import { importSectenData } from './secten'
 
 const program = new Command()
