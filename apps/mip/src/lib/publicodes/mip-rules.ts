@@ -1,8 +1,13 @@
 import { getSurveyCategoryKeysFromParsedRules } from '@/lib/publicodes/mip-engine'
-import { getRuleCategoryKey, getRuleSubCategoryKey } from '@abc-transitionbascarbone/common/publicodes/form/utils'
+import {
+  getRelativeRuleName,
+  getRuleCategoryKey,
+  getRuleParentName,
+  getRuleSubCategoryKey,
+} from '@abc-transitionbascarbone/common/publicodes/form/utils'
 import { safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
-import Engine, { Rule, Situation, utils } from 'publicodes'
+import Engine, { ASTNode, reduceAST, Rule, Situation, transformAST, utils } from 'publicodes'
 
 export enum MipQuestionType {
   NoRenderableQuestion = 'noRenderableQuestion',
@@ -18,6 +23,12 @@ export type MipRulesMeta = {
   root: string
   everyQuestions: string[]
   mosaicChildrenWithParent: Record<string, string[]>
+  notifications: {
+    ruleName: string
+    description: string
+    references: string[]
+    undefinedQuestions: string[]
+  }[]
   categories: string[]
   subcategories: string[]
   rawMissingVariables: MissingVariables
@@ -25,34 +36,7 @@ export type MipRulesMeta = {
 
 const MAX = Number.MAX_SAFE_INTEGER
 
-const lodgingQuestion = 'transport . hébergement . nuitées'
-const familyLodgingNotificationRule = `${lodgingQuestion} . famille ou amis . notif`
-
 const booleanSecureTypes = ['présent', 'propriétaire']
-
-export const getFamilyLodgingNotification = (engine: Engine, currentQuestion: string | null): string | null => {
-  if (currentQuestion !== lodgingQuestion) {
-    return null
-  }
-
-  const notification = engine.getParsedRules()[familyLodgingNotificationRule]?.rawNode
-  if (
-    notification?.type !== 'notification' ||
-    typeof notification.description !== 'string' ||
-    typeof notification.valeur !== 'string'
-  ) {
-    return null
-  }
-
-  const referencedRule = utils.disambiguateReference(
-    engine.getParsedRules(),
-    familyLodgingNotificationRule,
-    notification.valeur,
-  )
-
-  const isSelected = engine.evaluate(referencedRule).nodeValue
-  return isSelected === true || isSelected === 'oui' ? notification.description : null
-}
 
 const getChoiceOption = (rawNode?: Rule): unknown => {
   const formula = rawNode?.formule
@@ -132,6 +116,92 @@ export const getSubcategories = (engine: Engine, categories: string[]): string[]
     disambiguate(engine, category, getSomme(engine.getParsedRules()[category]?.rawNode) ?? []),
   )
 
+const getExplicitUndefinedQuestion = (node: ASTNode): string | undefined =>
+  node.nodeKind === 'est non défini' &&
+  node.explanation.nodeKind === 'reference' &&
+  isObject(node.rawNode) &&
+  node.rawNode['est non défini'] === node.explanation.name
+    ? node.explanation.dottedName
+    : undefined
+
+const getNotificationRules = (engine: Engine, everyQuestions: string[]): MipRulesMeta['notifications'] =>
+  Object.entries(engine.getParsedRules()).flatMap(([ruleName, rule]) => {
+    const { rawNode } = rule
+    if (rawNode.type !== 'notification' || typeof rawNode.description !== 'string') {
+      return []
+    }
+
+    const dependencies = reduceAST(
+      (acc, node) => {
+        if (node.nodeKind === 'reference' && node.dottedName) {
+          acc.references.add(node.dottedName)
+        }
+        const undefinedQuestion = getExplicitUndefinedQuestion(node)
+        if (undefinedQuestion && everyQuestions.includes(undefinedQuestion)) {
+          acc.undefinedQuestions.add(undefinedQuestion)
+        }
+        return undefined
+      },
+      { references: new Set<string>(), undefinedQuestions: new Set<string>() },
+      rule.explanation.valeur,
+    )
+    return [
+      {
+        ruleName,
+        description: rawNode.description,
+        references: [...dependencies.references],
+        undefinedQuestions: [...dependencies.undefinedQuestions],
+      },
+    ]
+  })
+
+export const getQuestionNotifications = (
+  engine: Engine,
+  currentQuestion: string | null,
+  meta: MipRulesMeta,
+  foldedSteps: string[],
+): MipRulesMeta['notifications'] => {
+  if (!currentQuestion) {
+    return []
+  }
+
+  const questions = [currentQuestion, ...(meta.mosaicChildrenWithParent[currentQuestion] ?? [])]
+  return meta.notifications.filter((notification) => {
+    const parent = getRuleParentName(notification.ruleName)
+    const referencesQuestion = notification.references.some((reference) => meta.everyQuestions.includes(reference))
+    const matchesQuestion =
+      notification.references.some((reference) => questions.includes(reference)) ||
+      (!referencesQuestion &&
+        parent !== null &&
+        (parent === currentQuestion ||
+          getRelativeRuleName(parent, currentQuestion) !== null ||
+          getRelativeRuleName(currentQuestion, parent) !== null))
+
+    if (
+      getRuleCategoryKey(notification.ruleName) !== getRuleCategoryKey(currentQuestion) ||
+      !matchesQuestion ||
+      engine.evaluate(notification.ruleName).nodeValue !== true
+    ) {
+      return false
+    }
+
+    const pendingQuestions = notification.undefinedQuestions.filter((question) => !foldedSteps.includes(question))
+    if (!pendingQuestions.length) {
+      return true
+    }
+
+    const hidePendingUndefined = transformAST((node) => {
+      const question = getExplicitUndefinedQuestion(node)
+      return question && pendingQuestions.includes(question)
+        ? { nodeKind: 'constant', type: 'boolean', nodeValue: false }
+        : undefined
+    })
+    return (
+      engine.evaluate(hidePendingUndefined(engine.getRule(notification.ruleName).explanation.valeur)).nodeValue === true
+    )
+  })
+}
+
 const getRootMissingVariables = (engine: Engine, root: string): MissingVariables => {
   try {
     return engine.evaluate(root).missingVariables
@@ -192,6 +262,7 @@ export const getRulesMeta = (engine: Engine, root = 'bilan'): MipRulesMeta => {
     root,
     everyQuestions,
     mosaicChildrenWithParent: getMosaicChildrenWithParent(engine),
+    notifications: getNotificationRules(engine, everyQuestions),
     categories,
     subcategories: getSubcategories(engine, categories),
     rawMissingVariables: getRawMissingVariables(engine, root, everyQuestions),

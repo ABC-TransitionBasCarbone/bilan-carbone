@@ -1,4 +1,5 @@
 'use client'
+import { getQuestionNotifications } from '@/lib/publicodes/mip-rules'
 import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import { useMipForm } from '@/lib/publicodes/useMipForm'
 import { useMipRule } from '@/lib/publicodes/useMipRule'
@@ -181,7 +182,7 @@ const Survey = () => {
 
                 <SurveyQuestionList
                   groupedElements={groupedElements}
-                  currentQuestion={form.currentQuestion}
+                  notifications={getQuestionNotifications(engine, form.currentQuestion, meta, simulation.foldedSteps)}
                   engine={engine}
                   setValue={setValue}
                 />
