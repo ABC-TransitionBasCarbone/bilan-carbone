@@ -7,6 +7,7 @@ import { formatEmissionValueForExport, hasDeprecationPeriod, isCAS } from '@/uti
 import { Translations } from '@abc-transitionbascarbone/common'
 import { Environment, StudyResultUnit, SubPost } from '@abc-transitionbascarbone/common/db/enums'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
+import { buildCsv } from '@abc-transitionbascarbone/common/utils/csv'
 import { formatDateFr } from '@abc-transitionbascarbone/common/utils/time'
 import dayjs from 'dayjs'
 import { getEmissionResults, getEmissionSourceEmission } from './emissionSource'
@@ -74,7 +75,7 @@ const getEmissionSourcesCSVContent = (
   )
 
   const emptyFieldsCount = type === 'Study' ? 4 : type === 'Post' ? 3 : 2
-  const emptyFields = (count: number) => Array(count).fill('')
+  const emptyFields = (count: number) => Array.from({ length: count }, () => '')
 
   const emissionSourcesWithEmission = emissionSources.map((emissionSource) => ({
     ...emissionSource,
@@ -84,31 +85,20 @@ const getEmissionSourcesCSVContent = (
     getEmissionSourcesTotalCo2(emissionSourcesWithEmission),
     resultsUnit,
   )
-  const totalRow = [t('total'), ...emptyFields(emptyFieldsCount + 1), totalEmissions].join(';')
+  const totalRow = [t('total'), ...emptyFields(emptyFieldsCount + 1), String(totalEmissions)]
 
   const quality = getQuality(getQualitativeUncertaintyForEmissionSources(emissionSourcesWithEmission), tQuality)
-  const qualityRow = [t('quality'), ...emptyFields(emptyFieldsCount + 1), quality].join(';')
+  const qualityRow = [t('quality'), ...emptyFields(emptyFieldsCount + 1), quality]
 
   const confidenceInterval = getEmissionSourcesConfidenceInterval(emissionSourcesWithEmission)
   const uncertaintyRow = [
     t('uncertainty'),
     ...emptyFields(emptyFieldsCount),
-    formatEmissionValueForExport(confidenceInterval[0], resultsUnit),
-    formatEmissionValueForExport(confidenceInterval[1], resultsUnit),
-  ].join(';')
+    String(formatEmissionValueForExport(confidenceInterval[0], resultsUnit)),
+    String(formatEmissionValueForExport(confidenceInterval[1], resultsUnit)),
+  ]
 
-  return [columns, ...rows, totalRow, qualityRow, uncertaintyRow].join('\n')
-}
-
-const encodeCSVField = (field: string | number = '') => {
-  if (typeof field === 'number') {
-    return field
-  }
-  const escapedField = field.replace(/"/g, '""')
-  if (escapedField.includes(';') || escapedField.includes('"') || escapedField.includes("'")) {
-    return `"${escapedField}"`
-  }
-  return escapedField
+  return buildCsv(columns, [...rows, totalRow, qualityRow, uncertaintyRow])
 }
 
 const getEmissionSourcesRows = (
@@ -157,7 +147,6 @@ const getEmissionSourcesRows = (
       'emissionBase',
     ])
     .map((key) => t(key))
-    .join(';')
 
   const rows = [...emissionSources]
     .sort((a, b) => a.subPost.localeCompare(b.subPost))
@@ -203,8 +192,7 @@ const getEmissionSourcesRows = (
           emissionFactor?.source || '',
           emissionFactor?.base ? tBase(emissionFactor.base) : '',
         ])
-        .map((field) => encodeCSVField(field))
-        .join(';')
+        .map(String)
     })
   return { columns, rows }
 }
@@ -294,7 +282,7 @@ export const downloadEngagementActionsCSV = (
     return [action.name, action.description, step, targets, phase, formattedDate, sites]
   })
 
-  const csvContent = [headers.join(';'), ...rows.map((row) => row.map((cell) => `"${cell}"`).join(';'))].join('\n')
+  const csvContent = buildCsv(headers, rows)
 
   const fileName = `${studyName} - ${t('title')}.csv`
   downloadCSV(csvContent, fileName)
