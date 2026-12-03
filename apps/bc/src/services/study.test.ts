@@ -9,8 +9,11 @@ import type { Translations } from '@abc-transitionbascarbone/common'
 import { ControlMode, Environment, Level, StudyResultUnit, SubPost } from '@abc-transitionbascarbone/common/db/enums'
 import { courseEnvironments } from '@abc-transitionbascarbone/common/utils/environments'
 import { expect } from '@jest/globals'
+import { translationMock } from '../../../../packages/common/tooling/tests/utils/models/translationsMock'
+import { download } from './fileDownload'
 import { prepareExcel } from './serverFunctions/file'
 import {
+  downloadEngagementActionsCSV,
   downloadStudyResults,
   formatComputedResultsForExport,
   getStudyTotalCo2Emissions,
@@ -28,6 +31,45 @@ jest.mock('./serverFunctions/user', () => ({
 }))
 
 describe('Study Service', () => {
+  it('escapes engagement action CSV fields', () => {
+    const t = translationMock({
+      'table.name': 'Name',
+      'table.description': 'Description',
+      'table.steps': 'Steps',
+      'table.target': 'Target',
+      'table.phase': 'Phase',
+      'table.date': 'Date',
+      'table.sites': 'Sites',
+      title: 'Actions',
+      step: 'step',
+      phase: 'phase',
+    })
+
+    downloadEngagementActionsCSV(
+      [
+        {
+          name: 'n;1',
+          description: 'x "y"\nline',
+          steps: 'step',
+          targets: ['custom'],
+          phase: 'phase',
+          date: new Date('2026-01-15T12:00:00Z'),
+        },
+      ],
+      'Study',
+      t,
+      t,
+      t,
+      t,
+    )
+
+    expect(download).toHaveBeenCalledWith(
+      ['\ufeff', expect.stringContaining('"n;1";"x ""y""\nline";step;custom;phase;')],
+      'Study - Actions.csv',
+      'csv',
+    )
+  })
+
   describe('getTransEnvironmentSubPost', () => {
     it('Should return same subPost for iso-environments', () => {
       Object.values(SubPost).forEach((subPost) => {
