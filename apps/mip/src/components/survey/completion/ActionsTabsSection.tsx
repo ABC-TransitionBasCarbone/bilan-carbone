@@ -1,12 +1,17 @@
 'use client'
 
+// shortcut: dead file — replaced by KeyActionsSection.tsx; deletion requires manual approval (run: git rm this file).
 import EquivalentSection from '@/components/results/EquivalentSection'
-import { CategoryWithActions } from '@/components/survey/completion/types'
+import { ActionResult, CategoryResult } from '@/components/survey/completion/types'
 import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 import { Card, CardContent, Tab, Tabs, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import styles from '../SurveyCompletion.module.css'
+
+interface CategoryWithActions extends CategoryResult {
+  actions: ActionResult[]
+}
 
 interface Props {
   keyActionCategories: CategoryWithActions[]

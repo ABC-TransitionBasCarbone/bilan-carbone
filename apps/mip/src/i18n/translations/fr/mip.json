@@ -64,9 +64,11 @@
       "ofFootprint": "de votre empreinte",
       "actions": {
         "title": "Passer à l'action",
-        "keyTab": "Actions clés",
-        "equivalentTab": "A quoi cela équivaut ?",
         "available": "actions"
+      },
+      "banner": {
+        "footprintTab": "Mon empreinte",
+        "equivalentTab": "A quoi cela équivaut ?"
       },
       "transition": {
         "title": "Votre trajectoire de réduction",
@@ -83,8 +85,8 @@
         "title": "Mes principaux postes d'émissions"
       },
       "summary": {
-        "title": "Résumé",
-        "subPosts": "Sous-postes"
+        "title": "Détail de mon empreinte",
+        "noSubPosts": "Aucun sous-poste à afficher"
       },
       "faq": {
         "alone": {

@@ -1,18 +1,18 @@
 'use client'
 
-import { CategoryWithActions } from '@/components/survey/completion/types'
+import { CategoryWithSubPosts } from '@/components/survey/completion/types'
 import { formatMassKilograms, getCategoryClassSuffix } from '@abc-transitionbascarbone/common/publicodes/form'
 import { ExpandMore } from '@mui/icons-material'
-import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import styles from '../SurveyCompletion.module.css'
 
 interface Props {
-  actionsByCategory: CategoryWithActions[]
+  categories: CategoryWithSubPosts[]
   totalKg: number
 }
 
-const SummarySection = ({ actionsByCategory, totalKg }: Props) => {
+const SummarySection = ({ categories, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
 
   return (
@@ -22,7 +22,7 @@ const SummarySection = ({ actionsByCategory, totalKg }: Props) => {
       </Typography>
 
       <div className="flex-col gapped1">
-        {actionsByCategory.map((category) => {
+        {categories.map((category) => {
           const categoryClassSuffix = getCategoryClassSuffix(category.key)
           const toneClass = styles[`tone${categoryClassSuffix}`] ?? styles.toneDt
           const summaryToneClass = styles[`summaryAccordion${categoryClassSuffix}`] ?? styles.summaryAccordionDt
@@ -43,22 +43,20 @@ const SummarySection = ({ actionsByCategory, totalKg }: Props) => {
               </AccordionSummary>
 
               <AccordionDetails>
-                {category.actions.length > 0 && (
-                  <div className="flex-col gapped075">
-                    {category.actions.map((action) => (
-                      <div key={action.key} className={styles.libraryActionRow}>
-                        <Typography className={styles.actionIcon}>{action.icones}</Typography>
-                        <Typography className={styles.actionTitle}>{action.titre}</Typography>
-                        <Typography className={styles.actionImpact}>{formatMassKilograms(action.savingsKg)}</Typography>
+                {category.subPosts.length > 0 ? (
+                  <div className="flex-col">
+                    {category.subPosts.map((subPost) => (
+                      <div key={subPost.key} className={styles.libraryActionRow}>
+                        <Typography className={styles.actionIcon}>{subPost.icones}</Typography>
+                        <Typography className={styles.actionTitle}>{subPost.titre}</Typography>
+                        <Typography className={styles.summaryValue}>{formatMassKilograms(subPost.valueKg)}</Typography>
                       </div>
                     ))}
                   </div>
+                ) : (
+                  <Typography className={styles.subPostsLabel}>{t('summary.noSubPosts')}</Typography>
                 )}
               </AccordionDetails>
-
-              <AccordionActions>
-                <Typography className={styles.subPostsLabel}>{t('summary.subPosts')}</Typography>
-              </AccordionActions>
             </Accordion>
           )
         })}
