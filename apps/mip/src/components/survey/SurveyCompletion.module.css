@@ -32,7 +32,8 @@
 
 .rangeBarSpectrum {
   inset: 0;
-  background: linear-gradient(90deg, var(--error-100) 0%, var(--warning) 48%, var(--success-100) 100%);
+  /* Low footprint reads as green, high footprint as red (#3253). */
+  background: linear-gradient(90deg, var(--success-100) 0%, var(--warning) 48%, var(--error-100) 100%);
   z-index: 1;
   border-radius: inherit;
 }
@@ -139,6 +140,30 @@
 
 .tabs {
   border-bottom: 1px solid var(--neutral-200);
+}
+
+.bannerEquivalent {
+  text-align: left;
+}
+
+.informationCard {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  border-left: 3px solid var(--primary-600);
+  background-color: var(--primary-100);
+}
+
+.informationTitle {
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  color: var(--primary-700) !important;
+}
+
+.informationDescription {
+  margin-top: 0.25rem !important;
+  font-size: 0.85rem !important;
+  color: var(--neutral-900) !important;
+  white-space: pre-line;
 }
 
 .sectionTitle {

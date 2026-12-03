@@ -47,6 +47,11 @@
       "actions": {
         "title": "Take action",
         "keyTab": "Key actions",
+        "equivalentTab": "What does it correspond to?",
+        "available": "actions"
+      },
+      "banner": {
+        "footprintTab": "My footprint",
         "equivalentTab": "What does it correspond to?"
       },
       "transition": {
@@ -64,8 +69,8 @@
         "title": "My main emission categories"
       },
       "summary": {
-        "title": "Summary",
-        "subPosts": "Sub-categories"
+        "title": "My footprint details",
+        "noSubPosts": "No sub-category to display"
       },
       "faq": {
         "alone": {
