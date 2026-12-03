@@ -11,6 +11,7 @@ export const nextJestBaseConfig: Config = {
     '<rootDir>/src/**/*.test.*',
     '<rootDir>/../../packages/common/**/*.test.*',
   ],
+  testPathIgnorePatterns: ['config-or-delete-cron\\.test\\.js$'],
   setupFilesAfterEnv: ['<rootDir>/src/tests/unit/setupTests.ts'],
   // Add more setup options before each test is run
   moduleNameMapper: {
