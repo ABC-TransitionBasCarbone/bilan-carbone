@@ -376,13 +376,13 @@ describe('mip-rules', () => {
 
     expect(getQuestionNotifications(engine, question, meta, [])).toEqual([])
 
-    engine.setSituation({ [familyLodging]: 'oui' })
+    engine.setSituation(getUpdatedSituationWithInputValue(engine, engine.getSituation(), familyLodging, true))
     expect(getQuestionNotifications(engine, question, meta, [])).toMatchObject([
       { ruleName: notification, description: seedModel[notification].description },
     ])
     expect(getQuestionNotifications(engine, 'transport . voiture', meta, [])).toEqual([])
 
-    engine.setSituation({ [familyLodging]: 'non' })
+    engine.setSituation(getUpdatedSituationWithInputValue(engine, engine.getSituation(), familyLodging, false))
     expect(getQuestionNotifications(engine, question, meta, [])).toEqual([])
   })
 
