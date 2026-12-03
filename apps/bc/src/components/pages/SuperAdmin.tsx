@@ -1,12 +1,12 @@
 import { getDeactivableFeaturesRestrictionValues } from '@/services/serverFunctions/deactivableFeatures'
+import Block from '@abc-transitionbascarbone/common/components/base/Block'
+import MessageBannerManagement from '@abc-transitionbascarbone/common/components/MessageBannerManagement'
+import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import {
   deleteMessageBannerForManagement,
   getMessageBannersForManagement,
   saveMessageBannerForManagement,
-} from '@/services/serverFunctions/messageBanner'
-import Block from '@abc-transitionbascarbone/common/components/base/Block'
-import MessageBannerManagement from '@abc-transitionbascarbone/common/components/MessageBannerManagement'
-import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+} from '@abc-transitionbascarbone/common/services/serverFunctions/messageBanner'
 import { bcEnvironments } from '@abc-transitionbascarbone/common/utils/environments'
 import { messageBannerEnvironments } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 import { getTranslations } from 'next-intl/server'

@@ -1,7 +1,7 @@
 import withAuth, { UserSessionProps } from '@/components/hoc/withAuth'
 import Navbar from '@/components/navbar/Navbar'
-import { getCurrentMessageBanners } from '@/services/serverFunctions/messageBanner'
 import MessageBanners from '@abc-transitionbascarbone/common/components/MessageBanners'
+import { getCurrentMessageBanners } from '@abc-transitionbascarbone/common/services/serverFunctions/messageBanner'
 import { Box } from '@mui/material'
 import classNames from 'classnames'
 

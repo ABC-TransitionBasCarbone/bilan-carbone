@@ -24,7 +24,7 @@ import { environmentsWithChecklist } from '@abc-transitionbascarbone/common/util
 import { faker } from '@faker-js/faker'
 import { PrismaPg } from '@prisma/adapter-pg'
 
-import { prismaClient } from '@/db/client.node'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Command } from 'commander'
 import { ACTUALITIES } from '../legacy_data/actualities'
 import { SECTEN_SEED_DATA } from './sectenSeedData'

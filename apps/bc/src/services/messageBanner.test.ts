@@ -1,11 +1,5 @@
 import { dbActualizedAuth } from '@/services/auth'
 import {
-  deleteMessageBannerForManagement,
-  getCurrentMessageBanners,
-  getMessageBannersForManagement,
-  saveMessageBannerForManagement,
-} from '@/services/serverFunctions/messageBanner'
-import {
   deleteManagedMessageBanner,
   getActiveMessageBanners,
   getManagedMessageBanners,
@@ -13,6 +7,12 @@ import {
 } from '@abc-transitionbascarbone/common/db/db'
 import { Environment, Role } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
+import {
+  deleteMessageBannerForManagement,
+  getCurrentMessageBanners,
+  getMessageBannersForManagement,
+  saveMessageBannerForManagement,
+} from '@abc-transitionbascarbone/common/services/serverFunctions/messageBanner'
 import { messageBannerEnvironments } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 
 jest.mock('@abc-transitionbascarbone/common/db/db', () => ({
@@ -109,7 +109,7 @@ it('rejects invalid input before writing and reports database errors', async () 
   })
 })
 
-it('only reads banners for the authenticated environment', async () => {
+it('fetches banners for the authenticated environment', async () => {
   expect(await getCurrentMessageBanners()).toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
   expect(getActiveMessageBanners).not.toHaveBeenCalled()
 
