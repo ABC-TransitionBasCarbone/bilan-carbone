@@ -25,14 +25,12 @@ describe('Edit study', () => {
     cy.getByTestId('organization-sites-etp')
       .eq(1)
       .within(() => {
-        cy.get('input').should('not.be.disabled').clear()
-        cy.get('input').should('not.be.disabled').type('1')
+        cy.get('input').should('not.be.disabled').type('{selectall}1')
       })
     cy.getByTestId('organization-sites-ca')
       .eq(1)
       .within(() => {
-        cy.get('input').should('not.be.disabled').clear()
-        cy.get('input').should('not.be.disabled').type('1')
+        cy.get('input').should('not.be.disabled').type('{selectall}1')
       })
 
     cy.getByTestId('new-study-organization-button').should('not.be.disabled')
