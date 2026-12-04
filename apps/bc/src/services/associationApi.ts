@@ -1,28 +1,38 @@
 import axios from 'axios'
 
-export const getValidAssociationNameBySiret = async (siret: string): Promise<string | null> => {
-  const trimmedSiret = siret.trim()
-  if (!trimmedSiret || trimmedSiret.length !== 14) {
-    return null
+const ASSOCIATION_API_URL = 'https://lecompteasso.associations.gouv.fr/apim/api-asso/api/structure'
+
+type AssociationResponse = {
+  id_siren?: string
+  id_rna?: string
+  identite?: {
+    id_siret_siege?: string
+    nom?: string
+    id_forme_juridique?: number
   }
+  etablissements?: { id_siret?: string; actif?: boolean }[]
+}
+
+export const getAssociationByIdentifier = async (identifier: string) => {
+  const normalizedIdentifier = identifier.trim().toUpperCase()
 
   try {
-    const result = await axios.get(`${process.env.INSEE_SERVICE_URL}/${trimmedSiret}`, {
-      headers: {
-        'X-INSEE-Api-Key-Integration': process.env.INSEE_API_SECRET,
-      },
-    })
+    const { data } = await axios.get<AssociationResponse>(
+      `${ASSOCIATION_API_URL}/${encodeURIComponent(normalizedIdentifier)}`,
+    )
+    const siret =
+      data.identite?.id_siret_siege ?? data.etablissements?.find((etablissement) => etablissement.actif)?.id_siret
+    // We need that because the api accepts also id in their database, so too much things could be false positive.
+    const matchesIdentifier =
+      data.id_siren === normalizedIdentifier ||
+      data.id_rna?.toUpperCase() === normalizedIdentifier ||
+      data.identite?.id_siret_siege === normalizedIdentifier ||
+      data.etablissements?.some((etablissement) => etablissement.id_siret === normalizedIdentifier)
+    const organizationIdentifier = siret ?? data.id_siren ?? data.id_rna
 
-    const etablissement = result?.data?.etablissement
-    if (!etablissement) {
+    if (!matchesIdentifier || !data.identite?.nom || !organizationIdentifier) {
       return null
     }
-
-    // Vérifier que le SIRET correspond bien à l'établissement
-    if (etablissement.siret !== trimmedSiret) {
-      return null
-    }
-
     // Codes juridiques des associations :
     // 9210 : Association non déclarée
     // 9220 : Association déclarée
@@ -33,18 +43,17 @@ export const getValidAssociationNameBySiret = async (siret: string): Promise<str
     // 9230 : Association déclarée, reconnue d'utilité publique
     // 9240 : Congrégation
     // 9260 : Association de droit local (Bas-Rhin, Haut-Rhin et Moselle)
-    const associationCategories = ['9210', '9220', '9221', '9222', '9223', '9224', '9230', '9240', '9260']
-    const categorieJuridique = etablissement.uniteLegale?.categorieJuridiqueUniteLegale
-    const isAssociation = associationCategories.includes(categorieJuridique)
+    const associationCategories = [9210, 9220, 9221, 9222, 9223, 9224, 9230, 9240, 9260]
 
+    const categorieJuridique = data.identite.id_forme_juridique ?? 0
+    const isAssociation = associationCategories.includes(categorieJuridique)
     if (!isAssociation) {
       return null
     }
 
-    // Retourner le nom de l'association
-    return (etablissement.uniteLegale?.denominationUniteLegale as string) || null
+    return { name: data.identite.nom, identifier: organizationIdentifier }
   } catch (error) {
-    console.error('Error getting valid association name by SIRET:', error)
+    console.error('Error getting association by identifier:', error)
     return null
   }
 }

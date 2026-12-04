@@ -47,7 +47,7 @@ import { mockedOrganizationId } from '@abc-transitionbascarbone/common/services/
 import { mockedUserId } from '@abc-transitionbascarbone/common/services/tests/models/user'
 import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
 import jwt from 'jsonwebtoken'
-import { getCompanyName, getValidAssociationNameBySiret } from '../associationApi'
+import { getAssociationByIdentifier, getCompanyName } from '../associationApi'
 import { getDeactivableFeatureRestrictions } from './deactivableFeatures'
 import { activateEmail, activateEmailForCourse, checkCourseActivation, signUpWithSiretOrCNC } from './user'
 
@@ -113,7 +113,7 @@ const mockGetOrganizationVersionByOrganizationIdAndEnvironment =
 const mockCreateOrganizationWithVersion = createOrganizationWithVersion as jest.Mock
 const mockAddSite = addSite as jest.Mock
 const mockGetRawOrganizationBySiret = getRawOrganizationBySiret as jest.Mock
-const mockGetValidAssociationNameBySiret = getValidAssociationNameBySiret as jest.Mock
+const mockGetAssociationByIdentifier = getAssociationByIdentifier as jest.Mock
 const mockGetCompanyName = getCompanyName as jest.Mock
 const mockSendActivationEmail = sendActivationEmail as jest.Mock
 const mockSendActivationRequest = sendActivationRequest as jest.Mock
@@ -205,7 +205,7 @@ describe('signUpWithSiretOrCNC', () => {
         accounts: [{ id: mockedAccountId }],
       })
       mockGetRawOrganizationBySiret.mockResolvedValue(null)
-      mockGetValidAssociationNameBySiret.mockResolvedValue('Test Association')
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
       mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockValidateUser.mockResolvedValue(undefined)
 
@@ -877,7 +877,7 @@ describe('signUpWithSiretOrCNC', () => {
         accounts: [{ id: mockedAccountId }],
       })
       mockGetRawOrganizationBySiret.mockResolvedValue(null)
-      mockGetValidAssociationNameBySiret.mockResolvedValue('Test Association')
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
       mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockValidateUser.mockResolvedValue(undefined)
 
@@ -895,7 +895,7 @@ describe('signUpWithSiretOrCNC', () => {
           },
         },
       })
-      expect(mockGetValidAssociationNameBySiret).toHaveBeenCalledWith(testSiret)
+      expect(mockGetAssociationByIdentifier).toHaveBeenCalledWith(testSiret)
       expect(mockCreateOrganizationWithVersion).toHaveBeenCalledWith(
         { wordpressId: testSiret, name: 'Test Association' },
         { environment: Environment.TILT },
@@ -909,7 +909,7 @@ describe('signUpWithSiretOrCNC', () => {
       mockGetUserByEmail.mockResolvedValue({ id: mockedUserId, email: testEmail })
       mockAddAccount.mockResolvedValue({ id: mockedAccountId })
       mockGetRawOrganizationBySiret.mockResolvedValue(null)
-      mockGetValidAssociationNameBySiret.mockResolvedValue('Test Association')
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
       mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockValidateUser.mockResolvedValue(undefined)
 
@@ -921,7 +921,7 @@ describe('signUpWithSiretOrCNC', () => {
         environment: Environment.TILT,
         status: UserStatus.IMPORTED,
       })
-      expect(mockGetValidAssociationNameBySiret).toHaveBeenCalledWith(testSiret)
+      expect(mockGetAssociationByIdentifier).toHaveBeenCalledWith(testSiret)
       expect(result.success).toBe(true)
       expect(mockActivateEmail).not.toHaveBeenCalled()
     })
@@ -1118,7 +1118,7 @@ describe('signUpWithSiretOrCNC', () => {
     })
   })
 
-  describe('SIRET validation', () => {
+  describe('Association identifier validation', () => {
     it('returns UNKNOWN_SIRET_OR_CNC when identifier is too short and not CNC', async () => {
       mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
       mockGetUserByEmail.mockResolvedValue(null)
@@ -1137,7 +1137,7 @@ describe('signUpWithSiretOrCNC', () => {
       }
     })
 
-    it('returns NOT_ASSOCIATION_SIRET when TILT SIRET is not valid association', async () => {
+    it('returns NOT_ASSOCIATION_SIRET when TILT identifier is not a valid association', async () => {
       mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
       mockGetUserByEmail.mockResolvedValue(null)
       mockAddUser.mockResolvedValue({
@@ -1146,18 +1146,20 @@ describe('signUpWithSiretOrCNC', () => {
         accounts: [{ id: mockedAccountId }],
       })
       mockGetRawOrganizationBySiret.mockResolvedValue(null)
-      mockGetValidAssociationNameBySiret.mockResolvedValue(null)
+      mockGetAssociationByIdentifier.mockResolvedValue(null)
 
-      const result = await signUpWithSiretOrCNC(testEmail, testSiret, Environment.TILT)
+      const identifier = 'W123456789'
+      const result = await signUpWithSiretOrCNC(testEmail, identifier, Environment.TILT)
 
       expect(result.success).toBe(false)
       if (!result.success) {
         expect(result.errorMessage).toBe(NOT_ASSOCIATION_SIRET)
       }
-      expect(mockGetValidAssociationNameBySiret).toHaveBeenCalledWith(testSiret)
+      expect(mockGetAssociationByIdentifier).toHaveBeenCalledWith(identifier)
     })
 
-    it('allows signup when TILT SIRET is valid association', async () => {
+    it('allows signup with an RNA-only association and preserves its RNA as the identifier', async () => {
+      const rna = 'W123456789'
       mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
       mockGetUserByEmail.mockResolvedValue(null)
       mockAddUser.mockResolvedValue({
@@ -1166,15 +1168,19 @@ describe('signUpWithSiretOrCNC', () => {
         accounts: [{ id: mockedAccountId }],
       })
       mockGetRawOrganizationBySiret.mockResolvedValue(null)
-      mockGetValidAssociationNameBySiret.mockResolvedValue('Test Association')
+      mockGetAssociationByIdentifier.mockResolvedValue({
+        name: 'Test Association',
+        identifier: rna,
+      })
       mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockValidateUser.mockResolvedValue(undefined)
 
-      const result = await signUpWithSiretOrCNC(testEmail, testSiret, Environment.TILT)
+      const result = await signUpWithSiretOrCNC(testEmail, rna, Environment.TILT)
 
-      expect(mockGetValidAssociationNameBySiret).toHaveBeenCalledWith(testSiret)
+      expect(mockGetAssociationByIdentifier).toHaveBeenCalledWith(rna)
+      expect(mockGetRawOrganizationBySiret).toHaveBeenCalledWith(rna)
       expect(mockCreateOrganizationWithVersion).toHaveBeenCalledWith(
-        { wordpressId: testSiret, name: 'Test Association' },
+        { wordpressId: rna, name: 'Test Association' },
         { environment: Environment.TILT },
       )
       expect(result.success).toBe(true)
@@ -1216,7 +1222,7 @@ describe('signUpWithSiretOrCNC', () => {
         accounts: [{ id: mockedAccountId }],
       })
       mockGetRawOrganizationBySiret.mockResolvedValue(null)
-      mockGetValidAssociationNameBySiret.mockResolvedValue('Test Association')
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
       mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockValidateUser.mockResolvedValue(undefined)
 
