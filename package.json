@@ -45,7 +45,11 @@
     "publicodes:test:count": "yarn workspace @abc-transitionbascarbone/publicodes-packages test:count",
     "publicodes:test:clickson": "yarn workspace @abc-transitionbascarbone/publicodes-packages test:clickson",
     "publicodes:test:tilt": "yarn workspace @abc-transitionbascarbone/publicodes-packages test:tilt",
-    "publicodes:compile-windows": "yarn workspace @abc-transitionbascarbone/publicodes-packages compile"
+    "publicodes:compile-windows": "yarn workspace @abc-transitionbascarbone/publicodes-packages compile",
+    "publicodes-tilt:translate": "yarn workspace @abc-transitionbascarbone/publicodes-packages translate:tilt",
+    "publicodes-clickson:translate": "yarn workspace @abc-transitionbascarbone/publicodes-packages translate:clickson",
+    "publicodes-count:translate": "yarn workspace @abc-transitionbascarbone/publicodes-packages translate:count"
+
   },
   "dependencies": {
     "next": "16.5.0"

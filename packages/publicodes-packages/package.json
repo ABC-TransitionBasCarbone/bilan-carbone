@@ -22,6 +22,7 @@
     },
     "scripts": {
         "compile": "yarn compile:count && yarn compile:clickson && yarn compile:tilt",
+        "translate": "yarn translate:count && yarn translate:clickson && yarn translate:tilt",
         "compile:count": "cd publicodes-count && publicodes compile",
         "compile:clickson": "cd publicodes-clickson && publicodes compile",
         "compile:tilt": "cd publicodes-tilt && publicodes compile",
@@ -31,7 +32,10 @@
         "test": "vitest run publicodes-count/test publicodes-clickson/test publicodes-tilt/test --reporter=tree",
         "test:count": "vitest run publicodes-count/test --reporter=tree",
         "test:clickson": "vitest run publicodes-clickson/test --reporter=tree",
-        "test:tilt": "vitest run publicodes-tilt/test --reporter=tree"
+        "test:tilt": "vitest run publicodes-tilt/test --reporter=tree",
+        "translate:count": "yarn workspace @abc-transitionbascarbone/common tsx i18n/publicodes/generate-translation-file.tsx -m cut",
+        "translate:clickson": "yarn workspace @abc-transitionbascarbone/common tsx i18n/publicodes/generate-translation-file.tsx -m clickson",
+        "translate:tilt": "yarn workspace @abc-transitionbascarbone/common tsx i18n/publicodes/generate-translation-file.tsx -m tilt"
     },
     "dependencies": {
         "publicodes": "^1.10.4"
