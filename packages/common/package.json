@@ -48,7 +48,7 @@
     "next-intl": "*"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "^1.16.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "7.10.1",
     "client-only": "0.0.1",
@@ -62,6 +62,6 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.2"
+    "typescript": "^7.0.2"
   }
 }
