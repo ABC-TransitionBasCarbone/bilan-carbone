@@ -174,6 +174,8 @@ Migrations are automatically applied via the Procfile on each deployment
 
 ## Dependency Upgrades
 
+Dependabot defers major updates for dependencies tracked by open [TECH] MAJ issues. The ignored packages and their issue references are maintained in the [Dependabot configuration](.github/dependabot.yml); see the [matching open issues](https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues?q=is%3Aissue+state%3Aopen+%5BTECH%5D+MAJ). These rules only affect Dependabot; the manual commands below can still request major updates.
+
 ### Upgrades
 
 To upgrade packages to the latest version, run the following command:

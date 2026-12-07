@@ -6,6 +6,48 @@ updates:
       interval: weekly
     cooldown:
       default-days: 4
+    ignore:
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/3032
+      - dependency-name: "@hono/node-server"
+        update-types:
+          - "version-update:semver-major"
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/2864
+      - dependency-name: "@mui/icons-material"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@mui/material"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@mui/material-nextjs"
+        update-types:
+          - "version-update:semver-major"
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/3432
+      - dependency-name: "@prisma/adapter-pg"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@prisma/client"
+        update-types:
+          - "version-update:semver-major"
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/3033
+      - dependency-name: "ejs"
+        update-types:
+          - "version-update:semver-major"
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/2607
+      - dependency-name: "eslint"
+        update-types:
+          - "version-update:semver-major"
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/3432
+      - dependency-name: "prisma"
+        update-types:
+          - "version-update:semver-major"
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/2956
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
+      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/3034
+      - dependency-name: "yargs"
+        update-types:
+          - "version-update:semver-major"
     groups:
       all-dependencies:
         applies-to: version-updates
