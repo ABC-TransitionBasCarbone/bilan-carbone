@@ -45,14 +45,8 @@ const getChoiceOption = (rawNode?: Rule): unknown => {
 }
 
 export const getQuestionType = (engine: Engine, ruleName: string): MipQuestionType => {
-  const rules = engine.getParsedRules()
-  const rule = rules[ruleName]
-  if (!rule?.rawNode) {
-    return MipQuestionType.NoRenderableQuestion
-  }
-  const rawNode = rule.rawNode
-
-  if (!rawNode.question) {
+  const rawNode = engine.getParsedRules()[ruleName]?.rawNode
+  if (!rawNode?.question) {
     return MipQuestionType.NoRenderableQuestion
   }
   if (rawNode.mosaique) {
@@ -413,12 +407,8 @@ export const getStableQuestionOrder = (
   const order = currentOrder.filter((question) => available.has(question))
   const additions = sortedQuestions.filter((question) => available.has(question) && !order.includes(question))
 
-  if (currentOrder.length === 0) {
-    order.push(...additions)
-  } else if (additions.length > 0) {
-    const activeIndex = currentQuestion ? order.indexOf(currentQuestion) : -1
-    order.splice(activeIndex >= 0 ? activeIndex + 1 : order.length, 0, ...additions)
-  }
+  const activeIndex = currentQuestion ? order.indexOf(currentQuestion) : -1
+  order.splice(activeIndex >= 0 ? activeIndex + 1 : order.length, 0, ...additions)
 
   const sortedIndex = new Map(sortedQuestions.map((question, index) => [question, index]))
   const parents = Object.entries(mosaicChildrenWithParent).sort(
