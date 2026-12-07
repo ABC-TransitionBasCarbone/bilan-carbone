@@ -1,10 +1,10 @@
 import { isSourceForEnv } from '@/services/importEmissionFactor/import'
 import { getMockedStudyCreateInput } from '@/tests/utils/models/study'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment, Export, Import } from '@abc-transitionbascarbone/common/db/enums'
-import { prismaClient } from './client'
 import { createStudy, getStudyCreationEmissionFactorVersions } from './study'
 
-jest.mock('./client', () => ({
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: {
     study: { create: jest.fn() },
     studyEmissionFactorVersion: { createMany: jest.fn() },

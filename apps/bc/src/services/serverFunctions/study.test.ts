@@ -88,7 +88,7 @@ const mockTransaction = {
     updateMany: jest.fn(),
   },
 }
-jest.mock('../../db/client', () => ({
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: {
     account: { findMany: jest.fn() },
     $transaction: jest.fn((callback) => callback(mockTransaction)),

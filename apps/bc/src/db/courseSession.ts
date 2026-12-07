@@ -3,10 +3,10 @@ import { canRegisterForCourseSession } from '@/services/permissions/user'
 import type { AddCourseSessionTraineeCommand } from '@/services/serverFunctions/courseSession.command'
 import { correctionShareSessionDates } from '@/services/studyCorrectionSharing'
 import type { CourseSession, Environment, Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Role, UserSource, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { UserSession } from 'next-auth'
-import { prismaClient } from './client'
 import { createUsersWithAccount } from './user'
 
 export const getProfessorCourseSessions = async (

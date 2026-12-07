@@ -1,6 +1,5 @@
 'use server'
 
-import { prismaClient } from '@/db/client'
 import { EmissionFactorList, findEmissionFactorByIdForMatch } from '@/db/emissionFactors'
 import { createEmissionSourcesWithReturn, getFamilyTagsForStudy } from '@/db/emissionSource'
 import { createEmissionSourceTags, FullStudy, getStudyById } from '@/db/study'
@@ -27,6 +26,7 @@ import { withServerResponse } from '@/utils/serverResponse'
 import { formatEmissionValueForExport, isCASSubPost } from '@/utils/study'
 import { getBcTranslations, getSingularForm } from '@/utils/translation.utils'
 import { accountWithUserToUserSession } from '@/utils/userAccounts'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   ControlMode,
   EmissionSourceCaracterisation,

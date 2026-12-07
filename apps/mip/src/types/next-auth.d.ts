@@ -1,4 +1,5 @@
 import { MipAccount as PrismaMipAccount, User as PrismaUser } from '@abc-transitionbascarbone/common/db'
+import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import 'next-auth'
 
 declare module 'next-auth' {
@@ -13,6 +14,7 @@ declare module 'next-auth' {
     email: PrismaUser['email']
     accountMipId: string
     organizationId: string | null
+    environment: Environment.MIP
   }
 
   interface User extends DefaultUser {

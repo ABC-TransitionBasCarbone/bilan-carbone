@@ -9,8 +9,8 @@
  * Run with: npx tsx src/scripts/migrations/link-existing-cncs-to-version.ts
  */
 
-import { prismaClient } from '@/db/client'
 import { getOrCreateCncVersion } from '@/db/cnc'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 
 const MIGRATION_YEAR = 2023

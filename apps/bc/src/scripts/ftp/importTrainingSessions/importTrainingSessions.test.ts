@@ -1,7 +1,7 @@
-import { prismaClient } from '@/db/client'
 import { createUsersWithAccount } from '@/db/user'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import type { CourseSession, CourseSessionTraineeOrganization, Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   CourseSessionTraineeOrganizationStatus,
   CourseSessionType,
@@ -20,7 +20,7 @@ jest.mock('basic-ftp', () => ({
   Client: jest.fn(() => ({ access: jest.fn(), downloadTo: jest.fn(), close: jest.fn() })),
 }))
 
-jest.mock('@/db/client', () => {
+jest.mock('@abc-transitionbascarbone/common/db/client', () => {
   const courseOrganism = { findMany: jest.fn() }
   const account = { findMany: jest.fn(), update: jest.fn() }
   const courseSession = { findMany: jest.fn(), upsert: jest.fn(), deleteMany: jest.fn(), updateMany: jest.fn() }

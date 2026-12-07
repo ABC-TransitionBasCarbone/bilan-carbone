@@ -11,7 +11,7 @@ import { canEditEmissionFactor, deleteEmissionFactor, updateEmissionFactorComman
 import { UpdateEmissionFactorCommand } from './emissionFactor.command'
 
 jest.mock('@/db/account', () => ({ getAccountById: jest.fn() }))
-jest.mock('@/db/client', () => ({ prismaClient: {} }))
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: {} }))
 jest.mock('@/db/emissionFactors', () => ({
   getEmissionFactorById: jest.fn(),
   deleteEmissionFactorAndDependencies: jest.fn(),

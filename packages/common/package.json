@@ -4,6 +4,7 @@
   "exports": {
     ".": "./index.ts",
     "./db": "./db/src/index.ts",
+    "./db/client": "./db/src/db/client.ts",
     "./db/enums": "./db/src/enums.ts",
     "./db/types": "./db/src/types.ts",
     "./db/db": "./db/src/db/index.ts",
