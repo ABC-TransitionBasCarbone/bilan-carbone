@@ -580,9 +580,10 @@ function buildEmissionSourceRow(
   const postLabel = esPost ? (postTranslations[esPost] ?? esPost) : ''
   const subPostLabel = postTranslations[es.subPost] ?? es.subPost
   const tagLabel = es.emissionSourceTags.map((tag) => tag.tag.name).join(', ')
-  const caracterisationLabel = es.caracterisation
-    ? (categorisationsTranslations[es.caracterisation] ?? es.caracterisation)
-    : ''
+
+  const hasExport = study.exports?.types.length && study.exports?.types.length > 0
+  const caracterisationLabel =
+    hasExport && es.caracterisation ? (categorisationsTranslations[es.caracterisation] ?? es.caracterisation) : ''
   const typeLabel = es.type ? (typeTranslations[es.type] ?? es.type) : ''
   const unitRaw = ef?.unit ? (unitTranslations[ef.unit] ?? ef.unit) : ''
   const unitLabel = unitRaw ? getSingularForm(unitRaw) : ''
