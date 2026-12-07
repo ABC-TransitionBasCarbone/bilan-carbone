@@ -15,6 +15,8 @@ import {
   sortQuestions,
 } from '@/lib/publicodes/mip-rules'
 import { getUpdatedSituationWithInputValue } from '@abc-transitionbascarbone/common/publicodes/form/utils'
+import { isSommeNode } from '@abc-transitionbascarbone/common/publicodes/utils'
+import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
 import { describe, expect, it } from '@jest/globals'
 import { getEvaluatedFormElement } from '@publicodes/forms'
 import seedModel from '../../../../prisma/seed/co2-model.FR-lang.fr-opti.json'
@@ -49,6 +51,18 @@ const viande = 'alimentation . repas . viande'
 const legumes = 'alimentation . repas . légumes'
 
 describe('mip-rules', () => {
+  it('recognizes string arrays and sum nodes', () => {
+    expect(isStringArray([])).toBe(true)
+    expect(isStringArray(['a', 'b'])).toBe(true)
+    expect(isStringArray(['a', 1])).toBe(false)
+    expect(isStringArray(null)).toBe(false)
+
+    expect(isSommeNode({ somme: ['a'] })).toBe(true)
+    expect(isSommeNode({ somme: ['a', 1] })).toBe(false)
+    expect(isSommeNode({ somme: 'a' })).toBe(false)
+    expect(isSommeNode(null)).toBe(false)
+  })
+
   it('does not apply model defaults when evaluating submitted situations', () => {
     const engine = createMipEngineWithoutDefaults(model)
 

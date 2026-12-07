@@ -5,7 +5,8 @@ import {
   getRuleParentName,
   getRuleSubCategoryKey,
 } from '@abc-transitionbascarbone/common/publicodes/form/utils'
-import { safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
+import { isSommeNode, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
+import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
 import Engine, { ASTNode, reduceAST, Rule, Situation, transformAST, utils } from 'publicodes'
 
@@ -72,20 +73,17 @@ export const getSomme = (rawNode?: Rule): string[] | undefined => {
     return undefined
   }
   const source = isObject(rawNode.formule) ? rawNode.formule : rawNode
-  if (isStringArray(source.somme)) {
+  if (isSommeNode(source)) {
     return source.somme
   }
   if (Array.isArray(source.variations)) {
     const first = source.variations[0]
-    if (isObject(first) && isObject(first.alors) && isStringArray(first.alors.somme)) {
+    if (isObject(first) && isSommeNode(first.alors)) {
       return first.alors.somme
     }
   }
   return undefined
 }
-
-const isStringArray = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'string')
 
 const disambiguate = (engine: Engine, referencedIn: string, names: string[]): string[] =>
   names.map((name) => utils.disambiguateReference(engine.getParsedRules(), referencedIn, name))

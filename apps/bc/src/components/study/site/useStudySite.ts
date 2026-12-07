@@ -1,6 +1,7 @@
 'use client'
 
 import { storageKeys } from '@/constants/storage.constants'
+import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -29,7 +30,7 @@ export default function useStudySite(
       const stored = window.localStorage.getItem(storageKey)
       if (stored) {
         const storedIds: unknown = JSON.parse(stored)
-        if (Array.isArray(storedIds) && storedIds.every((id) => typeof id === 'string')) {
+        if (isStringArray(storedIds)) {
           const allPresent = allSiteIds.length > 0 && allSiteIds.every((id) => storedIds.includes(id))
           if (allPresent && allowAll) {
             resolvedSite = 'all'
