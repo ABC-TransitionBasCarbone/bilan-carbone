@@ -64,21 +64,20 @@ const getFootprintRules = (model: RawRules, engine: Engine): string[] => {
 }
 
 const groupColumns = (columns: CsvColumn[], parent: string): CsvColumn[] => {
-  const children = [
-    ...new Set(
-      columns
-        .filter(({ ruleName }) => ruleName.startsWith(`${parent}${RULE_NAME_SEPARATOR}`))
-        .map(
-          ({ ruleName }) =>
-            `${parent}${RULE_NAME_SEPARATOR}${ruleName.slice(parent.length + RULE_NAME_SEPARATOR.length).split(RULE_NAME_SEPARATOR)[0]}`,
-        ),
-    ),
-  ]
+  const prefix = `${parent}${RULE_NAME_SEPARATOR}`
+  const grouped: CsvColumn[] = []
+  const children = new Set<string>()
 
-  return [
-    ...columns.filter(({ ruleName }) => ruleName === parent),
-    ...children.flatMap((child) => groupColumns(columns, child)),
-  ]
+  for (const column of columns) {
+    if (column.ruleName === parent) {
+      grouped.push(column)
+    } else if (column.ruleName.startsWith(prefix)) {
+      const child = column.ruleName.slice(prefix.length).split(RULE_NAME_SEPARATOR, 1)[0]
+      children.add(`${prefix}${child}`)
+    }
+  }
+
+  return [...grouped, ...[...children].flatMap((child) => groupColumns(columns, child))]
 }
 
 const getSurveyCsvColumns = (model: RawRules): CsvColumn[] => {
