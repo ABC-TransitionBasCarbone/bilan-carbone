@@ -1,5 +1,4 @@
-import { prismaClient } from "./client";
-
+import { prismaClient } from './client'
 
 export const updateUserResetTokenForEmail = async (email: string, resetToken: string) =>
   prismaClient.user.update({

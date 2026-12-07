@@ -197,8 +197,9 @@ import {
   NewStudyContributorCommand,
   NewStudyRightCommand,
 } from './study.command'
+import { sendInvitation } from './studyInvitation'
 import { getLinkedAndExternalStudies } from './transitionPlan'
-import { addUserChecklistItem, getUserActiveAccounts, sendInvitation } from './user'
+import { addUserChecklistItem, getUserActiveAccounts } from './user'
 
 export const getStudyCreationEmissionFactorOptions = async (isDuplication = false) =>
   withServerResponse('getStudyCreationEmissionFactorOptions', async () => {
@@ -920,7 +921,6 @@ const getOrCreateUserAndSendStudyInvite = async (
   creator: UserSession,
   existingUser: UserWithAccounts | null,
   newRoleOnStudy?: StudyRole,
-  skipInviteEmail = false,
   firstName?: string,
   lastName?: string,
 ) => {
@@ -944,16 +944,14 @@ const getOrCreateUserAndSendStudyInvite = async (
       },
     })
 
-    if (!skipInviteEmail) {
-      await sendInvitation(
-        email,
-        study,
-        organizationVersion.organization,
-        creator,
-        newRoleOnStudy ? t(newRoleOnStudy).toLowerCase() : '',
-        study.organizationVersion.environment,
-      )
-    }
+    await sendInvitation(
+      email,
+      study,
+      organizationVersion.organization,
+      creator,
+      newRoleOnStudy ? t(newRoleOnStudy).toLowerCase() : '',
+      study.organizationVersion.environment,
+    )
 
     const newAccountId = newUser.accounts.find((a) => a.environment === organizationVersion.environment)?.id
     if (!newAccountId) {
@@ -969,7 +967,6 @@ const getOrCreateUserAndSendStudyInvite = async (
       .map((account) => account.environment)
 
     let account = (await getAccountByEmailAndEnvironment(email, organizationVersion.environment)) as AccountWithUser
-    let skipEmail = skipInviteEmail
     if (!account) {
       account = (await addAccount({
         user: { connect: { id: existingUser.id } },
@@ -986,11 +983,9 @@ const getOrCreateUserAndSendStudyInvite = async (
       account = (await getAccountByEmailAndEnvironment(email, organizationVersion.environment)) as AccountWithUser
     } else if (account.status === UserStatus.ACTIVE) {
       activeEnvs = []
-    } else if (account.status === UserStatus.SUSPENDED) {
-      skipEmail = true
     }
 
-    if (!skipEmail) {
+    if (account.status !== UserStatus.SUSPENDED) {
       await sendInvitation(
         email,
         study,
@@ -1240,7 +1235,6 @@ export const newStudyContributor = async (
       session.user,
       existingUser,
       undefined,
-      false,
       firstName,
       lastName,
     )
@@ -1626,7 +1620,6 @@ export const duplicateStudyCommand = async (
             session.user,
             existingUser,
             teamMember.role,
-            true,
           )
 
           await createUserOnStudy({
@@ -1667,7 +1660,6 @@ export const duplicateStudyCommand = async (
             session.user,
             existingUser,
             undefined,
-            true,
           )
 
           await createContributorOnStudy(accountId, subPosts, {

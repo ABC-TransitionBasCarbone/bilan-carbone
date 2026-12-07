@@ -167,29 +167,67 @@ const updatePassword = async (
   return updatedUser
 }
 
-export const activateStudyInvitationAccount = async (email: string, accountId: string, resetTokenHash: string) =>
+export const isStudyInvitationActivationTokenValid = async (email: string, accountId: string, tokenHash: string) =>
+  Boolean(
+    await prismaClient.user.findFirst({
+      where: {
+        email,
+        resetToken: tokenHash,
+        accounts: { some: { id: accountId, status: UserStatus.VALIDATED } },
+      },
+      select: { id: true },
+    }),
+  )
+
+export const activateStudyInvitationAccount = async (email: string, accountId: string, tokenHash: string) =>
   prismaClient.$transaction(
     async (transaction) => {
       const user = await transaction.user.findUnique({
         where: { email },
-        select: { id: true, level: true, resetToken: true },
+        select: { id: true, level: true },
       })
 
-      if (!user || user.resetToken !== resetTokenHash) {
+      if (!user) {
         console.error('activateStudyInvitationAccount: invitation token mismatch', {
           accountId,
-          userId: user?.id,
+          email,
         })
         throw new Error(NOT_AUTHORIZED)
       }
 
       const account = await transaction.account.findFirst({
         where: { id: accountId, userId: user.id },
-        select: { id: true, organizationVersionId: true, role: true, status: true, environment: true },
+        select: {
+          id: true,
+          organizationVersionId: true,
+          role: true,
+          status: true,
+          environment: true,
+        },
       })
 
-      if (!account || account.status !== UserStatus.VALIDATED) {
+      if (!account) {
+        console.error('activateStudyInvitationAccount: invitation token mismatch', {
+          accountId,
+          userId: user.id,
+        })
+        throw new Error(NOT_AUTHORIZED)
+      }
+
+      if (account.status !== UserStatus.VALIDATED) {
         console.error('activateStudyInvitationAccount: account is not awaiting invitation activation', {
+          accountId,
+          userId: user.id,
+        })
+        throw new Error(NOT_AUTHORIZED)
+      }
+
+      const consumedToken = await transaction.user.updateMany({
+        where: { id: user.id, resetToken: tokenHash },
+        data: { resetToken: null },
+      })
+      if (consumedToken.count !== 1) {
+        console.error('activateStudyInvitationAccount: invitation token mismatch', {
           accountId,
           userId: user.id,
         })
@@ -207,10 +245,6 @@ export const activateStudyInvitationAccount = async (email: string, accountId: s
             status: UserStatus.ACTIVE,
             ...(firstActivationRole && { role: firstActivationRole }),
           },
-        }),
-        transaction.user.update({
-          where: { id: user.id },
-          data: { resetToken: null },
         }),
       ])
     },

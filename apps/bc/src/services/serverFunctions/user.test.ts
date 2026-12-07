@@ -3,7 +3,9 @@ import { expect } from '@jest/globals'
 
 import {
   addAccount,
+  changeAccountRole,
   getAccountByEmailAndEnvironment,
+  getAccountByEmailAndOrganizationVersionId,
   getAccountById,
   getAccountFromUserOrganization,
   getAccountsFromOrganization,
@@ -34,31 +36,32 @@ import {
   UNKNOWN_SIRET_OR_CNC,
 } from '@/services/permissions/check'
 import { mockedOrganizationVersionId } from '@/tests/utils/models/organization'
-import { mockedAccountId } from '@/tests/utils/models/user'
+import { getMockedDbActualizedAuth, mockedAccountId } from '@/tests/utils/models/user'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
-import { updateUserResetTokenForEmail } from '@abc-transitionbascarbone/common/db/db'
 import {
   sendAccountActivatedEmail,
   sendActivationEmail,
   sendActivationRequest,
-  sendActiveUserOnStudyInvitationEmail,
   sendAddedActiveUserEmail,
-  sendPendingStudyInvitationApprovalEmail,
+  sendNewUserEmail,
 } from '@abc-transitionbascarbone/common/services/email/email'
 import { EMAIL_SENT, NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
+import * as commonUserServerFunctions from '@abc-transitionbascarbone/common/services/serverFunctions/user'
 import { mockedOrganizationId } from '@abc-transitionbascarbone/common/services/tests/models/organization'
 import { mockedUserId } from '@abc-transitionbascarbone/common/services/tests/models/user'
 import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
 import jwt from 'jsonwebtoken'
 import { getCompanyName, getValidAssociationNameBySiret } from '../associationApi'
+import { dbActualizedAuth } from '../auth'
+import * as userPermissions from '../permissions/user'
 import { getDeactivableFeatureRestrictions } from './deactivableFeatures'
 import {
   activateEmail,
   activateEmailForCourse,
   checkCourseActivation,
-  sendInvitation,
   signUpWithSiretOrCNC,
+  validateMember,
 } from './user'
 
 // TODO: ESM module issue with Jest. Remove these mocks when moving to Vitest
@@ -94,14 +97,28 @@ jest.mock('@/db/site')
 jest.mock('@/db/study', () => ({}))
 jest.mock('@/db/user')
 jest.mock('@/services/associationApi')
+jest.mock('../permissions/user', () => {
+  const originalModule = jest.requireActual('../permissions/user')
+  return {
+    ...originalModule,
+    canAddMember: jest.fn(originalModule.canAddMember),
+    canChangeRole: jest.fn(originalModule.canChangeRole),
+  }
+})
 jest.mock('@abc-transitionbascarbone/common/db/db')
+jest.mock('@abc-transitionbascarbone/common/services/serverFunctions/user', () => {
+  const originalModule = jest.requireActual('@abc-transitionbascarbone/common/services/serverFunctions/user')
+  return {
+    ...originalModule,
+    updateUserResetToken: jest.fn(originalModule.updateUserResetToken),
+  }
+})
 jest.mock('@abc-transitionbascarbone/common/services/email/email', () => ({
   sendAccountActivatedEmail: jest.fn(),
-  sendActiveUserOnStudyInvitationEmail: jest.fn(),
   sendAddedActiveUserEmail: jest.fn(),
   sendActivationEmail: jest.fn(),
   sendActivationRequest: jest.fn(),
-  sendPendingStudyInvitationApprovalEmail: jest.fn(),
+  sendNewUserEmail: jest.fn(),
 }))
 jest.mock('./deactivableFeatures')
 
@@ -114,11 +131,17 @@ jest.mock('./user', () => {
 })
 
 const mockGetDeactivableFeatureRestrictions = getDeactivableFeatureRestrictions as jest.Mock
+const mockDbActualizedAuth = dbActualizedAuth as jest.Mock
+const mockCanAddMember = userPermissions.canAddMember as jest.Mock
+const mockCanChangeRole = userPermissions.canChangeRole as jest.Mock
+const mockUpdateUserResetToken = commonUserServerFunctions.updateUserResetToken as jest.Mock
+const mockGetAccountByEmailAndOrganizationVersionId = getAccountByEmailAndOrganizationVersionId as jest.Mock
 const mockGetAccountByEmailAndEnvironment = getAccountByEmailAndEnvironment as jest.Mock
 const mockGetUserByEmail = getUserByEmail as jest.Mock
 const mockAddUser = addUser as jest.Mock
 const mockAddAccount = addAccount as jest.Mock
 const mockUpdateAccount = updateAccount as jest.Mock
+const mockChangeAccountRole = changeAccountRole as jest.Mock
 const mockGetAccountById = getAccountById as jest.Mock
 const mockGetAccountsFromOrganization = getAccountsFromOrganization as jest.Mock
 const mockGetAccountsFromOrganizationForActivation = getAccountsFromOrganizationForActivation as jest.Mock
@@ -135,11 +158,10 @@ const mockGetRawOrganizationBySiret = getRawOrganizationBySiret as jest.Mock
 const mockGetValidAssociationNameBySiret = getValidAssociationNameBySiret as jest.Mock
 const mockGetCompanyName = getCompanyName as jest.Mock
 const mockSendActivationEmail = sendActivationEmail as jest.Mock
-const mockSendActiveUserOnStudyInvitationEmail = sendActiveUserOnStudyInvitationEmail as jest.Mock
 const mockSendActivationRequest = sendActivationRequest as jest.Mock
 const mockSendAccountActivatedEmail = sendAccountActivatedEmail as jest.Mock
 const mockSendAddedActiveUserEmail = sendAddedActiveUserEmail as jest.Mock
-const mockSendPendingStudyInvitationApprovalEmail = sendPendingStudyInvitationApprovalEmail as jest.Mock
+const mockSendNewUserEmail = sendNewUserEmail as jest.Mock
 const mockGetOrganizationVersionForRightsCheck = getOrganizationVersionForRightsCheck as jest.Mock
 const mockOrganizationVersionActiveAccountsCount = organizationVersionActiveAccountsCount as jest.Mock
 const mockActivateEmail = activateEmail as jest.Mock
@@ -197,81 +219,6 @@ describe('signUpWithSiretOrCNC', () => {
     mockGetAccountsFromOrganizationForActivation.mockResolvedValue([])
     mockRemoveOtherAccountActivation.mockResolvedValue(true)
     mockActivateEmail.mockResolvedValue({ success: true, data: EMAIL_SENT })
-  })
-
-  describe('sendInvitation', () => {
-    beforeEach(() => {
-      jest.clearAllMocks()
-    })
-
-    it('sends an activation link to an active user invited to a new environment', async () => {
-      process.env.NEXTAUTH_SECRET = 'test-secret'
-      const existingAccount = {
-        id: 'target-account-id',
-        status: UserStatus.VALIDATED,
-        user: { email: testEmail, firstName: 'Contributor' },
-      } as NonNullable<Parameters<typeof sendInvitation>[6]>
-      const creator = { firstName: 'Study', lastName: 'Owner' } as Parameters<typeof sendInvitation>[3]
-
-      const result = await sendInvitation(
-        testEmail,
-        { name: 'Study name' } as Parameters<typeof sendInvitation>[1],
-        { name: 'Organization' } as Parameters<typeof sendInvitation>[2],
-        creator,
-        '',
-        Environment.CUT,
-        existingAccount,
-        [Environment.BC],
-      )
-
-      expect(result.success).toBe(true)
-      const activationToken = mockSendActiveUserOnStudyInvitationEmail.mock.calls[0][1]
-      expect(mockSendActiveUserOnStudyInvitationEmail).toHaveBeenCalledWith(
-        testEmail,
-        expect.any(String),
-        'Study name',
-        'Organization',
-        'Study Owner',
-        '',
-        Environment.CUT,
-      )
-      expect(jwt.verify(activationToken, process.env.NEXTAUTH_SECRET as string)).toMatchObject({
-        accountId: 'target-account-id',
-        email: testEmail,
-        purpose: 'study-invitation-activation',
-      })
-      expect(updateUserResetTokenForEmail).toHaveBeenCalledWith(testEmail, expect.any(String))
-      expect(mockSendAddedActiveUserEmail).not.toHaveBeenCalled()
-    })
-
-    it('notifies a pending user that study access is waiting for approval', async () => {
-      const existingAccount = {
-        status: UserStatus.PENDING_REQUEST,
-        user: { firstName: 'Contributor' },
-      } as NonNullable<Parameters<typeof sendInvitation>[6]>
-      const creator = { firstName: 'Study', lastName: 'Owner' } as Parameters<typeof sendInvitation>[3]
-
-      const result = await sendInvitation(
-        testEmail,
-        { name: 'Study name' } as Parameters<typeof sendInvitation>[1],
-        { name: 'Organization' } as Parameters<typeof sendInvitation>[2],
-        creator,
-        '',
-        Environment.CUT,
-        existingAccount,
-        [Environment.BC],
-      )
-
-      expect(result.success).toBe(true)
-      expect(mockSendPendingStudyInvitationApprovalEmail).toHaveBeenCalledWith(
-        testEmail,
-        'Contributor',
-        'Study name',
-        'Organization',
-        Environment.CUT,
-      )
-      expect(mockSendActiveUserOnStudyInvitationEmail).not.toHaveBeenCalled()
-    })
   })
 
   describe('Feature deactivation checks', () => {
@@ -1554,6 +1501,100 @@ describe('signUpWithSiretOrCNC', () => {
       if (result.success) {
         expect(result.data).toBe(EMAIL_SENT)
       }
+    })
+  })
+
+  describe('validateMember', () => {
+    const member = {
+      id: 'pending-member-id',
+      organizationVersionId: mockedOrganizationVersionId,
+      role: Role.DEFAULT,
+      status: UserStatus.PENDING_REQUEST,
+      user: {
+        email: testEmail,
+        firstName: 'Member',
+        lastName: 'User',
+      },
+    }
+
+    beforeEach(() => {
+      jest.clearAllMocks()
+      mockCanAddMember.mockReturnValue(true)
+      mockCanChangeRole.mockReturnValue(true)
+      mockDbActualizedAuth.mockResolvedValue(getMockedDbActualizedAuth({}, { environment: Environment.TILT }))
+      mockGetAccountByEmailAndOrganizationVersionId.mockResolvedValue(member)
+      mockGetAccountById.mockResolvedValue({
+        id: member.id,
+        organizationVersionId: mockedOrganizationVersionId,
+        role: Role.DEFAULT,
+      })
+      mockGetAccountFromUserOrganization.mockResolvedValue([])
+      mockChangeAccountRole.mockResolvedValue(undefined)
+    })
+
+    it('activates a pending member already active in another environment', async () => {
+      mockGetUserByEmail
+        .mockResolvedValueOnce({
+          accounts: [
+            { environment: Environment.BC, status: UserStatus.ACTIVE },
+            { environment: Environment.TILT, status: UserStatus.PENDING_REQUEST },
+          ],
+        })
+        .mockResolvedValueOnce({
+          accounts: [
+            { environment: Environment.BC, status: UserStatus.ACTIVE },
+            { environment: Environment.TILT, status: UserStatus.ACTIVE },
+          ],
+        })
+
+      const result = await validateMember(testEmail, Role.DEFAULT)
+
+      expect(mockUpdateAccount).toHaveBeenCalledWith(member.id, { status: UserStatus.ACTIVE })
+      expect(mockValidateUser).not.toHaveBeenCalled()
+      expect(mockSendAddedActiveUserEmail).toHaveBeenCalledWith(
+        testEmail,
+        expect.any(String),
+        'Member',
+        Environment.TILT,
+        [Environment.BC, Environment.TILT],
+        '',
+      )
+      expect(mockSendNewUserEmail).not.toHaveBeenCalled()
+      expect(result.success).toBe(true)
+    })
+
+    it('keeps the normal validation flow for a non-pending member', async () => {
+      mockGetAccountByEmailAndOrganizationVersionId.mockResolvedValue({
+        ...member,
+        status: UserStatus.VALIDATED,
+      })
+      mockGetUserByEmail.mockResolvedValue({
+        accounts: [{ environment: Environment.BC, status: UserStatus.ACTIVE }],
+      })
+
+      await validateMember(testEmail, Role.DEFAULT)
+
+      expect(mockValidateUser).toHaveBeenCalledWith(member.id)
+      expect(mockUpdateAccount).not.toHaveBeenCalledWith(member.id, { status: UserStatus.ACTIVE })
+    })
+
+    it('keeps password setup for a pending member not active elsewhere', async () => {
+      mockUpdateUserResetToken.mockResolvedValue('activation-token')
+      mockGetUserByEmail.mockResolvedValue({
+        accounts: [{ environment: Environment.TILT, status: UserStatus.PENDING_REQUEST }],
+      })
+
+      await validateMember(testEmail, Role.DEFAULT)
+
+      expect(mockValidateUser).toHaveBeenCalledWith(member.id)
+      expect(mockUpdateAccount).not.toHaveBeenCalledWith(member.id, { status: UserStatus.ACTIVE })
+      expect(mockSendNewUserEmail).toHaveBeenCalledWith(
+        testEmail,
+        'activation-token',
+        'mocked-first-name mocked-last-name',
+        'Member',
+        Environment.TILT,
+      )
     })
   })
 })

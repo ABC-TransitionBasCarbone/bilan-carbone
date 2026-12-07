@@ -1,13 +1,32 @@
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment, Level, Role, UserChecklist, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
-import { activateStudyInvitationAccount, createUsersWithAccount, updateUserPasswordForEmail } from './user'
+import {
+  activateStudyInvitationAccount,
+  createUsersWithAccount,
+  isStudyInvitationActivationTokenValid,
+  updateUserPasswordForEmail,
+} from './user'
 
 let mockBlockedEnvironments: Environment[] = []
 
 const mockTransaction = {
-  user: { findUnique: jest.fn(), update: jest.fn(), createMany: jest.fn(), findMany: jest.fn() },
-  account: { findFirst: jest.fn(), findMany: jest.fn(), count: jest.fn(), update: jest.fn(), create: jest.fn() },
+  user: {
+    findFirst: jest.fn(),
+    findUnique: jest.fn(),
+    update: jest.fn(),
+    updateMany: jest.fn(),
+    createMany: jest.fn(),
+    findMany: jest.fn(),
+  },
+  account: {
+    findFirst: jest.fn(),
+    findMany: jest.fn(),
+    count: jest.fn(),
+    update: jest.fn(),
+    updateMany: jest.fn(),
+    create: jest.fn(),
+  },
   userCheckedStep: { upsert: jest.fn() },
 }
 
@@ -196,7 +215,6 @@ describe('activateStudyInvitationAccount', () => {
     mockTransaction.user.findUnique.mockResolvedValue({
       id: 'user-id',
       level: null,
-      resetToken: 'stored-token-hash',
     })
     mockTransaction.account.findFirst.mockResolvedValue({
       id: 'account-id',
@@ -207,6 +225,7 @@ describe('activateStudyInvitationAccount', () => {
     })
     mockTransaction.account.findMany.mockResolvedValue([{ id: 'bc-account-id', environment: Environment.BC }])
     mockTransaction.account.count.mockResolvedValue(0)
+    mockTransaction.user.updateMany.mockResolvedValue({ count: 1 })
   })
 
   it('activates the validated account, clears its token, and promotes the first BC member', async () => {
@@ -220,10 +239,11 @@ describe('activateStudyInvitationAccount', () => {
         role: Role.GESTIONNAIRE,
       },
     })
-    expect(mockTransaction.user.update).toHaveBeenCalledWith({
-      where: { id: 'user-id' },
+    expect(mockTransaction.user.updateMany).toHaveBeenCalledWith({
+      where: { id: 'user-id', resetToken: 'stored-token-hash' },
       data: { resetToken: null },
     })
+    expect(mockTransaction.user.update).not.toHaveBeenCalled()
     expect(mockTransaction.userCheckedStep.upsert).toHaveBeenCalledWith({
       where: { accountId_step: { accountId: 'bc-account-id', step: UserChecklist.CreateAccount } },
       update: {},
@@ -233,15 +253,50 @@ describe('activateStudyInvitationAccount', () => {
 
   it('does not activate an account when the invitation token no longer matches', async () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    mockTransaction.user.updateMany.mockResolvedValue({ count: 0 })
 
     await expect(activateStudyInvitationAccount('user@example.com', 'account-id', 'stale-token-hash')).rejects.toThrow()
 
     expect(mockTransaction.account.update).not.toHaveBeenCalled()
+    expect(mockTransaction.user.updateMany).toHaveBeenCalledWith({
+      where: { id: 'user-id', resetToken: 'stale-token-hash' },
+      data: { resetToken: null },
+    })
     expect(consoleError).toHaveBeenCalledWith('activateStudyInvitationAccount: invitation token mismatch', {
       accountId: 'account-id',
       userId: 'user-id',
     })
     consoleError.mockRestore()
+  })
+})
+
+describe('study invitation activation token validation', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockTransaction.user.findFirst.mockResolvedValue({ id: 'user-id' })
+  })
+
+  it('only accepts the user token for the specified pending account', async () => {
+    await expect(isStudyInvitationActivationTokenValid('user@example.com', 'account-id', 'token-hash')).resolves.toBe(
+      true,
+    )
+
+    expect(mockTransaction.user.findFirst).toHaveBeenCalledWith({
+      where: {
+        email: 'user@example.com',
+        resetToken: 'token-hash',
+        accounts: { some: { id: 'account-id', status: UserStatus.VALIDATED } },
+      },
+      select: { id: true },
+    })
+  })
+
+  it('rejects a token that is not stored for the user or account', async () => {
+    mockTransaction.user.findFirst.mockResolvedValue(null)
+
+    await expect(isStudyInvitationActivationTokenValid('user@example.com', 'account-id', 'stale-token')).resolves.toBe(
+      false,
+    )
   })
 })
 

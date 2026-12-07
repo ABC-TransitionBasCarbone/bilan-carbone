@@ -36,6 +36,7 @@ import { getMockedDbActualizedAuth } from '../../tests/utils/models/user'
 import * as organizationUtilsModule from '../../utils/organization'
 import * as userUtilsModule from '../../utils/user'
 import type { AddEngagementActionCommand, CreateStudyCommand, DuplicateSiteCommand } from './study.command'
+import * as studyInvitationModule from './studyInvitation'
 
 // TODO: ESM module issue with Jest. Remove these mocks when moving to Vitest
 jest.mock('../file', () => ({ download: jest.fn() }))
@@ -143,8 +144,10 @@ jest.mock('../../db/courseSession', () => ({
 }))
 jest.mock('../../services/serverFunctions/user', () => ({
   addUserChecklistItem: jest.fn(),
-  sendInvitation: jest.fn(),
   getUserActiveAccounts: jest.fn(),
+}))
+jest.mock('./studyInvitation', () => ({
+  sendInvitation: jest.fn(),
 }))
 jest.mock('../../utils/serverResponse', () => ({
   withServerResponse: jest.fn(async (_name, fn) => {
@@ -283,7 +286,7 @@ const mockUpdateStudyEmissionFactorVersion = studyDbModule.updateStudyEmissionFa
 const mockCreateContributorOnStudy = studyDbModule.createContributorOnStudy as jest.Mock
 const mockCreateEmissionSourceTags = studyDbModule.createEmissionSourceTags as jest.Mock
 const mockAddUserChecklistItem = userModule.addUserChecklistItem as jest.Mock
-const mockSendInvitation = userModule.sendInvitation as jest.Mock
+const mockSendInvitation = studyInvitationModule.sendInvitation as jest.Mock
 const mockGetOrganizationVersionById = organizationModule.getOrganizationVersionById as jest.Mock
 const mockGetOrganizationVersionForRightsCheck = organizationModule.getOrganizationVersionForRightsCheck as jest.Mock
 const mockAddAccount = accountModule.addAccount as jest.Mock
@@ -1122,6 +1125,7 @@ describe('study', () => {
         const result = await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand, true, false)
 
         expect(result).toEqual({ success: true, data: { id: TEST_IDS.newStudy } })
+        expect(mockSendInvitation).toHaveBeenCalled()
         expect(mockCreateUserOnStudy).toHaveBeenCalled()
         expect(mockCreateContributorOnStudy).not.toHaveBeenCalled()
       })
@@ -1130,6 +1134,7 @@ describe('study', () => {
         const result = await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand, false, true)
 
         expect(result).toEqual({ success: true, data: { id: TEST_IDS.newStudy } })
+        expect(mockSendInvitation).toHaveBeenCalled()
         expect(mockCreateContributorOnStudy).toHaveBeenCalled()
         expect(mockCreateUserOnStudy).not.toHaveBeenCalled()
       })
@@ -1239,6 +1244,7 @@ describe('study', () => {
             status: UserStatus.VALIDATED,
           }),
         )
+        expect(mockSendInvitation).toHaveBeenCalled()
       })
 
       it('should skip current user when inviting team members', async () => {

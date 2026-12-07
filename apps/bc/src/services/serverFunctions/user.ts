@@ -25,7 +25,6 @@ import {
   isOrganizationVersionCR,
 } from '@/db/organization'
 import { addSite } from '@/db/site'
-import { MinimalStudyForRights } from '@/db/study'
 import {
   addUser,
   createOrUpdateUserCheckedStep,
@@ -55,7 +54,6 @@ import { withServerResponse } from '@/utils/serverResponse'
 import { getRoleToSetForUntrained } from '@/utils/user'
 import { accountWithUserToUserSession, hasOrganizationVersion, userSessionToDbUser } from '@/utils/userAccounts'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
-import { Organization } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { updateUserResetTokenForEmail } from '@abc-transitionbascarbone/common/db/db'
 import {
@@ -71,16 +69,10 @@ import {
   sendAccountActivatedEmail,
   sendActivationEmail,
   sendActivationRequest,
-  sendActiveUserOnStudyInvitationEmail,
   sendAddedActiveUserEmail,
   sendAddedUsersByFile,
-  sendContributorInvitationEmail,
-  sendNewContributorInvitationEmail,
   sendNewUserEmail,
-  sendNewUserOnStudyInvitationEmail,
-  sendPendingStudyInvitationApprovalEmail,
   sendResetPassword,
-  sendUserOnStudyInvitationEmail,
 } from '@abc-transitionbascarbone/common/services/email/email'
 import { EMAIL_SENT, MORE_THAN_ONE, NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { updateUserResetToken } from '@abc-transitionbascarbone/common/services/serverFunctions/user'
@@ -88,11 +80,7 @@ import { AddMemberCommand } from '@abc-transitionbascarbone/common/services/serv
 import { DAY, HOUR, MIN, TIME_IN_MS, YEAR } from '@abc-transitionbascarbone/common/utils'
 import { computePasswordValidation } from '@abc-transitionbascarbone/common/utils/auth'
 import { environmentsWithChecklist, isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
-import {
-  generateResetToken,
-  hashResetToken,
-  STUDY_INVITATION_ACTIVATION_PURPOSE,
-} from '@abc-transitionbascarbone/common/utils/userTokens'
+import { generateResetToken, hashResetToken } from '@abc-transitionbascarbone/common/utils/userTokens'
 import jwt from 'jsonwebtoken'
 import { UserSession } from 'next-auth'
 import { getCompanyName, getValidAssociationNameBySiret } from '../associationApi'
@@ -185,94 +173,6 @@ const checkIfOtherAccountHasReservationActivation = async (
   return
 }
 
-export const sendInvitation = async (
-  email: string,
-  study: MinimalStudyForRights,
-  organization: Organization,
-  creator: UserSession,
-  roleOnStudy: string,
-  env: Environment,
-  existingAccount?: AccountWithUser,
-  activeEnvs: Environment[] = [],
-) =>
-  withServerResponse('sendInvitation', async () => {
-    if (existingAccount?.status === UserStatus.PENDING_REQUEST) {
-      return sendPendingStudyInvitationApprovalEmail(
-        email,
-        existingAccount.user.firstName,
-        study.name,
-        organization.name,
-        env,
-      )
-    }
-
-    if (activeEnvs.length) {
-      if (!existingAccount) {
-        throw new Error('An existing account is required for an active user invitation')
-      }
-
-      const token = await updateUserResetToken(existingAccount.user.email, 1 * DAY, {
-        accountId: existingAccount.id,
-        purpose: STUDY_INVITATION_ACTIVATION_PURPOSE,
-      })
-      return sendActiveUserOnStudyInvitationEmail(
-        email,
-        token,
-        study.name,
-        organization.name,
-        `${creator.firstName} ${creator.lastName}`,
-        roleOnStudy,
-        env,
-      )
-    }
-
-    if (existingAccount && existingAccount.status === UserStatus.ACTIVE) {
-      return roleOnStudy
-        ? sendUserOnStudyInvitationEmail(
-            email,
-            study.name,
-            study.id,
-            organization.name,
-            `${creator.firstName} ${creator.lastName}`,
-            existingAccount.user.firstName,
-            roleOnStudy,
-            env,
-          )
-        : sendContributorInvitationEmail(
-            email,
-            study.name,
-            study.id,
-            organization.name,
-            `${creator.firstName} ${creator.lastName}`,
-            existingAccount.user.firstName,
-            env,
-          )
-    }
-
-    const token = await updateUserResetToken(email, 1 * DAY)
-
-    return roleOnStudy
-      ? sendNewUserOnStudyInvitationEmail(
-          email,
-          token,
-          study.name,
-          study.id,
-          organization.name,
-          `${creator.firstName} ${creator.lastName}`,
-          roleOnStudy,
-          env,
-        )
-      : sendNewContributorInvitationEmail(
-          email,
-          token,
-          study.name,
-          study.id,
-          organization.name,
-          `${creator.firstName} ${creator.lastName}`,
-          env,
-        )
-  })
-
 const sendActivation = async (email: string, fromReset: boolean, env: Environment) => {
   const token = await updateUserResetToken(email, 1 * DAY)
   return sendActivationEmail(email, token, fromReset, env)
@@ -313,7 +213,16 @@ export const validateMember = async (email: string, role: Role) =>
       throw new Error(changeRoleResult.errorMessage)
     }
 
-    await validateUser(member.id)
+    const user = await getUserByEmail(member.user.email)
+    const isActiveInAnotherEnvironment = user?.accounts.some(
+      (account) => account.status === UserStatus.ACTIVE && account.environment !== session.user.environment,
+    )
+
+    if (member.status === UserStatus.PENDING_REQUEST && isActiveInAnotherEnvironment) {
+      await updateAccount(member.id, { status: UserStatus.ACTIVE })
+    } else {
+      await validateUser(member.id)
+    }
 
     await sendEmailToAddedUser(
       member.user.email.toLowerCase(),

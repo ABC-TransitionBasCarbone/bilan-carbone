@@ -1,6 +1,7 @@
 import {
   activateStudyInvitationAccount,
   getUserByEmailWithSensibleInformations,
+  isStudyInvitationActivationTokenValid,
   updateUserPasswordForEmail,
 } from '@/db/user'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
@@ -12,6 +13,7 @@ import { activateStudyInvitation, checkStudyInvitationActivationToken, checkToke
 jest.mock('@/db/user', () => ({
   activateStudyInvitationAccount: jest.fn(),
   getUserByEmailWithSensibleInformations: jest.fn(),
+  isStudyInvitationActivationTokenValid: jest.fn(),
   updateUserPasswordForEmail: jest.fn(),
 }))
 
@@ -31,6 +33,7 @@ jest.mock('@/utils/serverResponse', () => ({
 
 const mockGetUserByEmailWithSensibleInformations = getUserByEmailWithSensibleInformations as jest.Mock
 const mockActivateStudyInvitationAccount = activateStudyInvitationAccount as jest.Mock
+const mockIsStudyInvitationActivationTokenValid = isStudyInvitationActivationTokenValid as jest.Mock
 const mockUpdateUserPasswordForEmail = updateUserPasswordForEmail as jest.Mock
 
 const email = 'user@example.com'
@@ -56,6 +59,7 @@ describe('password reset server functions', () => {
     process.env.NEXTAUTH_SECRET = 'test-secret'
     mockGetUserByEmailWithSensibleInformations.mockResolvedValue({ email, resetToken: hashResetToken(resetToken) })
     mockActivateStudyInvitationAccount.mockResolvedValue(undefined)
+    mockIsStudyInvitationActivationTokenValid.mockResolvedValue(true)
     mockUpdateUserPasswordForEmail.mockResolvedValue({ email })
   })
 
@@ -89,6 +93,17 @@ describe('password reset server functions', () => {
 
   it('recognizes a valid study-invitation activation token', async () => {
     await expect(checkStudyInvitationActivationToken(getStudyInvitationToken())).resolves.toBe(true)
+  })
+
+  it('rejects a study-invitation link after another token replaces the user token', async () => {
+    mockIsStudyInvitationActivationTokenValid.mockResolvedValue(false)
+
+    await expect(checkToken(getStudyInvitationToken())).resolves.toBe(true)
+    expect(mockIsStudyInvitationActivationTokenValid).toHaveBeenCalledWith(
+      email,
+      'invited-account-id',
+      hashResetToken(resetToken),
+    )
   })
 
   it('activates the invited account without updating the password', async () => {

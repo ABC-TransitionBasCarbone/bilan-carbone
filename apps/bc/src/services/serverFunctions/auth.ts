@@ -3,6 +3,7 @@
 import {
   activateStudyInvitationAccount,
   getUserByEmailWithSensibleInformations,
+  isStudyInvitationActivationTokenValid,
   updateUserPasswordForEmail,
 } from '@/db/user'
 import { withServerResponse } from '@/utils/serverResponse'
@@ -32,6 +33,15 @@ const getStudyInvitationActivationPayload = (token: string) => {
 
 export const checkToken = async (token: string) => {
   try {
+    const studyInvitationPayload = getStudyInvitationActivationPayload(token)
+    if (studyInvitationPayload) {
+      return !(await isStudyInvitationActivationTokenValid(
+        studyInvitationPayload.email,
+        studyInvitationPayload.accountId,
+        hashResetToken(studyInvitationPayload.resetToken),
+      ))
+    }
+
     const tokenValues = jwt.verify(token, process.env.NEXTAUTH_SECRET as string) as {
       email: string
       resetToken: string
