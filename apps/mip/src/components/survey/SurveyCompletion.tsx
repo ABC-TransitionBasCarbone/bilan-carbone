@@ -16,7 +16,6 @@ import {
 } from '@/lib/publicodes/mip-engine'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/utils/surveyCompletion'
-import { getRuleCategoryKey } from '@abc-transitionbascarbone/common/publicodes/form'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
 import { Refresh } from '@mui/icons-material'
@@ -102,7 +101,6 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
               key: actionKey,
               titre: actionRule?.titre ?? actionKey,
               icones: actionRule?.icônes ?? '',
-              categoryKey: getRuleCategoryKey(actionKey),
               savingsKg: getPositiveNodeValue(evaluateRuleValue(resultEngine, actionKey)),
             }
           })
