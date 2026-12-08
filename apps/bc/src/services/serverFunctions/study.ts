@@ -85,7 +85,12 @@ import {
   UserWithAccounts,
 } from '@/db/user'
 import { getLocale } from '@/i18n/locale'
-import { buildStudyForDuplication, duplicateEmissionSources, getSitesForDuplication } from '@/services/studyDuplication'
+import {
+  buildStudyForDuplication,
+  duplicateEmissionSources,
+  duplicateStudyFlowDocuments,
+  getSitesForDuplication,
+} from '@/services/studyDuplication'
 import { StudySiteFields, studySiteToSituation } from '@/services/studySiteToSituation'
 import { AccountWithUser } from '@/types/account.types'
 import { mapCncToStudySite } from '@/utils/cnc'
@@ -1594,6 +1599,8 @@ export const duplicateStudyCommand = async (
         true,
       )
 
+      await duplicateStudyFlowDocuments(tx, sourceStudy.id, id)
+
       return { createdStudyId: id, createdStudy: study }
     })
 
@@ -1804,6 +1811,7 @@ export const duplicateStudyInOtherEnvironment = async (studyId: string, targetEn
         study.organizationVersion.environment,
         targetEnvironment,
       )
+      await duplicateStudyFlowDocuments(tx, studyId, createdStudy.id)
     })
 
     return

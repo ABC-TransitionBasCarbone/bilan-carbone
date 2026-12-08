@@ -1,9 +1,16 @@
-import { getStudyTemplates } from '@/db/study'
+import { getStudyById, getStudyTemplates } from '@/db/study'
+import { getMockeFullStudy } from '@/tests/utils/models/study'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
-import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
+import { duplicateTrainingStudy } from './studyDuplication'
 import { assignTrainingCorrectionExerciseStudy, assignTrainingExerciseStudy } from './trainingStudy'
 
-jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: { account: { findMany: jest.fn() } } }))
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
+  prismaClient: {
+    account: { findMany: jest.fn() },
+    $transaction: jest.fn((callback) => callback({})),
+  },
+}))
 jest.mock('@/db/study', () => ({
   getStudyById: jest.fn(),
   getStudyTemplates: jest.fn(),
@@ -35,5 +42,23 @@ describe('paused historical TILT learner assignments', () => {
       }),
     )
     expect(getStudyTemplates).not.toHaveBeenCalled()
+  })
+
+  it('assigns the correction template without requesting flow document copies', async () => {
+    const study = getMockeFullStudy()
+    const mockAccounts = prismaClient.account.findMany as jest.Mock
+    const mockTemplates = getStudyTemplates as jest.Mock
+    mockAccounts.mockResolvedValue([{ id: 'trainee', environment: Environment.BC, formationName: 'Session' }])
+    mockTemplates.mockResolvedValue([{ studyId: study.id }])
+    jest.mocked(getStudyById).mockResolvedValue(study)
+
+    expect(await assignTrainingCorrectionExerciseStudy()).toEqual(['Session'])
+    expect(duplicateTrainingStudy).toHaveBeenCalledWith(
+      study,
+      [{ id: 'trainee', environment: Environment.BC, formationName: 'Session' }],
+      StudyRole.Reader,
+      {},
+      ' - Session',
+    )
   })
 })

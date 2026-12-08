@@ -1,3 +1,4 @@
+import { getDocumentsForStudy } from '@/db/document'
 import { createEmissionSourcesWithReturn, getFamilyTagsForStudy } from '@/db/emissionSource'
 import { getOrganizationWithSitesById } from '@/db/organization'
 import {
@@ -24,6 +25,7 @@ import { Environment, StudyRole, SubPost } from '@abc-transitionbascarbone/commo
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { getEnvironmentHandlingGenericEnvs } from '@abc-transitionbascarbone/common/utils/environments'
 import { v4 as uuidv4 } from 'uuid'
+import { copyFileInBucket } from './scaleway'
 import { getTransEnvironmentSubPost } from './study'
 
 export const duplicateEmissionSources = async (
@@ -355,6 +357,27 @@ export const duplicateTrainingTransitionPlan = async (
   }
 }
 
+export const duplicateStudyFlowDocuments = async (
+  tx: Prisma.TransactionClient,
+  sourceStudyId: string,
+  targetStudyId: string,
+) => {
+  const documents = await getDocumentsForStudy(sourceStudyId, tx)
+  for (const document of documents.filter((document) => document.documentCategory === null)) {
+    const copy = await copyFileInBucket(document.bucketKey)
+    await tx.document.create({
+      data: {
+        name: document.name,
+        type: document.type,
+        bucketKey: copy.key,
+        bucketETag: copy.ETag,
+        studyId: targetStudyId,
+        uploaderId: document.uploaderId,
+      },
+    })
+  }
+}
+
 export const duplicateTrainingStudy = async (
   study: FullStudy,
   accounts: { id: string; environment: Environment }[],
@@ -419,6 +442,9 @@ export const duplicateTrainingStudy = async (
     command.sourceTemplateStudy = { connect: { id: study.id } }
   }
   const createdStudy = await createStudy(command, environment, false, tx)
+  if (target) {
+    await duplicateStudyFlowDocuments(tx, study.id, createdStudy.id)
+  }
   const createdStudyWithSites = await getStudyById(createdStudy.id, targetOrganizationVersionId, tx)
   if (!createdStudyWithSites) {
     throw new Error(`Created training study ${createdStudy.id} not found`)

@@ -7,4 +7,5 @@ export const deleteDocument = (documentId: string) => prismaClient.document.dele
 
 export const getDocumentById = (documentId: string) => prismaClient.document.findUnique({ where: { id: documentId } })
 
-export const getDocumentsForStudy = (studyId: string) => prismaClient.document.findMany({ where: { studyId } })
+export const getDocumentsForStudy = (studyId: string, tx: Prisma.TransactionClient = prismaClient) =>
+  tx.document.findMany({ where: { studyId } })
