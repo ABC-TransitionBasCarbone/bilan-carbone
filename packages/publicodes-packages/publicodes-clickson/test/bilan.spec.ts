@@ -27,7 +27,7 @@ describe("Sous-poste : Bilan", () => {
       "énergie . combustibles . fioul lourd . consommation": 100,
       "énergie . combustibles . gaz naturel . consommation": 1000,
       "énergie . combustibles . granulés de bois . consommation": 100,
-      "énergie . électricité . consommation": 1000,
+      "énergie . électricité . janvier . consommation": 1000,
     };
     localEngine.setSituation(situation);
     const subPostResult = localEngine.evaluate("énergie");

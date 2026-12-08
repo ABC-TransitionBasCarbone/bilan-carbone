@@ -36,6 +36,7 @@
     "./utils/*": "./utils/*.ts"
   },
   "scripts": {
+    "test": "yarn --cwd ../../apps/bc jest --config ../../packages/common/jest.config.ts && node --test tooling/config/config-or-delete-cron.test.js",
     "db:migrate": "prisma migrate dev --config db/prisma.config.ts",
     "db:generate": "prisma generate --config db/prisma.config.ts",
     "db:status": "prisma migrate status --config db/prisma.config.ts",

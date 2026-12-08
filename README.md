@@ -164,6 +164,9 @@ npx tsx src/scripts/secten/importSectenData.ts -y ${versionYear} -f ${pathToCSVF
 ```bash
 yarn workspace bc test
 
+# All package tests
+yarn packages:test
+
 # Watch mode
 yarn workspace bc test:watch
 ```

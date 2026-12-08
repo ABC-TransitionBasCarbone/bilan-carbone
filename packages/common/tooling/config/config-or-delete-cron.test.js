@@ -36,8 +36,9 @@ test('does not delete cron for non-mip targets', () => {
   assert.equal(shouldDeleteCron(undefined), false)
 })
 
-test('deletes cron.json for mip builds', () => {
+test('deletes cron.json for mip builds', (t) => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'config-or-delete-cron-'))
+  t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }))
   const cronPath = path.join(tempDir, 'cron.json')
 
   fs.writeFileSync(cronPath, JSON.stringify({ jobs: [{ command: 'test' }] }), 'utf8')
@@ -48,8 +49,9 @@ test('deletes cron.json for mip builds', () => {
   assert.equal(fs.existsSync(cronPath), false)
 })
 
-test('keeps cron.json unchanged for non-mip builds', () => {
+test('keeps cron.json unchanged for non-mip builds', (t) => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'config-or-delete-cron-'))
+  t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }))
   const cronPath = path.join(tempDir, 'cron.json')
   const originalConfig = { jobs: [{ command: 'test' }] }
 
