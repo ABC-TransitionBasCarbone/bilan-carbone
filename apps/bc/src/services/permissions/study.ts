@@ -97,7 +97,6 @@ export const canCreateAStudy = async (
 ) => {
   if (isCourseEnvironment(user.environment)) {
     const account = await getAccountById(user.accountId)
-    console.log(account, user)
     if (
       !account ||
       account.status !== UserStatus.ACTIVE ||

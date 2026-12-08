@@ -418,6 +418,20 @@ describe('Study permissions service', () => {
         expect(result).toBe(true)
       })
 
+      it('denies a BC DEFAULT account despite sufficient level, active licence and organization membership', async () => {
+        mockGetAccountById.mockResolvedValue(
+          getMockedDbAccount({ environment: Environment.BC, role: Role.DEFAULT }, { level: Level.Advanced }),
+        )
+
+        const result = await canCreateSpecificStudy(
+          { ...mockedSession, environment: Environment.BC, role: Role.DEFAULT, level: Level.Advanced },
+          advancedStudy,
+          mockedOrganizationVersionId,
+        )
+
+        expect(result).toBe(false)
+      })
+
       it('User should be able to create a "Standard" study', async () => {
         const result = await canCreateSpecificStudy(mockedSession, standardStudy, mockedOrganizationVersionId)
         expect(result).toBe(true)
