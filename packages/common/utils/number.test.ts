@@ -3,7 +3,6 @@ import {
   getNumericNodeValue,
   getPositiveNodeValue,
   numericValues,
-  roundAwayFromZeroTo,
 } from '@abc-transitionbascarbone/common/utils/number'
 import { expect, test } from '@jest/globals'
 
@@ -15,12 +14,6 @@ test('countTrue counts matching values', () => {
 test('numericValues keeps only finite numeric values', () => {
   expect(numericValues([1, null, 3, null, 5], (value) => value)).toEqual([1, 3, 5])
   expect(numericValues([{ value: 10 }, { value: null }, { value: 20 }], ({ value }) => value)).toEqual([10, 20])
-})
-
-test('roundAwayFromZeroTo rounds positive and negative values away from zero', () => {
-  expect(roundAwayFromZeroTo(1.231, 2)).toBe(1.24)
-  expect(roundAwayFromZeroTo(-1.231, 2)).toBe(-1.24)
-  expect(roundAwayFromZeroTo(1.23, 2)).toBe(1.23)
 })
 
 test('getNumericNodeValue returns a finite number or 0', () => {

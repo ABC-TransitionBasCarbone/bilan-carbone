@@ -91,7 +91,7 @@ describe('survey CSV export', () => {
     ).toEqual(hotDrinkColumns)
   })
 
-  it('uses each response without applying unanswered question defaults', () => {
+  it('rounds footprints and uses each response without applying defaults', () => {
     const model = {
       bilan: { somme: ['transport'] },
       transport: { somme: ['train'] },
@@ -99,40 +99,22 @@ describe('survey CSV export', () => {
       'transport . train . km': { question: 'Distance ?', 'par défaut': 100 },
     }
     const createdAt = new Date('2026-01-01T00:00:00Z')
-    const [header, first, second] = buildSurveyResponsesCsv(model, [
+    const [header, first, second, third] = buildSurveyResponsesCsv(model, [
       { createdAt, answers: { situation: { 'transport . train . km': 3 } } },
-      { createdAt, answers: { situation: {} } },
-    ])
-      .split('\n')
-      .map((line) => line.split(';'))
-
-    expect(getValue(header, first, 'bilan')).toBe('6')
-    expect(getValue(header, second, 'bilan')).toBe('0')
-    expect(getValue(header, first, 'transport . train . km')).toBe('3')
-    expect(getValue(header, second, 'transport . train . km')).toBe('')
-    expect(header).not.toContain('DT')
-  })
-
-  it('rounds footprints up without rounding answers or filling unanswered questions', () => {
-    const model = {
-      bilan: { somme: ['transport'] },
-      transport: { somme: ['train'] },
-      'transport . train': { valeur: 'km * 2' },
-      'transport . train . km': { question: 'Distance ?', 'par défaut': 100 },
-    }
-    const createdAt = new Date('2026-01-01T00:00:00Z')
-    const [header, first, second] = buildSurveyResponsesCsv(model, [
       { createdAt, answers: { situation: { 'transport . train . km': 0.6 } } },
       { createdAt, answers: { situation: {} } },
     ])
       .split('\n')
       .map((line) => line.split(';'))
 
-    expect(getValue(header, first, 'bilan')).toBe('2')
-    expect(getValue(header, first, 'transport . train')).toBe('2')
-    expect(getValue(header, first, 'transport . train . km')).toBe('0.6')
-    expect(getValue(header, second, 'bilan')).toBe('0')
-    expect(getValue(header, second, 'transport . train . km')).toBe('')
+    expect(getValue(header, first, 'bilan')).toBe('6')
+    expect(getValue(header, first, 'transport . train . km')).toBe('3')
+    expect(getValue(header, second, 'bilan')).toBe('2')
+    expect(getValue(header, second, 'transport . train')).toBe('2')
+    expect(getValue(header, second, 'transport . train . km')).toBe('0.6')
+    expect(getValue(header, third, 'bilan')).toBe('0')
+    expect(getValue(header, third, 'transport . train . km')).toBe('')
+    expect(header).not.toContain('DT')
   })
 
   it('derives footprint columns from each model, including variation branches', () => {

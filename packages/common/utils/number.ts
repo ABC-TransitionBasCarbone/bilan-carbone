@@ -32,11 +32,6 @@ export const roundTo = (value: number, decimals: number): number => {
   return Math.round(value * factor) / factor
 }
 
-export const roundAwayFromZeroTo = (value: number, decimals: number): number => {
-  const factor = 10 ** decimals
-  return (Math.sign(value) * Math.ceil(Math.abs(value) * factor)) / factor
-}
-
 export const average = (values: number[], decimals = 0): number => {
   if (values.length === 0) {
     return 0
