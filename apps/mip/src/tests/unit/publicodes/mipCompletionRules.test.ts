@@ -1,12 +1,6 @@
 import { createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
 import mipModel from '@/lib/publicodes/mip-model-seed'
-import {
-  getInformationContent,
-  getPedagogyRules,
-  getSubPostKeys,
-  getSubPostLabel,
-  parseMarkdownLinks,
-} from '@/utils/surveyCompletion'
+import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
 import { evaluateRuleValue } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
 import { describe, expect, it } from '@jest/globals'
@@ -96,20 +90,6 @@ describe('getSubPostLabel', () => {
   it('falls back to the rule name when the rule has no title', () => {
     expect(getSubPostLabel(mipModel, 'transport . avion')).toEqual({ titre: 'avion', icones: '✈️' })
     expect(getSubPostLabel(mipModel, 'transport . hébergement')).toEqual({ titre: 'Hébergement', icones: '🏨' })
-  })
-})
-
-describe('parseMarkdownLinks', () => {
-  it('splits a description into text and link segments', () => {
-    expect(parseMarkdownLinks("C'est sur [SNCF Connect](https://www.sncf-connect.com/) !")).toEqual([
-      { type: 'text', content: "C'est sur " },
-      { type: 'link', content: 'SNCF Connect', href: 'https://www.sncf-connect.com/' },
-      { type: 'text', content: ' !' },
-    ])
-  })
-
-  it('returns a single text segment when there is no link', () => {
-    expect(parseMarkdownLinks('Pas de lien ici')).toEqual([{ type: 'text', content: 'Pas de lien ici' }])
   })
 })
 
