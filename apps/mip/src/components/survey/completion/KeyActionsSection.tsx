@@ -1,8 +1,8 @@
 'use client'
 
 import { InformationResult, PedagogySectionResult } from '@/components/survey/completion/types'
-import { parseMarkdownLinks } from '@/utils/surveyCompletion'
 import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
+import { parseMarkdownLinks } from '@abc-transitionbascarbone/common/utils/markdown'
 import { Card, CardContent, Link, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import styles from '../SurveyCompletion.module.css'

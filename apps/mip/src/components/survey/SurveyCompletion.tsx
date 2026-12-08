@@ -14,8 +14,8 @@ import {
   getSurveyCategoryKeysFromRawRules,
   type RawRules,
 } from '@/lib/publicodes/mip-engine'
+import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
-import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/utils/surveyCompletion'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
 import { Refresh } from '@mui/icons-material'
