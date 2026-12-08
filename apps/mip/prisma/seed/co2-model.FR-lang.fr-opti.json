@@ -2347,7 +2347,6 @@
   },
   "DT . voiture . utilisateur": {
     "ordre": 6,
-    "par défaut": "'propriétaire'",
     "question": "Utilisez-vous majoritairement la même voiture pour vous déplacer ?",
     "applicable si": "km > 0",
     "description": "Cette question influe sur la valeur d'empreinte des km que vous parcourez en voiture, notamment pour l'attribution d'un forfait de construction la voiture qui n'est pas identique si vous possédez le véhicule, faite du covoiturage ou réaliser de l'autopartage\n",
@@ -2381,7 +2380,7 @@
   },
   "DT . voiture . notif utilisateur jnsp": {
     "type": "notification",
-    "description": "Vous avez répondu 'je ne sais pas' : nous vous avons donc attribué les caractéristiques d'un usager moyen\n",
+    "description": "Si vous ne savez pas, cliquez sur _Passer la question_ : nous vous attribuerons les caractéristiques d'un usager moyen.\n",
     "toutes ces conditions": [
       {
         "est non défini": "voiture . utilisateur"

@@ -388,16 +388,16 @@ describe('mip-rules', () => {
     const familyLodging = `${question} . famille ou amis . présent`
     const notification = 'transport . hébergement . nuitées . famille ou amis . notif'
 
-    expect(getQuestionNotifications(engine, question, meta, [])).toEqual([])
+    expect(getQuestionNotifications(engine, question, meta)).toEqual([])
 
     engine.setSituation(getUpdatedSituationWithInputValue(engine, engine.getSituation(), familyLodging, true))
-    expect(getQuestionNotifications(engine, question, meta, [])).toMatchObject([
+    expect(getQuestionNotifications(engine, question, meta)).toMatchObject([
       { ruleName: notification, description: seedModel[notification].description },
     ])
-    expect(getQuestionNotifications(engine, 'transport . voiture', meta, [])).toEqual([])
+    expect(getQuestionNotifications(engine, 'transport . voiture', meta)).toEqual([])
 
     engine.setSituation(getUpdatedSituationWithInputValue(engine, engine.getSituation(), familyLodging, false))
-    expect(getQuestionNotifications(engine, question, meta, [])).toEqual([])
+    expect(getQuestionNotifications(engine, question, meta)).toEqual([])
   })
 
   it('shows the active mobility notification when a walking or cycling option is selected', () => {
@@ -407,13 +407,13 @@ describe('mip-rules', () => {
     const notification = `${question} . notif marche ou vélo`
 
     engine.setSituation({ 'transport . mobilité douce . présent': 'oui', [`${question} . marche . présent`]: 'oui' })
-    expect(getQuestionNotifications(engine, question, meta, [])).toMatchObject([{ ruleName: notification }])
+    expect(getQuestionNotifications(engine, question, meta)).toMatchObject([{ ruleName: notification }])
 
     engine.setSituation({ 'transport . mobilité douce . présent': 'oui', [`${question} . vélo . présent`]: 'oui' })
-    expect(getQuestionNotifications(engine, question, meta, [])).toMatchObject([{ ruleName: notification }])
+    expect(getQuestionNotifications(engine, question, meta)).toMatchObject([{ ruleName: notification }])
 
     engine.setSituation({ 'transport . mobilité douce . présent': 'oui', [`${question} . vae . présent`]: 'oui' })
-    expect(getQuestionNotifications(engine, question, meta, [])).toEqual([])
+    expect(getQuestionNotifications(engine, question, meta)).toEqual([])
   })
 
   it('evaluates notification conditions and only shows them on related questions', () => {
@@ -429,8 +429,8 @@ describe('mip-rules', () => {
       'DT . voiture . motorisation': "'thermique'",
       [question]: "'essence E85'",
     })
-    expect(getQuestionNotifications(engine, question, meta, [])).toMatchObject([{ ruleName: notification }])
-    expect(getQuestionNotifications(engine, 'DT . voiture . voyageurs', meta, [])).toEqual([])
+    expect(getQuestionNotifications(engine, question, meta)).toMatchObject([{ ruleName: notification }])
+    expect(getQuestionNotifications(engine, 'DT . voiture . voyageurs', meta)).toEqual([])
 
     engine.setSituation({
       'DT . voiture . présent': 'oui',
@@ -439,21 +439,30 @@ describe('mip-rules', () => {
       'DT . voiture . motorisation': "'thermique'",
       [question]: "'GPL'",
     })
-    expect(getQuestionNotifications(engine, question, meta, [])).toEqual([])
+    expect(getQuestionNotifications(engine, question, meta)).toEqual([])
   })
 
-  it('respects the model default when evaluating an undefined notification', () => {
+  it('shows the unknown-user notification while the unanswered question is active', () => {
     const engine = createMipEngine(seedModel)
     const meta = getRulesMeta(engine)
     const question = 'DT . voiture . utilisateur'
+    const notification = 'DT . voiture . notif utilisateur jnsp'
     engine.setSituation({ 'DT . voiture . présent': 'oui', 'DT . voiture . km': 15 })
 
-    expect(getQuestionNotifications(engine, question, meta, [])).toEqual([])
-    expect(getQuestionNotifications(engine, question, meta, [question])).toEqual([])
-    expect(getQuestionNotifications(engine, 'DT . voiture . km', meta, [])).toEqual([])
+    expect(getQuestionNotifications(engine, question, meta)).toMatchObject([{ ruleName: notification }])
+    expect(engine.evaluate('DT . voiture').nodeValue).toBe(
+      engine.evaluate('DT . voiture . empreinte moyenne').nodeValue,
+    )
+
+    engine.setSituation({
+      'DT . voiture . présent': 'oui',
+      'DT . voiture . km': 15,
+      'DT . voiture . utilisateur': "'propriétaire'",
+    })
+    expect(getQuestionNotifications(engine, question, meta)).toEqual([])
   })
 
-  it('waits for unanswered questions without hiding a true alternative condition', () => {
+  it('shows notifications when an undefined condition or another condition is true', () => {
     const engine = createMipEngine({
       ...model,
       'transport . unanswered': { question: 'Unanswered?' },
@@ -468,11 +477,10 @@ describe('mip-rules', () => {
     const train = 'transport . train'
 
     engine.setSituation({ [train]: 1 })
-    expect(getQuestionNotifications(engine, unanswered, meta, [])).toEqual([])
-    expect(getQuestionNotifications(engine, unanswered, meta, [unanswered])).toMatchObject([{ description: 'Info' }])
+    expect(getQuestionNotifications(engine, unanswered, meta)).toMatchObject([{ description: 'Info' }])
 
     engine.setSituation({ [train]: 12 })
-    expect(getQuestionNotifications(engine, train, meta, [])).toMatchObject([{ description: 'Info' }])
+    expect(getQuestionNotifications(engine, train, meta)).toMatchObject([{ description: 'Info' }])
   })
 
   it('returns all active notifications for the same question', () => {
@@ -484,9 +492,10 @@ describe('mip-rules', () => {
     const meta = getRulesMeta(engine)
     engine.setSituation({ 'transport . train': 12 })
 
-    expect(
-      getQuestionNotifications(engine, 'transport . train', meta, []).map(({ description }) => description),
-    ).toEqual(['First', 'Second'])
+    expect(getQuestionNotifications(engine, 'transport . train', meta).map(({ description }) => description)).toEqual([
+      'First',
+      'Second',
+    ])
   })
 
   it('limits unreferenced notifications to their category or question namespace', () => {
@@ -505,13 +514,13 @@ describe('mip-rules', () => {
     const meta = getRulesMeta(engine)
 
     expect(
-      getQuestionNotifications(engine, 'transport . voiture . km', meta, []).map(({ description }) => description),
+      getQuestionNotifications(engine, 'transport . voiture . km', meta).map(({ description }) => description),
     ).toEqual(['Category', 'Car'])
     expect(
-      getQuestionNotifications(engine, 'transport . voiturette', meta, []).map(({ description }) => description),
+      getQuestionNotifications(engine, 'transport . voiturette', meta).map(({ description }) => description),
     ).toEqual(['Category'])
     expect(
-      getQuestionNotifications(engine, 'alimentation . repas', meta, []).map(({ description }) => description),
+      getQuestionNotifications(engine, 'alimentation . repas', meta).map(({ description }) => description),
     ).toEqual(['Food'])
   })
 
@@ -525,7 +534,7 @@ describe('mip-rules', () => {
     const notification = 'transport . info'
     engine.setSituation({ [question]: 12 })
     const result = engine.evaluate('bilan').nodeValue
-    expect(getQuestionNotifications(engine, question, meta, [])).toMatchObject([{ ruleName: notification }])
+    expect(getQuestionNotifications(engine, question, meta)).toMatchObject([{ ruleName: notification }])
 
     const situation = getUpdatedSituationWithInputValue(engine, engine.getSituation(), notification, false)
     const resumed = createMipEngine({
@@ -533,13 +542,13 @@ describe('mip-rules', () => {
       [notification]: { type: 'notification', description: 'Info', valeur: 'train >= 10' },
     })
     resumed.setSituation(JSON.parse(JSON.stringify(situation)))
-    expect(getQuestionNotifications(resumed, question, meta, [])).toEqual([])
+    expect(getQuestionNotifications(resumed, question, meta)).toEqual([])
     expect(resumed.evaluate(question).nodeValue).toBe(12)
     expect(resumed.evaluate('bilan').nodeValue).toBe(result)
 
     resumed.setSituation({})
     resumed.setSituation({ [question]: 12 })
-    expect(getQuestionNotifications(resumed, question, meta, [])).toMatchObject([{ ruleName: notification }])
+    expect(getQuestionNotifications(resumed, question, meta)).toMatchObject([{ ruleName: notification }])
   })
 
   it.each([

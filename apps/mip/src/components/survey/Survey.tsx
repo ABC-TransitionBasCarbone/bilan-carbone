@@ -182,7 +182,7 @@ const Survey = () => {
 
                 <SurveyQuestionList
                   groupedElements={groupedElements}
-                  notifications={getQuestionNotifications(engine, form.currentQuestion, meta, simulation.foldedSteps)}
+                  notifications={getQuestionNotifications(engine, form.currentQuestion, meta)}
                   engine={engine}
                   setValue={setValue}
                 />
