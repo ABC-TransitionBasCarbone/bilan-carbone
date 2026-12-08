@@ -19,16 +19,23 @@ interface Props {
 }
 
 const ResetForm = ({ user, token, environment = Environment.BC }: Props) => {
+  const [tokenStatus, setTokenStatus] = useState<{
+    token: string
+    invalidResetLink: boolean
+    studyInvitationActivation: boolean
+  }>()
+
   useEffect(() => {
     let isCurrentToken = true
-    setInvalidResetLink(undefined)
-    setStudyInvitationActivation(false)
 
     Promise.all([checkToken(token), checkStudyInvitationActivationToken(token)]).then(
       ([invalidToken, isStudyInvitationActivation]) => {
         if (isCurrentToken) {
-          setInvalidResetLink(invalidToken)
-          setStudyInvitationActivation(isStudyInvitationActivation)
+          setTokenStatus({
+            token,
+            invalidResetLink: invalidToken,
+            studyInvitationActivation: isStudyInvitationActivation,
+          })
         }
       },
     )
@@ -46,20 +53,18 @@ const ResetForm = ({ user, token, environment = Environment.BC }: Props) => {
 
   const router = useRouter()
   const t = useTranslations('login.form')
-  const [invalidResetLink, setInvalidResetLink] = useState<boolean>()
-  const [studyInvitationActivation, setStudyInvitationActivation] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const { callServerFunction } = useServerFunction()
 
-  if (invalidResetLink === undefined) {
+  if (!tokenStatus || tokenStatus.token !== token) {
     return null
   }
 
-  if (invalidResetLink) {
+  if (tokenStatus.invalidResetLink) {
     return <ResetLinkAlreadyUsed environment={environment} />
   }
 
-  if (studyInvitationActivation) {
+  if (tokenStatus.studyInvitationActivation) {
     return <StudyInvitationActivationForm token={token} environment={environment} />
   }
 
