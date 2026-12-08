@@ -111,25 +111,22 @@ const getSurveyCsvColumns = (model: RawRules): CsvColumn[] => {
       ...footprints.filter((name) => name !== 'bilan').map(getRuleCategoryKey),
     ]),
   ]
-  const columns: CsvColumn[] = footprints.includes('bilan') ? [{ ruleName: 'bilan', type: 'footprint' }] : []
-
-  for (const category of categories) {
-    const categoryQuestions = questions.filter(
-      (name) => getRuleCategoryKey(name) === category && questionNames.has(name) && !footprints.includes(name),
-    )
-    const categoryFootprints = footprints.filter((name) => getRuleCategoryKey(name) === category)
-    columns.push(
-      ...groupColumns(
+  return [
+    ...(footprints.includes('bilan') ? [{ ruleName: 'bilan', type: 'footprint' as const }] : []),
+    ...categories.flatMap((category) => {
+      const categoryQuestions = questions.filter(
+        (name) => getRuleCategoryKey(name) === category && questionNames.has(name) && !footprints.includes(name),
+      )
+      const categoryFootprints = footprints.filter((name) => getRuleCategoryKey(name) === category)
+      return groupColumns(
         [
           ...categoryQuestions.map((ruleName): CsvColumn => ({ ruleName, type: 'answer' })),
           ...categoryFootprints.map((ruleName): CsvColumn => ({ ruleName, type: 'footprint' })),
         ],
         category,
-      ),
-    )
-  }
-
-  return columns
+      )
+    }),
+  ]
 }
 
 export const buildSurveyResponsesCsv = (model: RawRules, responses: CsvResponse[]): string => {
