@@ -8,7 +8,7 @@ import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { hashResetToken } from '@abc-transitionbascarbone/common/utils/userTokens'
 import { expect } from '@jest/globals'
 import jwt from 'jsonwebtoken'
-import { activateStudyInvitation, checkStudyInvitationActivationToken, checkToken, reset } from './auth'
+import { activateStudyInvitation, getResetTokenStatus, reset } from './auth'
 
 jest.mock('@/db/user', () => ({
   activateStudyInvitationAccount: jest.fn(),
@@ -64,14 +64,14 @@ describe('password reset server functions', () => {
   })
 
   it('accepts a reset link only when the token reset value still matches the user', async () => {
-    await expect(checkToken(getToken())).resolves.toBe(false)
+    await expect(getResetTokenStatus(getToken())).resolves.toBe('password-reset')
     expect(mockGetUserByEmailWithSensibleInformations).toHaveBeenCalledWith(email)
   })
 
   it('rejects a reset link when another reset token is stored for the user', async () => {
     mockGetUserByEmailWithSensibleInformations.mockResolvedValue({ email, resetToken: hashResetToken('new-token') })
 
-    await expect(checkToken(getToken())).resolves.toBe(true)
+    await expect(getResetTokenStatus(getToken())).resolves.toBe('invalid')
   })
 
   it('updates the password for the user identified by the reset token without requiring an email input', async () => {
@@ -92,13 +92,13 @@ describe('password reset server functions', () => {
   })
 
   it('recognizes a valid study-invitation activation token', async () => {
-    await expect(checkStudyInvitationActivationToken(getStudyInvitationToken())).resolves.toBe(true)
+    await expect(getResetTokenStatus(getStudyInvitationToken())).resolves.toBe('study-invitation-activation')
   })
 
   it('rejects a study-invitation link after another token replaces the user token', async () => {
     mockIsStudyInvitationActivationTokenValid.mockResolvedValue(false)
 
-    await expect(checkToken(getStudyInvitationToken())).resolves.toBe(true)
+    await expect(getResetTokenStatus(getStudyInvitationToken())).resolves.toBe('invalid')
     expect(mockIsStudyInvitationActivationTokenValid).toHaveBeenCalledWith(
       email,
       'invited-account-id',

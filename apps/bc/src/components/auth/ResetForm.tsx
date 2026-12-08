@@ -1,6 +1,6 @@
 'use client'
 import StudyInvitationActivationForm from '@/components/auth/StudyInvitationActivationForm'
-import { checkStudyInvitationActivationToken, checkToken, reset } from '@/services/serverFunctions/auth'
+import { getResetTokenStatus, reset } from '@/services/serverFunctions/auth'
 import ResetFormCommon from '@abc-transitionbascarbone/common/components/auth/ResetFormCommon'
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'
 import ResetLinkAlreadyUsed from '@abc-transitionbascarbone/common/components/pages/ResetLinkAlreadyUsed'
@@ -21,24 +21,17 @@ interface Props {
 const ResetForm = ({ user, token, environment = Environment.BC }: Props) => {
   const [tokenStatus, setTokenStatus] = useState<{
     token: string
-    invalidResetLink: boolean
-    studyInvitationActivation: boolean
+    status: Awaited<ReturnType<typeof getResetTokenStatus>>
   }>()
 
   useEffect(() => {
     let isCurrentToken = true
 
-    Promise.all([checkToken(token), checkStudyInvitationActivationToken(token)]).then(
-      ([invalidToken, isStudyInvitationActivation]) => {
-        if (isCurrentToken) {
-          setTokenStatus({
-            token,
-            invalidResetLink: invalidToken,
-            studyInvitationActivation: isStudyInvitationActivation,
-          })
-        }
-      },
-    )
+    getResetTokenStatus(token).then((status) => {
+      if (isCurrentToken) {
+        setTokenStatus({ token, status })
+      }
+    })
 
     return () => {
       isCurrentToken = false
@@ -60,11 +53,11 @@ const ResetForm = ({ user, token, environment = Environment.BC }: Props) => {
     return null
   }
 
-  if (tokenStatus.invalidResetLink) {
+  if (tokenStatus.status === 'invalid') {
     return <ResetLinkAlreadyUsed environment={environment} />
   }
 
-  if (tokenStatus.studyInvitationActivation) {
+  if (tokenStatus.status === 'study-invitation-activation') {
     return <StudyInvitationActivationForm token={token} environment={environment} />
   }
 

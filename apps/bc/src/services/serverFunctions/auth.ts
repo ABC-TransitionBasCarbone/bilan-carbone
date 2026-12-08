@@ -31,15 +31,18 @@ const getStudyInvitationActivationPayload = (token: string) => {
   }
 }
 
-export const checkToken = async (token: string) => {
+export const getResetTokenStatus = async (
+  token: string,
+): Promise<'invalid' | 'password-reset' | 'study-invitation-activation'> => {
   try {
     const studyInvitationPayload = getStudyInvitationActivationPayload(token)
     if (studyInvitationPayload) {
-      return !(await isStudyInvitationActivationTokenValid(
+      const isValid = await isStudyInvitationActivationTokenValid(
         studyInvitationPayload.email,
         studyInvitationPayload.accountId,
         hashResetToken(studyInvitationPayload.resetToken),
-      ))
+      )
+      return isValid ? 'study-invitation-activation' : 'invalid'
     }
 
     const tokenValues = jwt.verify(token, process.env.NEXTAUTH_SECRET as string) as {
@@ -48,19 +51,11 @@ export const checkToken = async (token: string) => {
     }
 
     const user = await getUserByEmailWithSensibleInformations(tokenValues.email)
-    return !user?.resetToken || user.resetToken !== hashResetToken(tokenValues.resetToken)
-  } catch (error) {
-    // The token has expired
-    if (error instanceof jwt.TokenExpiredError) {
-      return true
-    }
-    // Other errors (invalid token, etc.)
-    return true
+    return user?.resetToken === hashResetToken(tokenValues.resetToken) ? 'password-reset' : 'invalid'
+  } catch {
+    return 'invalid'
   }
 }
-
-export const checkStudyInvitationActivationToken = async (token: string) =>
-  getStudyInvitationActivationPayload(token) !== null
 
 export const activateStudyInvitation = async (token: string) =>
   withServerResponse('activateStudyInvitation', async () => {

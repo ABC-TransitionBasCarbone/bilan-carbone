@@ -42,6 +42,7 @@ The skill directories stay directly under `skills/` so agents can discover them 
 - [address-pr-comments-no-resolve](./address-pr-comments-no-resolve/SKILL.md) — review PR feedback and prepare local fixes without posting or resolving comments.
 - [eslint](./eslint/SKILL.md) — diagnose lint failures and change ESLint configuration or rules. Source: [ESLint documentation](https://eslint.org/docs/latest/).
 - [prettier](./prettier/SKILL.md) — format code and update or diagnose Prettier configuration. Source: [Prettier documentation](https://prettier.io/docs/).
+- [simplify-pr-changes](./simplify-pr-changes/SKILL.md) — review PR changes for safe, requirement-focused simplifications.
 - [typescript](./typescript/SKILL.md) — author, refactor, or debug TypeScript types and code. Source: [TypeScript documentation](https://www.typescriptlang.org/docs/).
 - [write-skills](./write-skills/SKILL.md) — create or improve agent skills.
 

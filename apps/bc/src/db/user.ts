@@ -95,6 +95,7 @@ const getFirstActivationRole = async (
   const organizationVersionId = account.organizationVersionId
 
   if (isBCOrTiltAccount && isValidatedDefaultAccount && organizationVersionId) {
+    // Seuls les comptes actifs de cette organisation comptent pour la validation du premier membre.
     const hasActiveAccountInOrganizationVersion =
       (await transaction.account.count({
         where: { organizationVersionId, status: UserStatus.ACTIVE },

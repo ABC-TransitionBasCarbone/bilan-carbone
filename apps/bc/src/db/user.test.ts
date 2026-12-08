@@ -268,6 +268,25 @@ describe('activateStudyInvitationAccount', () => {
     })
     consoleError.mockRestore()
   })
+
+  it('does not activate an account belonging to another user', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    mockTransaction.account.findFirst.mockResolvedValue(null)
+
+    await expect(
+      activateStudyInvitationAccount('attacker@example.com', 'other-users-account-id', 'stored-token-hash'),
+    ).rejects.toThrow()
+
+    expect(mockTransaction.account.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'other-users-account-id', userId: 'user-id' },
+      }),
+    )
+    expect(mockTransaction.account.update).not.toHaveBeenCalled()
+    expect(mockTransaction.user.updateMany).not.toHaveBeenCalled()
+
+    consoleError.mockRestore()
+  })
 })
 
 describe('study invitation activation token validation', () => {
