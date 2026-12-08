@@ -357,7 +357,7 @@ export const ensureCourseProfessorCorrections = async () => {
     try {
       await prismaClient.$transaction(
         (transaction) => ensureProfessorCorrectionClient(professor.id, professor.environment, transaction),
-        { isolationLevel: 'Serializable' },
+        { isolationLevel: 'Serializable', timeout: 60_000 },
       )
     } catch (error) {
       console.error('Error creating correction studies for professor:', {

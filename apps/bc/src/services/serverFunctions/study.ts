@@ -1552,57 +1552,60 @@ export const duplicateStudyCommand = async (
       throw new Error(NOT_AUTHORIZED)
     }
 
-    const { createdStudyId, createdStudy } = await prismaClient.$transaction(async (tx) => {
-      const createResult = await createStudyCommand(
-        { ...studyCommand, emissionFactorVersions: undefined },
-        sourceStudy.resultsUnit,
-        sourceStudy.tagFamilies,
-        tx,
-      )
-      if (!createResult.success) {
-        throw new Error(createResult.errorMessage || 'Failed to create study')
-      }
-
-      const id = createResult.data.id
-      const study = await getStudyById(id, session.user.organizationVersionId, tx)
-      if (!study) {
-        throw new Error('Failed to retrieve created study')
-      }
-
-      const allowedSourcesForNewStudy =
-        session.user.environment === Environment.BC
-          ? (() => {
-              const hasGHGP = studyCommand.exports?.includes(Export.GHGP)
-              return Object.values(Import).filter(
-                (source) => source !== Import.Manual && source !== Import.CUT && (source !== Import.AIB || hasGHGP),
-              )
-            })()
-          : undefined
-
-      for (const sourceVersion of sourceStudy.emissionFactorVersions) {
-        if (
-          sourceVersion.importVersionId &&
-          (!allowedSourcesForNewStudy || allowedSourcesForNewStudy.includes(sourceVersion.source))
-        ) {
-          await updateStudyEmissionFactorVersion(id, sourceVersion.source, sourceVersion.importVersionId, tx)
+    const { createdStudyId, createdStudy } = await prismaClient.$transaction(
+      async (tx) => {
+        const createResult = await createStudyCommand(
+          { ...studyCommand, emissionFactorVersions: undefined },
+          sourceStudy.resultsUnit,
+          sourceStudy.tagFamilies,
+          tx,
+        )
+        if (!createResult.success) {
+          throw new Error(createResult.errorMessage || 'Failed to create study')
         }
-      }
 
-      const shouldClearCaracterisations = studyCommand.controlMode !== sourceStudy.exports?.control
+        const id = createResult.data.id
+        const study = await getStudyById(id, session.user.organizationVersionId, tx)
+        if (!study) {
+          throw new Error('Failed to retrieve created study')
+        }
 
-      await duplicateEmissionSources(
-        tx,
-        sourceStudy.emissionSources,
-        study,
-        sourceStudy.id,
-        shouldClearCaracterisations,
-        true,
-      )
+        const allowedSourcesForNewStudy =
+          session.user.environment === Environment.BC
+            ? (() => {
+                const hasGHGP = studyCommand.exports?.includes(Export.GHGP)
+                return Object.values(Import).filter(
+                  (source) => source !== Import.Manual && source !== Import.CUT && (source !== Import.AIB || hasGHGP),
+                )
+              })()
+            : undefined
 
-      await duplicateStudyFlowDocuments(tx, sourceStudy.id, id)
+        for (const sourceVersion of sourceStudy.emissionFactorVersions) {
+          if (
+            sourceVersion.importVersionId &&
+            (!allowedSourcesForNewStudy || allowedSourcesForNewStudy.includes(sourceVersion.source))
+          ) {
+            await updateStudyEmissionFactorVersion(id, sourceVersion.source, sourceVersion.importVersionId, tx)
+          }
+        }
 
-      return { createdStudyId: id, createdStudy: study }
-    })
+        const shouldClearCaracterisations = studyCommand.controlMode !== sourceStudy.exports?.control
+
+        await duplicateEmissionSources(
+          tx,
+          sourceStudy.emissionSources,
+          study,
+          sourceStudy.id,
+          shouldClearCaracterisations,
+          true,
+        )
+
+        await duplicateStudyFlowDocuments(tx, sourceStudy.id, id)
+
+        return { createdStudyId: id, createdStudy: study }
+      },
+      { timeout: 60_000 },
+    )
 
     await addUserChecklistItem(UserChecklist.CreateFirstStudy)
 
@@ -1793,26 +1796,29 @@ export const duplicateStudyInOtherEnvironment = async (studyId: string, targetEn
       sites,
     )
 
-    await prismaClient.$transaction(async (tx) => {
-      const createdStudy = await createStudy(studyCommand, targetEnvironment, false, tx)
-      const createdStudyWithSites = (await getStudyById(
-        createdStudy.id,
-        targetUserAccount.organizationVersionId,
-        tx,
-      )) as FullStudy
+    await prismaClient.$transaction(
+      async (tx) => {
+        const createdStudy = await createStudy(studyCommand, targetEnvironment, false, tx)
+        const createdStudyWithSites = (await getStudyById(
+          createdStudy.id,
+          targetUserAccount.organizationVersionId,
+          tx,
+        )) as FullStudy
 
-      await duplicateEmissionSources(
-        tx,
-        study.emissionSources,
-        createdStudyWithSites,
-        studyId,
-        false,
-        false,
-        study.organizationVersion.environment,
-        targetEnvironment,
-      )
-      await duplicateStudyFlowDocuments(tx, studyId, createdStudy.id)
-    })
+        await duplicateEmissionSources(
+          tx,
+          study.emissionSources,
+          createdStudyWithSites,
+          studyId,
+          false,
+          false,
+          study.organizationVersion.environment,
+          targetEnvironment,
+        )
+        await duplicateStudyFlowDocuments(tx, studyId, createdStudy.id)
+      },
+      { timeout: 60_000 },
+    )
 
     return
   })

@@ -1,4 +1,4 @@
-import { CopyObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import 'server-only'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -21,11 +21,23 @@ export const getS3Client = () => {
   return s3
 }
 
-export const copyFileInBucket = async (fileKey: string) => {
+export const readFileFromBucket = async (fileKey: string) => {
+  const response = await getS3Client().send(new GetObjectCommand({ Bucket: bucketName, Key: fileKey }))
+  if (!response.Body) {
+    throw new Error('No file content received')
+  }
+  return { content: Buffer.from(await response.Body.transformToByteArray()), contentType: response.ContentType }
+}
+
+export const putFileInBucket = async (content: Buffer, contentType?: string) => {
   const key = uuidv4()
-  const copySource = `${encodeURIComponent(bucketName)}/${fileKey.split('/').map(encodeURIComponent).join('/')}`
   const result = await getS3Client().send(
-    new CopyObjectCommand({ Bucket: bucketName, Key: key, CopySource: copySource }),
+    new PutObjectCommand({ Bucket: bucketName, Key: key, Body: content, ContentType: contentType }),
   )
-  return { key, ETag: result.CopyObjectResult?.ETag || '' }
+  return { key, ETag: result.ETag || '' }
+}
+
+export const copyFileInBucket = async (fileKey: string) => {
+  const file = await readFileFromBucket(fileKey)
+  return putFileInBucket(file.content, file.contentType)
 }
