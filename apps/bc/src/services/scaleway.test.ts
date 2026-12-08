@@ -3,10 +3,7 @@ const mockSend = jest.fn()
 jest.mock('server-only', () => ({}))
 jest.mock('uuid', () => ({ v4: () => 'new-key' }))
 jest.mock('@aws-sdk/client-s3', () => ({
-  GetObjectCommand: class {
-    constructor(public input: object) {}
-  },
-  PutObjectCommand: class {
+  CopyObjectCommand: class {
     constructor(public input: object) {}
   },
   S3Client: jest.fn().mockImplementation(() => ({ send: mockSend })),
@@ -16,12 +13,7 @@ describe('copyFileInBucket', () => {
   it('copies the source into a distinct object with its new ETag', async () => {
     const previousBucket = process.env.SCW_BUCKET_NAME
     process.env.SCW_BUCKET_NAME = 'test-bucket'
-    mockSend
-      .mockResolvedValueOnce({
-        Body: { transformToByteArray: async () => Uint8Array.from([1, 2, 3]) },
-        ContentType: 'application/pdf',
-      })
-      .mockResolvedValueOnce({ ETag: 'new-etag' })
+    mockSend.mockResolvedValueOnce({ CopyObjectResult: { ETag: 'new-etag' } })
     const { copyFileInBucket } = await import('./scaleway')
     if (previousBucket === undefined) {
       delete process.env.SCW_BUCKET_NAME
@@ -29,30 +21,28 @@ describe('copyFileInBucket', () => {
       process.env.SCW_BUCKET_NAME = previousBucket
     }
 
-    await expect(copyFileInBucket('folder/original file.pdf')).resolves.toEqual({ key: 'new-key', ETag: 'new-etag' })
-    expect(mockSend).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({ input: { Bucket: 'test-bucket', Key: 'folder/original file.pdf' } }),
-    )
-    expect(mockSend).toHaveBeenNthCalledWith(
-      2,
+    await expect(copyFileInBucket('folder/original file #1.pdf')).resolves.toEqual({
+      key: 'new-key',
+      ETag: 'new-etag',
+    })
+    expect(mockSend).toHaveBeenCalledTimes(1)
+    expect(mockSend).toHaveBeenCalledWith(
       expect.objectContaining({
         input: {
           Bucket: 'test-bucket',
           Key: 'new-key',
-          Body: Buffer.from([1, 2, 3]),
-          ContentType: 'application/pdf',
+          CopySource: 'test-bucket/test-bucket/folder/original%20file%20%231.pdf',
         },
       }),
     )
   })
 
-  it('does not upload a copy when the source has no content', async () => {
+  it('propagates a copy failure', async () => {
     mockSend.mockClear()
-    mockSend.mockResolvedValueOnce({})
+    mockSend.mockRejectedValueOnce(new Error('Copy failed'))
     const { copyFileInBucket } = await import('./scaleway')
 
-    await expect(copyFileInBucket('missing')).rejects.toThrow('No file content received')
+    await expect(copyFileInBucket('missing')).rejects.toThrow('Copy failed')
     expect(mockSend).toHaveBeenCalledTimes(1)
   })
 })

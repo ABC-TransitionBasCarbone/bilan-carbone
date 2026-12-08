@@ -1,4 +1,4 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { CopyObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import 'server-only'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -38,6 +38,11 @@ export const putFileInBucket = async (content: Buffer, contentType?: string) => 
 }
 
 export const copyFileInBucket = async (fileKey: string) => {
-  const file = await readFileFromBucket(fileKey)
-  return putFileInBucket(file.content, file.contentType)
+  const key = uuidv4()
+  // The bucket-specific endpoint and path-style requests place the bucket name in the object path.
+  const copySource = [bucketName, bucketName, ...fileKey.split('/')].map(encodeURIComponent).join('/')
+  const result = await getS3Client().send(
+    new CopyObjectCommand({ Bucket: bucketName, Key: key, CopySource: copySource }),
+  )
+  return { key, ETag: result.CopyObjectResult?.ETag || '' }
 }
