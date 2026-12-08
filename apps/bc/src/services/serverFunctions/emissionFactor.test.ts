@@ -1,5 +1,10 @@
 import { getAccountById } from '@/db/account'
-import { deleteEmissionFactorAndDependencies, getEmissionFactorById, updateEmissionFactor } from '@/db/emissionFactors'
+import {
+  createEmissionFactorWithParts,
+  deleteEmissionFactorAndDependencies,
+  getEmissionFactorById,
+  updateEmissionFactor,
+} from '@/db/emissionFactors'
 import { getLocale } from '@/i18n/locale'
 import { auth, dbActualizedAuth } from '@/services/auth'
 import { canCreateEmissionFactor } from '@/services/permissions/emissionFactorAccess'
@@ -7,12 +12,18 @@ import { getMockedAccount, getMockedDbActualizedAuth } from '@/tests/utils/model
 import { Import, Unit } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
-import { canEditEmissionFactor, deleteEmissionFactor, updateEmissionFactorCommand } from './emissionFactor'
+import {
+  canEditEmissionFactor,
+  createEmissionFactorCommand,
+  deleteEmissionFactor,
+  updateEmissionFactorCommand,
+} from './emissionFactor'
 import { UpdateEmissionFactorCommand } from './emissionFactor.command'
 
 jest.mock('@/db/account', () => ({ getAccountById: jest.fn() }))
 jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: {} }))
 jest.mock('@/db/emissionFactors', () => ({
+  createEmissionFactorWithParts: jest.fn(),
   getEmissionFactorById: jest.fn(),
   deleteEmissionFactorAndDependencies: jest.fn(),
   updateEmissionFactor: jest.fn(),
@@ -51,6 +62,25 @@ const account = {
 }
 const mockGetAccountById = getAccountById as jest.Mock
 const mockGetEmissionFactorById = getEmissionFactorById as jest.Mock
+
+describe('create emission factor permissions', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.mocked(auth).mockResolvedValue(session)
+    mockGetAccountById.mockResolvedValue(account)
+    jest.mocked(getLocale).mockResolvedValue(Locale.FR)
+  })
+
+  it.each([true, false])('creates a factor only when permission is granted: %s', async (allowed) => {
+    jest.mocked(canCreateEmissionFactor).mockResolvedValue(allowed)
+
+    await expect(createEmissionFactorCommand(command)).resolves.toEqual(
+      allowed ? { success: true, data: undefined } : { success: false, errorMessage: NOT_AUTHORIZED },
+    )
+    expect(canCreateEmissionFactor).toHaveBeenCalledWith({ ...account, accountId: account.id })
+    expect(createEmissionFactorWithParts).toHaveBeenCalledTimes(allowed ? 1 : 0)
+  })
+})
 
 describe.each([
   ['check edit permission', () => canEditEmissionFactor(command.id)],

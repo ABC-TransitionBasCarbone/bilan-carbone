@@ -212,7 +212,7 @@ export const createEmissionFactorCommand = async ({
       throw new Error(NOT_AUTHORIZED)
     }
 
-    if (!(await canCreateEmissionFactor(account))) {
+    if (!(await canCreateEmissionFactor({ ...account, accountId: account.id }))) {
       throw new Error(NOT_AUTHORIZED)
     }
 
