@@ -97,8 +97,13 @@ export const canCreateAStudy = async (
 ) => {
   if (isCourseEnvironment(user.environment)) {
     const account = await getAccountById(user.accountId)
-
-    if (!account || account.status !== UserStatus.ACTIVE) {
+    console.log(account, user)
+    if (
+      !account ||
+      account.status !== UserStatus.ACTIVE ||
+      !account.organizationVersion ||
+      !hasActiveLicence(account.organizationVersion)
+    ) {
       return false
     }
 
@@ -144,7 +149,7 @@ const canCreateSpecificStudyCommon = async (
   }
 
   return {
-    allowed: canCreateAStudy(
+    allowed: await canCreateAStudy(
       {
         ...dbAccount,
         level: dbAccount.user.level,

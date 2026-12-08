@@ -18,7 +18,14 @@ import {
 } from '@/tests/utils/models/user'
 import * as organizationUtils from '@/utils/organization'
 import * as studyUtils from '@/utils/study'
-import { CourseSessionType, Environment, Level, Role, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
+import {
+  CourseSessionTraineeOrganizationStatus,
+  CourseSessionType,
+  Environment,
+  Level,
+  Role,
+  StudyRole,
+} from '@abc-transitionbascarbone/common/db/enums'
 import { mockedUserId } from '@abc-transitionbascarbone/common/services/tests/models/user'
 import { expect } from '@jest/globals'
 import * as authModule from '../auth'
@@ -28,6 +35,7 @@ import * as organizationModule from './organization'
 import {
   canAddContributorOnStudy,
   canAddRightOnStudy,
+  canCreateAStudy,
   canCreateSpecificStudy,
   canDeleteStudy,
   canDuplicateStudy,
@@ -103,6 +111,54 @@ const mockIsProfessorOnStudy = jest.mocked(studyUtils.isProfessorOnStudy)
 const advancedStudy = getMockedStudyCreateInput({ level: Level.Advanced })
 const standardStudy = getMockedStudyCreateInput({ level: Level.Standard })
 const initialStudy = getMockedStudyCreateInput({ level: Level.Initial })
+
+describe.each([Environment.COURSE_BC, Environment.COURSE_TILT])('study creation access in %s', (environment) => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockHasActiveLicence.mockImplementation(
+      jest.requireActual<typeof import('@/utils/organization')>('@/utils/organization').hasActiveLicence,
+    )
+  })
+
+  afterEach(() => {
+    mockHasActiveLicence.mockReset()
+  })
+
+  it.each([
+    [CourseSessionTraineeOrganizationStatus.ACTIVE, true],
+    [CourseSessionTraineeOrganizationStatus.INACTIVE, false],
+  ])('allows trainee status %s: %s', async (courseStatus, allowed) => {
+    mockGetAccountById.mockResolvedValue({
+      ...getMockedDbAccount({ environment }),
+      organizationVersion: {
+        environment,
+        activatedLicence: [],
+        parent: null,
+        traineeCourseSessions: [{ courseStatus }],
+        professorCourseSessions: [],
+      },
+    })
+
+    await expect(canCreateAStudy({ ...mockedSession, environment })).resolves.toBe(allowed)
+  })
+
+  it.each([false, true])('preserves professor access through parent: %s', async (throughParent) => {
+    const professorOrganization = {
+      environment,
+      activatedLicence: [],
+      traineeCourseSessions: [],
+      professorCourseSessions: [{ id: 'course-session' }],
+    }
+    mockGetAccountById.mockResolvedValue({
+      ...getMockedDbAccount({ environment }),
+      organizationVersion: throughParent
+        ? { ...professorOrganization, professorCourseSessions: [], parent: professorOrganization }
+        : { ...professorOrganization, parent: null },
+    })
+
+    await expect(canCreateAStudy({ ...mockedSession, environment })).resolves.toBe(true)
+  })
+})
 
 describe('emission factor version selection', () => {
   beforeEach(() => {
