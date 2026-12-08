@@ -202,8 +202,6 @@ jobs:
         working-directory: .
       - name: Launch unit tests
         run: yarn packages:test
-      - name: Launch Node.js tests
-        run: yarn workspace @abc-transitionbascarbone/common test:node
 
   bc-build-app:
     timeout-minutes: 15

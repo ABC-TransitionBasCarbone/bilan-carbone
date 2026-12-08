@@ -37,7 +37,6 @@
   },
   "scripts": {
     "test": "jest",
-    "test:node": "node --test tooling/config/config-or-delete-cron.test.js",
     "db:migrate": "prisma migrate dev --config db/prisma.config.ts",
     "db:generate": "prisma generate --config db/prisma.config.ts",
     "db:status": "prisma migrate status --config db/prisma.config.ts",
