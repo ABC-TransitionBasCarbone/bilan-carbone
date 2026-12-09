@@ -1,3 +1,4 @@
+import { getDocumentsForStudy } from '@/db/document'
 import { createEmissionSourcesWithReturn, getFamilyTagsForStudy } from '@/db/emissionSource'
 import { getOrganizationWithSitesById } from '@/db/organization'
 import {
@@ -27,6 +28,7 @@ import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   ActionIndicatorType,
   ActionPotentialDeduction,
+  DocumentCategory,
   EngagementPhase,
   Environment,
   Import,
@@ -34,6 +36,7 @@ import {
   SubPost,
   TrajectoryType,
 } from '@abc-transitionbascarbone/common/db/enums'
+import { copyFileInBucket } from './scaleway'
 import {
   buildStudyForDuplication,
   duplicateEmissionSources,
@@ -42,7 +45,11 @@ import {
   getSitesForDuplication,
 } from './studyDuplication'
 
-jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: {} }))
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
+  prismaClient: { document: { create: jest.fn() } },
+}))
+jest.mock('@/db/document', () => ({ getDocumentsForStudy: jest.fn() }))
+jest.mock('./scaleway', () => ({ copyFileInBucket: jest.fn() }))
 jest.mock('@/db/emissionSource', () => ({
   createEmissionSourcesWithReturn: jest.fn(),
   getFamilyTagsForStudy: jest.fn(),
@@ -154,6 +161,92 @@ describe('shared training study duplication', () => {
     mockGetTrajectories.mockResolvedValue([])
     mockGetActions.mockResolvedValue([])
     jest.mocked(getEngagementActions).mockResolvedValue([])
+    jest.mocked(getDocumentsForStudy).mockResolvedValue([])
+  })
+
+  it.each([false, true])(
+    'copies flow files independently when sharing a correction (includePlan: %s)',
+    async (includePlan) => {
+      const document = {
+        id: 'flow',
+        name: 'flow.pdf',
+        type: 'application/pdf',
+        bucketKey: 'original-key',
+        bucketETag: 'original-etag',
+        studyId: sourceStudy.id,
+        uploaderId: 'uploader',
+        documentCategory: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }
+      jest
+        .mocked(getDocumentsForStudy)
+        .mockResolvedValue([
+          document,
+          { ...document, id: 'matrix', documentCategory: DocumentCategory.DependencyMatrix },
+        ])
+      jest.mocked(copyFileInBucket).mockResolvedValue({ key: 'copy-key', ETag: 'copy-etag' })
+
+      await duplicateTrainingStudy(
+        sourceStudy,
+        [{ id: 'learner', environment: Environment.COURSE_BC }],
+        StudyRole.Reader,
+        prismaClient,
+        undefined,
+        {
+          organizationVersionId: 'learner-organization',
+          siteIds,
+          correction: { name: 'Correction', creatorId: 'professor', includePlan },
+        },
+      )
+
+      expect(copyFileInBucket).toHaveBeenCalledTimes(1)
+      expect(copyFileInBucket).toHaveBeenCalledWith('original-key')
+      expect(prismaClient.document.create).toHaveBeenCalledWith({
+        data: {
+          name: 'flow.pdf',
+          type: 'application/pdf',
+          bucketKey: 'copy-key',
+          bucketETag: 'copy-etag',
+          studyId: copiedStudy.id,
+          uploaderId: 'uploader',
+        },
+      })
+    },
+  )
+
+  it('fails the correction copy when the flow file cannot be copied', async () => {
+    jest.mocked(getDocumentsForStudy).mockResolvedValue([
+      {
+        id: 'flow',
+        name: 'flow.pdf',
+        type: 'application/pdf',
+        bucketKey: 'original-key',
+        bucketETag: 'original-etag',
+        studyId: sourceStudy.id,
+        uploaderId: 'uploader',
+        documentCategory: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ])
+    jest.mocked(copyFileInBucket).mockRejectedValue(new Error('Storage error'))
+
+    await expect(
+      duplicateTrainingStudy(
+        sourceStudy,
+        [{ id: 'professor', environment: Environment.COURSE_BC }],
+        StudyRole.Reader,
+        prismaClient,
+        undefined,
+        {
+          organizationVersionId: 'learner-organization',
+          siteIds,
+          correction: { name: 'Correction', creatorId: 'professor', includePlan: false },
+        },
+      ),
+    ).rejects.toThrow('Storage error')
+    expect(prismaClient.document.create).not.toHaveBeenCalled()
   })
 
   it('copies mobilization actions and connects them to the copied study sites', async () => {

@@ -15,6 +15,7 @@ import { v4 as uuidv4 } from 'uuid'
 import * as accountModule from '../../db/account'
 import * as courseOrganismModule from '../../db/courseOrganism'
 import * as courseSessionModule from '../../db/courseSession'
+import * as documentModule from '../../db/document'
 import * as emissionFactorsModule from '../../db/emissionFactors'
 import * as emissionSourcesModule from '../../db/emissionSource'
 import * as organizationModule from '../../db/organization'
@@ -24,6 +25,7 @@ import * as transitionPlanDbModule from '../../db/transitionPlan'
 import * as userDbModule from '../../db/user'
 import * as authModule from '../../services/auth'
 import * as studyPermissionsModule from '../../services/permissions/study'
+import * as scalewayModule from '../../services/scaleway'
 import * as userModule from '../../services/serverFunctions/user'
 import {
   getMockedDuplicateStudyCommand,
@@ -39,6 +41,7 @@ import type { AddEngagementActionCommand, CreateStudyCommand, DuplicateSiteComma
 
 // TODO: ESM module issue with Jest. Remove these mocks when moving to Vitest
 jest.mock('../file', () => ({ download: jest.fn() }))
+jest.mock('../scaleway', () => ({ copyFileInBucket: jest.fn() }))
 jest.mock('../auth', () => ({ auth: jest.fn() }))
 jest.mock('./scaleway', () => ({
   uploadFileToBucket: jest.fn(),
@@ -79,7 +82,11 @@ jest.mock('../../db/study', () => ({
   deleteEngagementAction: jest.fn(),
   getStudyCreationEmissionFactorVersions: jest.fn(),
 }))
+jest.mock('../../db/document', () => ({ getDocumentsForStudy: jest.fn() }))
 const mockTransaction = {
+  document: {
+    create: jest.fn(),
+  },
   site: {
     create: jest.fn(),
   },
@@ -98,6 +105,7 @@ jest.mock('../../services/permissions/study', () => ({
   hasEditionRights: jest.fn(),
   canCreateSpecificStudy: jest.fn(),
   canDuplicateStudy: jest.fn(),
+  getEnvironmentsForDuplication: jest.fn(),
   canAddContributorOnStudy: jest.fn(),
   canChangeSites: jest.fn(),
   canChangeDates: jest.fn(),
@@ -120,6 +128,7 @@ jest.mock('../../db/organization', () => ({
   getOrganizationVersionForRightsCheck: jest.fn(),
   getOrganizationVersionById: jest.fn(),
   getOrganizationWithSitesById: jest.fn(),
+  getOrganizationVersionsByOrganizationId: jest.fn(),
   getOrgVersionWithNameById: jest.fn(),
   getOrgSitesWithCNCByOrgVersionId: jest.fn(),
   isOrganizationVersionCR: jest.fn(),
@@ -134,6 +143,7 @@ jest.mock('../../db/account', () => ({
   addAccount: jest.fn(),
   getAccountByEmailAndOrganizationVersionId: jest.fn(),
   getAccountByEmailAndEnvironment: jest.fn(),
+  getAccountsByUserIdsAndEnvironment: jest.fn(),
 }))
 jest.mock('../../db/courseOrganism', () => ({
   getCourseSessionsForTrainee: jest.fn(),
@@ -572,6 +582,7 @@ describe('study', () => {
       mockIsCourseProfessor.mockResolvedValue(false)
       mockCanSelectEmissionFactorVersions.mockResolvedValue(false)
       mockGetOrganizationVersionForRightsCheck.mockResolvedValue(null)
+      jest.mocked(documentModule.getDocumentsForStudy).mockResolvedValue([])
     }
 
     const setupInvitationMocks = () => {
@@ -592,6 +603,113 @@ describe('study', () => {
       expect(mockAddUserChecklistItem).toHaveBeenCalled()
       expect(mockCreateUserOnStudy).not.toHaveBeenCalled()
       expect(mockCreateContributorOnStudy).not.toHaveBeenCalled()
+    })
+
+    it('copies flow documents to independent files when duplicating a study', async () => {
+      jest.mocked(documentModule.getDocumentsForStudy).mockResolvedValue([
+        {
+          id: 'flow',
+          name: 'flow.pdf',
+          type: 'application/pdf',
+          bucketKey: 'original-key',
+          bucketETag: 'original-etag',
+          studyId: TEST_IDS.sourceStudy,
+          uploaderId: 'uploader',
+          documentCategory: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ])
+      jest.mocked(scalewayModule.copyFileInBucket).mockResolvedValue({ key: 'copy-key', ETag: 'copy-etag' })
+
+      expect(await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand)).toEqual({
+        success: true,
+        data: { id: TEST_IDS.newStudy },
+      })
+      expect(scalewayModule.copyFileInBucket).toHaveBeenCalledWith('original-key')
+      expect(mockTransaction.document.create).toHaveBeenCalledWith({
+        data: {
+          name: 'flow.pdf',
+          type: 'application/pdf',
+          bucketKey: 'copy-key',
+          bucketETag: 'copy-etag',
+          studyId: TEST_IDS.newStudy,
+          uploaderId: 'uploader',
+        },
+      })
+    })
+
+    it('fails duplication when copying a flow file fails', async () => {
+      jest.mocked(documentModule.getDocumentsForStudy).mockResolvedValue([
+        {
+          id: 'flow',
+          name: 'flow.pdf',
+          type: 'application/pdf',
+          bucketKey: 'original-key',
+          bucketETag: 'original-etag',
+          studyId: TEST_IDS.sourceStudy,
+          uploaderId: 'uploader',
+          documentCategory: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ])
+      jest.mocked(scalewayModule.copyFileInBucket).mockRejectedValue(new Error('Storage error'))
+
+      expect(await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand)).toEqual({
+        success: false,
+        errorMessage: 'Storage error',
+      })
+      expect(mockTransaction.document.create).not.toHaveBeenCalled()
+    })
+
+    it('copies flow documents when duplicating to another environment', async () => {
+      const source = { ...mockedSourceStudy, emissionSources: [] }
+      const mockGetEnvironments = studyPermissionsModule.getEnvironmentsForDuplication as jest.Mock
+      const mockGetOrganizationVersions = organizationModule.getOrganizationVersionsByOrganizationId as jest.Mock
+      const mockGetOrganizationWithSites = organizationModule.getOrganizationWithSitesById as jest.Mock
+      const mockGetAccounts = accountModule.getAccountsByUserIdsAndEnvironment as jest.Mock
+      const mockGetActiveAccounts = userModule.getUserActiveAccounts as jest.Mock
+      mockGetStudyById.mockImplementation((id: string) =>
+        Promise.resolve(id === TEST_IDS.sourceStudy ? source : { ...source, id: TEST_IDS.newStudy }),
+      )
+      mockGetEnvironments.mockResolvedValue([Environment.COURSE_TILT])
+      mockGetOrganizationVersions.mockResolvedValue([
+        { id: 'target-organization', environment: Environment.COURSE_TILT },
+      ])
+      mockGetOrganizationWithSites.mockResolvedValue({ sites: [] })
+      mockGetAccounts.mockResolvedValue([])
+      mockGetActiveAccounts.mockResolvedValue({
+        success: true,
+        data: [
+          { id: 'target-account', organizationVersionId: 'target-organization', environment: Environment.COURSE_TILT },
+        ],
+      })
+      jest.mocked(documentModule.getDocumentsForStudy).mockResolvedValue([
+        {
+          id: 'flow',
+          name: 'flow.pdf',
+          type: 'application/pdf',
+          bucketKey: 'original-key',
+          bucketETag: 'original-etag',
+          studyId: TEST_IDS.sourceStudy,
+          uploaderId: 'uploader',
+          documentCategory: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ])
+      jest.mocked(scalewayModule.copyFileInBucket).mockResolvedValue({ key: 'copy-key', ETag: 'copy-etag' })
+
+      expect(await duplicateStudyInOtherEnvironment(TEST_IDS.sourceStudy, Environment.COURSE_TILT)).toEqual({
+        success: true,
+        data: undefined,
+      })
+      expect(mockTransaction.document.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ studyId: TEST_IDS.newStudy, bucketKey: 'copy-key' }),
+        }),
+      )
     })
 
     describe('course session at creation', () => {

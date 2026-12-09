@@ -1,54 +1,14 @@
 'use server'
 
+import { bucketName, getS3Client, putFileInBucket, readFileFromBucket } from '@/services/scaleway'
 import { withServerResponse } from '@/utils/serverResponse'
-import {
-  DeleteObjectCommand,
-  GetObjectCommand,
-  HeadObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from '@aws-sdk/client-s3'
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { v4 as uuidv4 } from 'uuid'
-
-const accessKey = process.env.SCW_ACCESS_KEY as string
-const secretKey = process.env.SCW_SECRET_KEY as string
-const bucketName = process.env.SCW_BUCKET_NAME as string
-const region = process.env.SCW_REGION
-
-const endpoint = `https://${bucketName}.s3.${region}.scw.cloud`
-
-let s3: S3Client | null = null
-const getS3Client = () => {
-  if (!s3) {
-    s3 = new S3Client({
-      credentials: {
-        accessKeyId: accessKey,
-        secretAccessKey: secretKey,
-      },
-      region,
-      endpoint,
-      forcePathStyle: true,
-    })
-  }
-  return s3
-}
 
 export const uploadFileToBucket = async (file: File) =>
   withServerResponse('uploadFileToBucket', async () => {
-    const bucketFileKey = uuidv4()
     const fileContent = await file.arrayBuffer()
-    const buffer = Buffer.from(fileContent)
-
-    const params = {
-      Bucket: bucketName,
-      Key: bucketFileKey,
-      Body: buffer,
-      ContentType: file.type,
-    }
-
-    const data = await getS3Client().send(new PutObjectCommand(params))
-    return { key: bucketFileKey, ETag: data.ETag || '' }
+    return putFileInBucket(Buffer.from(fileContent), file.type)
   })
 
 export const deleteFileFromBucket = async (fileKey: string) =>
@@ -66,9 +26,6 @@ export const getFileUrlFromBucket = async (fileKey: string) =>
 
 export const getFileFromBucket = async (fileKey: string) =>
   withServerResponse('getFileFromBucket', async () => {
-    const response = await getS3Client().send(new GetObjectCommand({ Bucket: bucketName, Key: fileKey }))
-    if (!response.Body) {
-      throw new Error('No file content received')
-    }
-    return Buffer.from(await response.Body.transformToByteArray())
+    const file = await readFileFromBucket(fileKey)
+    return file.content
   })
