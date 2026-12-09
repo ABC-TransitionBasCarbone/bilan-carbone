@@ -244,8 +244,9 @@ model EmissionFactorImportVersion {
   source Import
   name   String // Version like 23.7
 
-  emissionFactorVersions      EmissionFactorVersion[]
-  studyEmissionFactorVersions StudyEmissionFactorVersion[]
+  emissionFactorVersions               EmissionFactorVersion[]
+  studyEmissionFactorVersions          StudyEmissionFactorVersion[]
+  environmentDefaultEmissionFactorVersions EnvironmentDefaultEmissionFactorVersion[]
 
   archived Boolean @default(false)
 
@@ -254,6 +255,21 @@ model EmissionFactorImportVersion {
 
   @@unique([source, name])
   @@map("emission_factor_import_version")
+  @@schema("bilan_carbone")
+}
+
+model EnvironmentDefaultEmissionFactorVersion {
+  environment Environment
+  source      Import
+
+  importVersionId String                      @map("import_version_id")
+  importVersion   EmissionFactorImportVersion @relation(fields: [importVersionId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@id([environment, source])
+  @@map("environment_default_emission_factor_versions")
   @@schema("bilan_carbone")
 }
 
