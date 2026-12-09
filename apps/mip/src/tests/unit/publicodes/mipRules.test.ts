@@ -413,30 +413,20 @@ describe('mip-rules', () => {
   })
 
   it.each([
-    [4, [mealCountNotificationRules.belowFive]],
+    [4, [{ ruleName: mealCountNotificationRules.belowFive, severity: 'error' }]],
     [5, []],
-    [6, [mealCountNotificationRules.aboveFive]],
+    [6, [{ ruleName: mealCountNotificationRules.aboveFive, severity: 'error' }]],
   ])('shows the meal count notification for a total of %s', (count, expectedNotifications) => {
     const engine = createMipEngine(seedModel)
     const meta = getRulesMeta(engine)
     engine.setSituation(mealCountSituation(count))
 
-    expect(getQuestionNotifications(engine, 'alimentation . plats', meta).map(({ ruleName }) => ruleName)).toEqual(
-      expectedNotifications,
-    )
-  })
-
-  it.each([
-    [4, mealCountNotificationRules.belowFive],
-    [6, mealCountNotificationRules.aboveFive],
-  ] as const)('uses the seeded severity for %s meals', (count, ruleName) => {
-    const engine = createMipEngine(seedModel)
-    const meta = getRulesMeta(engine)
-    engine.setSituation(mealCountSituation(count))
-
-    expect(getQuestionNotifications(engine, 'alimentation . plats', meta)).toMatchObject([
-      { ruleName, severity: 'error' },
-    ])
+    expect(
+      getQuestionNotifications(engine, 'alimentation . plats', meta).map(({ ruleName, severity }) => ({
+        ruleName,
+        severity,
+      })),
+    ).toEqual(expectedNotifications)
   })
 
   it.each(['error', 'warning', 'info', 'success'] as const)(
