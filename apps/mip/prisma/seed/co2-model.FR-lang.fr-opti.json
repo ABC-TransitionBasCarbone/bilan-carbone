@@ -5890,5 +5890,17 @@
       "alimentation . plats . poisson gras . nombre",
       "alimentation . plats . poisson blanc . nombre"
     ]
+  },
+  "alimentation . plats . notif moins de 5 repas": {
+    "type": "notification",
+    "severity": "error",
+    "description": "Vous avez renseigné moins de 5 repas du midi. Une semaine type de travail compte 5 repas.",
+    "valeur": "ui . nombre de repas par semaine < 5"
+  },
+  "alimentation . plats . notif plus de 5 repas": {
+    "type": "notification",
+    "severity": "error",
+    "description": "Vous avez renseigné plus de 5 repas du midi. Une semaine type de travail compte 5 repas.",
+    "valeur": "ui . nombre de repas par semaine > 5"
   }
 }
