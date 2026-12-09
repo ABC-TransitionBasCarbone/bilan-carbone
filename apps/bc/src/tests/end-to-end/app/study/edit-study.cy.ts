@@ -6,12 +6,13 @@ describe('Edit study', () => {
   })
 
   beforeEach(() => {
-    cy.intercept('POST', '/etudes/creer').as('create')
+    cy.intercept('POST', '**/etudes/creer**').as('create')
   })
 
   it('Should be able to edit a study sites', () => {
     cy.intercept('POST', '/etudes/*/perimetre').as('update')
-    cy.login('bc-admin-0@yopmail.com')
+    cy.login('bc-admin-0@yopmail.com', 'password-0')
+    cy.url().should('not.include', '/login')
 
     cy.visit('/etudes/creer')
     cy.getByTestId('organization-sites-select-all-checkbox').within(() => {
@@ -24,14 +25,12 @@ describe('Edit study', () => {
     cy.getByTestId('organization-sites-etp')
       .eq(1)
       .within(() => {
-        cy.get('input').clear()
-        cy.get('input').type('1')
+        cy.get('input').should('not.be.disabled').type('{selectall}1')
       })
     cy.getByTestId('organization-sites-ca')
       .eq(1)
       .within(() => {
-        cy.get('input').clear()
-        cy.get('input').type('1')
+        cy.get('input').should('not.be.disabled').type('{selectall}1')
       })
 
     cy.getByTestId('new-study-organization-button').should('not.be.disabled')
@@ -50,7 +49,8 @@ describe('Edit study', () => {
     cy.get('[data-value="Initial"]').click()
     cy.getByTestId('new-study-create-button').click()
 
-    cy.wait('@create')
+    cy.wait('@create').its('response.statusCode').should('eq', 200)
+    cy.url().should('include', '/etudes/')
 
     /**
      * Revoir pourquoi le drawer n’est pas ouvert, comment l’ouvrir
