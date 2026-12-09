@@ -1,7 +1,7 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const test = require('node:test')
+const { test } = require('@jest/globals')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 
@@ -40,12 +40,16 @@ test('deletes cron.json for mip builds', () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'config-or-delete-cron-'))
   const cronPath = path.join(tempDir, 'cron.json')
 
-  fs.writeFileSync(cronPath, JSON.stringify({ jobs: [{ command: 'test' }] }), 'utf8')
+  try {
+    fs.writeFileSync(cronPath, JSON.stringify({ jobs: [{ command: 'test' }] }), 'utf8')
 
-  const config = writeCronConfig('mip', cronPath)
+    const config = writeCronConfig('mip', cronPath)
 
-  assert.deepEqual(config, { deleted: true })
-  assert.equal(fs.existsSync(cronPath), false)
+    assert.deepEqual(config, { deleted: true })
+    assert.equal(fs.existsSync(cronPath), false)
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true })
+  }
 })
 
 test('keeps cron.json unchanged for non-mip builds', () => {
@@ -53,10 +57,14 @@ test('keeps cron.json unchanged for non-mip builds', () => {
   const cronPath = path.join(tempDir, 'cron.json')
   const originalConfig = { jobs: [{ command: 'test' }] }
 
-  fs.writeFileSync(cronPath, JSON.stringify(originalConfig), 'utf8')
+  try {
+    fs.writeFileSync(cronPath, JSON.stringify(originalConfig), 'utf8')
 
-  const config = writeCronConfig('bc', cronPath)
+    const config = writeCronConfig('bc', cronPath)
 
-  assert.deepEqual(config, { deleted: false })
-  assert.deepEqual(JSON.parse(fs.readFileSync(cronPath, 'utf8')), originalConfig)
+    assert.deepEqual(config, { deleted: false })
+    assert.deepEqual(JSON.parse(fs.readFileSync(cronPath, 'utf8')), originalConfig)
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true })
+  }
 })

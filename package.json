@@ -28,6 +28,7 @@
     "mip:ts": "yarn --cwd apps/mip ts",
     "build": "node packages/common/tooling/config/config-or-delete-cron.js && sh -c 'if [ \"$APP_TARGET\" = \"mip\" ]; then turbo run build --filter=mip; else turbo run build --filter=bc; fi'",
     "test": "turbo run test",
+    "packages:test": "turbo run test --filter=@abc-transitionbascarbone/common --filter=@abc-transitionbascarbone/publicodes-packages",
     "start": "turbo run start",
     "ts": "turbo run ts",
     "lint": "turbo run lint",

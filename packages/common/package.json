@@ -36,6 +36,7 @@
     "./utils/*": "./utils/*.ts"
   },
   "scripts": {
+    "test": "jest",
     "db:migrate": "prisma migrate dev --config db/prisma.config.ts",
     "db:generate": "prisma generate --config db/prisma.config.ts",
     "db:status": "prisma migrate status --config db/prisma.config.ts",
@@ -61,7 +62,15 @@
     "zod": "*"
   },
   "devDependencies": {
+    "@jest/globals": "30.5.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "next": "16.4.6",
+    "ts-jest": "^29.4.14",
+    "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.2"
   }

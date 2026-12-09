@@ -181,12 +181,9 @@ jobs:
       - name: Launch unit tests
         run: yarn run test
 
-  unit-tests-publicodes:
+  packages-unit-tests:
     timeout-minutes: 10
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/bc
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -194,8 +191,7 @@ jobs:
           node-version-file: package.json
           cache: 'yarn'
       - name: Copy .env
-        run: cp .env.dist .env
-        working-directory: apps/bc
+        run: cp apps/bc/.env.dist apps/bc/.env
       - name: Copy .env to db
         run: cp apps/bc/.env.dist packages/common/db/.env
         working-directory: ${{ github.workspace }}
@@ -204,11 +200,8 @@ jobs:
           CYPRESS_INSTALL_BINARY: 0
         run: yarn install --immutable --immutable-cache --check-cache
         working-directory: .
-      - name: Prebuild application
-        run: yarn prebuild
       - name: Launch unit tests
-        run: yarn publicodes:test:count
-        working-directory: ${{ github.workspace }}
+        run: yarn packages:test
 
   bc-build-app:
     timeout-minutes: 15
