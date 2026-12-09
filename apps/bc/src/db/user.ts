@@ -125,6 +125,36 @@ const createActivationChecklistSteps = async (transaction: Prisma.TransactionCli
   )
 }
 
+type ActivationAccount = {
+  id: string
+  environment: Environment
+  status: UserStatus
+  role: Role
+  organizationVersionId: string | null
+}
+
+const finalizeAccountActivation = async (
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  account: ActivationAccount,
+  level: Level | null,
+  accountWhere: Prisma.AccountWhereUniqueInput,
+) => {
+  const firstActivationRole = await getFirstActivationRole(transaction, account, level, account.environment)
+
+  await Promise.all([
+    createActivationChecklistSteps(transaction, userId),
+    transaction.account.update({
+      where: accountWhere,
+      data: {
+        activationRequestedAt: null,
+        status: UserStatus.ACTIVE,
+        ...(firstActivationRole && { role: firstActivationRole }),
+      },
+    }),
+  ])
+}
+
 const updatePassword = async (
   transaction: Prisma.TransactionClient,
   email: string,
@@ -147,23 +177,13 @@ const updatePassword = async (
     throw new Error(`Account with email ${email} for environment ${env} not found or has a wrong status`)
   }
 
-  const firstActivationRole = await getFirstActivationRole(transaction, account, user.level, env)
-
   const updatedUser = await transaction.user.update({
     where: { email },
     data: { resetToken: null, password: signedPassword },
   })
-  await Promise.all([
-    createActivationChecklistSteps(transaction, user.id),
-    transaction.account.update({
-      where: { userId_environment: { userId: user.id, environment: env } },
-      data: {
-        activationRequestedAt: null,
-        status: UserStatus.ACTIVE,
-        ...(firstActivationRole && { role: firstActivationRole }),
-      },
-    }),
-  ])
+  await finalizeAccountActivation(transaction, user.id, account, user.level, {
+    userId_environment: { userId: user.id, environment: env },
+  })
 
   return updatedUser
 }
@@ -235,19 +255,7 @@ export const activateStudyInvitationAccount = async (email: string, accountId: s
         throw new Error(NOT_AUTHORIZED)
       }
 
-      const firstActivationRole = await getFirstActivationRole(transaction, account, user.level, account.environment)
-
-      await Promise.all([
-        createActivationChecklistSteps(transaction, user.id),
-        transaction.account.update({
-          where: { id: account.id },
-          data: {
-            activationRequestedAt: null,
-            status: UserStatus.ACTIVE,
-            ...(firstActivationRole && { role: firstActivationRole }),
-          },
-        }),
-      ])
+      await finalizeAccountActivation(transaction, user.id, account, user.level, { id: account.id })
     },
     { isolationLevel: 'Serializable' },
   )

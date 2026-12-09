@@ -1,7 +1,7 @@
 'use client'
-import StudyInvitationActivationForm from '@/components/auth/StudyInvitationActivationForm'
-import { getResetTokenStatus, reset } from '@/services/serverFunctions/auth'
+import { completeResetOrActivation, getTokenAction } from '@/services/serverFunctions/auth'
 import ResetFormCommon from '@abc-transitionbascarbone/common/components/auth/ResetFormCommon'
+import LoadingButton from '@abc-transitionbascarbone/common/components/base/LoadingButton'
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'
 import ResetLinkAlreadyUsed from '@abc-transitionbascarbone/common/components/pages/ResetLinkAlreadyUsed'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
@@ -19,17 +19,17 @@ interface Props {
 }
 
 const ResetForm = ({ user, token, environment = Environment.BC }: Props) => {
-  const [tokenStatus, setTokenStatus] = useState<{
+  const [tokenAction, setTokenAction] = useState<{
     token: string
-    status: Awaited<ReturnType<typeof getResetTokenStatus>>
+    action: Awaited<ReturnType<typeof getTokenAction>>
   }>()
 
   useEffect(() => {
     let isCurrentToken = true
 
-    getResetTokenStatus(token).then((status) => {
+    getTokenAction(token).then((action) => {
       if (isCurrentToken) {
-        setTokenStatus({ token, status })
+        setTokenAction({ token, action })
       }
     })
 
@@ -49,27 +49,13 @@ const ResetForm = ({ user, token, environment = Environment.BC }: Props) => {
   const [submitting, setSubmitting] = useState(false)
   const { callServerFunction } = useServerFunction()
 
-  if (!tokenStatus || tokenStatus.token !== token) {
-    return null
-  }
-
-  if (tokenStatus.status === 'invalid') {
-    return <ResetLinkAlreadyUsed environment={environment} />
-  }
-
-  if (tokenStatus.status === 'study-invitation-activation') {
-    return <StudyInvitationActivationForm token={token} environment={environment} />
-  }
-
-  const loginLink = getEnvRoute('login', environment)
-
-  const resetPassword = async (password: string) => {
-    await callServerFunction(() => reset(password, token, environment), {
+  const completeTokenAction = async (password?: string) => {
+    await callServerFunction(() => completeResetOrActivation(password, token, environment), {
       getSuccessMessage: () => t('validated'),
       getErrorMessage: () => t('resetError'),
       onSuccess: () => {
         setSubmitting(false)
-        router.push(loginLink)
+        router.push(getEnvRoute('login', environment))
       },
       onError: () => {
         setSubmitting(false)
@@ -77,7 +63,31 @@ const ResetForm = ({ user, token, environment = Environment.BC }: Props) => {
     })
   }
 
-  return <ResetFormCommon resetPassword={resetPassword} submitting={submitting} setSubmitting={setSubmitting} />
+  if (!tokenAction || tokenAction.token !== token) {
+    return null
+  }
+
+  if (tokenAction.action === 'invalid') {
+    return <ResetLinkAlreadyUsed environment={environment} />
+  }
+
+  if (tokenAction.action === 'account-activation') {
+    const activate = async () => {
+      setSubmitting(true)
+      await completeTokenAction()
+    }
+
+    return (
+      <div className="mt1">
+        <p>{t('studyInvitationActivation')}</p>
+        <LoadingButton fullWidth loading={submitting} onClick={activate}>
+          {t('activateStudyInvitation')}
+        </LoadingButton>
+      </div>
+    )
+  }
+
+  return <ResetFormCommon resetPassword={completeTokenAction} submitting={submitting} setSubmitting={setSubmitting} />
 }
 
 export default ResetForm

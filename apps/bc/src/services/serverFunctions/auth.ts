@@ -8,7 +8,6 @@ import {
 } from '@/db/user'
 import { withServerResponse } from '@/utils/serverResponse'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
-import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { computePasswordValidation } from '@abc-transitionbascarbone/common/utils/auth'
 import { hashResetToken, STUDY_INVITATION_ACTIVATION_PURPOSE } from '@abc-transitionbascarbone/common/utils/userTokens'
 import jwt from 'jsonwebtoken'
@@ -31,9 +30,7 @@ const getStudyInvitationActivationPayload = (token: string) => {
   }
 }
 
-export const getResetTokenStatus = async (
-  token: string,
-): Promise<'invalid' | 'password-reset' | 'study-invitation-activation'> => {
+export const getTokenAction = async (token: string): Promise<'invalid' | 'password-reset' | 'account-activation'> => {
   try {
     const studyInvitationPayload = getStudyInvitationActivationPayload(token)
     if (studyInvitationPayload) {
@@ -42,7 +39,7 @@ export const getResetTokenStatus = async (
         studyInvitationPayload.accountId,
         hashResetToken(studyInvitationPayload.resetToken),
       )
-      return isValid ? 'study-invitation-activation' : 'invalid'
+      return isValid ? 'account-activation' : 'invalid'
     }
 
     const tokenValues = jwt.verify(token, process.env.NEXTAUTH_SECRET as string) as {
@@ -57,20 +54,27 @@ export const getResetTokenStatus = async (
   }
 }
 
-export const activateStudyInvitation = async (token: string) =>
-  withServerResponse('activateStudyInvitation', async () => {
-    const payload = getStudyInvitationActivationPayload(token)
-    if (!payload) {
-      console.error('activateStudyInvitation: invalid or expired activation token')
-      throw new Error(NOT_AUTHORIZED)
-    }
-
-    await activateStudyInvitationAccount(payload.email, payload.accountId, hashResetToken(payload.resetToken))
-  })
-
-export const reset = async (password: string, token: string, userEnv: Environment | undefined) =>
-  withServerResponse('reset', async () => {
+export const completeResetOrActivation = async (
+  password: string | undefined,
+  token: string,
+  userEnv: Environment | undefined,
+) =>
+  withServerResponse('completeResetOrActivation', async () => {
     const env = userEnv || Environment.BC
+    const studyInvitationPayload = getStudyInvitationActivationPayload(token)
+
+    if (studyInvitationPayload) {
+      if (password !== undefined) {
+        throw new Error('Email or token is invalid')
+      }
+
+      await activateStudyInvitationAccount(
+        studyInvitationPayload.email,
+        studyInvitationPayload.accountId,
+        hashResetToken(studyInvitationPayload.resetToken),
+      )
+      return true
+    }
 
     const tokenValues = jwt.verify(token, process.env.NEXTAUTH_SECRET as string) as {
       email: string
@@ -78,7 +82,7 @@ export const reset = async (password: string, token: string, userEnv: Environmen
       purpose?: string
     }
 
-    if (tokenValues && tokenValues.purpose !== STUDY_INVITATION_ACTIVATION_PURPOSE) {
+    if (tokenValues.purpose !== STUDY_INVITATION_ACTIVATION_PURPOSE && password !== undefined) {
       const user = await getUserByEmailWithSensibleInformations(tokenValues.email)
       if (user && user.resetToken && user.resetToken === hashResetToken(tokenValues.resetToken)) {
         const passwordValidation = computePasswordValidation(password)
