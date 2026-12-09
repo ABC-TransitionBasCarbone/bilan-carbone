@@ -296,6 +296,21 @@ describe('parseEmissionSourcesFile', () => {
       expect(matchImportName('maisom', [{ name: 'maison' }, { name: 'maisos' }])).toEqual({ status: 'ambiguous' })
       expect(matchImportName('ecole', [{ name: 'école' }, { name: 'École' }])).toEqual({ status: 'ambiguous' })
     })
+
+    it('resolves abbreviated site names', () => {
+      const buffer = makeBuffer([{ ...VALID_ROW, site: 'Atelier de prod' }])
+      const result = parseEmissionSourcesFile(
+        buffer,
+        Locale.FR,
+        [{ id: 'site-a', site: { name: 'Atelier de production' } }],
+        Environment.BC,
+      )
+
+      expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.rows[0].studySiteId).toBe('site-a')
+      }
+    })
   })
 
   describe('row-level validation errors', () => {

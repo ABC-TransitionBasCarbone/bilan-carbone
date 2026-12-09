@@ -45,5 +45,28 @@ describe('import.utils.ts', () => {
         status: 'ambiguous',
       })
     })
+
+    it.each([
+      ['Atelier de prod', 'Atelier de production'],
+      ['Atelier de production', 'Atelier de prod'],
+    ])('matches names included after removing spaces: %s to %s', (name, candidateName) => {
+      const candidates = [{ name: candidateName }]
+      expect(matchImportName(name, candidates)).toEqual({ status: 'matched', item: candidates[0] })
+    })
+
+    it('does not use fuzzy word matching for partial inclusion', () => {
+      expect(matchImportName('Atlier de prod', [{ name: 'Atelier de production' }])).toEqual({ status: 'notFound' })
+      expect(matchImportName('Ateliers de production', [{ name: 'Atelier de prod' }])).toEqual({ status: 'notFound' })
+    })
+
+    it('returns ambiguous when partial names match multiple candidates', () => {
+      expect(
+        matchImportName('Atelier de prod', [{ name: 'Atelier de production' }, { name: 'Atelier de produits' }]),
+      ).toEqual({ status: 'ambiguous' })
+    })
+
+    it('does not partially match different numeric identifiers', () => {
+      expect(matchImportName('Site 1', [{ name: 'Site 2' }])).toEqual({ status: 'notFound' })
+    })
   })
 })

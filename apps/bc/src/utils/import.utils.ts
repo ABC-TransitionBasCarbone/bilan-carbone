@@ -80,36 +80,51 @@ export const importNameDistance = (firstName: string, secondName: string, maxDis
   return previousRow.get(secondName.length) ?? Infinity
 }
 
+function matchesImportNameInclusion(firstName: string, secondName: string): boolean {
+  const compactFirstName = firstName.replace(/\s/g, '')
+  const compactSecondName = secondName.replace(/\s/g, '')
+  return compactFirstName.includes(compactSecondName) || compactSecondName.includes(compactFirstName)
+}
+
 export function matchImportName<T extends { name: string }>(name: string, candidates: T[]): ImportNameMatch<T> {
   const exactMatches = candidates.filter(
     (candidate) => candidate.name.trim().toLowerCase() === name.trim().toLowerCase(),
   )
   const normalizedName = normalizeImportName(name)
-  const matches = exactMatches.length
+  const exactOrNormalizedMatches = exactMatches.length
     ? exactMatches
     : candidates.filter((candidate) => normalizeImportName(candidate.name) === normalizedName)
-  if (matches.length > 0) {
-    return matches.length === 1 ? { status: 'matched', item: matches[0] } : { status: 'ambiguous' }
+  if (exactOrNormalizedMatches.length > 0) {
+    return exactOrNormalizedMatches.length === 1
+      ? { status: 'matched', item: exactOrNormalizedMatches[0] }
+      : { status: 'ambiguous' }
   }
 
-  const closeMatches = candidates.filter((candidate) => {
+  const closeMatches: T[] = []
+  const inclusionMatches: T[] = []
+  for (const candidate of candidates) {
     const normalizedCandidate = normalizeImportName(candidate.name)
     const shortestNameLength = Math.min(normalizedName.length, normalizedCandidate.length)
-    if (
-      shortestNameLength < 4 ||
-      (normalizedName.match(/\d+/g) ?? []).join(',') !== (normalizedCandidate.match(/\d+/g) ?? []).join(',')
-    ) {
-      return false
+    if (shortestNameLength < 4) {
+      continue
+    }
+    if ((normalizedName.match(/\d+/g) ?? []).join(',') !== (normalizedCandidate.match(/\d+/g) ?? []).join(',')) {
+      continue
     }
     const maxDistance = shortestNameLength < 8 ? 1 : Math.min(2, Math.floor(shortestNameLength * 0.2))
-    return (
+    const isClose =
       Math.abs(normalizedName.length - normalizedCandidate.length) <= maxDistance &&
       importNameDistance(normalizedName, normalizedCandidate, maxDistance) <= maxDistance
-    )
-  })
-  return closeMatches.length === 1
-    ? { status: 'matched', item: closeMatches[0] }
-    : { status: closeMatches.length > 1 ? 'ambiguous' : 'notFound' }
+    if (isClose) {
+      closeMatches.push(candidate)
+    } else if (matchesImportNameInclusion(normalizedName, normalizedCandidate)) {
+      inclusionMatches.push(candidate)
+    }
+  }
+  const closeOrInclusionMatches = closeMatches.length > 0 ? closeMatches : inclusionMatches
+  return closeOrInclusionMatches.length === 1
+    ? { status: 'matched', item: closeOrInclusionMatches[0] }
+    : { status: closeOrInclusionMatches.length > 1 ? 'ambiguous' : 'notFound' }
 }
 
 export function matchLabelFromMap<T>(label: string | undefined | null, labelMap: Record<string, T>): T | null {
