@@ -1,4 +1,5 @@
 'use client'
+import { getQuestionNotifications } from '@/lib/publicodes/mip-rules'
 import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import { useMipForm } from '@/lib/publicodes/useMipForm'
 import { useMipRule } from '@/lib/publicodes/useMipRule'
@@ -179,7 +180,12 @@ const Survey = () => {
                   completionLabel={t('progress.complete', { percent: form.progression })}
                 />
 
-                <SurveyQuestionList groupedElements={groupedElements} engine={engine} setValue={setValue} />
+                <SurveyQuestionList
+                  groupedElements={groupedElements}
+                  notifications={getQuestionNotifications(engine, form.currentQuestion, meta)}
+                  engine={engine}
+                  setValue={setValue}
+                />
                 <SurveyNavigation
                   hasPreviousPage={hasPreviousPage}
                   canGoBackToExplanation={!hasPreviousPage}

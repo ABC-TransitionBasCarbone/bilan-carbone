@@ -15,6 +15,9 @@
     "warning": {
       "plancher": "Avertissement : {message}"
     },
+    "notification": {
+      "understood": "J'ai compris"
+    },
     "navigation": {
       "complete": "Terminer",
       "continue": "Continuer",

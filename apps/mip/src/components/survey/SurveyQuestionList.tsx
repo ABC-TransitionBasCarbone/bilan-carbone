@@ -1,19 +1,22 @@
 import { GroupedElement } from '@/components/survey/surveyGrouping'
 import { createMipEngine } from '@/lib/publicodes/mip-engine'
+import { MipRulesMeta } from '@/lib/publicodes/mip-rules'
 import { InputQuestion, MosaicQuestion } from '@abc-transitionbascarbone/common/components/publicodes/form'
-import { Alert } from '@mui/material'
+import { Alert, Button } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { Fragment } from 'react'
+import styles from './Survey.module.css'
 
 type MipEngine = ReturnType<typeof createMipEngine>
 
 interface Props {
   groupedElements: GroupedElement[]
+  notifications: MipRulesMeta['notifications']
   engine: MipEngine
   setValue: (ruleName: string, value: string | number | boolean | undefined) => void
 }
 
-const SurveyQuestionList = ({ groupedElements, engine, setValue }: Props) => {
+const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }: Props) => {
   const t = useTranslations('survey')
 
   return (
@@ -48,6 +51,24 @@ const SurveyQuestionList = ({ groupedElements, engine, setValue }: Props) => {
           </Fragment>
         ),
       )}
+      {notifications.map(({ ruleName, description }) => (
+        <Alert
+          key={ruleName}
+          severity="info"
+          action={
+            <Button
+              className={styles.notificationAction}
+              color="inherit"
+              size="small"
+              onClick={() => setValue(ruleName, false)}
+            >
+              {t('notification.understood')}
+            </Button>
+          }
+        >
+          {description}
+        </Alert>
+      ))}
     </div>
   )
 }

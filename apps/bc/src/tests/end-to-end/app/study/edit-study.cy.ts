@@ -11,7 +11,7 @@ describe('Edit study', () => {
 
   it('Should be able to edit a study sites', () => {
     cy.intercept('POST', '/etudes/*/perimetre').as('update')
-    cy.login()
+    cy.login('bc-admin-0@yopmail.com')
 
     cy.visit('/etudes/creer')
     cy.getByTestId('organization-sites-select-all-checkbox').within(() => {
@@ -20,7 +20,7 @@ describe('Edit study', () => {
       cy.get('input').uncheck({ force: true })
       cy.get('input').should('not.be.checked')
     })
-    cy.get('[data-testid="organization-sites-checkbox"] > input').eq(1).click({ force: true })
+    cy.getByTestId('organization-sites-checkbox').eq(1).find('input').check({ force: true }).should('be.checked')
     cy.getByTestId('organization-sites-etp')
       .eq(1)
       .within(() => {
