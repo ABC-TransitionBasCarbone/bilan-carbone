@@ -407,7 +407,8 @@
       "sharingWarning": "Warning: this action is irreversible.",
       "sessionName": "Enter the session name to confirm",
       "confirmSharing": "Confirm delivery",
-      "changed": "The recipients or the session have changed. Check the list before confirming again.",
+      "changed": "The recipients, session, emission factor versions or plan availability have changed. Check the delivery before confirming again.",
+      "incompatibleVersions": "This correction cannot be sent: the emission factor versions do not match those available to trainees.",
       "noTransitionPlan": "This study has no transition plan.",
       "recorded": "Delivery recorded."
     },
