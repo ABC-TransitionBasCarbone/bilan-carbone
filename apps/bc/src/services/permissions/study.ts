@@ -246,6 +246,14 @@ export const canChangePublicStatus = async (user: UserSession, study: FullStudy)
 }
 
 export const canUpgradeSourceVersion = async (user: UserSession, study: FullStudy) => {
+  if (
+    isCourseEnvironment(user.environment) &&
+    user.role !== Role.SUPER_ADMIN &&
+    !(await isCourseProfessor(user.organizationVersionId, user.environment))
+  ) {
+    return false
+  }
+
   return canEditStudy(user, study)
 }
 

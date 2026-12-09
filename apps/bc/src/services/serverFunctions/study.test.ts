@@ -115,6 +115,7 @@ jest.mock('../../services/permissions/study', () => ({
   canAddRightOnStudy: jest.fn(),
   hasEditAccessOnStudy: jest.fn(),
   canSelectEmissionFactorVersions: jest.fn(),
+  canUpgradeSourceVersion: jest.fn(),
 }))
 jest.mock('../../services/permissions/study.utils', () => ({
   isAdminOnStudyOrga: jest.fn(),
@@ -171,7 +172,10 @@ jest.mock('../../utils/serverResponse', () => ({
 }))
 jest.mock('../../db/emissionFactors', () => ({
   getEmissionFactorsImportActiveVersion: jest.fn(),
+  getEmissionFactorVersionsBySource: jest.fn(),
+  getEmissionFactorsByImportedIdsAndVersion: jest.fn(),
 }))
+jest.mock('@/i18n/locale', () => ({ getLocale: jest.fn().mockResolvedValue('fr') }))
 jest.mock('../../db/emissionSource', () => ({
   getFamilyTagsForStudy: jest.fn(),
   createEmissionSourcesWithReturn: jest.fn(),
@@ -256,6 +260,8 @@ const {
   deleteEngagementAction,
   newStudyContributor,
   getStudyCreationEmissionFactorOptions,
+  simulateStudyEmissionFactorSourceUpgrade,
+  upgradeStudyEmissionFactorSource,
 } = jest.requireActual('./study')
 
 it('does not expose training jobs or template administration as Server Actions', () => {
@@ -328,6 +334,41 @@ const mockGetLinkedAndExternalStudies = (
     getLinkedAndExternalStudies: jest.Mock
   }
 ).getLinkedAndExternalStudies
+
+describe('emission factor version upgrade authorization', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockDbActualizedAuth.mockResolvedValue(mockedSession)
+    mockGetStudyById.mockResolvedValue(mockedSourceStudy)
+    jest.mocked(emissionFactorsModule.getEmissionFactorVersionsBySource).mockResolvedValue([
+      {
+        id: 'latest-version',
+        source: Import.BaseEmpreinte,
+        name: 'Latest',
+        archived: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ])
+    jest.mocked(studyPermissionsModule.canUpgradeSourceVersion).mockResolvedValue(false)
+  })
+
+  it('rejects simulation and upgrade before changing a study', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    expect(await simulateStudyEmissionFactorSourceUpgrade(TEST_IDS.sourceStudy, Import.BaseEmpreinte)).toEqual({
+      success: false,
+      errorMessage: NOT_AUTHORIZED,
+    })
+    expect(await upgradeStudyEmissionFactorSource(TEST_IDS.sourceStudy, Import.BaseEmpreinte)).toEqual({
+      success: false,
+      errorMessage: NOT_AUTHORIZED,
+    })
+    expect(emissionFactorsModule.getEmissionFactorsByImportedIdsAndVersion).not.toHaveBeenCalled()
+    expect(mockUpdateStudyEmissionFactorVersion).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+})
 
 describe('getStudyCreationEmissionFactorOptions', () => {
   beforeEach(() => {
