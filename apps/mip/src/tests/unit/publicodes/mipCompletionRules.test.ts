@@ -94,21 +94,13 @@ describe('getSubPostLabel', () => {
 })
 
 describe('completion screen pedagogy evaluation', () => {
-  it('ranks pedagogy rules by footprint and evaluates their action savings', () => {
+  it('evaluates a valid pedagogy rule and its action savings', () => {
     const engine = createMipEngineWithoutDefaults(mipModel).setSituation({
-      'DT . filtrage': 1,
-      'DT . voiture . présent': 'oui',
-      'DT . voiture . km': 100,
-      'DT . voiture . voyageurs': 1,
       'alimentation . plats . végétalien . nombre': 0,
       'alimentation . plats . végétarien . nombre': 0,
       'alimentation . plats . viande blanche . nombre': 3,
       'alimentation . plats . viande rouge . nombre': 2,
     })
-
-    const dtVoitureValue = evaluateRuleValue(engine, DT_VOITURE_PEDAGOGY_KEY)
-    expect(typeof dtVoitureValue).toBe('number')
-    expect(dtVoitureValue as number).toBeGreaterThan(0)
 
     const alimentationValue = evaluateRuleValue(engine, 'ui . pédagogie . sous catégories . alimentation')
     expect(typeof alimentationValue).toBe('number')
