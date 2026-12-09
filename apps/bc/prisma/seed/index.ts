@@ -852,7 +852,7 @@ const users = async () => {
   )
 
   await Promise.all(
-    regularTiltOrganizationVersions.map(async (organizationVersion) => {
+    regularTiltOrganizationVersions.map(async (organizationVersion, index) => {
       const organizationVersionSites = sites.filter(
         (site) => site.organizationId === organizationVersion.organizationId,
       )
@@ -875,7 +875,7 @@ const users = async () => {
           endDate: faker.date.future(),
           isPublic: true,
           level: Level.Initial,
-          name: faker.lorem.words({ min: 2, max: 5 }),
+          name: index === 0 ? 'TILT invitation activation test' : faker.lorem.words({ min: 2, max: 5 }),
           organizationVersionId: organizationVersion.id,
           simplified: true,
           sites: {
