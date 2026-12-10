@@ -48,6 +48,7 @@ export const createStudy = async (
   shouldCreateFEVersions = true,
   tx?: Prisma.TransactionClient,
   selectedEmissionFactorVersions?: { source: Import; importVersionId: string }[],
+  inheritedVersions?: { source: Import; importVersionId: string }[],
 ) => {
   const client = tx ?? prismaClient
   const dbStudy = await client.study.create({
@@ -95,6 +96,13 @@ export const createStudy = async (
           importVersionId: latestImportVersion.id,
         }))
       }
+    }
+    if (inheritedVersions) {
+      const inheritedSources = new Set(inheritedVersions.map(({ source }) => source))
+      studyEmissionFactorVersions = [
+        ...inheritedVersions.map(({ source, importVersionId }) => ({ studyId: dbStudy.id, source, importVersionId })),
+        ...studyEmissionFactorVersions.filter(({ source }) => !inheritedSources.has(source)),
+      ]
     }
     await client.studyEmissionFactorVersion.createMany({ data: studyEmissionFactorVersions })
   }
@@ -1043,17 +1051,19 @@ export const getDefaultStudyEmissionFactorVersions = async (
   environment: Environment,
   hasGHGP: boolean,
   tx?: Prisma.TransactionClient,
+  inheritedVersions?: { source: Import; importVersionId: string }[],
 ): Promise<{ source: Import; importVersionId: string }[]> => {
   const availableVersions = await getStudyCreationEmissionFactorVersions(environment, tx)
+  const inherited = inheritedVersions ?? []
   const sources = [...new Set(availableVersions.map(({ source }) => source))].filter(
-    (source) => source !== Import.AIB || hasGHGP,
+    (source) => (source !== Import.AIB || hasGHGP) && !inherited.some((version) => version.source === source),
   )
   const defaults = await (tx ?? prismaClient).environmentDefaultEmissionFactorVersion.findMany({
     where: { environment, source: { in: sources } },
     select: { source: true, importVersionId: true, importVersion: { select: { source: true } } },
   })
 
-  if (hasGHGP && !defaults.some(({ source }) => source === Import.AIB)) {
+  if (sources.includes(Import.AIB) && !defaults.some(({ source }) => source === Import.AIB)) {
     const latestAib = availableVersions.find(({ source }) => source === Import.AIB)
     if (latestAib) {
       defaults.push({ source: Import.AIB, importVersionId: latestAib.id, importVersion: { source: Import.AIB } })
@@ -1061,7 +1071,11 @@ export const getDefaultStudyEmissionFactorVersions = async (
   }
 
   if (
-    sources.length === 0 ||
+    (sources.length === 0 && inherited.length === 0) ||
+    (inheritedVersions !== undefined &&
+      hasGHGP &&
+      !inherited.some(({ source }) => source === Import.AIB) &&
+      !availableVersions.some(({ source }) => source === Import.AIB)) ||
     sources.some(
       (source) => !defaults.some((version) => version.source === source && version.importVersion.source === source),
     )
@@ -1070,7 +1084,7 @@ export const getDefaultStudyEmissionFactorVersions = async (
     throw new Error('missingDefaultEmissionFactorVersions')
   }
 
-  return defaults.map(({ source, importVersionId }) => ({ source, importVersionId }))
+  return [...inherited, ...defaults.map(({ source, importVersionId }) => ({ source, importVersionId }))]
 }
 
 export const getSourcesLatestImportVersionId = async (sources: Import[]) =>
