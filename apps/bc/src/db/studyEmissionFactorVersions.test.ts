@@ -215,13 +215,18 @@ describe('study creation emission factor versions', () => {
       })
 
       it.each([null, { importVersionId: 'wrong', importVersion: { source: Import.ABC } }])(
-        'rejects a missing or invalid training default',
+        'logs and skips a missing or invalid training default',
         async (defaultVersion) => {
           const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
           findStudy.mockResolvedValue({ id: 'study', organizationVersion: { environment: Environment.COURSE_BC } })
           findDefault.mockResolvedValue(defaultVersion)
 
-          await expect(addSourceToStudy(Import.AIB, 'study')).rejects.toThrow('missingDefaultEmissionFactorVersions')
+          await addSourceToStudy(Import.AIB, 'study')
+
+          expect(consoleError).toHaveBeenCalledWith('getStudySourceImportVersion: missing or invalid default', {
+            environment: Environment.COURSE_BC,
+            source: Import.AIB,
+          })
           expect(createMany).not.toHaveBeenCalled()
           consoleError.mockRestore()
         },
