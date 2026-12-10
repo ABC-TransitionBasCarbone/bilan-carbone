@@ -75,6 +75,28 @@ describe('study creation emission factor versions', () => {
       })
     })
 
+    it.each([false, true])('keeps inherited versions alongside new sources (selected: %s)', async (selected) => {
+      const defaults = [
+        { source: Import.BaseEmpreinte, importVersionId: 'new-base' },
+        { source: Import.ABC, importVersionId: 'new-abc' },
+      ]
+      const inherited = [
+        { source: Import.BaseEmpreinte, importVersionId: 'old-base' },
+        { source: Import.Legifrance, importVersionId: 'old-legifrance' },
+      ]
+      findMany.mockResolvedValue(defaults.map(({ source, importVersionId }) => ({ source, id: importVersionId })))
+
+      await createStudy(study, Environment.BC, true, undefined, selected ? defaults : undefined, inherited)
+
+      expect(createMany).toHaveBeenCalledWith({
+        data: [
+          { studyId: 'study-id', source: Import.BaseEmpreinte, importVersionId: 'old-base' },
+          { studyId: 'study-id', source: Import.Legifrance, importVersionId: 'old-legifrance' },
+          { studyId: 'study-id', source: Import.ABC, importVersionId: 'new-abc' },
+        ],
+      })
+    })
+
     it.each([false, true])('uses latest versions by default with GHGP enabled: %s', async (hasGHGP) => {
       create.mockResolvedValue({
         id: 'study-id',
@@ -162,6 +184,47 @@ describe('study creation emission factor versions', () => {
         { source: Import.BaseEmpreinte, importVersionId: 'fixed-base' },
         { source: Import.AIB, importVersionId: 'aib' },
       ])
+    })
+
+    it('preserves inherited versions and adds defaults only for new sources', async () => {
+      findDefaults.mockResolvedValue([
+        { source: Import.AIB, importVersionId: 'fixed-aib', importVersion: { source: Import.AIB } },
+      ])
+
+      expect(
+        await getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true, undefined, [
+          { source: Import.BaseEmpreinte, importVersionId: 'old-base' },
+        ]),
+      ).toEqual([
+        { source: Import.BaseEmpreinte, importVersionId: 'old-base' },
+        { source: Import.AIB, importVersionId: 'fixed-aib' },
+      ])
+      expect(findDefaults).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { environment: Environment.COURSE_BC, source: { in: [Import.AIB] } } }),
+      )
+    })
+
+    it('uses the latest AIB version for a new source when its default is missing', async () => {
+      findDefaults.mockResolvedValue([])
+
+      expect(
+        await getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true, undefined, [
+          { source: Import.BaseEmpreinte, importVersionId: 'old-base' },
+        ]),
+      ).toEqual([
+        { source: Import.BaseEmpreinte, importVersionId: 'old-base' },
+        { source: Import.AIB, importVersionId: 'aib' },
+      ])
+    })
+
+    it('keeps inherited versions when no new sources are needed', async () => {
+      findDefaults.mockResolvedValue([])
+
+      expect(
+        await getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, false, undefined, [
+          { source: Import.BaseEmpreinte, importVersionId: 'old-base' },
+        ]),
+      ).toEqual([{ source: Import.BaseEmpreinte, importVersionId: 'old-base' }])
     })
 
     it('keeps the configured AIB default instead of the latest version', async () => {
