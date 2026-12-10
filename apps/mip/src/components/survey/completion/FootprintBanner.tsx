@@ -1,7 +1,7 @@
 'use client'
 
 import EquivalentSection from '@/components/results/EquivalentSection'
-import { getRangeLabelAlignment, type RangeLabelAlignment } from '@/components/survey/completion/rangeLabel'
+import { getRangeLabelLeft } from '@/components/survey/completion/rangeLabel'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import { Tab, Tabs, Typography } from '@mui/material'
@@ -24,7 +24,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
   const markerPosition = Math.max(4, Math.min(96, currentPercent))
   const scoreColor =
     currentPercent < 50 ? 'var(--success-100)' : currentPercent < 75 ? 'var(--warning)' : 'var(--error-100)'
-  const [labelAlignment, setLabelAlignment] = useState<RangeLabelAlignment>('center')
+  const [labelLeft, setLabelLeft] = useState(0)
   const rangeBarRef = useRef<HTMLDivElement>(null)
   const currentValueRef = useRef<HTMLParagraphElement>(null)
 
@@ -35,33 +35,27 @@ const FootprintBanner = ({ totalKg }: Props) => {
       return
     }
 
-    const updateLabelAlignment = () => {
+    const updateLabelPosition = () => {
       const trackWidth = rangeBar.clientWidth
-      setLabelAlignment(
-        getRangeLabelAlignment((markerPosition / 100) * trackWidth, trackWidth, currentValue.offsetWidth),
-      )
+      setLabelLeft(getRangeLabelLeft((markerPosition / 100) * trackWidth, trackWidth, currentValue.offsetWidth))
     }
 
-    const resizeObserver = new ResizeObserver(updateLabelAlignment)
+    const resizeObserver = new ResizeObserver(updateLabelPosition)
     resizeObserver.observe(rangeBar)
     resizeObserver.observe(currentValue)
-    updateLabelAlignment()
+    updateLabelPosition()
 
     return () => resizeObserver.disconnect()
-  }, [markerPosition])
-
-  const labelAlignmentClass =
-    labelAlignment === 'start'
-      ? styles.rangeCurrentValueStart
-      : labelAlignment === 'end'
-        ? styles.rangeCurrentValueEnd
-        : ''
+  }, [activeTab, markerPosition])
 
   return (
     <section className={`${styles.footprintBanner} mb2`} data-testid="survey-completion-footprint-banner">
       <Tabs
         value={activeTab}
         onChange={(_event, newValue: BannerTab) => setActiveTab(newValue)}
+        variant="scrollable"
+        scrollButtons="auto"
+        allowScrollButtonsMobile
         className={styles.tabs}
       >
         <Tab value="footprint" label={t('banner.footprintTab')} />
@@ -92,10 +86,15 @@ const FootprintBanner = ({ totalKg }: Props) => {
               aria-hidden="true"
             >
               <div className={styles.rangeBarDot} />
-              <Typography ref={currentValueRef} className={`${styles.rangeCurrentValue} ${labelAlignmentClass}`}>
-                {formatNumber(totalT, 1)} <span>tCO₂e</span>
-              </Typography>
             </div>
+            <Typography
+              ref={currentValueRef}
+              className={styles.rangeCurrentValue}
+              style={{ left: `${labelLeft}px`, transform: 'none' }}
+              aria-hidden="true"
+            >
+              {formatNumber(totalT, 1)} <span>tCO₂e</span>
+            </Typography>
           </div>
         </div>
       )}

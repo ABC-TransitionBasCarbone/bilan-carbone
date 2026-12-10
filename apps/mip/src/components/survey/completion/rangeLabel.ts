@@ -1,18 +1,2 @@
-export type RangeLabelAlignment = 'start' | 'center' | 'end'
-
-export const getRangeLabelAlignment = (
-  markerPosition: number,
-  trackWidth: number,
-  labelWidth: number,
-): RangeLabelAlignment => {
-  if (trackWidth <= 0 || labelWidth >= trackWidth) {
-    return 'center'
-  }
-  if (markerPosition < labelWidth / 2) {
-    return 'start'
-  }
-  if (markerPosition > trackWidth - labelWidth / 2) {
-    return 'end'
-  }
-  return 'center'
-}
+export const getRangeLabelLeft = (markerPosition: number, trackWidth: number, labelWidth: number): number =>
+  Math.max(0, Math.min(markerPosition - labelWidth / 2, trackWidth - labelWidth))
