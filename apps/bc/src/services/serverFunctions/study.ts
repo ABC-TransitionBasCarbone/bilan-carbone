@@ -1569,12 +1569,38 @@ export const duplicateStudyCommand = async (
 
     const { createdStudyId, createdStudy } = await prismaClient.$transaction(
       async (tx) => {
+        const useCourseDefaults =
+          isCourseEnvironment(session.user.environment) &&
+          !(await isCourseProfessor(session.user.organizationVersionId, session.user.environment, tx))
+        if (useCourseDefaults) {
+          const defaultVersions = await getDefaultStudyEmissionFactorVersions(
+            session.user.environment,
+            studyCommand.exports.includes(Export.GHGP),
+            tx,
+          )
+          if (
+            sourceStudy.emissionFactorVersions.some(
+              ({ source, importVersionId }) =>
+                !defaultVersions.some(
+                  (version) => version.source === source && version.importVersionId === importVersionId,
+                ),
+            )
+          ) {
+            console.error('duplicateStudyCommand: incompatible training emission factor versions', {
+              accountId: session.user.accountId,
+              sourceStudyId,
+              environment: session.user.environment,
+            })
+            throw new Error('incompatibleEmissionFactorVersions')
+          }
+        }
+
         const createResult = await createStudyCommandInternal(
           { ...studyCommand, emissionFactorVersions: undefined },
           sourceStudy.resultsUnit,
           sourceStudy.tagFamilies,
           tx,
-          false,
+          useCourseDefaults,
         )
         if (!createResult.success) {
           throw new Error(createResult.errorMessage || 'Failed to create study')

@@ -143,16 +143,6 @@ describe('study creation emission factor versions', () => {
       },
     )
 
-    it('requires an AIB default when GHGP is selected', async () => {
-      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
-      findDefaults.mockResolvedValue([baseVersion])
-
-      await expect(getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true)).rejects.toThrow(
-        'missingDefaultEmissionFactorVersions',
-      )
-      consoleError.mockRestore()
-    })
-
     it('includes the AIB default when GHGP is selected', async () => {
       findDefaults.mockResolvedValue([
         baseVersion,
@@ -163,6 +153,37 @@ describe('study creation emission factor versions', () => {
         { source: Import.BaseEmpreinte, importVersionId: 'fixed-base' },
         { source: Import.AIB, importVersionId: 'fixed-aib' },
       ])
+    })
+
+    it('uses the latest AIB version when no default is configured', async () => {
+      findDefaults.mockResolvedValue([baseVersion])
+
+      expect(await getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true)).toEqual([
+        { source: Import.BaseEmpreinte, importVersionId: 'fixed-base' },
+        { source: Import.AIB, importVersionId: 'aib' },
+      ])
+    })
+
+    it('keeps the configured AIB default instead of the latest version', async () => {
+      findDefaults.mockResolvedValue([
+        baseVersion,
+        { source: Import.AIB, importVersionId: 'fixed-aib', importVersion: { source: Import.AIB } },
+      ])
+
+      expect(await getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true)).toContainEqual({
+        source: Import.AIB,
+        importVersionId: 'fixed-aib',
+      })
+    })
+
+    it('still requires defaults for other sources when the AIB fallback is enabled', async () => {
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+      findDefaults.mockResolvedValue([])
+
+      await expect(getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true)).rejects.toThrow(
+        'missingDefaultEmissionFactorVersions',
+      )
+      consoleError.mockRestore()
     })
 
     it('rejects a default whose version belongs to a different source', async () => {
@@ -182,7 +203,7 @@ describe('study creation emission factor versions', () => {
       const createMany = prismaClient.studyEmissionFactorVersion.createMany as jest.Mock
 
       beforeEach(() => {
-        jest.mocked(getSourcesForEnv).mockResolvedValue([Import.AIB])
+        jest.mocked(getSourcesForEnv).mockResolvedValue([Import.AIB, Import.BaseEmpreinte])
       })
 
       it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
@@ -214,18 +235,34 @@ describe('study creation emission factor versions', () => {
         expect(findDefault).not.toHaveBeenCalled()
       })
 
+      it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+        'adds the latest AIB version when the training default is missing in %s',
+        async (environment) => {
+          findStudy.mockResolvedValue({ id: 'study', organizationVersion: { environment } })
+          findDefault.mockResolvedValue(null)
+          findLatest.mockResolvedValue({ id: 'latest-aib', source: Import.AIB })
+
+          await addSourceToStudy(Import.AIB, 'study')
+
+          expect(createMany).toHaveBeenCalledWith({
+            data: { studyId: 'study', source: Import.AIB, importVersionId: 'latest-aib' },
+            skipDuplicates: true,
+          })
+        },
+      )
+
       it.each([null, { importVersionId: 'wrong', importVersion: { source: Import.ABC } }])(
-        'logs and skips a missing or invalid training default',
+        'logs and skips a missing or invalid training default for other sources',
         async (defaultVersion) => {
           const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
           findStudy.mockResolvedValue({ id: 'study', organizationVersion: { environment: Environment.COURSE_BC } })
           findDefault.mockResolvedValue(defaultVersion)
 
-          await addSourceToStudy(Import.AIB, 'study')
+          await addSourceToStudy(Import.BaseEmpreinte, 'study')
 
           expect(consoleError).toHaveBeenCalledWith('getStudySourceImportVersion: missing or invalid default', {
             environment: Environment.COURSE_BC,
-            source: Import.AIB,
+            source: Import.BaseEmpreinte,
           })
           expect(createMany).not.toHaveBeenCalled()
           consoleError.mockRestore()

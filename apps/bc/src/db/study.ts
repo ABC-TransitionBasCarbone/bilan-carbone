@@ -1043,7 +1043,7 @@ export const getDefaultStudyEmissionFactorVersions = async (
   environment: Environment,
   hasGHGP: boolean,
   tx?: Prisma.TransactionClient,
-) => {
+): Promise<{ source: Import; importVersionId: string }[]> => {
   const availableVersions = await getStudyCreationEmissionFactorVersions(environment, tx)
   const sources = [...new Set(availableVersions.map(({ source }) => source))].filter(
     (source) => source !== Import.AIB || hasGHGP,
@@ -1052,6 +1052,13 @@ export const getDefaultStudyEmissionFactorVersions = async (
     where: { environment, source: { in: sources } },
     select: { source: true, importVersionId: true, importVersion: { select: { source: true } } },
   })
+
+  if (hasGHGP && !defaults.some(({ source }) => source === Import.AIB)) {
+    const latestAib = availableVersions.find(({ source }) => source === Import.AIB)
+    if (latestAib) {
+      defaults.push({ source: Import.AIB, importVersionId: latestAib.id, importVersion: { source: Import.AIB } })
+    }
+  }
 
   if (
     sources.length === 0 ||
@@ -1094,6 +1101,9 @@ export const getStudySourceImportVersion = async (
     where: { environment_source: { environment, source } },
     select: { importVersionId: true, importVersion: { select: { source: true } } },
   })
+  if (!defaultVersion && source === Import.AIB) {
+    return getSourceLatestImportVersionId(source, tx)
+  }
   if (!defaultVersion || defaultVersion.importVersion.source !== source) {
     console.error('getStudySourceImportVersion: missing or invalid default', { environment, source })
     return null
