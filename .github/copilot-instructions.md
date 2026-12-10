@@ -3,6 +3,8 @@
 ## Rules
 
 Run read-only inspection, tests, formatting in the active workspace, local dev/test servers, and local browser navigation without asking for approval. Check command arguments and scripts for side effects first.
+Do not request a separate approval for these already-authorized actions; proceed directly after checking for side effects.
+For long-running commands (for example, `yarn ts`), use asynchronous execution when available and continue with independent work instead of waiting or polling unnecessarily. Retrieve the result when it is needed to verify the task. Do not stop the session or command just to avoid waiting, since that can cancel the work and prevent verification.
 Ask before dependency installation, destructive operations, file deletion, writes outside the active workspace, deployment, or external communication. Follow stricter applicable Git and GitHub rules.
 Do not run git commands that edit the repository state (only read-only commands like git status, show, etc. are allowed).
 Write unit tests for all logical methods. Do not write tests for components. Write End-to-End tests for some user flows when critical. Focus on testing the behavior and outcomes rather than implementation details.
