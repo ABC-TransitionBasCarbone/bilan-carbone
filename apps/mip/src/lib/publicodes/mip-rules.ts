@@ -28,23 +28,6 @@ export type InformationContent = {
   icones: string
 }
 
-type RuleRawNode = {
-  question?: unknown
-  mosaique?: { options?: string[] }
-  unité?: unknown
-  'une possibilité'?: unknown
-  ordre?: number | string
-  plancher?: number
-  avertissement?: string
-  formule?: unknown
-  somme?: unknown
-  variations?: unknown
-  'applicable si'?: unknown
-  'non applicable si'?: unknown
-}
-
-type ParsedRules = Record<string, { rawNode?: RuleRawNode }>
-
 export enum MipQuestionType {
   NoRenderableQuestion = 'noRenderableQuestion',
   Mosaic = 'mosaic',
@@ -113,10 +96,14 @@ export const getSomme = (rawNode?: Rule): string[] | undefined => {
     return source.somme
   }
   if (Array.isArray(source.variations)) {
-    const first = source.variations[0]
-    if (isObject(first) && isSommeNode(first.alors)) {
-      return first.alors.somme
-    }
+    const sums = source.variations.flatMap((variation) => {
+      if (!isObject(variation)) {
+        return []
+      }
+      const branch = variation.alors ?? variation.sinon
+      return isSommeNode(branch) ? branch.somme : []
+    })
+    return sums.length > 0 ? sums : undefined
   }
   return undefined
 }
@@ -168,39 +155,18 @@ export const getInformationContent = (model: RawRules, key: string): Information
   return { key, titre, description, icones: getRuleIcons(rule) }
 }
 
-const collectSumEntries = (rule: Record<string, unknown>): string[] => {
-  if (Array.isArray(rule.somme)) {
-    return toStringArray(rule.somme)
-  }
-
-  if (Array.isArray(rule.variations)) {
-    return rule.variations.flatMap((variation) => {
-      if (!isObject(variation)) {
-        return []
-      }
-      const branch = variation.alors ?? variation.sinon
-      return isObject(branch) && Array.isArray(branch.somme) ? toStringArray(branch.somme) : []
-    })
-  }
-
-  return []
-}
-
 /**
  * Sub-posts of a category are the rules composing its sum (directly or through `variations`).
  */
-export const getSubPostKeys = (model: RawRules, categoryKey: string): string[] => {
-  const rules = model as Record<string, unknown>
-  const categoryRule = rules[categoryKey]
-  if (!isObject(categoryRule)) {
-    return []
-  }
-
-  const subPostKeys = collectSumEntries(categoryRule)
-    .map((name) => `${categoryKey}${RULE_NAME_SEPARATOR}${name}`)
-    .filter((key) => isObject(rules[key]))
-
-  return [...new Set(subPostKeys)]
+export const getSubPostKeys = (engine: Engine, categoryKey: string): string[] => {
+  const parsedRules = engine.getParsedRules()
+  return [
+    ...new Set(
+      disambiguate(engine, categoryKey, getSomme(parsedRules[categoryKey]?.rawNode) ?? []).filter((key) =>
+        isObject(parsedRules[key]?.rawNode),
+      ),
+    ),
+  ]
 }
 
 export const getSubPostLabel = (model: RawRules, key: string): { titre: string; icones: string } => {
