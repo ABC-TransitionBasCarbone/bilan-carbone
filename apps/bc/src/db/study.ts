@@ -1,5 +1,5 @@
 import { StudyContributorDeleteParams } from '@/components/study/rights/StudyContributorsTable'
-import { isSourceForEnv } from '@/services/importEmissionFactor/import'
+import { getSourcesForEnv } from '@/services/importEmissionFactor/import'
 import { hasAccessToCreateStudyWithEmissionFactorVersions } from '@/services/permissions/environment'
 import { filterAllowedStudies } from '@/services/permissions/study'
 import { subPostsByPost } from '@/services/posts'
@@ -29,6 +29,7 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { getEnvVar } from '@abc-transitionbascarbone/common/utils/environment'
+import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import { UserSession } from 'next-auth'
 import { cache } from 'react'
 import { getAccountOrganizationVersions } from './account'
@@ -47,6 +48,7 @@ export const createStudy = async (
   shouldCreateFEVersions = true,
   tx?: Prisma.TransactionClient,
   selectedEmissionFactorVersions?: { source: Import; importVersionId: string }[],
+  inheritedVersions?: { source: Import; importVersionId: string }[],
 ) => {
   const client = tx ?? prismaClient
   const dbStudy = await client.study.create({
@@ -94,6 +96,13 @@ export const createStudy = async (
           importVersionId: latestImportVersion.id,
         }))
       }
+    }
+    if (inheritedVersions) {
+      const inheritedSources = new Set(inheritedVersions.map(({ source }) => source))
+      studyEmissionFactorVersions = [
+        ...inheritedVersions.map(({ source, importVersionId }) => ({ studyId: dbStudy.id, source, importVersionId })),
+        ...studyEmissionFactorVersions.filter(({ source }) => !inheritedSources.has(source)),
+      ]
     }
     await client.studyEmissionFactorVersion.createMany({ data: studyEmissionFactorVersions })
   }
@@ -1009,7 +1018,7 @@ export const getSourceCutImportVersionIds = async () => {
 export const getSourceEnvironmentImportVersionIds = async (
   environment: Environment,
 ): Promise<{ id: string; source: Import }[]> => {
-  const sources = await isSourceForEnv(environment)
+  const sources = await getSourcesForEnv(environment)
   return prismaClient.emissionFactorImportVersion.findMany({
     select: { id: true, source: true },
     where: {
@@ -1020,19 +1029,62 @@ export const getSourceEnvironmentImportVersionIds = async (
   })
 }
 
-export const getStudyCreationEmissionFactorVersions = async (environment: Environment) => {
-  const sources = (await isSourceForEnv(environment)).filter(
+export const getStudyCreationEmissionFactorVersions = async (
+  environment: Environment,
+  tx?: Prisma.TransactionClient,
+) => {
+  const sources = (await getSourcesForEnv(environment)).filter(
     (source) => source !== Import.Manual && source !== Import.CUT,
   )
   if (sources.length === 0) {
     throw new Error(`No emission factor import sources configured for ${environment}`)
   }
 
-  return prismaClient.emissionFactorImportVersion.findMany({
+  return (tx ?? prismaClient).emissionFactorImportVersion.findMany({
     select: { id: true, source: true, name: true },
     where: { source: { in: sources } },
     orderBy: { createdAt: 'desc' },
   })
+}
+
+export const getDefaultStudyEmissionFactorVersions = async (
+  environment: Environment,
+  hasGHGP: boolean,
+  tx?: Prisma.TransactionClient,
+  inheritedVersions?: { source: Import; importVersionId: string }[],
+): Promise<{ source: Import; importVersionId: string }[]> => {
+  const availableVersions = await getStudyCreationEmissionFactorVersions(environment, tx)
+  const inherited = inheritedVersions ?? []
+  const sources = [...new Set(availableVersions.map(({ source }) => source))].filter(
+    (source) => (source !== Import.AIB || hasGHGP) && !inherited.some((version) => version.source === source),
+  )
+  const defaults = await (tx ?? prismaClient).environmentDefaultEmissionFactorVersion.findMany({
+    where: { environment, source: { in: sources } },
+    select: { source: true, importVersionId: true, importVersion: { select: { source: true } } },
+  })
+
+  if (sources.includes(Import.AIB) && !defaults.some(({ source }) => source === Import.AIB)) {
+    const latestAib = availableVersions.find(({ source }) => source === Import.AIB)
+    if (latestAib) {
+      defaults.push({ source: Import.AIB, importVersionId: latestAib.id, importVersion: { source: Import.AIB } })
+    }
+  }
+
+  if (
+    (sources.length === 0 && inherited.length === 0) ||
+    (inheritedVersions !== undefined &&
+      hasGHGP &&
+      !inherited.some(({ source }) => source === Import.AIB) &&
+      !availableVersions.some(({ source }) => source === Import.AIB)) ||
+    sources.some(
+      (source) => !defaults.some((version) => version.source === source && version.importVersion.source === source),
+    )
+  ) {
+    console.error('getDefaultStudyEmissionFactorVersions: missing or invalid defaults', { environment, sources })
+    throw new Error('missingDefaultEmissionFactorVersions')
+  }
+
+  return [...inherited, ...defaults.map(({ source, importVersionId }) => ({ source, importVersionId }))]
 }
 
 export const getSourcesLatestImportVersionId = async (sources: Import[]) =>
@@ -1049,6 +1101,29 @@ export const getSourceLatestImportVersionId = async (source: Import, transaction
     where: { source },
     orderBy: { createdAt: 'desc' },
   })
+
+export const getStudySourceImportVersion = async (
+  source: Import,
+  environment: Environment,
+  tx?: Prisma.TransactionClient,
+) => {
+  if (!isCourseEnvironment(environment)) {
+    return getSourceLatestImportVersionId(source, tx)
+  }
+
+  const defaultVersion = await (tx ?? prismaClient).environmentDefaultEmissionFactorVersion.findUnique({
+    where: { environment_source: { environment, source } },
+    select: { importVersionId: true, importVersion: { select: { source: true } } },
+  })
+  if (!defaultVersion && source === Import.AIB) {
+    return getSourceLatestImportVersionId(source, tx)
+  }
+  if (!defaultVersion || defaultVersion.importVersion.source !== source) {
+    console.error('getStudySourceImportVersion: missing or invalid default', { environment, source })
+    return null
+  }
+  return { id: defaultVersion.importVersionId, source }
+}
 
 export const upsertStudyExport = async (studyId: string, types: Export[], control: ControlMode) =>
   prismaClient.studyExport.upsert({
@@ -1249,25 +1324,29 @@ export const updateEngagementAction = async (id: string, data: Prisma.Engagement
 export const deleteEngagementAction = async (id: string) => prismaClient.engagementAction.delete({ where: { id } })
 
 export const addSourceToStudy = async (source: Import, studyId: string) => {
-  const [study, importVersion] = await Promise.all([
-    prismaClient.study.findFirst({
-      where: { id: studyId },
-      select: {
-        id: true,
-        organizationVersion: {
-          select: { environment: true },
-        },
+  const study = await prismaClient.study.findFirst({
+    where: { id: studyId },
+    select: {
+      id: true,
+      organizationVersion: {
+        select: { environment: true },
       },
-    }),
-    getSourceLatestImportVersionId(source),
-  ])
+    },
+  })
 
-  if (study && !!importVersion && (await isSourceForEnv(study.organizationVersion.environment)).includes(source)) {
-    await prismaClient.studyEmissionFactorVersion.createMany({
-      data: { studyId: study.id, source, importVersionId: importVersion.id },
-      skipDuplicates: true,
-    })
+  if (!study || !(await getSourcesForEnv(study.organizationVersion.environment)).includes(source)) {
+    return
   }
+
+  const importVersion = await getStudySourceImportVersion(source, study.organizationVersion.environment)
+  if (!importVersion) {
+    return
+  }
+
+  await prismaClient.studyEmissionFactorVersion.createMany({
+    data: { studyId: study.id, source, importVersionId: importVersion.id },
+    skipDuplicates: true,
+  })
 }
 
 export const removeSourceToStudy = async (source: Import, studyId: string) =>

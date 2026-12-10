@@ -1,6 +1,23 @@
 import { correctionShareSessionDates } from '@/services/studyCorrectionSharing'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
+import type { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import type { UserSession } from 'next-auth'
+
+export const getCorrectionEmissionFactorVersions = (
+  tx: Prisma.TransactionClient,
+  studyId: string,
+  environment: Environment,
+) =>
+  Promise.all([
+    tx.studyEmissionFactorVersion.findMany({
+      where: { studyId },
+      select: { source: true, importVersionId: true },
+    }),
+    tx.environmentDefaultEmissionFactorVersion.findMany({
+      where: { environment },
+      select: { source: true, importVersionId: true },
+    }),
+  ])
 
 export const getCorrectionDeliverySession = (
   tx: Prisma.TransactionClient,

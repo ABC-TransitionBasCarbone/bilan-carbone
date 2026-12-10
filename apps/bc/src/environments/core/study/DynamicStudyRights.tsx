@@ -15,6 +15,7 @@ interface Props {
   user: UserSession
   study: MinimalStudyForRights
   editionDisabled: boolean
+  canUpgradeVersions: boolean
   userRoleOnStudy: StudyRole
   emissionFactorSources: EmissionFactorImportVersion[]
   caUnit: SiteCAUnit
@@ -26,6 +27,7 @@ const DynamicStudyRights = ({
   user,
   study,
   editionDisabled,
+  canUpgradeVersions,
   userRoleOnStudy,
   emissionFactorSources,
   caUnit,
@@ -49,6 +51,7 @@ const DynamicStudyRights = ({
             user={user}
             study={study}
             editionDisabled={editionDisabled}
+            canUpgradeVersions={canUpgradeVersions}
             userRoleOnStudy={userRoleOnStudy}
             emissionFactorSources={emissionFactorSources}
             studySites={studySites}

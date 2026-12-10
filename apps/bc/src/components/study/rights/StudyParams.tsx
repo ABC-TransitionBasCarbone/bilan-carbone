@@ -13,10 +13,11 @@ interface Props {
   user: UserSession
   study: MinimalStudyForRights
   disabled: boolean
+  canUpgradeVersions: boolean
   emissionFactorSources: EmissionFactorImportVersion[]
 }
 
-const StudyParams = ({ user, study, disabled, emissionFactorSources }: Props) => {
+const StudyParams = ({ user, study, disabled, canUpgradeVersions, emissionFactorSources }: Props) => {
   const t = useTranslations('study.rights')
 
   return (
@@ -28,7 +29,12 @@ const StudyParams = ({ user, study, disabled, emissionFactorSources }: Props) =>
       </div>
       <div className="flex">
         <StudyPublicStatus study={study} user={user} disabled={disabled} />
-        <StudyVersions study={study} emissionFactorSources={emissionFactorSources} canUpdate={!disabled} />
+        <StudyVersions
+          study={study}
+          emissionFactorSources={emissionFactorSources}
+          canUpdate={!disabled}
+          canUpgradeVersions={canUpgradeVersions}
+        />
       </div>
     </>
   )

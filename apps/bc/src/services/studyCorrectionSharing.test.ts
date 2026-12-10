@@ -1,4 +1,26 @@
-import { getSessionEndingToday } from './studyCorrectionSharing'
+import { Import } from '@abc-transitionbascarbone/common/db/enums'
+import { areCorrectionEmissionFactorVersionsCompatible, getSessionEndingToday } from './studyCorrectionSharing'
+
+describe('areCorrectionEmissionFactorVersionsCompatible', () => {
+  const baseVersion = { source: Import.BaseEmpreinte, importVersionId: 'base-version' }
+  const aibVersion = { source: Import.AIB, importVersionId: 'aib-version' }
+
+  it('accepts matching study versions even when other defaults are not used by the study', () => {
+    expect(areCorrectionEmissionFactorVersionsCompatible([baseVersion], [baseVersion, aibVersion])).toBe(true)
+  })
+
+  it('rejects a different version or a missing default for a source in the study', () => {
+    expect(
+      areCorrectionEmissionFactorVersionsCompatible([{ ...baseVersion, importVersionId: 'other' }], [baseVersion]),
+    ).toBe(false)
+    expect(areCorrectionEmissionFactorVersionsCompatible([baseVersion, aibVersion], [baseVersion])).toBe(false)
+  })
+
+  it('rejects studies without versions or environments without configured defaults', () => {
+    expect(areCorrectionEmissionFactorVersionsCompatible([], [baseVersion])).toBe(false)
+    expect(areCorrectionEmissionFactorVersionsCompatible([baseVersion], [])).toBe(false)
+  })
+})
 
 describe('getSessionEndingToday', () => {
   beforeEach(() => {

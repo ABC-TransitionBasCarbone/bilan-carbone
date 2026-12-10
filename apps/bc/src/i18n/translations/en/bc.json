@@ -407,7 +407,8 @@
       "sharingWarning": "Warning: this action is irreversible.",
       "sessionName": "Enter the session name to confirm",
       "confirmSharing": "Confirm delivery",
-      "changed": "The recipients or the session have changed. Check the list before confirming again.",
+      "changed": "The recipients, session, emission factor versions or plan availability have changed. Check the delivery before confirming again.",
+      "incompatibleVersions": "This correction cannot be sent: the emission factor versions do not match those available to trainees.",
       "noTransitionPlan": "This study has no transition plan.",
       "recorded": "Delivery recorded."
     },
@@ -549,7 +550,8 @@
         "default": "Something went wrong ...",
         "noActiveVersion_BaseEmpreinte": "No active version for BaseEmpreinte. Please contact support",
         "noCourseSession": "You must be enrolled in a training session to create a study.",
-        "multipleCourseSessions": "You are enrolled in multiple training sessions. Please contact support."
+        "multipleCourseSessions": "You are enrolled in multiple training sessions. Please contact support.",
+        "missingDefaultEmissionFactorVersions": "Emission factor versions for this environment are not configured correctly. Please contact support."
       },
       "coming": "coming"
     },

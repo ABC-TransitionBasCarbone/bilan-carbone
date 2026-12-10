@@ -171,7 +171,7 @@ const ShareStudyCorrectionButton = ({ studyId, courseSessionId, compact = false 
   }
 
   const actions: ModalProps['actions'] =
-    confirming && preview
+    confirming && preview?.versionsCompatible
       ? [
           {
             children: t('common.action.back'),
@@ -186,7 +186,7 @@ const ShareStudyCorrectionButton = ({ studyId, courseSessionId, compact = false 
             onClick: () => confirm(confirmationName),
           },
         ]
-      : targets.length > 0
+      : preview?.versionsCompatible && targets.length > 0
         ? [
             {
               children: t('common.action.continue'),
@@ -235,6 +235,7 @@ const ShareStudyCorrectionButton = ({ studyId, courseSessionId, compact = false 
         <Stack spacing={2} useFlexGap className={styles.fields}>
           {feedback === 'error' && <Alert severity="error">{t('common.error')}</Alert>}
           {feedback === 'changed' && <Alert severity="warning">{tSharing('changed')}</Alert>}
+          {preview && !preview.versionsCompatible && <Alert severity="error">{tSharing('incompatibleVersions')}</Alert>}
           {options?.length ? (
             <TextField
               id={selectId}

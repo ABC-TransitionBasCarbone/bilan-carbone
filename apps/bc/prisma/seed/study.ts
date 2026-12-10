@@ -109,11 +109,13 @@ export const createRealStudy = async (prisma: PrismaClient, creator: Account) =>
     },
   })
 
-  await Promise.all(
-    Object.values(Import)
-      .filter((source) => source !== Import.Manual)
-      .map((source) => addSourceToStudies(source, prisma)),
-  )
+  const importVersions = await prisma.emissionFactorImportVersion.findMany({
+    where: { source: { not: Import.Manual } },
+    select: { id: true, source: true },
+    orderBy: { createdAt: 'desc' },
+    distinct: ['source'],
+  })
+  await Promise.all(importVersions.map(({ source, id }) => addSourceToStudies(source, prisma, id)))
 
   await prisma.deactivatableFeatureStatus.upsert({
     where: { feature: DeactivatableFeature.TransitionPlan },

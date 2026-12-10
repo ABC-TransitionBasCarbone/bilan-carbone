@@ -228,6 +228,10 @@ export const getEmissionFactorsFromCSV = async (
 
   return prismaClient.$transaction(
     async (transaction) => {
+      const existingSource = await transaction.emissionFactorImportVersion.findFirst({
+        where: { source: importFrom },
+        select: { id: true },
+      })
       const importVersionId = await getEmissionFactorImportVersion(transaction, name, importFrom)
 
       const importedIdToEfId = new Map<string, string>()
@@ -283,7 +287,7 @@ export const getEmissionFactorsFromCSV = async (
       await propagatePartOverrides(transaction, mergedOverrideEfIds)
       await cleanImport(transaction, newEmissionFactorIds)
 
-      await addSourceToStudies(importFrom, transaction)
+      await addSourceToStudies(importFrom, transaction, existingSource ? undefined : importVersionId)
 
       console.log('Done')
     },

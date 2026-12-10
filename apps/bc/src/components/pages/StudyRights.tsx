@@ -2,11 +2,13 @@ import { getOrganizationVersionWithSitesById } from '@/db/organization'
 import type { MinimalStudyForRights } from '@/db/study'
 import { getUserApplicationSettings } from '@/db/user'
 import DynamicStudyRights from '@/environments/core/study/DynamicStudyRights'
+import { canUpgradeSourceVersion } from '@/services/permissions/study'
 import { getEmissionFactorImportVersions } from '@/services/serverFunctions/emissionFactor'
-import { getStudySitesList, NEWGetAccountRoleOnStudyWithId } from '@/services/serverFunctions/study'
+import { getStudy, getStudySitesList, NEWGetAccountRoleOnStudyWithId } from '@/services/serverFunctions/study'
 import { defaultCAUnit } from '@/utils/number'
 import { hasEditionRights } from '@/utils/study'
 import NotFound from '@abc-transitionbascarbone/common/components/pages/NotFound'
+import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import { UserSession } from 'next-auth'
 import { getTranslations } from 'next-intl/server'
 import Breadcrumbs from '../breadcrumbs/Breadcrumbs'
@@ -25,6 +27,18 @@ const StudyRightsPage = async ({ user, minimalStudy }: Props) => {
   }
 
   const editionDisabled = !hasEditionRights(userRoleOnStudy.data)
+
+  let canUpgradeVersions = true
+  if (isCourseEnvironment(user.environment) && !editionDisabled) {
+    const study = await getStudy(minimalStudy.id)
+    if (!study.success || !study.data) {
+      console.error('StudyRightsPage: failed to load study for emission factor version permissions', {
+        studyId: minimalStudy.id,
+      })
+      return <NotFound />
+    }
+    canUpgradeVersions = await canUpgradeSourceVersion(user, study.data)
+  }
 
   const caUnit = (await getUserApplicationSettings(user.accountId))?.caUnit || defaultCAUnit
 
@@ -61,6 +75,7 @@ const StudyRightsPage = async ({ user, minimalStudy }: Props) => {
         user={user}
         study={minimalStudy}
         editionDisabled={editionDisabled}
+        canUpgradeVersions={canUpgradeVersions}
         userRoleOnStudy={userRoleOnStudy.data}
         emissionFactorSources={emissionFactorImportVersionRes.data}
         caUnit={caUnit}
