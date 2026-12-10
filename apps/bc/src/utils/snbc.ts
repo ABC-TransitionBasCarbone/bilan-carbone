@@ -224,17 +224,18 @@ export const calculateBaseSNBCReductionRates = (
 }
 
 export const extractSNBCReductionRatesFromObjectives = (objectives: BaseObjective[]): ReductionRates | null => {
-  const objective2015 = objectives.find((obj) => obj.targetYear === 2015)
-  const objective2030 = objectives.find((obj) => obj.targetYear === 2030)
-  const objective2050 = objectives.find((obj) => obj.targetYear === 2050)
-  if (objective2030 && objective2050) {
-    return {
-      rateTo2015: objective2015?.reductionRate,
-      rateTo2030: objective2030.reductionRate,
-      rateTo2050: objective2050.reductionRate,
-    }
+  const objective2015 = objectives.find((objective) => objective.targetYear === 2015)
+  const objective2030 = objectives.find((objective) => objective.targetYear === 2030)
+  const objective2050 = objectives.find((objective) => objective.targetYear === 2050)
+  if (!objective2030 || !objective2050) {
+    return null
   }
-  return null
+
+  return {
+    rateTo2015: objective2015?.reductionRate,
+    rateTo2030: objective2030.reductionRate,
+    rateTo2050: objective2050.reductionRate,
+  }
 }
 
 const getTrajectorySegments = (startYear: number, rates: ReductionRates): TrajectorySegment[] => {

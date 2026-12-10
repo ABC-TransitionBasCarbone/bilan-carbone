@@ -1,12 +1,12 @@
 'use client'
 
-import ActionsTabsSection from '@/components/survey/completion/ActionsTabsSection'
 import FaqSection from '@/components/survey/completion/FaqSection'
 import FootprintBanner from '@/components/survey/completion/FootprintBanner'
+import KeyActionsSection from '@/components/survey/completion/KeyActionsSection'
 import SummarySection from '@/components/survey/completion/SummarySection'
 import TopCategoriesSection from '@/components/survey/completion/TopCategoriesSection'
 import TransitionEncart from '@/components/survey/completion/TransitionEncart'
-import { ActionResult, CategoryResult } from '@/components/survey/completion/types'
+import { CategoryResult, CategoryWithSubPosts, PedagogySectionResult } from '@/components/survey/completion/types'
 import { clearSurveyState, loadSurveyState } from '@/components/survey/surveyStateStorage'
 import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import {
@@ -14,16 +14,20 @@ import {
   getSurveyCategoryKeysFromRawRules,
   type RawRules,
 } from '@/lib/publicodes/mip-engine'
+import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
-import { getRuleCategoryKey } from '@abc-transitionbascarbone/common/publicodes/form'
-import { safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
+import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
+import { getTrajectoryReductionRates } from '@abc-transitionbascarbone/common/utils/trajectory'
 import { Refresh } from '@mui/icons-material'
-import { Button, Container } from '@mui/material'
+import { Button, Container, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo } from 'react'
 import styles from './SurveyCompletion.module.css'
+
+const TOP_PEDAGOGY_SECTIONS_COUNT = 3
+const TRAJECTORY_INFORMATION_KEY = 'informations regionales . encart trajectoire personalisé'
 
 type ModelRule = {
   titre?: string
@@ -56,6 +60,15 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   const resultEngine = useMemo(() => createMipEngineWithoutDefaults(model).setSituation(situation), [model, situation])
   const totalKgFromBilan = getPositiveNodeValue(safeEvaluate(resultEngine, 'bilan'))
   const categoryKeys = useMemo(() => getSurveyCategoryKeysFromRawRules(model), [model])
+  const pedagogyRules = useMemo(() => getPedagogyRules(model), [model])
+  const actionEngine = useMemo(
+    () =>
+      createMipEngineWithoutDefaults(
+        model,
+        pedagogyRules.flatMap((rule) => rule.actionKeys),
+      ).setSituation(situation),
+    [model, pedagogyRules, situation],
+  )
 
   const categories = useMemo<CategoryResult[]>(() => {
     return categoryKeys
@@ -78,55 +91,53 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   const totalKgFromCategories = categories.reduce((sum, category) => sum + category.valueKg, 0)
   const totalKg = totalKgFromBilan > 0 ? totalKgFromBilan : totalKgFromCategories
 
-  const actions = useMemo<ActionResult[]>(() => {
-    const actionsRule = model?.['actions'] as { somme?: Array<string | number> } | null | undefined
-    const actionKeys = (actionsRule?.somme ?? []).filter((value): value is string => typeof value === 'string')
+  const pedagogySections = useMemo<PedagogySectionResult[]>(() => {
+    return pedagogyRules
+      .map((rule) => ({
+        rule,
+        valueKg: getPositiveNodeValue(evaluateRuleValue(resultEngine, rule.key)),
+      }))
+      .filter(({ valueKg }) => valueKg > 0)
+      .sort((a, b) => b.valueKg - a.valueKg)
+      .slice(0, TOP_PEDAGOGY_SECTIONS_COUNT)
+      .map(({ rule, valueKg }) => ({
+        key: rule.key,
+        titre: rule.titre,
+        icones: rule.icones,
+        valueKg,
+        actions: rule.actionKeys
+          .map((actionKey) => {
+            const actionRule = model?.[actionKey] as ModelRule | undefined
+            return {
+              key: actionKey,
+              titre: actionRule?.titre ?? actionKey,
+              icones: actionRule?.icônes ?? '',
+              savingsKg: getPositiveNodeValue(evaluateRuleValue(actionEngine, actionKey)),
+            }
+          })
+          .filter((action) => action.savingsKg > 0)
+          .sort((a, b) => b.savingsKg - a.savingsKg),
+        informations: rule.informationKeys
+          .map((informationKey) => getInformationContent(model, informationKey))
+          .filter((information): information is NonNullable<typeof information> => information !== null),
+      }))
+  }, [actionEngine, model, pedagogyRules, resultEngine])
 
-    return actionKeys
-      .flatMap((key) => {
-        try {
-          const result = resultEngine.evaluate(key)
-          const savingsKg = getPositiveNodeValue(result.nodeValue)
-          const rule = model?.[key] as ModelRule | undefined
-          return [
-            {
-              key,
-              titre: rule?.titre ?? key,
-              icones: rule?.icônes ?? '',
-              categoryKey: getRuleCategoryKey(key),
-              savingsKg,
-            },
-          ]
-        } catch {
-          return []
-        }
-      })
-      .filter((action) => action.savingsKg > 0)
-      .sort((a, b) => b.savingsKg - a.savingsKg)
-  }, [model, resultEngine])
-
-  const actionsByCategoryMap = useMemo(() => {
-    return actions.reduce<Record<string, ActionResult[]>>((acc, action) => {
-      if (!acc[action.categoryKey]) {
-        acc[action.categoryKey] = []
-      }
-      acc[action.categoryKey].push(action)
-      return acc
-    }, {})
-  }, [actions])
+  const summaryCategories = useMemo<CategoryWithSubPosts[]>(() => {
+    return categories.map((category) => ({
+      ...category,
+      subPosts: getSubPostKeys(resultEngine, category.key)
+        .map((key) => ({
+          key,
+          ...getSubPostLabel(model, key),
+          valueKg: getPositiveNodeValue(evaluateRuleValue(resultEngine, key)),
+        }))
+        .filter((subPost) => subPost.valueKg > 0)
+        .sort((a, b) => b.valueKg - a.valueKg),
+    }))
+  }, [categories, model, resultEngine])
 
   const topCategories = categories.slice(0, 3)
-  const keyActionCategories = topCategories
-    .map((category) => ({
-      ...category,
-      actions: (actionsByCategoryMap[category.key] ?? []).slice(0, 4),
-    }))
-    .filter((category) => category.actions.length > 0)
-
-  const actionsByCategory = categories.map((category) => ({
-    ...category,
-    actions: actionsByCategoryMap[category.key] ?? [],
-  }))
 
   const handleRestart = () => {
     clearSurveyState(surveyId)
@@ -136,13 +147,28 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   return (
     <div className={styles.scrollWrapper}>
       <Container maxWidth="md" className={`${styles.page} pt2`}>
+        <Typography component="h1" variant="h4" className={styles.pageTitle}>
+          {t('title')}
+        </Typography>
         <FootprintBanner totalKg={totalKg} />
-        <TransitionEncart totalKg={totalKg} />
-        <ActionsTabsSection keyActionCategories={keyActionCategories} totalKg={totalKg} />
-        <SummarySection actionsByCategory={actionsByCategory} totalKg={totalKg} />
-        <TopCategoriesSection topCategories={topCategories} />
+        <div className={styles.resultsLayout}>
+          <div className={styles.resultMain}>
+            <TopCategoriesSection topCategories={topCategories} totalKg={totalKg} />
+            <KeyActionsSection sections={pedagogySections} totalKg={totalKg} />
+          </div>
+          <aside className={styles.resultAside}>
+            <div className={styles.targetPanel}>
+              <TransitionEncart
+                totalKg={totalKg}
+                informationDescription={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)?.description}
+                reductionRates={getTrajectoryReductionRates(model, TRAJECTORY_INFORMATION_KEY) ?? undefined}
+              />
+              <FaqSection />
+            </div>
+          </aside>
+        </div>
 
-        <FaqSection />
+        <SummarySection categories={summaryCategories} totalKg={totalKg} />
 
         <div className="justify-center wrap gapped075 mt1">
           <Button variant="outlined" startIcon={<Refresh />} onClick={handleRestart}>

@@ -8,19 +8,19 @@ import ImpactCo2Widget from '../survey/ImpactCo2Widget'
 import styles from './EquivalentSection.module.css'
 
 interface Props {
-  averageFootprintKg: number
+  footprintKg: number
 }
 
 // Comparison identifiers are defined by the external Impact CO2 widget API.
 const IMPACT_CO2_COMPARISON_IDS = ['game-of-thrones', 'alimentationordinateur', 'repasavecdulieunoir']
 
-const EquivalentSection = ({ averageFootprintKg }: Props) => {
+const EquivalentSection = ({ footprintKg }: Props) => {
   const t = useTranslations('results.equivalent')
 
   const scriptSearch = useMemo(
     () =>
-      `?value=${Math.max(1, Math.round(averageFootprintKg))}&comparisons=${IMPACT_CO2_COMPARISON_IDS.join(',')}&language=fr&theme=default`,
-    [averageFootprintKg],
+      `?value=${Math.max(0, Math.round(footprintKg))}&comparisons=${IMPACT_CO2_COMPARISON_IDS.join(',')}&language=fr&theme=default`,
+    [footprintKg],
   )
 
   return (

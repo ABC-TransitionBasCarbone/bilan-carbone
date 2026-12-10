@@ -7,117 +7,186 @@
   padding-bottom: 3rem;
 }
 
-.footprintBanner {
-  background: linear-gradient(180deg, var(--grayscale-50), var(--white));
-  border: 1px solid var(--neutral-300);
-  border-radius: 0.75rem;
+.pageTitle {
+  position: relative;
+  margin-bottom: 1.5rem !important;
+  padding-bottom: 0.75rem;
   color: var(--neutral-900);
-  text-align: center;
-  box-shadow: 0 0.75rem 2rem rgba(2, 1, 5, 0.06);
-}
-
-.footprintBannerTitle {
-  color: var(--neutral-900) !important;
-  margin-bottom: 0.65rem !important;
-  font-size: 1.7rem !important;
   font-weight: 700 !important;
 }
 
+.pageTitle::after,
+.sectionTitle::after,
+.transitionTitle::after {
+  display: block;
+  width: 3rem;
+  height: 0.2rem;
+  margin-top: 0.55rem;
+  border-radius: 999px;
+  background-color: var(--secondary-600);
+  content: '';
+}
+
+.resultsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 0.95fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.resultMain,
+.resultAside {
+  min-width: 0;
+}
+
+.resultAside {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.targetPanel {
+  padding: 1rem;
+  border: 1px solid var(--primary-100);
+  border-radius: 0.75rem;
+  background-color: var(--grayscale-50);
+}
+
+.footprintBanner {
+  overflow: hidden;
+  border: 2px solid var(--primary-50);
+  border-radius: 0.75rem;
+  color: var(--neutral-900);
+  background-color: var(--grayscale-50);
+}
+
+.tabs {
+  border-bottom: 1px solid var(--primary-100);
+}
+
+.tabs :global(.MuiTabs-flexContainer) {
+  justify-content: flex-start;
+}
+
+.tabs :global(.MuiTabs-indicator) {
+  display: none;
+}
+
+.tabs :global(.MuiTab-root) {
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 0.75rem 0.75rem 0 0;
+  color: var(--primary-700);
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.tabs :global(.MuiTab-root.Mui-selected) {
+  border-color: var(--primary-100);
+  background-color: var(--grayscale-50);
+  color: var(--neutral-900);
+}
+
+.rangeChart {
+  min-height: 19rem;
+}
+
 .rangeBarTrack {
-  height: 0.75rem;
+  width: 70%;
+  height: 2.75rem;
+  margin: 5rem auto 0;
   border-radius: 999px;
   overflow: visible;
+  border: 2px solid var(--primary-100);
   background-color: var(--grayscale-200);
 }
 
 .rangeBarSpectrum {
-  inset: 0;
-  background: linear-gradient(90deg, var(--error-100) 0%, var(--warning) 48%, var(--success-100) 100%);
+  inset: 0.1rem;
+  background: linear-gradient(90deg, var(--success-100) 0%, var(--warning) 48%, var(--error-100) 100%);
   z-index: 1;
   border-radius: inherit;
 }
 
 .rangeBarMarker {
-  top: -0.55rem;
+  top: -0.65rem;
+  width: 0;
   transform: translateX(-50%);
-  gap: 0.2rem;
   pointer-events: none;
   z-index: 2;
 }
 
 .rangeBarDot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--white);
-  border: 0.15rem solid var(--primary-600);
-  box-shadow: 0 0 0 0.18rem var(--primary-100);
+  width: 0;
+  height: 0;
+  border-right: 0.55rem solid transparent;
+  border-top: 0.75rem solid currentColor;
+  border-left: 0.55rem solid transparent;
 }
 
 .rangeCurrentValue {
+  position: absolute;
+  bottom: 1.65rem;
+  left: 50%;
+  transform: translateX(-50%);
   margin: 0 !important;
-  padding: 0.08rem 0.35rem;
-  border-radius: 999px;
-  background: var(--white);
   color: var(--neutral-900) !important;
-  font-size: 0.8rem !important;
-  font-weight: 700 !important;
-  box-shadow: 0 0.2rem 0.7rem rgba(2, 1, 5, 0.14);
+  font-size: clamp(2.5rem, 6vw, 4.5rem) !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+}
+
+.rangeCurrentValue span {
+  font-size: 0.7em;
+  font-weight: 500;
 }
 
 .rangeAxis {
-  margin-top: 0.45rem;
+  position: absolute;
+  right: -0.25rem;
+  bottom: calc(100% + 0.3rem);
+  left: -0.25rem;
+  display: flex;
 }
 
 .rangeAxisLabel {
   color: var(--neutral-700) !important;
-  font-size: 0.75rem !important;
-  font-weight: 700 !important;
-}
-
-.rangeAxisLabel:last-child {
-  text-align: right;
-}
-
-.rangeLimitLabel {
-  padding: 0.08rem 0.4rem;
-  border-radius: 999px;
-  background: var(--primary-100);
-  color: var(--primary-700) !important;
-  font-size: 0.68rem !important;
-  font-weight: 700 !important;
-  white-space: nowrap;
+  font-size: 0.7rem !important;
 }
 
 .transitionEncart {
-  border: 1px solid var(--neutral-300);
-  border-radius: 0.75rem;
-  overflow: hidden;
+  margin-bottom: 0.5rem !important;
 }
 
 .transitionHeader {
-  background-color: var(--info);
-  color: var(--white);
-  padding: 1rem 1.5rem;
+  padding: 0 0 0.75rem;
+  color: var(--neutral-900);
 }
 
 .transitionTitle {
-  color: var(--white) !important;
+  color: var(--neutral-900) !important;
   font-weight: 700 !important;
   margin-bottom: 0.25rem !important;
 }
 
 .transitionDescription {
-  color: var(--white) !important;
-  opacity: 0.9;
+  color: var(--neutral-900) !important;
 }
 
 .transitionBody {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 1rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0 !important;
   background-color: var(--white);
+}
+
+.transitionInformation {
+  grid-column: 1 / -1;
 }
 
 .transitionMetricLabel {
@@ -137,8 +206,28 @@
   font-weight: 600 !important;
 }
 
-.tabs {
-  border-bottom: 1px solid var(--neutral-200);
+.bannerEquivalent {
+  text-align: left;
+}
+
+.informationCard {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  border-left: 3px solid var(--primary-600);
+  background-color: var(--primary-100);
+}
+
+.informationTitle {
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  color: var(--primary-700) !important;
+}
+
+.informationDescription {
+  margin-top: 0.25rem !important;
+  font-size: 0.85rem !important;
+  color: var(--neutral-900) !important;
+  white-space: pre-line;
 }
 
 .sectionTitle {
@@ -156,31 +245,63 @@
 }
 
 .topCategoryItem {
-  padding: 1rem 1.25rem;
-  background-color: var(--neutral-50);
-  border-radius: 0.5rem;
-  border-left: 4px solid var(--primary-500);
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 2px solid currentColor;
+  border-radius: 0.75rem;
+  background-color: color-mix(in srgb, currentColor 14%, var(--white));
 }
 
 .topCategoryRank {
-  font-size: 1.25rem !important;
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background-color: var(--white);
+  color: inherit !important;
+  font-size: 1rem !important;
   font-weight: 700 !important;
-  color: var(--primary-500) !important;
-  min-width: 1.5rem;
+  flex-shrink: 0;
 }
 
 .topCategoryIcon {
   font-size: 1.5rem !important;
+  flex-shrink: 0;
 }
 
 .topCategoryName {
-  flex: 1;
+  min-width: 0;
+  flex: 1 1 auto;
   font-weight: 500 !important;
 }
 
+.topCategoryMetrics {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .topCategoryValue {
+  padding: 0.35rem 0.55rem;
+  border: 2px solid currentColor;
+  border-radius: 0.65rem;
+  background-color: var(--white);
+  color: inherit !important;
   font-weight: 700 !important;
-  color: var(--info) !important;
+  white-space: nowrap;
+}
+
+.topCategoryPercent {
+  color: inherit !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
 }
 
 .categoryRankBadge {
@@ -327,13 +448,14 @@
   display: grid;
   width: 100%;
   align-items: center;
-  grid-template-columns: 2rem minmax(9rem, 13rem) minmax(8rem, 1fr) minmax(6rem, auto) minmax(3rem, auto);
+  grid-template-columns: 4.5rem minmax(9rem, 13rem) minmax(8rem, 1fr) minmax(6rem, auto) minmax(3rem, auto);
 }
 
 .summaryIcon {
   font-size: 1.25rem !important;
-  min-width: 2rem;
+  min-width: 4.5rem;
   text-align: center;
+  white-space: nowrap;
 }
 
 .summaryName {
@@ -343,43 +465,52 @@
 
 .equalBarTrack {
   width: 100%;
-  min-height: 0.7rem;
+  height: 0.7rem;
+  appearance: none;
+  border: 0;
   border-radius: 999px;
   background-color: var(--neutral-100);
   overflow: hidden;
 }
 
-.equalBarFill {
-  height: 100%;
-  width: 100%;
+.equalBarTrack::-webkit-progress-bar {
+  background-color: var(--neutral-100);
+}
+
+.equalBarTrack::-webkit-progress-value {
+  background-color: currentColor;
+}
+
+.equalBarTrack::-moz-progress-bar {
+  background-color: currentColor;
 }
 
 .toneDt {
-  background-color: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-main);
 }
 
 .toneTransport {
-  background-color: var(--mui-palette-info-main);
+  color: var(--mui-palette-info-main);
 }
 
 .toneAlimentation {
-  background-color: var(--mui-palette-warning-main);
+  color: var(--mui-palette-warning-main);
 }
 
 .toneDivers {
-  background-color: var(--mui-palette-error-main);
+  color: var(--mui-palette-error-main);
 }
 
 .toneLogement {
-  background-color: var(--mui-palette-success-main);
+  color: var(--mui-palette-success-main);
 }
 
 .toneNumerique {
-  background-color: var(--mui-palette-info-main);
+  color: var(--mui-palette-info-main);
 }
 
 .toneBureaux {
-  background-color: var(--mui-palette-success-main);
+  color: var(--mui-palette-success-main);
 }
 
 .summaryValue {
@@ -402,17 +533,48 @@
 }
 
 @media (max-width: 600px) {
+  .rangeBarTrack {
+    width: 90%;
+    height: 2rem;
+    margin-top: 4.5rem;
+  }
+
+  .rangeCurrentValue {
+    bottom: 1.2rem;
+    font-size: 2.5rem !important;
+  }
+
+  .topCategoryItem {
+    gap: 0.45rem;
+    padding: 0.5rem;
+  }
+
+  .topCategoryName {
+    font-size: 0.875rem !important;
+  }
+
+  .topCategoryMetrics {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+  }
+
+  .topCategoryValue {
+    padding: 0.2rem 0.35rem;
+    font-size: 0.8rem !important;
+  }
+
+  .topCategoryPercent {
+    font-size: 0.75rem !important;
+  }
+
   .transitionBody {
     grid-template-columns: 1fr;
   }
 
   .summaryItem {
-    grid-template-columns: 2rem 1fr;
+    grid-template-columns: 4.5rem 1fr;
     row-gap: 0.5rem;
-  }
-
-  .topCategoryItem {
-    flex-wrap: wrap;
   }
 
   .equalBarTrack {
@@ -422,5 +584,16 @@
   .summaryValue,
   .summaryPercent {
     text-align: left;
+  }
+}
+
+@media (max-width: 899px) {
+  .resultsLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .resultAside {
+    position: static;
   }
 }

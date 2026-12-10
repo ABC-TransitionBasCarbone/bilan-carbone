@@ -64,27 +64,29 @@
       "ofFootprint": "of your footprint",
       "actions": {
         "title": "Take action",
-        "keyTab": "Key actions",
-        "equivalentTab": "What does it correspond to?",
         "available": "actions"
+      },
+      "banner": {
+        "footprintTab": "My work-related footprint",
+        "equivalentTab": "What does it correspond to?"
       },
       "transition": {
         "title": "Your reduction trajectory",
-        "context": "This reduction trajectory is your organisation’s reduction pathway applied to your personal footprint. Your footprint will not follow this path exactly, but it will tend to decrease in this way through changes in your work practices — and above all through the structural changes led by your organisation.",
+        "context": "This indicative trajectory applies a reduction inspired by the French national low-carbon strategy to your footprint. It does not necessarily reflect your organisation's targets. Achieving it depends on changes in work practices and structural changes within the organisation.",
+        "companyContext": "This indicative trajectory applies your organisation's reduction targets to your footprint. Achieving it depends on changes in work practices and structural changes within the organisation.",
         "startLabel": "Starting footprint ({year})",
         "endLabel": "Ending footprint ({year})"
       },
       "range": {
-        "minLabel": "0 tCO₂e",
-        "maxLabel": "Upper benchmark",
-        "limitLabel": "2050 Target"
+        "minLabel": "0",
+        "maxLabel": "12"
       },
       "topCategories": {
         "title": "My main emission categories"
       },
       "summary": {
-        "title": "Summary",
-        "subPosts": "Sub-categories"
+        "title": "My footprint details",
+        "noSubPosts": "No sub-category to display"
       },
       "faq": {
         "alone": {
@@ -262,7 +264,7 @@
     },
     "equivalent": {
       "title": "What does it correspond to?",
-      "description": "Compare the campaign's average footprint with concrete references to better understand its impact."
+      "description": "Compare your footprint with concrete references to better understand its impact."
     },
     "export": {
       "comments": {

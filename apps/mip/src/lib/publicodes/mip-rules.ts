@@ -1,14 +1,32 @@
-import { getSurveyCategoryKeysFromParsedRules } from '@/lib/publicodes/mip-engine'
+import { getSurveyCategoryKeysFromParsedRules, RawRules } from '@/lib/publicodes/mip-engine'
 import {
   getRelativeRuleName,
   getRuleCategoryKey,
   getRuleParentName,
   getRuleSubCategoryKey,
+  RULE_NAME_SEPARATOR,
 } from '@abc-transitionbascarbone/common/publicodes/form/utils'
 import { isSommeNode, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
 import Engine, { reduceAST, Rule, Situation, utils } from 'publicodes'
+
+export const PEDAGOGY_RULES_PREFIX = ['ui', 'pédagogie', 'sous catégories'].join(RULE_NAME_SEPARATOR)
+
+export type PedagogyRule = {
+  key: string
+  titre: string
+  icones: string
+  actionKeys: string[]
+  informationKeys: string[]
+}
+
+export type InformationContent = {
+  key: string
+  titre: string
+  description: string
+  icones: string
+}
 
 export enum MipQuestionType {
   NoRenderableQuestion = 'noRenderableQuestion',
@@ -78,12 +96,86 @@ export const getSomme = (rawNode?: Rule): string[] | undefined => {
     return source.somme
   }
   if (Array.isArray(source.variations)) {
-    const first = source.variations[0]
-    if (isObject(first) && isSommeNode(first.alors)) {
-      return first.alors.somme
-    }
+    const sums = source.variations.flatMap((variation) => {
+      if (!isObject(variation)) {
+        return []
+      }
+      const branch = variation.alors ?? variation.sinon
+      return isSommeNode(branch) ? branch.somme : []
+    })
+    return sums.length > 0 ? sums : undefined
   }
   return undefined
+}
+
+const toStringArray = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+
+const getRuleTitle = (rule: Record<string, unknown>, fallback: string): string =>
+  typeof rule.titre === 'string' && rule.titre ? rule.titre : fallback
+
+const getRuleIcons = (rule: Record<string, unknown>): string =>
+  typeof rule['icônes'] === 'string' ? rule['icônes'] : ''
+
+/**
+ * Pedagogy rules (`ui . pédagogie . sous catégories . *`) connect a footprint value to the actions
+ * and company-customizable informations to highlight on the completion screen.
+ */
+export const getPedagogyRules = (model: RawRules): PedagogyRule[] => {
+  const rules = model as Record<string, unknown>
+
+  return Object.entries(rules)
+    .filter(([key]) => key.startsWith(`${PEDAGOGY_RULES_PREFIX}${RULE_NAME_SEPARATOR}`))
+    .flatMap(([key, rule]) => {
+      if (!isObject(rule)) {
+        return []
+      }
+
+      const actionKeys = toStringArray(rule.actions)
+      const informationKeys = toStringArray(rule.informations)
+      const fallbackTitle = key.slice(PEDAGOGY_RULES_PREFIX.length + RULE_NAME_SEPARATOR.length)
+      return [
+        { key, titre: getRuleTitle(rule, fallbackTitle), icones: getRuleIcons(rule), actionKeys, informationKeys },
+      ]
+    })
+}
+
+export const getInformationContent = (model: RawRules, key: string): InformationContent | null => {
+  const rule = (model as Record<string, unknown>)[key]
+  if (!isObject(rule)) {
+    return null
+  }
+
+  const titre = typeof rule.titre === 'string' ? rule.titre.trim() : ''
+  const description = typeof rule.description === 'string' ? rule.description.trim() : ''
+  if (!titre && !description) {
+    return null
+  }
+
+  return { key, titre, description, icones: getRuleIcons(rule) }
+}
+
+/**
+ * Sub-posts of a category are the rules composing its sum (directly or through `variations`).
+ */
+export const getSubPostKeys = (engine: Engine, categoryKey: string): string[] => {
+  const parsedRules = engine.getParsedRules()
+  return [
+    ...new Set(
+      disambiguate(engine, categoryKey, getSomme(parsedRules[categoryKey]?.rawNode) ?? []).filter((key) =>
+        isObject(parsedRules[key]?.rawNode),
+      ),
+    ),
+  ]
+}
+
+export const getSubPostLabel = (model: RawRules, key: string): { titre: string; icones: string } => {
+  const rule = (model as Record<string, unknown>)[key]
+  const fallback = key.split(RULE_NAME_SEPARATOR).pop() ?? key
+  if (!isObject(rule)) {
+    return { titre: fallback, icones: '' }
+  }
+  return { titre: getRuleTitle(rule, fallback), icones: getRuleIcons(rule) }
 }
 
 const disambiguate = (engine: Engine, referencedIn: string, names: string[]): string[] =>
