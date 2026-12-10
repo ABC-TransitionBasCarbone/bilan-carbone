@@ -12,6 +12,7 @@ import {
   calculateCustomSNBCSectoralTrajectory,
   calculateSNBCTrajectory,
   calculateSectoralSNBCReductionRates,
+  extractSNBCReductionRatesFromObjectives,
   getSNBCData,
 } from './snbc'
 import { calculateTrajectoryIntegral } from './trajectory-shared.utils'
@@ -469,6 +470,25 @@ describe('SNBC Trajectory', () => {
       expect(rates).not.toBeNull()
       expect(rates!.rateTo2015).toBeDefined()
       expect(rates!.rateTo2015).toBeGreaterThan(0)
+    })
+  })
+
+  describe('extractSNBCReductionRatesFromObjectives', () => {
+    test('requires 2030 and 2050 objectives and includes the optional 2015 rate', () => {
+      expect(extractSNBCReductionRatesFromObjectives([{ targetYear: 2030, reductionRate: 0.03 }])).toBeNull()
+      expect(
+        extractSNBCReductionRatesFromObjectives([
+          { targetYear: 2030, reductionRate: 0.03 },
+          { targetYear: 2050, reductionRate: 0.02 },
+        ]),
+      ).toStrictEqual({ rateTo2015: undefined, rateTo2030: 0.03, rateTo2050: 0.02 })
+      expect(
+        extractSNBCReductionRatesFromObjectives([
+          { targetYear: 2015, reductionRate: 0.01 },
+          { targetYear: 2030, reductionRate: 0.03 },
+          { targetYear: 2050, reductionRate: 0.02 },
+        ]),
+      ).toEqual({ rateTo2015: 0.01, rateTo2030: 0.03, rateTo2050: 0.02 })
     })
   })
 

@@ -1043,6 +1043,7 @@ describe('mip-rules', () => {
   it('reads somme from formule and variations', () => {
     expect(getSomme({ formule: { somme: ['a'] } })).toEqual(['a'])
     expect(getSomme({ variations: [{ alors: { somme: ['b'] } }] })).toEqual(['b'])
+    expect(getSomme({ variations: [{ alors: { somme: ['b'] } }, { sinon: { somme: ['c'] } }] })).toEqual(['b', 'c'])
     expect(getSomme({ variations: [{ alors: 'other rule' }] })).toBeUndefined()
     expect(getSomme({ somme: ['a', 1] })).toBeUndefined()
   })
