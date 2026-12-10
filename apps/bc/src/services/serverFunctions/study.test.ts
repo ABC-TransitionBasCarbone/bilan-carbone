@@ -782,7 +782,12 @@ describe('study', () => {
             environment,
             undefined,
           )
-          expect(mockGetDefaultStudyEmissionFactorVersions).toHaveBeenCalledWith(environment, false, undefined, undefined)
+          expect(mockGetDefaultStudyEmissionFactorVersions).toHaveBeenCalledWith(
+            environment,
+            false,
+            undefined,
+            undefined,
+          )
           expect(mockCreateStudy).toHaveBeenCalledWith(
             expect.objectContaining({ courseSessionType: CourseSessionType.INITIAL }),
             environment,
