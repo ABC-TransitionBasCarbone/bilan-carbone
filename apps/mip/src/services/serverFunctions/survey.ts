@@ -1,7 +1,7 @@
 'use server'
 
 import { createResponse } from '@/db/campaign'
-import { getSurveyCampaignForCsvExport, getSurveyCampaignForResults } from '@/db/survey'
+import { getSurveyCampaignForExport, getSurveyCampaignForResults } from '@/db/survey'
 import {
   createMipEngineWithoutDefaults,
   getSurveyCategoryKeysFromRawRules,
@@ -18,7 +18,7 @@ import {
   parseMipSimulationState,
   resolveKeyStatsRules,
 } from '@/utils/survey'
-import { buildSurveyResponsesCsv } from '@/utils/surveyCsv'
+import { buildSurveyResponsesXlsx } from '@/utils/surveyXlsx'
 import { isAdmin } from '@/utils/user'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { sanitizeFileName } from '@abc-transitionbascarbone/common/utils/csv'
@@ -112,17 +112,17 @@ export const getSurveyResults = async (campaignId: string): Promise<SurveyResult
   }
 }
 
-export const exportSurveyResponsesToCSV = async (campaignId: string) =>
-  withServerResponse('exportSurveyResponsesToCSV', async () => {
+export const exportSurveyResponsesToXlsx = async (campaignId: string) =>
+  withServerResponse('exportSurveyResponsesToXlsx', async () => {
     const session = await dbActualizedAuth()
     if (!session?.user) {
-      console.error('exportSurveyResponsesToCSV: unauthorized access', { campaignId })
+      console.error('exportSurveyResponsesToXlsx: unauthorized access', { campaignId })
       throw new Error(NOT_AUTHORIZED)
     }
 
     const canAccessAllOrganizationCampaigns = isAdmin(session.user.role)
 
-    const campaign = await getSurveyCampaignForCsvExport({
+    const campaign = await getSurveyCampaignForExport({
       campaignId,
       organizationVersionMipId: session.user.organizationVersionMipId,
       canAccessAllOrganizationCampaigns,
@@ -135,11 +135,11 @@ export const exportSurveyResponsesToCSV = async (campaignId: string) =>
 
     const model = (campaign.modelCampaign.organizationVersionMip?.modelCampaign?.model ??
       campaign.modelCampaign.model) as RawRules
-    const csvContent = buildSurveyResponsesCsv(model, campaign.responses)
+    const xlsxContent = buildSurveyResponsesXlsx(model, campaign.responses)
 
     const safeCampaignName = sanitizeFileName(campaign.name)
     return {
-      fileName: `${safeCampaignName || 'campagne'}-reponses-utilisateurs.csv`,
-      csvContent,
+      fileName: `${safeCampaignName || 'campagne'}-reponses-utilisateurs.xlsx`,
+      xlsxContent,
     }
   })
