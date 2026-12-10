@@ -18,6 +18,7 @@ import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabe
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
+import { getTrajectoryReductionRates } from '@abc-transitionbascarbone/common/utils/trajectory'
 import { Refresh } from '@mui/icons-material'
 import { Button, Container, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -160,6 +161,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
               <TransitionEncart
                 totalKg={totalKg}
                 informationDescription={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)?.description}
+                reductionRates={getTrajectoryReductionRates(model, TRAJECTORY_INFORMATION_KEY) ?? undefined}
               />
               <FaqSection />
             </div>

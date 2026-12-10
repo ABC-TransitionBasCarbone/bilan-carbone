@@ -14,11 +14,7 @@ import {
 import type { BaseObjective, PastStudy } from '@/types/trajectory.types'
 import { TrajectoryWithObjectivesAndScope } from '@/types/trajectory.types'
 import { getDefaultSBTIReductionRate } from '@/utils/sbti'
-import {
-  calculateBaseSNBCReductionRates,
-  calculateSectoralSNBCReductionRates,
-  extractSNBCReductionRatesFromObjectives,
-} from '@/utils/snbc'
+import { calculateBaseSNBCReductionRates, calculateSectoralSNBCReductionRates } from '@/utils/snbc'
 import {
   getCorrectedObjectives,
   getDefaultObjectivesForTrajectoryType,
@@ -30,6 +26,7 @@ import Modal from '@abc-transitionbascarbone/common/components/modals/Modal'
 import type { SectenInfo } from '@abc-transitionbascarbone/common/db'
 import { TrajectoryType } from '@abc-transitionbascarbone/common/db/enums'
 import { getYearFromDateStr } from '@abc-transitionbascarbone/common/utils/time'
+import { extractReductionRatesFromObjectives } from '@abc-transitionbascarbone/common/utils/trajectory'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -148,7 +145,7 @@ const TrajectoryCreationModal = ({
       return rates
     } else if (trajectoryType === TrajectoryType.SNBC_GENERAL) {
       if (isEditMode) {
-        return extractSNBCReductionRatesFromObjectives(trajectory.objectives)
+        return extractReductionRatesFromObjectives(trajectory.objectives)
       }
       return calculateBaseSNBCReductionRates(sectenData, studyYear)
     }
