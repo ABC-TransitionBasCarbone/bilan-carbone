@@ -24,7 +24,7 @@ describe('getPedagogyRules', () => {
     ])
   })
 
-  it('ignores pedagogy rules without actions nor informations', () => {
+  it('keeps pedagogy rules without actions or informations for the top three', () => {
     const model = {
       'ui . pédagogie . sous catégories . vide': { titre: 'Vide', valeur: 'poste' },
       'ui . pédagogie . sous catégories . rempli': { actions: ['poste . action'] },
@@ -32,8 +32,14 @@ describe('getPedagogyRules', () => {
 
     const pedagogyRules = getPedagogyRules(model)
 
-    expect(pedagogyRules).toHaveLength(1)
+    expect(pedagogyRules).toHaveLength(2)
     expect(pedagogyRules[0]).toMatchObject({
+      key: 'ui . pédagogie . sous catégories . vide',
+      titre: 'Vide',
+      actionKeys: [],
+      informationKeys: [],
+    })
+    expect(pedagogyRules[1]).toMatchObject({
       key: 'ui . pédagogie . sous catégories . rempli',
       titre: 'rempli',
       actionKeys: ['poste . action'],
@@ -49,6 +55,14 @@ describe('getInformationContent', () => {
     expect(information).not.toBeNull()
     expect(information?.titre.length).toBeGreaterThan(0)
     expect(information?.description.length).toBeGreaterThan(0)
+  })
+
+  it('accepts a description without a title', () => {
+    const model = { information: { description: 'Voir [le rapport](https://example.com)' } } as RawRules
+
+    expect(getInformationContent(model, 'information')).toMatchObject({
+      description: 'Voir [le rapport](https://example.com)',
+    })
   })
 
   it('returns null for unknown or empty rules', () => {
@@ -94,6 +108,23 @@ describe('getSubPostLabel', () => {
 })
 
 describe('completion screen pedagogy evaluation', () => {
+  it('calculates carpool savings with the action parameter default', () => {
+    const action = 'DT . voiture . faire du covoiturage'
+    const engine = createMipEngineWithoutDefaults(mipModel, [action]).setSituation({
+      'DT . filtrage': 99,
+      'DT . voiture . présent': 'oui',
+      'DT . voiture . km': 50,
+      'DT . voiture . utilisateur': "'propriétaire'",
+      'DT . voiture . motorisation': "'thermique'",
+      'DT . voiture . thermique . carburant': "'essence E5 ou E10'",
+      'DT . voiture . voyageurs': 1,
+    })
+
+    expect(evaluateRuleValue(engine, `${action} . nombre de covoitureurs`)).toBe(1)
+    expect(getPositiveNodeValue(evaluateRuleValue(engine, DT_VOITURE_PEDAGOGY_KEY))).toBeGreaterThan(0)
+    expect(getPositiveNodeValue(evaluateRuleValue(engine, action))).toBeGreaterThan(0)
+  })
+
   it('evaluates a valid pedagogy rule and its action savings', () => {
     const engine = createMipEngineWithoutDefaults(mipModel).setSituation({
       'alimentation . plats . végétalien . nombre': 0,

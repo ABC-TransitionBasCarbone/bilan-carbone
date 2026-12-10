@@ -1,6 +1,7 @@
 'use client'
 
 import TrajectoryChart from '@/components/results/TrajectoryChart'
+import InformationDescription from '@/components/survey/completion/InformationDescription'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import {
@@ -14,11 +15,12 @@ import styles from '../SurveyCompletion.module.css'
 
 interface Props {
   totalKg: number
+  informationDescription?: string
   /** Optional company-provided yearly reduction rates. Defaults to SNBC-inspired rates (~88% by 2050). */
   reductionRates?: ReductionRates
 }
 
-const TransitionEncart = ({ totalKg, reductionRates }: Props) => {
+const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: Props) => {
   const t = useTranslations('survey.completion')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
   const currentYear = new Date().getFullYear()
@@ -32,7 +34,9 @@ const TransitionEncart = ({ totalKg, reductionRates }: Props) => {
       <div className={styles.transitionEncart}>
         <div className={styles.transitionHeader}>
           <Typography className={styles.transitionTitle}>{t('transition.title')}</Typography>
-          <Typography className={styles.transitionDescription}>{t('transition.context')}</Typography>
+          <Typography className={styles.transitionDescription}>
+            {t(reductionRates ? 'transition.companyContext' : 'transition.context')}
+          </Typography>
         </div>
 
         <div className={`${styles.transitionBody} p15`}>
@@ -48,6 +52,11 @@ const TransitionEncart = ({ totalKg, reductionRates }: Props) => {
             <Typography className={styles.transitionMetricValue}>{formatNumber(endT, 1)} tCO₂e/an</Typography>
           </div>
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />
+          {informationDescription && (
+            <div className={`${styles.informationCard} ${styles.transitionInformation}`}>
+              <InformationDescription description={informationDescription} />
+            </div>
+          )}
         </div>
       </div>
     </section>

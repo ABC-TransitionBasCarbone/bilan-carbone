@@ -14,6 +14,7 @@ interface Props {
 
 const SummarySection = ({ categories, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
+  const maxCategoryValue = Math.max(1, ...categories.map((category) => category.valueKg))
 
   return (
     <section className="mb2" data-testid="survey-completion-summary">
@@ -34,9 +35,12 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                 <div className={`${styles.summaryItem} gapped075`}>
                   <Typography className={styles.summaryIcon}>{category.icones}</Typography>
                   <Typography className={styles.summaryName}>{category.titre}</Typography>
-                  <div className={styles.equalBarTrack}>
-                    <div className={`${styles.equalBarFill} ${toneClass}`} />
-                  </div>
+                  <progress
+                    className={`${styles.equalBarTrack} ${toneClass}`}
+                    value={category.valueKg}
+                    max={maxCategoryValue}
+                    aria-hidden="true"
+                  />
                   <Typography className={styles.summaryValue}>{formatMassKilograms(category.valueKg)}</Typography>
                   <Typography className={styles.summaryPercent}>{categoryShare} %</Typography>
                 </div>
