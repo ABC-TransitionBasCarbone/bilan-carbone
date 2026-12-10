@@ -78,7 +78,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
       )}
 
       {activeTab === 'equivalent' && (
-        <div className={styles.bannerEquivalent}>
+        <div className={styles.bannerEquivalent} data-testid="survey-completion-equivalent">
           <EquivalentSection footprintKg={totalKg} />
         </div>
       )}

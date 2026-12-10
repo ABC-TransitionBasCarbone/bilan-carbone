@@ -1,7 +1,8 @@
+import { isObject } from './object'
+
 /**
- * Shared trajectory calculation utilities for simple linear reduction trajectories.
- * Used by MIP (individual footprint) and potentially other apps.
- * For full SNBC trajectory logic (with sectenData), see apps/bc/src/utils/snbc.ts.
+ * Shared trajectory utilities for MIP and BC. MIP uses the simple linear calculation;
+ * BC shares rate helpers while keeping its full SNBC logic (with sectenData) in apps/bc/src/utils/snbc.ts.
  */
 
 /**
@@ -16,6 +17,70 @@ export interface ReductionRates {
     rateTo2030: number
     /** Yearly proportional rate from 2030 to 2050 (applied to 2030 value) */
     rateTo2050: number
+}
+
+export interface ReductionRateObjective {
+    targetYear: number
+    reductionRate: number
+}
+
+const isValidReductionRate = (rate: unknown): rate is number =>
+    typeof rate === 'number' && Number.isFinite(rate) && rate >= 0 && rate <= 1
+
+const parseReductionRates = (value: unknown): ReductionRates | null => {
+    if (!isObject(value)) {
+        return null
+    }
+
+    const { rateTo2015, rateTo2030, rateTo2050 } = value
+    if (
+        !isValidReductionRate(rateTo2030) ||
+        !isValidReductionRate(rateTo2050) ||
+        (rateTo2015 !== undefined && !isValidReductionRate(rateTo2015))
+    ) {
+        return null
+    }
+
+    return Object.hasOwn(value, 'rateTo2015')
+        ? { rateTo2015, rateTo2030, rateTo2050 }
+        : { rateTo2030, rateTo2050 }
+}
+
+/** Reads optional yearly rate fractions stored beside trajectory information in a model. */
+export const getTrajectoryReductionRates = (model: unknown, informationKey: string): ReductionRates | null => {
+    if (!isObject(model)) {
+        return null
+    }
+
+    const rule = model[informationKey]
+    if (!isObject(rule) || !Object.hasOwn(rule, 'reductionRates')) {
+        return null
+    }
+
+    const rates = parseReductionRates(rule.reductionRates)
+    if (rates === null) {
+        throw new Error(
+            `${informationKey}.reductionRates must contain yearly rateTo2030 and rateTo2050 values between 0 and 1`,
+        )
+    }
+
+    return rates
+}
+
+/** Extracts trajectory rates from annual objectives that include both target years. */
+export const extractReductionRatesFromObjectives = (objectives: ReductionRateObjective[]): ReductionRates | null => {
+    const objective2015 = objectives.find((objective) => objective.targetYear === 2015)
+    const objective2030 = objectives.find((objective) => objective.targetYear === 2030)
+    const objective2050 = objectives.find((objective) => objective.targetYear === 2050)
+    if (!objective2030 || !objective2050) {
+        return null
+    }
+
+    return {
+        rateTo2015: objective2015?.reductionRate,
+        rateTo2030: objective2030.reductionRate,
+        rateTo2050: objective2050.reductionRate,
+    }
 }
 
 /**
