@@ -67,19 +67,20 @@
         "available": "actions"
       },
       "banner": {
-        "footprintTab": "Mon empreinte",
+        "footprintTab": "Mon empreinte professionnelle",
         "equivalentTab": "A quoi cela équivaut ?"
       },
       "transition": {
         "title": "Votre trajectoire de réduction",
-        "context": "Cette trajectoire de réduction est la trajectoire de votre entreprise appliquée à votre empreinte. Votre empreinte ne suivra pas exactement ce chemin, mais baissera tendanciellement de cette manière via les changements de vos pratiques au travail, mais essentiellement par les changements structuraux menés par votre entreprise.",
+        "context": "Cette trajectoire indicative applique à votre empreinte une réduction inspirée de la stratégie nationale bas-carbone. Elle ne représente pas nécessairement les objectifs de votre entreprise. Sa réalisation dépend des changements de pratiques et des transformations structurelles de l'entreprise.",
+        "companyContext": "Cette trajectoire indicative applique à votre empreinte les objectifs de réduction de votre entreprise. Sa réalisation dépend des changements de pratiques et des transformations structurelles de l'entreprise.",
         "startLabel": "Empreinte de départ ({year})",
         "endLabel": "Empreinte d'arrivée ({year})"
       },
       "range": {
-        "minLabel": "0 tCO₂e",
-        "maxLabel": "Repère haut",
-        "limitLabel": "Objectif 2050"
+        "minLabel": "0",
+        "maxLabel": "12",
+        "targetLabel": "L'objectif pour 2050"
       },
       "topCategories": {
         "title": "Mes principaux postes d'émissions"
@@ -272,7 +273,7 @@
     },
     "equivalent": {
       "title": "A quoi cela équivaut ?",
-      "description": "Comparez l'empreinte moyenne de la campagne avec des ordres de grandeur concrets pour mieux situer son impact."
+      "description": "Comparez votre empreinte avec des ordres de grandeur concrets pour mieux situer son impact."
     },
     "export": {
       "comments": {

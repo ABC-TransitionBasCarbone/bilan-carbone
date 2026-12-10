@@ -146,10 +146,6 @@ export const getPedagogyRules = (model: RawRules): PedagogyRule[] => {
 
       const actionKeys = toStringArray(rule.actions)
       const informationKeys = toStringArray(rule.informations)
-      if (actionKeys.length === 0 && informationKeys.length === 0) {
-        return []
-      }
-
       const fallbackTitle = key.slice(PEDAGOGY_RULES_PREFIX.length + RULE_NAME_SEPARATOR.length)
       return [
         { key, titre: getRuleTitle(rule, fallbackTitle), icones: getRuleIcons(rule), actionKeys, informationKeys },

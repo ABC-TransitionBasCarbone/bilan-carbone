@@ -85,6 +85,20 @@ describe('mip-rules', () => {
     expect(engine.evaluate('transport . voiture . km').nodeValue).toBe(250)
   })
 
+  it('keeps action parameter defaults without restoring unanswered survey defaults', () => {
+    const engine = createMipEngineWithoutDefaults(
+      {
+        bilan: { question: 'Survey value', 'par défaut': 10 },
+        action: { valeur: 'paramètre' },
+        'action . paramètre': { question: 'Action parameter', 'par défaut': 1 },
+      },
+      ['action'],
+    )
+
+    expect(engine.evaluate('bilan').nodeValue).toBe(0)
+    expect(engine.evaluate('action').nodeValue).toBe(1)
+  })
+
   it('evaluates presence questions used by their parent applicability without defaults', () => {
     const engine = createMipEngineWithoutDefaults({
       bilan: { somme: ['DT'] },

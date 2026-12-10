@@ -50,12 +50,17 @@ export function createMipEngine(rules: RawRules): Engine {
   })
 }
 
-export const createMipEngineWithoutDefaults = (rules: RawRules): Engine => {
+export const createMipEngineWithoutDefaults = (rules: RawRules, actionKeys: string[] = []): Engine => {
   const engine = createMipEngine(rules)
   const resultRules = { ...rules }
 
   for (const [ruleName, rule] of Object.entries(rules)) {
-    if (!isObject(rule) || !rule.question || !('par défaut' in rule)) {
+    if (
+      !isObject(rule) ||
+      !rule.question ||
+      !('par défaut' in rule) ||
+      actionKeys.some((key) => ruleName === key || ruleName.startsWith(`${key}${RULE_NAME_SEPARATOR}`))
+    ) {
       continue
     }
 

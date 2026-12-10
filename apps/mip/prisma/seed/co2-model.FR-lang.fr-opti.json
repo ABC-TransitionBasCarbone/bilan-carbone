@@ -592,7 +592,7 @@
         {
           "est défini": "voiture . utilisateur"
         },
-        "voiture . utilisateur = 'utilisateur . propriétaire'",
+        "voiture . utilisateur = 'propriétaire'",
         "voyageurs = 1"
       ]
     },
