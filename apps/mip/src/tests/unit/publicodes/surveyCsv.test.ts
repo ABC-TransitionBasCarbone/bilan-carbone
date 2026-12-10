@@ -120,6 +120,8 @@ describe('survey XLSX export', () => {
     expect(firstRow.slice(0, 2)).toEqual([1, '2026-01-01T00:00:00.000Z'])
     for (const row of [firstRow, secondRow, ...otherRows]) {
       expect(row).toHaveLength(header.length)
+      expect(getValue(header, row, 'bilan')).not.toBe('')
+      expect(Number.isFinite(Number(getValue(header, row, 'bilan')))).toBe(true)
       for (const name of footprintRules) {
         expect(header).toContain(name)
         expect(getValue(header, row, name)).not.toBe('')
