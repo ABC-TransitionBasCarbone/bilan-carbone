@@ -130,8 +130,8 @@
     "OPEN": "Open",
     "CLOSED": "Close",
     "responsesCount": "Number of responses",
-    "exportCsv": "Export responses (CSV)",
-    "exportCsvDisabledMinRespondents": "CSV export is not available: at least 10 respondents are required to protect respondent anonymity.",
+    "exportXlsx": "Export responses (Excel)",
+    "exportXlsxDisabledMinRespondents": "Excel export is not available: at least 10 respondents are required to protect respondent anonymity.",
     "shareLink": "Link to share",
     "delete": "Delete",
     "add": "Add new campaign",
@@ -142,8 +142,8 @@
       "description": "Each row corresponds to a survey campaign sent to your employees.",
       "resultsTitle": "View results:",
       "resultsDescription": "click the chart icon to open the campaign dashboard (average footprint, response rate, category breakdown).",
-      "csvTitle": "Export responses (CSV):",
-      "csvDescription": "click the download icon to export responses as a CSV file and analyze them in your reporting tools.",
+      "xlsxTitle": "Export responses (Excel):",
+      "xlsxDescription": "click the download icon to export responses as an Excel file and analyze them in your reporting tools.",
       "shareTitle": "Share the survey link:",
       "shareDescription": "click the copy icon in \"Link to share\", then send the link to your employees (email, intranet, internal messaging)."
     }
@@ -268,8 +268,8 @@
       "comments": {
         "title": "Collaborator comments"
       },
-      "dataCsv": "Export data (CSV)",
-      "disabledMinRespondents": "CSV export is not available: at least 10 respondents are required to protect respondent anonymity.",
+      "dataXlsx": "Export data (Excel)",
+      "disabledMinRespondents": "Excel export is not available: at least 10 respondents are required to protect respondent anonymity.",
       "visual": "Export (visual)",
       "print": "Print"
     }

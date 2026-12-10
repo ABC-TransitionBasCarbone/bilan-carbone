@@ -1,11 +1,12 @@
 'use client'
 
-import { isCsvExportDisabled } from '@/constants/survey'
+import { isExportDisabled } from '@/constants/survey'
 import type { CampaignsWithResponses, ModelCampaignLight } from '@/db/campaign'
 import { updateCampaignCommand } from '@/services/serverFunctions/campaign'
 import { UpdateCampaignCommand, UpdateCampaignCommandValidation } from '@/services/serverFunctions/campaign.command'
-import { exportSurveyResponsesToCSV } from '@/services/serverFunctions/survey'
+import { exportSurveyResponsesToXlsx } from '@/services/serverFunctions/survey'
 import { handleCopy } from '@/utils/campaign'
+import { downloadXlsx } from '@/utils/downloadXlsx'
 import { Table as BaseTable, HelpIcon } from '@abc-transitionbascarbone/common/components'
 import Block from '@abc-transitionbascarbone/common/components/base/Block'
 import Form from '@abc-transitionbascarbone/common/components/base/Form'
@@ -14,7 +15,6 @@ import { FormSelect } from '@abc-transitionbascarbone/common/components/form/Sel
 import GlossaryModal from '@abc-transitionbascarbone/common/components/modals/GlossaryModal'
 import { CampaignStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { Button, useToast } from '@abc-transitionbascarbone/common/ui'
-import { downloadCsvFile } from '@abc-transitionbascarbone/common/utils/download'
 import { zodResolver } from '@hookform/resolvers/zod'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import CopyIcon from '@mui/icons-material/ContentCopy'
@@ -87,15 +87,15 @@ const CampaignsPage = ({ campaigns, modelCampaign, accountMipId }: Props) => {
 
   const control = form.control
 
-  const handleExportCampaignCsv = useCallback(
+  const handleExportCampaignXlsx = useCallback(
     async (campaignId: string, campaignName: string) => {
-      const result = await exportSurveyResponsesToCSV(campaignId)
+      const result = await exportSurveyResponsesToXlsx(campaignId)
       if (!result.success) {
         showErrorToast(result.errorMessage)
         return
       }
 
-      downloadCsvFile(result.data.fileName ?? `${campaignName}-reponses-utilisateurs.csv`, result.data.csvContent)
+      downloadXlsx(result.data.fileName ?? `${campaignName}-reponses-utilisateurs.xlsx`, result.data.xlsxContent)
     },
     [showErrorToast],
   )
@@ -182,20 +182,20 @@ const CampaignsPage = ({ campaigns, modelCampaign, accountMipId }: Props) => {
           },
         },
         {
-          id: 'exportCsv',
-          header: () => t('exportCsv'),
+          id: 'exportXlsx',
+          header: () => t('exportXlsx'),
           cell: ({ row }) => {
             const count = campaigns.find((campaign) => campaign.id === row.original.id)?.responsesCount ?? 0
-            const isDisabled = isCsvExportDisabled(count)
+            const isDisabled = isExportDisabled(count)
             return (
-              <Tooltip title={isDisabled ? tResults('export.disabledMinRespondents') : t('exportCsv')}>
+              <Tooltip title={isDisabled ? tResults('export.disabledMinRespondents') : t('exportXlsx')}>
                 <span>
                   <IconButton
                     size="medium"
                     color="primary"
                     disabled={isDisabled}
-                    data-testid={`export-campaign-csv-${row.original.id}`}
-                    onClick={() => handleExportCampaignCsv(row.original.id, row.original.name)}
+                    data-testid={`export-campaign-xlsx-${row.original.id}`}
+                    onClick={() => handleExportCampaignXlsx(row.original.id, row.original.name)}
                   >
                     <DownloadIcon fontSize="small" />
                   </IconButton>
@@ -217,7 +217,7 @@ const CampaignsPage = ({ campaigns, modelCampaign, accountMipId }: Props) => {
           ),
         },
       ] as ColumnDef<UpdateCampaignCommand['campaigns'][0]>[],
-    [campaigns, control, handleDelete, handleExportCampaignCsv, t],
+    [campaigns, control, handleDelete, handleExportCampaignXlsx, t, tResults],
   )
 
   const currentCampaigns = useWatch({ control, name: 'campaigns' }) ?? []
@@ -265,7 +265,7 @@ const CampaignsPage = ({ campaigns, modelCampaign, accountMipId }: Props) => {
             <b>{t('guide.resultsTitle')}</b> {t('guide.resultsDescription')}
           </p>
           <p>
-            <b>{t('guide.csvTitle')}</b> {t('guide.csvDescription')}
+            <b>{t('guide.xlsxTitle')}</b> {t('guide.xlsxDescription')}
           </p>
           <p>
             <b>{t('guide.shareTitle')}</b> {t('guide.shareDescription')}
