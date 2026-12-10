@@ -50,15 +50,15 @@
     "next-intl": "*"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.16.0",
+    "@anthropic-ai/sdk": "^1.18.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "7.10.1",
     "client-only": "0.0.1",
     "pg": "^8.23.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "publicodes": "^1.10.4",
     "server-only": "^0.0.1",
-    "yargs": "^18.2.0",
+    "yargs": "^18.2.1",
     "zod": "*"
   },
   "devDependencies": {
@@ -68,10 +68,10 @@
     "@types/node": "^26.6.11",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "ts-jest": "^29.4.14",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.3"
   }
 }
