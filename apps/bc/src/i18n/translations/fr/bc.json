@@ -551,7 +551,8 @@
         "noActiveVersion_BaseEmpreinte": "Aucune version active de Base Empreinte. Veuillez contacter le support.",
         "noCourseSession": "Vous devez être inscrit à une session de formation pour créer une étude.",
         "multipleCourseSessions": "Vous êtes inscrit à plusieurs sessions de formation. Veuillez contacter le support.",
-        "missingDefaultEmissionFactorVersions": "Les versions de facteurs d’émission pour cet environnement ne sont pas correctement configurées. Veuillez contacter le support."
+        "missingDefaultEmissionFactorVersions": "Les versions de facteurs d’émission pour cet environnement ne sont pas correctement configurées. Veuillez contacter le support.",
+        "incompatibleEmissionFactorVersions": "Cette étude ne peut pas être dupliquée : les versions de facteurs d’émission ne correspondent pas à celles de votre formation."
       },
       "coming": "à venir"
     },

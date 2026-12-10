@@ -551,7 +551,8 @@
         "noActiveVersion_BaseEmpreinte": "No active version for BaseEmpreinte. Please contact support",
         "noCourseSession": "You must be enrolled in a training session to create a study.",
         "multipleCourseSessions": "You are enrolled in multiple training sessions. Please contact support.",
-        "missingDefaultEmissionFactorVersions": "Emission factor versions for this environment are not configured correctly. Please contact support."
+        "missingDefaultEmissionFactorVersions": "Emission factor versions for this environment are not configured correctly. Please contact support.",
+        "incompatibleEmissionFactorVersions": "This study cannot be duplicated: its emission factor versions do not match those configured for your training environment."
       },
       "coming": "coming"
     },
