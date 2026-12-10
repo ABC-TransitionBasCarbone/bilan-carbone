@@ -1,60 +1,41 @@
 import { createMipEngineWithoutDefaults } from '@/lib/publicodes/mip-engine'
 import model, { mipSeedResponses } from '@/lib/publicodes/mip-model-seed'
-import { buildSurveyResponsesCsv } from '@/utils/surveyCsv'
+import { buildSurveyResponsesXlsx, getFootprintRules } from '@/utils/surveyXlsx'
 import { describe, expect, it } from '@jest/globals'
+import * as XLSX from 'xlsx'
 
-const getValue = (header: string[], row: string[], name: string) => row[header.indexOf(name)]
+type CellValue = string | number
 
-describe('survey CSV export', () => {
+const getRows = (content: string): CellValue[][] => {
+  const workbook = XLSX.read(content, { type: 'base64' })
+  expect(workbook.SheetNames).toEqual(['Reponses'])
+  const worksheet = workbook.Sheets[workbook.SheetNames[0]]
+  return XLSX.utils.sheet_to_json<CellValue[]>(worksheet, { header: 1, raw: true, defval: '' })
+}
+
+const getValue = (header: CellValue[], row: CellValue[], name: string) => row[header.indexOf(name)]
+
+describe('survey XLSX export', () => {
   it('exports grouped answers and footprints without action questions', () => {
     const response = mipSeedResponses[0]
-    const csv = buildSurveyResponsesCsv(
+    const xlsx = buildSurveyResponsesXlsx(
       model,
       mipSeedResponses.map((answer) => ({
         answers: JSON.stringify(answer),
         createdAt: new Date('2026-01-01T00:00:00Z'),
       })),
     )
-    const [header, firstRow, secondRow, ...otherRows] = csv.split('\n').map((line) => line.split(';'))
+    const [header, firstRow, secondRow, ...otherRows] = getRows(xlsx)
     const engine = createMipEngineWithoutDefaults(model).setSituation(response.situation)
-    const footprintRules = [
-      'bilan',
-      'DT',
-      'DT . voiture',
-      'DT . train',
-      'DT . transports commun',
-      'DT . deux roues',
-      'DT . mobilité douce',
-      'transport',
-      'transport . voiture',
-      'transport . train',
-      'transport . transports commun',
-      'transport . deux roues',
-      'transport . mobilité douce',
-      'transport . avion',
-      'transport . taxi',
-      'transport . hébergement',
-      'alimentation',
-      'alimentation . repas',
-      'alimentation . déjeuner',
-      'alimentation . déforestation',
-      'alimentation . boisson',
-      'alimentation . boisson . chaude',
-      'alimentation . boisson . froide',
-      'alimentation . boisson . eau en bouteille',
-      'numérique',
-      'numérique . ia',
-      'numérique . visio',
-      'numérique . appareils',
-      'bureaux',
-      'bureaux . déchets',
-      'bureaux . énergie',
-    ]
+    const footprintRules = getFootprintRules(model, engine).filter((name) => name !== 'bilan')
 
     expect(header.slice(0, 3)).toEqual(['Index reponse', 'Date reponse', 'bilan'])
     expect(new Set(header).size).toBe(header.length)
+    expect(firstRow.slice(0, 2)).toEqual([1, '2026-01-01T00:00:00.000Z'])
     for (const row of [firstRow, secondRow, ...otherRows]) {
       expect(row).toHaveLength(header.length)
+      expect(getValue(header, row, 'bilan')).not.toBe('')
+      expect(Number.isFinite(Number(getValue(header, row, 'bilan')))).toBe(true)
       for (const name of footprintRules) {
         expect(header).toContain(name)
         expect(getValue(header, row, name)).not.toBe('')
@@ -65,26 +46,27 @@ describe('survey CSV export', () => {
     expect(Number(getValue(header, firstRow, 'numérique'))).toBe(
       Math.ceil(Number(engine.evaluate('numérique').nodeValue)),
     )
-    expect(getValue(header, firstRow, 'DT . voiture')).toBe('0')
-    expect(getValue(header, firstRow, 'DT . filtrage')).toBe(String(response.situation['DT . filtrage']))
+    expect(getValue(header, firstRow, 'DT . voiture')).toBe(0)
+    expect(getValue(header, firstRow, 'DT . filtrage')).toBe(response.situation['DT . filtrage'])
     expect(getValue(header, firstRow, 'transport . train . présent')).toBe('non')
     expect(getValue(header, secondRow, 'transport . train . présent')).toBe('oui')
     expect(header).toContain('transport . train . km')
     expect(header).toContain('alimentation . boisson . eau en bouteille')
     expect(header).not.toContain('DT . voiture . sans voiture . type')
     expect(header).not.toContain('DT . voiture . faire du covoiturage . nombre de covoitureurs')
-    expect(header.some((name) => name.startsWith('transport . voiture . boulot . '))).toBe(false)
+    expect(header.some((name) => String(name).startsWith('transport . voiture . boulot . '))).toBe(false)
 
-    const categories = header.slice(3).map((name) => name.split(' . ')[0])
+    const categories = header.slice(3).map((name) => String(name).split(' . ')[0])
     expect([...new Set(categories)]).toEqual(['DT', 'transport', 'alimentation', 'numérique', 'bureaux'])
     expect(categories).toEqual([...categories].sort((a, b) => categories.indexOf(a) - categories.indexOf(b)))
 
-    const carColumns = header.filter((name) => name.startsWith('DT . voiture . '))
+    const carColumns = header.filter((name) => String(name).startsWith('DT . voiture . '))
     expect(header.slice(header.indexOf(carColumns[0]), header.indexOf(carColumns[0]) + carColumns.length)).toEqual(
       carColumns,
     )
     const hotDrinkColumns = header.filter(
-      (name) => name === 'alimentation . boisson . chaude' || name.startsWith('alimentation . boisson . chaude . '),
+      (name) =>
+        name === 'alimentation . boisson . chaude' || String(name).startsWith('alimentation . boisson . chaude . '),
     )
     expect(
       header.slice(header.indexOf(hotDrinkColumns[0]), header.indexOf(hotDrinkColumns[0]) + hotDrinkColumns.length),
@@ -99,20 +81,20 @@ describe('survey CSV export', () => {
       'transport . train . km': { question: 'Distance ?', 'par défaut': 100 },
     }
     const createdAt = new Date('2026-01-01T00:00:00Z')
-    const [header, first, second, third] = buildSurveyResponsesCsv(model, [
-      { createdAt, answers: { situation: { 'transport . train . km': 3 } } },
-      { createdAt, answers: { situation: { 'transport . train . km': 0.6 } } },
-      { createdAt, answers: { situation: {} } },
-    ])
-      .split('\n')
-      .map((line) => line.split(';'))
+    const [header, first, second, third] = getRows(
+      buildSurveyResponsesXlsx(model, [
+        { createdAt, answers: { situation: { 'transport . train . km': 3 } } },
+        { createdAt, answers: { situation: { 'transport . train . km': 0.6 } } },
+        { createdAt, answers: { situation: {} } },
+      ]),
+    )
 
-    expect(getValue(header, first, 'bilan')).toBe('6')
-    expect(getValue(header, first, 'transport . train . km')).toBe('3')
-    expect(getValue(header, second, 'bilan')).toBe('2')
-    expect(getValue(header, second, 'transport . train')).toBe('2')
-    expect(getValue(header, second, 'transport . train . km')).toBe('0.6')
-    expect(getValue(header, third, 'bilan')).toBe('0')
+    expect(getValue(header, first, 'bilan')).toBe(6)
+    expect(getValue(header, first, 'transport . train . km')).toBe(3)
+    expect(getValue(header, second, 'bilan')).toBe(2)
+    expect(getValue(header, second, 'transport . train')).toBe(2)
+    expect(getValue(header, second, 'transport . train . km')).toBe(0.6)
+    expect(getValue(header, third, 'bilan')).toBe(0)
     expect(getValue(header, third, 'transport . train . km')).toBe('')
     expect(header).not.toContain('DT')
   })
@@ -128,26 +110,38 @@ describe('survey CSV export', () => {
       'énergie . solaire . quantité': { question: 'Quantité ?', 'par défaut': 0 },
       'énergie . éolien': { valeur: 3 },
     }
-    const [header, row] = buildSurveyResponsesCsv(model, [
-      {
-        createdAt: new Date('2026-01-01T00:00:00Z'),
-        answers: { situation: { 'énergie . choix': 'oui', 'énergie . solaire . quantité': 4 } },
-      },
-    ])
-      .split('\n')
-      .map((line) => line.split(';'))
+    const [header, row] = getRows(
+      buildSurveyResponsesXlsx(model, [
+        {
+          createdAt: new Date('2026-01-01T00:00:00Z'),
+          answers: { situation: { 'énergie . choix': 'oui', 'énergie . solaire . quantité': 4 } },
+        },
+      ]),
+    )
 
-    expect(getValue(header, row, 'bilan')).toBe('8')
-    expect(getValue(header, row, 'énergie . solaire')).toBe('8')
-    expect(getValue(header, row, 'énergie . éolien')).toBe('3')
-    expect(getValue(header, row, 'énergie . solaire . quantité')).toBe('4')
+    expect(getValue(header, row, 'bilan')).toBe(8)
+    expect(getValue(header, row, 'énergie . solaire')).toBe(8)
+    expect(getValue(header, row, 'énergie . éolien')).toBe(3)
+    expect(getValue(header, row, 'énergie . solaire . quantité')).toBe(4)
     expect(header).not.toContain('transport')
+  })
+
+  it('exports kgCO2e rules as numeric footprint cells', () => {
+    const model = {
+      bilan: { somme: ['empreinte'] },
+      empreinte: { unité: 'kgCO2e', valeur: '2.5 kgCO2e' },
+    }
+    const [header, row] = getRows(
+      buildSurveyResponsesXlsx(model, [{ createdAt: new Date('2026-01-01T00:00:00Z'), answers: { situation: {} } }]),
+    )
+
+    expect(getValue(header, row, 'empreinte')).toBe(3)
   })
 
   it('fails instead of exporting a non-numeric footprint', () => {
     const model = { bilan: { valeur: "'invalide'" } }
 
-    expect(() => buildSurveyResponsesCsv(model, [{ createdAt: new Date(), answers: { situation: {} } }])).toThrow(
+    expect(() => buildSurveyResponsesXlsx(model, [{ createdAt: new Date(), answers: { situation: {} } }])).toThrow(
       'Invalid footprint value for "bilan" in response 1',
     )
   })

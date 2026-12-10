@@ -1,13 +1,13 @@
 'use client'
 
-import { isCsvExportDisabled } from '@/constants/survey'
-import { exportSurveyResponsesToCSV } from '@/services/serverFunctions/survey'
+import { isExportDisabled } from '@/constants/survey'
+import { exportSurveyResponsesToXlsx } from '@/services/serverFunctions/survey'
 import { SurveyResults } from '@/types/results.types'
+import { downloadXlsx } from '@/utils/downloadXlsx'
 import { getResultsForEntity } from '@/utils/survey'
 import { StudyResultUnit } from '@abc-transitionbascarbone/common/db/enums'
 import { useToast } from '@abc-transitionbascarbone/common/ui'
 import { BasicTypeCharts } from '@abc-transitionbascarbone/common/utils/charts'
-import { downloadCsvFile } from '@abc-transitionbascarbone/common/utils/download'
 import { Print } from '@mui/icons-material'
 import DownloadIcon from '@mui/icons-material/Download'
 import { Button, Tooltip, Typography } from '@mui/material'
@@ -45,16 +45,16 @@ const ResultsDashboard = ({ results }: Props) => {
     window.print()
   }
 
-  const isExportDisabled = isCsvExportDisabled(results.totalRespondents)
+  const isXlsxExportDisabled = isExportDisabled(results.totalRespondents)
 
-  const handleExportCsv = async () => {
-    const result = await exportSurveyResponsesToCSV(results.surveyId)
+  const handleExportXlsx = async () => {
+    const result = await exportSurveyResponsesToXlsx(results.surveyId)
     if (!result.success) {
       showErrorToast(result.errorMessage)
       return
     }
 
-    downloadCsvFile(result.data.fileName, result.data.csvContent)
+    downloadXlsx(result.data.fileName, result.data.xlsxContent)
   }
 
   return (
@@ -83,16 +83,16 @@ const ResultsDashboard = ({ results }: Props) => {
       <KeyStatsSection keyStats={filtered.keyStats} />
 
       <div className="flex gapped1 mt1">
-        <Tooltip title={isExportDisabled ? t('export.disabledMinRespondents') : ''}>
+        <Tooltip title={isXlsxExportDisabled ? t('export.disabledMinRespondents') : ''}>
           <span>
             <Button
               variant="outlined"
               startIcon={<DownloadIcon />}
-              onClick={handleExportCsv}
-              disabled={isExportDisabled}
-              data-testid="export-data-csv-button"
+              onClick={handleExportXlsx}
+              disabled={isXlsxExportDisabled}
+              data-testid="export-data-xlsx-button"
             >
-              {t('export.dataCsv')}
+              {t('export.dataXlsx')}
             </Button>
           </span>
         </Tooltip>
