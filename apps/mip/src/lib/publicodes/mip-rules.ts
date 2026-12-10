@@ -20,7 +20,11 @@ export enum MipQuestionType {
 
 export type MissingVariables = Record<string, number>
 
-type NotificationSeverity = 'error' | 'warning' | 'info' | 'success'
+const notificationSeverities = { error: true, warning: true, info: true, success: true } as const
+type NotificationSeverity = keyof typeof notificationSeverities
+
+const isNotificationSeverity = (value: unknown): value is NotificationSeverity =>
+  typeof value === 'string' && Object.hasOwn(notificationSeverities, value)
 
 export type MipRulesMeta = {
   root: string
@@ -114,7 +118,7 @@ const getNotificationRules = (engine: Engine): MipRulesMeta['notifications'] =>
 
     const severity = rawNode.severity
     let validSeverity: NotificationSeverity | undefined
-    if (severity === 'error' || severity === 'warning' || severity === 'info' || severity === 'success') {
+    if (isNotificationSeverity(severity)) {
       validSeverity = severity
     } else if (severity !== undefined) {
       console.error('Invalid notification severity', { ruleName, severity })

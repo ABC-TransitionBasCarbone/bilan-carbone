@@ -413,20 +413,40 @@ describe('mip-rules', () => {
   })
 
   it.each([
-    [4, [{ ruleName: mealCountNotificationRules.belowFive, severity: 'error' }]],
+    [
+      4,
+      [
+        {
+          ruleName: mealCountNotificationRules.belowFive,
+          severity: 'error',
+          description: seedModel[mealCountNotificationRules.belowFive].description,
+        },
+      ],
+    ],
     [5, []],
-    [6, [{ ruleName: mealCountNotificationRules.aboveFive, severity: 'error' }]],
+    [
+      6,
+      [
+        {
+          ruleName: mealCountNotificationRules.aboveFive,
+          severity: 'error',
+          description: seedModel[mealCountNotificationRules.aboveFive].description,
+        },
+      ],
+    ],
   ])('shows the meal count notification for a total of %s', (count, expectedNotifications) => {
     const engine = createMipEngine(seedModel)
     const meta = getRulesMeta(engine)
     engine.setSituation(mealCountSituation(count))
 
     expect(
-      getQuestionNotifications(engine, 'alimentation . plats', meta).map(({ ruleName, severity }) => ({
+      getQuestionNotifications(engine, 'alimentation . plats', meta).map(({ ruleName, severity, description }) => ({
         ruleName,
         severity,
+        description,
       })),
     ).toEqual(expectedNotifications)
+    expect(getQuestionNotifications(engine, 'transport . train', meta)).toEqual([])
   })
 
   it.each(['error', 'warning', 'info', 'success'] as const)(
@@ -442,13 +462,13 @@ describe('mip-rules', () => {
     },
   )
 
-  it('leaves missing severity unset and logs invalid values', () => {
+  it.each(['red', 'toString', '__proto__'])('leaves missing severity unset and logs invalid value %s', (severity) => {
     const logError = jest.spyOn(console, 'error').mockImplementation(() => {})
     try {
       const engine = createMipEngine({
         ...model,
         'transport . default': { type: 'notification', description: 'Default', valeur: 'train >= 10' },
-        'transport . invalid': { type: 'notification', description: 'Invalid', valeur: 'train >= 10', severity: 'red' },
+        'transport . invalid': { type: 'notification', description: 'Invalid', valeur: 'train >= 10', severity },
       })
       engine.setSituation({ 'transport . train': 12 })
 
@@ -458,32 +478,11 @@ describe('mip-rules', () => {
       ])
       expect(logError).toHaveBeenCalledWith('Invalid notification severity', {
         ruleName: 'transport . invalid',
-        severity: 'red',
+        severity,
       })
     } finally {
       logError.mockRestore()
     }
-  })
-
-  it('only shows meal count notifications on the meal question', () => {
-    const engine = createMipEngine(seedModel)
-    const meta = getRulesMeta(engine)
-    engine.setSituation(mealCountSituation(4))
-
-    expect(getQuestionNotifications(engine, 'transport . train', meta)).toEqual([])
-  })
-
-  it('uses the descriptions declared in the seeded model', () => {
-    const engine = createMipEngine(seedModel)
-    const meta = getRulesMeta(engine)
-    engine.setSituation(mealCountSituation(4))
-
-    expect(getQuestionNotifications(engine, 'alimentation . plats', meta)).toMatchObject([
-      {
-        ruleName: mealCountNotificationRules.belowFive,
-        description: seedModel[mealCountNotificationRules.belowFive].description,
-      },
-    ])
   })
 
   it('keeps meal notification acknowledgement out of the footprint calculation', () => {
