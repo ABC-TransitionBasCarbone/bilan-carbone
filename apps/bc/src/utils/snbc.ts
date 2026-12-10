@@ -8,7 +8,6 @@ import {
 } from '@/constants/trajectory.constants'
 import { SectorPercentages } from '@/services/serverFunctions/trajectory.command'
 import type {
-  BaseObjective,
   OvershootAdjustment,
   PastStudy,
   TrajectoryDataPoint,
@@ -221,20 +220,6 @@ export const calculateBaseSNBCReductionRates = (
     return null
   }
   return { rateTo2030, rateTo2050: rate2030To2050 }
-}
-
-export const extractSNBCReductionRatesFromObjectives = (objectives: BaseObjective[]): ReductionRates | null => {
-  const objective2015 = objectives.find((obj) => obj.targetYear === 2015)
-  const objective2030 = objectives.find((obj) => obj.targetYear === 2030)
-  const objective2050 = objectives.find((obj) => obj.targetYear === 2050)
-  if (objective2030 && objective2050) {
-    return {
-      rateTo2015: objective2015?.reductionRate,
-      rateTo2030: objective2030.reductionRate,
-      rateTo2050: objective2050.reductionRate,
-    }
-  }
-  return null
 }
 
 const getTrajectorySegments = (startYear: number, rates: ReductionRates): TrajectorySegment[] => {

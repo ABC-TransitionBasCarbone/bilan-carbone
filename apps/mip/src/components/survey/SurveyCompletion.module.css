@@ -16,7 +16,8 @@
 }
 
 .pageTitle::after,
-.sectionTitle::after {
+.sectionTitle::after,
+.transitionTitle::after {
   display: block;
   width: 3rem;
   height: 0.2rem;
@@ -193,16 +194,6 @@
   color: var(--neutral-900) !important;
   font-weight: 700 !important;
   margin-bottom: 0.25rem !important;
-}
-
-.transitionTitle::after {
-  display: block;
-  width: 3rem;
-  height: 0.2rem;
-  margin-top: 0.55rem;
-  border-radius: 999px;
-  background-color: var(--secondary-600);
-  content: '';
 }
 
 .transitionDescription {
@@ -612,10 +603,6 @@
   .summaryItem {
     grid-template-columns: 4.5rem 1fr;
     row-gap: 0.5rem;
-  }
-
-  .topCategoryItem {
-    flex-wrap: nowrap;
   }
 
   .equalBarTrack {
