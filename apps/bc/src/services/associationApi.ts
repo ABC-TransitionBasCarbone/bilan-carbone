@@ -28,7 +28,9 @@ export const getAssociationByIdentifier = async (identifier: string) => {
       data.id_rna?.toUpperCase() === normalizedIdentifier ||
       data.identite?.id_siret_siege === normalizedIdentifier ||
       data.etablissements?.some((etablissement) => etablissement.id_siret === normalizedIdentifier)
-    const organizationIdentifier = siret ?? data.id_siren ?? data.id_rna
+    const organizationIdentifier = /^\d{14}$/.test(normalizedIdentifier)
+      ? normalizedIdentifier
+      : (siret ?? data.id_siren ?? data.id_rna)
 
     if (!matchesIdentifier || !data.identite?.nom || !organizationIdentifier) {
       return null

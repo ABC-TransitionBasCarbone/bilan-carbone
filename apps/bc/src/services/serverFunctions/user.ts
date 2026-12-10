@@ -22,6 +22,7 @@ import {
   getRawOrganizationBySiret,
   getRawOrganizationBySiteCNC,
   getRawOrganizationBySiteEstablishmentId,
+  getRawOrganizationsBySiret,
   isOrganizationVersionCR,
 } from '@/db/organization'
 import { addSite } from '@/db/site'
@@ -831,6 +832,7 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
     if (!organizationVersion) {
       let companyName = ''
       let organizationIdentifier = siretOrCNC
+      const isTiltSiret = environment === Environment.TILT && /^\d{14}$/.test(siretOrCNC.trim())
 
       if (environment === Environment.TILT) {
         const association = await getAssociationByIdentifier(siretOrCNC)
@@ -841,7 +843,16 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
         organizationIdentifier = association.identifier
       }
 
-      organization = await getRawOrganizationBySiret(organizationIdentifier)
+      if (isTiltSiret) {
+        const organizations = await getRawOrganizationsBySiret(organizationIdentifier)
+        if (organizations.length > 1) {
+          console.error('signUpWithSiretOrCNC: multiple organizations found for SIRET', organizationIdentifier)
+          throw new Error(NOT_AUTHORIZED)
+        }
+        organization = organizations[0] ?? null
+      } else {
+        organization = await getRawOrganizationBySiret(organizationIdentifier)
+      }
 
       if (environment === Environment.CUT && !organization?.id) {
         companyName = (await getCompanyName(siretOrCNC)) || ''
@@ -855,7 +866,11 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
       organizationVersion = organization?.id
         ? await getOrganizationVersionByOrganizationIdAndEnvironment(organization.id, environment)
         : await createOrganizationWithVersion(
-            { wordpressId: organizationIdentifier, name: companyName },
+            {
+              wordpressId: organizationIdentifier,
+              name: companyName,
+              ...(isTiltSiret && { siret: organizationIdentifier }),
+            },
             { environment: environment },
           )
     }

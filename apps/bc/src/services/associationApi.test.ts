@@ -51,6 +51,20 @@ describe('getAssociationByIdentifier', () => {
     })
   })
 
+  it('preserves the SIRET of a secondary establishment', async () => {
+    mockAxiosGet.mockResolvedValue({
+      data: {
+        ...associationResponse,
+        etablissements: [...associationResponse.etablissements, { id_siret: '53817009300057', actif: true }],
+      },
+    })
+
+    await expect(getAssociationByIdentifier(' 53817009300057 ')).resolves.toEqual({
+      name: associationResponse.identite.nom,
+      identifier: '53817009300057',
+    })
+  })
+
   it('rejects API responses that do not match the requested identifier', async () => {
     mockAxiosGet.mockResolvedValue({
       data: {
@@ -63,6 +77,7 @@ describe('getAssociationByIdentifier', () => {
     })
 
     await expect(getAssociationByIdentifier('111111111')).resolves.toBeNull()
+    await expect(getAssociationByIdentifier('11111111100011')).resolves.toBeNull()
   })
 
   it('rejects structures whose legal form is not an association', async () => {

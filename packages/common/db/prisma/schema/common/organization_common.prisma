@@ -19,7 +19,9 @@ model Organization {
 
   name        String
   wordpressId String? @map("wordpress_id")
-  siret String?
+  siret       String?
+  siren       String?
+  rna         String?
 
   sites     Site[]
   emissions EmissionFactor[]
