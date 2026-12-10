@@ -46,18 +46,15 @@ describe('Edit study', () => {
 
     cy.wait('@create').its('response.statusCode').should('eq', 200)
     cy.location('pathname')
-      .should('not.eq', '/etudes/creer')
-      .should('match', /^\/etudes\/[^/]+$/)
-      .then((path) => {
-        cy.visit(`${path}/perimetre`)
-      })
+      .should('match', /^\/etudes\/[^/]+\/comptabilisation\/saisie-des-donnees$/)
+      .then((path) => cy.visit(`${path.split('/').slice(0, 3).join('/')}/perimetre`))
 
     cy.getByTestId('sites-table-row').should('have.length', 1)
     cy.getByTestId('sites-etp').should('have.text', '1')
     cy.getByTestId('sites-ca').should('have.text', '1')
 
     cy.getByTestId('edit-study-sites').click()
-    cy.getByTestId('sites-name').eq(1).invoke('text').should('not.be.empty').as('newSiteName')
+    cy.getByTestId('sites-name').eq(1).invoke('text').should('not.be.empty').as('newSiteName', { type: 'static' })
 
     cy.getByTestId('organization-sites-checkbox').first().find('input').should('be.checked').uncheck({ force: true })
     cy.getByTestId('organization-sites-checkbox').eq(1).find('input').check({ force: true }).should('be.checked')
