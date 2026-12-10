@@ -17,6 +17,7 @@ import {
   getOrganizationVersionForRightsCheck,
   getRawOrganizationBySiret,
   getRawOrganizationBySiteCNC,
+  getRawOrganizationsBySiret,
 } from '@/db/organization'
 import { addSite } from '@/db/site'
 import {
@@ -113,6 +114,7 @@ const mockGetOrganizationVersionByOrganizationIdAndEnvironment =
 const mockCreateOrganizationWithVersion = createOrganizationWithVersion as jest.Mock
 const mockAddSite = addSite as jest.Mock
 const mockGetRawOrganizationBySiret = getRawOrganizationBySiret as jest.Mock
+const mockGetRawOrganizationsBySiret = getRawOrganizationsBySiret as jest.Mock
 const mockGetAssociationByIdentifier = getAssociationByIdentifier as jest.Mock
 const mockGetCompanyName = getCompanyName as jest.Mock
 const mockSendActivationEmail = sendActivationEmail as jest.Mock
@@ -171,6 +173,7 @@ describe('signUpWithSiretOrCNC', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockGetDeactivableFeatureRestrictions.mockResolvedValue({ active: false })
+    mockGetRawOrganizationsBySiret.mockResolvedValue([])
     mockGetAccountsFromOrganization.mockResolvedValue([])
     mockGetAccountsFromOrganizationForActivation.mockResolvedValue([])
     mockRemoveOtherAccountActivation.mockResolvedValue(true)
@@ -897,7 +900,7 @@ describe('signUpWithSiretOrCNC', () => {
       })
       expect(mockGetAssociationByIdentifier).toHaveBeenCalledWith(testSiret)
       expect(mockCreateOrganizationWithVersion).toHaveBeenCalledWith(
-        { wordpressId: testSiret, name: 'Test Association' },
+        { wordpressId: testSiret, name: 'Test Association', siret: testSiret },
         { environment: Environment.TILT },
       )
       expect(result.success).toBe(true)
@@ -1088,7 +1091,8 @@ describe('signUpWithSiretOrCNC', () => {
         lastName: 'User',
         accounts: [{ id: mockedAccountId }],
       })
-      mockGetRawOrganizationBySiret.mockResolvedValue({ id: mockedOrganizationId })
+      mockGetRawOrganizationsBySiret.mockResolvedValue([{ id: mockedOrganizationId }])
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
       mockGetOrganizationVersionByOrganizationIdAndEnvironment.mockResolvedValue({
         id: mockedOrganizationVersionId,
       })
@@ -1119,6 +1123,52 @@ describe('signUpWithSiretOrCNC', () => {
   })
 
   describe('Association identifier validation', () => {
+    it('sends a request when the SIRET belongs to an existing active organization', async () => {
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({
+        id: mockedUserId,
+        email: testEmail,
+        firstName: 'Test',
+        lastName: 'User',
+        accounts: [{ id: mockedAccountId }],
+      })
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
+      mockGetRawOrganizationsBySiret.mockResolvedValue([{ id: mockedOrganizationId }])
+      mockGetOrganizationVersionByOrganizationIdAndEnvironment.mockResolvedValue({ id: mockedOrganizationVersionId })
+      mockGetAccountsFromOrganization.mockResolvedValue([
+        { role: Role.GESTIONNAIRE, status: UserStatus.ACTIVE, user: { email: 'manager@example.com' } },
+      ])
+
+      const result = await signUpWithSiretOrCNC(testEmail, ` ${testSiret} `, Environment.TILT)
+
+      expect(mockGetRawOrganizationsBySiret).toHaveBeenCalledWith(testSiret)
+      expect(mockCreateOrganizationWithVersion).not.toHaveBeenCalled()
+      expect(mockSendActivationRequest).toHaveBeenCalledWith(
+        ['manager@example.com'],
+        testEmail,
+        'Test User',
+        Environment.TILT,
+      )
+      expect(result).toEqual({ success: true, data: REQUEST_SENT })
+    })
+
+    it('rejects a SIRET that matches multiple organizations', async () => {
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({ id: mockedUserId, accounts: [{ id: mockedAccountId }] })
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
+      mockGetRawOrganizationsBySiret.mockResolvedValue([{ id: 'first' }, { id: 'second' }])
+      const consoleError = jest.spyOn(console, 'error').mockImplementation()
+
+      const result = await signUpWithSiretOrCNC(testEmail, testSiret, Environment.TILT)
+
+      expect(result).toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
+      expect(mockCreateOrganizationWithVersion).not.toHaveBeenCalled()
+      expect(mockUpdateAccount).not.toHaveBeenCalled()
+      consoleError.mockRestore()
+    })
+
     it('returns UNKNOWN_SIRET_OR_CNC when identifier is too short and not CNC', async () => {
       mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
       mockGetUserByEmail.mockResolvedValue(null)
