@@ -18,7 +18,7 @@ jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   },
 }))
 jest.mock('@/services/permissions/study', () => ({}))
-jest.mock('@/services/importEmissionFactor/import', () => ({ isSourceForEnv: jest.fn() }))
+jest.mock('@/services/importEmissionFactor/import', () => ({ getSourcesForEnv: jest.fn() }))
 jest.mock('@/db/account', () => ({}))
 jest.mock('@/utils/study', () => ({}))
 

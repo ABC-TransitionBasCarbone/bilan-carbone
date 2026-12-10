@@ -68,7 +68,7 @@ describe('import Service', () => {
     })
   })
 
-  describe('isSourceForEnv', () => {
+  describe('getSourcesForEnv', () => {
     const mockGetEnvVar = jest.mocked(getEnvVar)
 
     beforeEach(() => {
