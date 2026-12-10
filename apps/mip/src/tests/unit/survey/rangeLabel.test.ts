@@ -1,15 +1,22 @@
-import { getRangeLabelAlignment } from '@/components/survey/completion/rangeLabel'
+import { getRangeLabelLeft } from '@/components/survey/completion/rangeLabel'
 import { describe, expect, it } from '@jest/globals'
 
-describe('getRangeLabelAlignment', () => {
-  it('keeps the label within the track at either end', () => {
-    expect(getRangeLabelAlignment(10, 100, 40)).toBe('start')
-    expect(getRangeLabelAlignment(90, 100, 40)).toBe('end')
+describe('getRangeLabelLeft', () => {
+  it('clamps a wide label to the track instead of aligning it to the marker', () => {
+    expect(getRangeLabelLeft(89, 200, 180)).toBe(0)
   })
 
-  it('centers labels that fit around the marker or exceed the track', () => {
-    expect(getRangeLabelAlignment(50, 100, 40)).toBe('center')
-    expect(getRangeLabelAlignment(50, 100, 100)).toBe('center')
-    expect(getRangeLabelAlignment(0, 0, 20)).toBe('center')
+  it('keeps labels centered around the marker when they fit', () => {
+    expect(getRangeLabelLeft(50, 100, 40)).toBe(30)
+  })
+
+  it('clamps labels to either end of the track', () => {
+    expect(getRangeLabelLeft(10, 100, 40)).toBe(0)
+    expect(getRangeLabelLeft(90, 100, 40)).toBe(60)
+  })
+
+  it('returns a non-negative position when the label exceeds the track', () => {
+    expect(getRangeLabelLeft(50, 100, 120)).toBe(0)
+    expect(getRangeLabelLeft(0, 0, 20)).toBe(0)
   })
 })

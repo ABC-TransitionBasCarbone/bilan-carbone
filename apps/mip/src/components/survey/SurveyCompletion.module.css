@@ -144,14 +144,6 @@
   font-weight: 500;
 }
 
-.rangeCurrentValueStart {
-  transform: none;
-}
-
-.rangeCurrentValueEnd {
-  transform: translateX(-100%);
-}
-
 .rangeAxis {
   position: absolute;
   right: -0.25rem;
