@@ -131,6 +131,10 @@ const StudySites = ({
   const disabledUpdateButton = isEditing && sites.every((site) => !site.selected)
 
   useEffect(() => {
+    if (isEditing) {
+      return
+    }
+
     siteForm.setValue(
       'sites',
       siteList.map((site) => ({ ...site, ca: displayCA(site.ca, CA_UNIT_VALUES[caUnit]) })),

@@ -12,5 +12,7 @@ export const getEnvironment = async (): Promise<Environment> => {
 
 export const switchEnvironment = async (value: Environment) => {
   const cookies = await getCookies()
-  cookies.set(COOKIE_NAME, value)
+  if (cookies.get(COOKIE_NAME)?.value !== value) {
+    cookies.set(COOKIE_NAME, value)
+  }
 }
