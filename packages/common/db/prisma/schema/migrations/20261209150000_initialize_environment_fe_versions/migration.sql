@@ -2,8 +2,6 @@ INSERT INTO "bilan_carbone"."environment_default_emission_factor_versions" ("env
 SELECT environment."environment", latest."source", latest."id"
 FROM (
     VALUES
-        ('BC'::"common"."Environment"),
-        ('TILT'::"common"."Environment"),
         ('COURSE_BC'::"common"."Environment"),
         ('COURSE_TILT'::"common"."Environment")
 ) AS environment("environment")

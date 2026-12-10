@@ -1,5 +1,5 @@
 import { KG_CO2E_PREFIX } from '@/constants/import'
-import { getSourceLatestImportVersionId } from '@/db/study'
+import { getStudySourceImportVersion } from '@/db/study'
 import { isMonetaryEmissionFactor } from '@/utils/emissionFactors'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
 import {
@@ -13,7 +13,11 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { serializeSimpleCsvRecord } from '@abc-transitionbascarbone/common/utils/csv'
 import { getEnvVar } from '@abc-transitionbascarbone/common/utils/environment'
-import { fallBackEnvironment, isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
+import {
+  courseEnvironments,
+  fallBackEnvironment,
+  isCourseEnvironment,
+} from '@abc-transitionbascarbone/common/utils/environments'
 import { unitsMatrix } from './historyUnits'
 import { additionalParts } from './parts.config'
 import { elementsBySubPost } from './posts.config'
@@ -785,38 +789,48 @@ export const cleanImport = async (transaction: Prisma.TransactionClient, newEmis
   }
 }
 
-export const addSourceToStudies = async (source: Import, transaction: Prisma.TransactionClient) => {
-  const [studies, importVersion] = await Promise.all([
-    transaction.study.findMany({
-      select: {
-        id: true,
-        createdBy: {
-          select: { environment: true },
-        },
-      },
-    }),
-    getSourceLatestImportVersionId(source, transaction),
-  ])
-
-  if (studies.length && !!importVersion) {
-    const filteredStudiesPromises = studies.map(async (study) => {
-      const environment = study.createdBy.environment
-      const sourcesForEnv = await isSourceForEnv(environment)
-      return sourcesForEnv.includes(source) ? study : null
+export const addSourceToStudies = async (
+  source: Import,
+  transaction: Prisma.TransactionClient,
+  newSourceVersionId?: string,
+) => {
+  if (newSourceVersionId) {
+    const configuredEnvironments = await Promise.all(
+      courseEnvironments.map(async (environment) =>
+        (await getSourcesForEnv(environment)).includes(source) ? environment : null,
+      ),
+    )
+    await transaction.environmentDefaultEmissionFactorVersion.createMany({
+      data: configuredEnvironments
+        .filter((environment) => environment !== null)
+        .map((environment) => ({ environment, source, importVersionId: newSourceVersionId })),
+      skipDuplicates: true,
     })
-    const filteredStudiesResults = await Promise.all(filteredStudiesPromises)
-    const filteredStudies = filteredStudiesResults.filter((study) => study !== null)
+  }
 
-    if (filteredStudies.length > 0) {
-      await transaction.studyEmissionFactorVersion.createMany({
-        data: filteredStudies.map((study) => ({ studyId: study.id, source, importVersionId: importVersion.id })),
-        skipDuplicates: true,
-      })
-    }
+  const studies = await transaction.study.findMany({
+    where: { emissionFactorVersions: { none: { source } } },
+    select: { id: true, createdBy: { select: { environment: true } } },
+  })
+  const environments = [...new Set(studies.map((study) => study.createdBy.environment))]
+  const versions = await Promise.all(
+    environments.map(async (environment) => ({
+      environment,
+      version: (await getSourcesForEnv(environment)).includes(source)
+        ? await getStudySourceImportVersion(source, environment, transaction)
+        : null,
+    })),
+  )
+  const data = studies.flatMap((study) => {
+    const version = versions.find(({ environment }) => environment === study.createdBy.environment)?.version
+    return version ? [{ studyId: study.id, source, importVersionId: version.id }] : []
+  })
+  if (data.length > 0) {
+    await transaction.studyEmissionFactorVersion.createMany({ data, skipDuplicates: true })
   }
 }
 
-export const isSourceForEnv = async (env: Environment): Promise<Import[]> => {
+export const getSourcesForEnv = async (env: Environment): Promise<Import[]> => {
   let envVar = await getEnvVar('FE_SOURCES_IMPORT', env)
   if (!envVar) {
     if (isCourseEnvironment(env)) {
