@@ -478,7 +478,14 @@ const createStudyCommandInternal = async (
 
     try {
       const createdStudy = inheritedVersions
-        ? await createStudy(study, session.user.environment, true, tx, selectedEmissionFactorVersions, inheritedVersions)
+        ? await createStudy(
+            study,
+            session.user.environment,
+            true,
+            tx,
+            selectedEmissionFactorVersions,
+            inheritedVersions,
+          )
         : selectedEmissionFactorVersions
           ? await createStudy(study, session.user.environment, true, tx, selectedEmissionFactorVersions)
           : await createStudy(study, session.user.environment, true, tx)
