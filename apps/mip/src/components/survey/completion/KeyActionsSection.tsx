@@ -1,35 +1,15 @@
 'use client'
 
-import { InformationResult, PedagogySectionResult } from '@/components/survey/completion/types'
+import InformationDescription from '@/components/survey/completion/InformationDescription'
+import { PedagogySectionResult } from '@/components/survey/completion/types'
 import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
-import { parseMarkdownLinks } from '@abc-transitionbascarbone/common/utils/markdown'
-import { Card, CardContent, Link, Typography } from '@mui/material'
+import { Card, CardContent, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import styles from '../SurveyCompletion.module.css'
 
 interface Props {
   sections: PedagogySectionResult[]
   totalKg: number
-}
-
-const InformationDescription = ({ information }: { information: InformationResult }) => {
-  if (!information.description) {
-    return null
-  }
-
-  return (
-    <Typography className={styles.informationDescription}>
-      {parseMarkdownLinks(information.description).map((segment, index) =>
-        segment.type === 'link' ? (
-          <Link key={index} href={segment.href} target="_blank" rel="noreferrer noopener">
-            {segment.content}
-          </Link>
-        ) : (
-          <span key={index}>{segment.content}</span>
-        ),
-      )}
-    </Typography>
-  )
 }
 
 const KeyActionsSection = ({ sections, totalKg }: Props) => {
@@ -81,7 +61,7 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                           <Typography className={styles.actionIcon}>{information.icones}</Typography>
                           <Typography className={styles.informationTitle}>{information.titre}</Typography>
                         </div>
-                        <InformationDescription information={information} />
+                        <InformationDescription description={information.description} />
                       </div>
                     ))}
                   </div>

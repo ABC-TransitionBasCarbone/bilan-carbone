@@ -19,13 +19,14 @@ import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
 import { Refresh } from '@mui/icons-material'
-import { Button, Container } from '@mui/material'
+import { Button, Container, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo } from 'react'
 import styles from './SurveyCompletion.module.css'
 
 const TOP_PEDAGOGY_SECTIONS_COUNT = 3
+const TRAJECTORY_INFORMATION_KEY = 'informations regionales . encart trajectoire personalisé'
 
 type ModelRule = {
   titre?: string
@@ -58,6 +59,15 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   const resultEngine = useMemo(() => createMipEngineWithoutDefaults(model).setSituation(situation), [model, situation])
   const totalKgFromBilan = getPositiveNodeValue(safeEvaluate(resultEngine, 'bilan'))
   const categoryKeys = useMemo(() => getSurveyCategoryKeysFromRawRules(model), [model])
+  const pedagogyRules = useMemo(() => getPedagogyRules(model), [model])
+  const actionEngine = useMemo(
+    () =>
+      createMipEngineWithoutDefaults(
+        model,
+        pedagogyRules.flatMap((rule) => rule.actionKeys),
+      ).setSituation(situation),
+    [model, pedagogyRules, situation],
+  )
 
   const categories = useMemo<CategoryResult[]>(() => {
     return categoryKeys
@@ -81,7 +91,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   const totalKg = totalKgFromBilan > 0 ? totalKgFromBilan : totalKgFromCategories
 
   const pedagogySections = useMemo<PedagogySectionResult[]>(() => {
-    return getPedagogyRules(model)
+    return pedagogyRules
       .map((rule) => ({
         rule,
         valueKg: getPositiveNodeValue(evaluateRuleValue(resultEngine, rule.key)),
@@ -101,7 +111,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
               key: actionKey,
               titre: actionRule?.titre ?? actionKey,
               icones: actionRule?.icônes ?? '',
-              savingsKg: getPositiveNodeValue(evaluateRuleValue(resultEngine, actionKey)),
+              savingsKg: getPositiveNodeValue(evaluateRuleValue(actionEngine, actionKey)),
             }
           })
           .filter((action) => action.savingsKg > 0)
@@ -110,8 +120,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
           .map((informationKey) => getInformationContent(model, informationKey))
           .filter((information): information is NonNullable<typeof information> => information !== null),
       }))
-      .filter((section) => section.actions.length > 0 || section.informations.length > 0)
-  }, [model, resultEngine])
+  }, [actionEngine, model, pedagogyRules, resultEngine])
 
   const summaryCategories = useMemo<CategoryWithSubPosts[]>(() => {
     return categories.map((category) => ({
@@ -137,13 +146,27 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   return (
     <div className={styles.scrollWrapper}>
       <Container maxWidth="md" className={`${styles.page} pt2`}>
+        <Typography component="h1" variant="h4" className={styles.pageTitle}>
+          {t('title')}
+        </Typography>
         <FootprintBanner totalKg={totalKg} />
-        <TransitionEncart totalKg={totalKg} />
-        <KeyActionsSection sections={pedagogySections} totalKg={totalKg} />
-        <SummarySection categories={summaryCategories} totalKg={totalKg} />
-        <TopCategoriesSection topCategories={topCategories} />
+        <div className={styles.resultsLayout}>
+          <div className={styles.resultMain}>
+            <TopCategoriesSection topCategories={topCategories} totalKg={totalKg} />
+            <KeyActionsSection sections={pedagogySections} totalKg={totalKg} />
+          </div>
+          <aside className={styles.resultAside}>
+            <div className={styles.targetPanel}>
+              <TransitionEncart
+                totalKg={totalKg}
+                informationDescription={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)?.description}
+              />
+              <FaqSection />
+            </div>
+          </aside>
+        </div>
 
-        <FaqSection />
+        <SummarySection categories={summaryCategories} totalKg={totalKg} />
 
         <div className="justify-center wrap gapped075 mt1">
           <Button variant="outlined" startIcon={<Refresh />} onClick={handleRestart}>

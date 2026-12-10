@@ -13,56 +13,73 @@ interface Props {
 }
 
 type BannerTab = 'footprint' | 'equivalent'
+const RANGE_MAX_T = 12
+const TARGET_T = 2
 
 const FootprintBanner = ({ totalKg }: Props) => {
   const t = useTranslations('survey.completion')
   const [activeTab, setActiveTab] = useState<BannerTab>('footprint')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
-  // Use a rounded ceiling with a small headroom so the marker remains readable.
-  const rangeMaxT = Math.max(10, Math.ceil((totalT * 1.2) / 10) * 10)
-  const currentPercent = Math.max(0, Math.min(100, (totalT / rangeMaxT) * 100))
+  const currentPercent = Math.max(0, Math.min(100, (totalT / RANGE_MAX_T) * 100))
+  const markerPosition = Math.max(4, Math.min(96, currentPercent))
+  const scoreColor =
+    currentPercent < 50 ? 'var(--success-100)' : currentPercent < 75 ? 'var(--warning)' : 'var(--error-100)'
 
   return (
-    <section className={`${styles.footprintBanner} p2 mb2`} data-testid="survey-completion-footprint-banner">
-      <Typography variant="h4" className={styles.footprintBannerTitle}>
-        {t('title')}
-      </Typography>
-
+    <section className={`${styles.footprintBanner} mb2`} data-testid="survey-completion-footprint-banner">
       <Tabs
         value={activeTab}
         onChange={(_event, newValue: BannerTab) => setActiveTab(newValue)}
         className={styles.tabs}
-        centered
       >
         <Tab value="footprint" label={t('banner.footprintTab')} />
         <Tab value="equivalent" label={t('banner.equivalentTab')} />
       </Tabs>
 
       {activeTab === 'footprint' && (
-        <div className="pt1 pb1">
-          <div className={`${styles.rangeBarTrack} relative`}>
-            <div className={`${styles.rangeBarSpectrum} absolute`} />
+        <div className={`${styles.rangeChart} p2`}>
+          <div
+            className={`${styles.rangeBarTrack} relative`}
+            role="meter"
+            aria-label={t('title')}
+            aria-valuemin={0}
+            aria-valuemax={RANGE_MAX_T}
+            aria-valuenow={Math.max(0, Math.min(RANGE_MAX_T, totalT))}
+            aria-valuetext={`${formatNumber(totalT, 1)} tCO₂e`}
+          >
+            <div className={`${styles.rangeAxis} justify-between align-center`}>
+              <Typography className={styles.rangeAxisLabel}>{t('range.minLabel')}</Typography>
+              <Typography className={styles.rangeAxisLabel}>{t('range.maxLabel')}</Typography>
+            </div>
+            <div className={`${styles.rangeBarSpectrum} absolute`} aria-hidden="true" />
 
             <div
               className={`${styles.rangeBarMarker} absolute flex-col align-center`}
-              style={{ left: `${currentPercent}%` }}
+              style={{ left: `${markerPosition}%`, color: scoreColor }}
+              aria-hidden="true"
             >
               <div className={styles.rangeBarDot} />
-              <Typography className={styles.rangeCurrentValue}>{formatNumber(totalT, 1)}</Typography>
+              <Typography className={styles.rangeCurrentValue}>
+                {formatNumber(totalT, 1)} <span>tCO₂e</span>
+              </Typography>
             </div>
-          </div>
 
-          <div className={`${styles.rangeAxis} justify-between align-center`}>
-            <Typography className={styles.rangeAxisLabel}>{t('range.minLabel')}</Typography>
-            <Typography className={styles.rangeLimitLabel}>{t('range.limitLabel')}</Typography>
-            <Typography className={styles.rangeAxisLabel}>{t('range.maxLabel')}</Typography>
+            <div
+              className={styles.rangeTargetMarker}
+              style={{ left: `${(TARGET_T / RANGE_MAX_T) * 100}%` }}
+              aria-hidden="true"
+            >
+              <span className={styles.rangeTargetArrow} />
+              <strong>2 tCO₂e,</strong>
+              <span>{t('range.targetLabel')}</span>
+            </div>
           </div>
         </div>
       )}
 
       {activeTab === 'equivalent' && (
         <div className={styles.bannerEquivalent}>
-          <EquivalentSection averageFootprintKg={totalKg} />
+          <EquivalentSection footprintKg={totalKg} />
         </div>
       )}
     </section>
