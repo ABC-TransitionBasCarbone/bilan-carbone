@@ -126,7 +126,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   const summaryCategories = useMemo<CategoryWithSubPosts[]>(() => {
     return categories.map((category) => ({
       ...category,
-      subPosts: getSubPostKeys(model, category.key)
+      subPosts: getSubPostKeys(resultEngine, category.key)
         .map((key) => ({
           key,
           ...getSubPostLabel(model, key),

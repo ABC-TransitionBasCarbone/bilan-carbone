@@ -1,4 +1,4 @@
-import { createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
+import { createMipEngine, createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
 import mipModel from '@/lib/publicodes/mip-model-seed'
 import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
 import { evaluateRuleValue } from '@abc-transitionbascarbone/common/publicodes/utils'
@@ -73,7 +73,7 @@ describe('getInformationContent', () => {
 
 describe('getSubPostKeys', () => {
   it('extracts sub-posts from a category sum in the seed model', () => {
-    const subPosts = getSubPostKeys(mipModel, 'transport')
+    const subPosts = getSubPostKeys(createMipEngine(mipModel), 'transport')
 
     expect(subPosts).toContain('transport . avion')
     expect(subPosts).toContain('transport . hébergement')
@@ -82,21 +82,32 @@ describe('getSubPostKeys', () => {
   })
 
   it('extracts sub-posts from a category defined through variations (DT)', () => {
-    const subPosts = getSubPostKeys(mipModel, 'DT')
+    const subPosts = getSubPostKeys(createMipEngine(mipModel), 'DT')
 
     expect(subPosts).toContain('DT . voiture')
     expect(subPosts).toContain('DT . train')
     expect(subPosts).toContain('DT . transports commun')
   })
 
-  it('ignores sum entries that do not match an existing rule', () => {
-    const model = {
-      poste: { somme: ['existant', 'fantôme'] },
+  it('returns no sub-posts for a category that does not exist', () => {
+    const engine = createMipEngine({
+      poste: { somme: ['existant'] },
       'poste . existant': { titre: 'Existant' },
-    } as RawRules
+    } as RawRules)
 
-    expect(getSubPostKeys(model, 'poste')).toEqual(['poste . existant'])
-    expect(getSubPostKeys(model, 'inconnu')).toEqual([])
+    expect(getSubPostKeys(engine, 'poste')).toEqual(['poste . existant'])
+    expect(getSubPostKeys(engine, 'inconnu')).toEqual([])
+  })
+
+  it('resolves sums nested in formule, including references to sibling categories', () => {
+    const engine = createMipEngine({
+      DT: { formule: { somme: ['transport . avion', 'avion'] } },
+      transport: { somme: ['avion'] },
+      'transport . avion': { titre: 'Avion' },
+      'DT . avion': { titre: 'Avion professionnel' },
+    } as RawRules)
+
+    expect(getSubPostKeys(engine, 'DT')).toEqual(['transport . avion', 'DT . avion'])
   })
 })
 
@@ -122,7 +133,11 @@ describe('completion screen pedagogy evaluation', () => {
 
     expect(evaluateRuleValue(engine, `${action} . nombre de covoitureurs`)).toBe(1)
     expect(getPositiveNodeValue(evaluateRuleValue(engine, DT_VOITURE_PEDAGOGY_KEY))).toBeGreaterThan(0)
-    expect(getPositiveNodeValue(evaluateRuleValue(engine, action))).toBeGreaterThan(0)
+    const annualFootprintKg = getPositiveNodeValue(evaluateRuleValue(engine, 'DT . voiture . empreinte calculée'))
+    const savingsKg = getPositiveNodeValue(evaluateRuleValue(engine, action))
+
+    expect(annualFootprintKg).toBeGreaterThan(0)
+    expect(savingsKg).toBeCloseTo(annualFootprintKg / 2)
   })
 
   it('evaluates a valid pedagogy rule and its action savings', () => {

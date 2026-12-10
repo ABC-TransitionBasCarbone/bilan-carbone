@@ -112,6 +112,7 @@
 
 .rangeBarMarker {
   top: -0.65rem;
+  width: 0;
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 2;
@@ -131,7 +132,7 @@
   left: 50%;
   transform: translateX(-50%);
   margin: 0 !important;
-  color: currentColor !important;
+  color: var(--neutral-900) !important;
   font-size: clamp(2.5rem, 6vw, 4.5rem) !important;
   font-weight: 900 !important;
   line-height: 1 !important;
@@ -141,6 +142,14 @@
 .rangeCurrentValue span {
   font-size: 0.7em;
   font-weight: 500;
+}
+
+.rangeCurrentValueStart {
+  transform: none;
+}
+
+.rangeCurrentValueEnd {
+  transform: translateX(-100%);
 }
 
 .rangeAxis {
@@ -154,31 +163,6 @@
 .rangeAxisLabel {
   color: var(--neutral-700) !important;
   font-size: 0.7rem !important;
-}
-
-.rangeTargetMarker {
-  position: absolute;
-  top: calc(100% + 0.25rem);
-  display: flex;
-  transform: translateX(-50%);
-  flex-direction: column;
-  align-items: center;
-  color: var(--secondary-700);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.rangeTargetArrow {
-  width: 0;
-  height: 0;
-  border-right: 0.45rem solid transparent;
-  border-bottom: 0.55rem solid currentColor;
-  border-left: 0.45rem solid transparent;
-}
-
-.rangeTargetMarker strong {
-  font-weight: 800;
 }
 
 .transitionEncart {
@@ -566,10 +550,6 @@
   .rangeCurrentValue {
     bottom: 1.2rem;
     font-size: 2.5rem !important;
-  }
-
-  .rangeTargetMarker {
-    font-size: 0.7rem;
   }
 
   .topCategoryItem {

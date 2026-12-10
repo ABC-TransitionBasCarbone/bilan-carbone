@@ -1,11 +1,12 @@
 'use client'
 
 import EquivalentSection from '@/components/results/EquivalentSection'
+import { getRangeLabelAlignment, type RangeLabelAlignment } from '@/components/survey/completion/rangeLabel'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import { Tab, Tabs, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import styles from '../SurveyCompletion.module.css'
 
 interface Props {
@@ -14,7 +15,6 @@ interface Props {
 
 type BannerTab = 'footprint' | 'equivalent'
 const RANGE_MAX_T = 12
-const TARGET_T = 2
 
 const FootprintBanner = ({ totalKg }: Props) => {
   const t = useTranslations('survey.completion')
@@ -24,6 +24,38 @@ const FootprintBanner = ({ totalKg }: Props) => {
   const markerPosition = Math.max(4, Math.min(96, currentPercent))
   const scoreColor =
     currentPercent < 50 ? 'var(--success-100)' : currentPercent < 75 ? 'var(--warning)' : 'var(--error-100)'
+  const [labelAlignment, setLabelAlignment] = useState<RangeLabelAlignment>('center')
+  const rangeBarRef = useRef<HTMLDivElement>(null)
+  const currentValueRef = useRef<HTMLParagraphElement>(null)
+
+  useLayoutEffect(() => {
+    const rangeBar = rangeBarRef.current
+    const currentValue = currentValueRef.current
+    if (!rangeBar || !currentValue) {
+      return
+    }
+
+    const updateLabelAlignment = () => {
+      const trackWidth = rangeBar.clientWidth
+      setLabelAlignment(
+        getRangeLabelAlignment((markerPosition / 100) * trackWidth, trackWidth, currentValue.offsetWidth),
+      )
+    }
+
+    const resizeObserver = new ResizeObserver(updateLabelAlignment)
+    resizeObserver.observe(rangeBar)
+    resizeObserver.observe(currentValue)
+    updateLabelAlignment()
+
+    return () => resizeObserver.disconnect()
+  }, [markerPosition])
+
+  const labelAlignmentClass =
+    labelAlignment === 'start'
+      ? styles.rangeCurrentValueStart
+      : labelAlignment === 'end'
+        ? styles.rangeCurrentValueEnd
+        : ''
 
   return (
     <section className={`${styles.footprintBanner} mb2`} data-testid="survey-completion-footprint-banner">
@@ -40,6 +72,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
         <div className={`${styles.rangeChart} p2`}>
           <div
             className={`${styles.rangeBarTrack} relative`}
+            ref={rangeBarRef}
             role="meter"
             aria-label={t('title')}
             aria-valuemin={0}
@@ -59,19 +92,9 @@ const FootprintBanner = ({ totalKg }: Props) => {
               aria-hidden="true"
             >
               <div className={styles.rangeBarDot} />
-              <Typography className={styles.rangeCurrentValue}>
+              <Typography ref={currentValueRef} className={`${styles.rangeCurrentValue} ${labelAlignmentClass}`}>
                 {formatNumber(totalT, 1)} <span>tCO₂e</span>
               </Typography>
-            </div>
-
-            <div
-              className={styles.rangeTargetMarker}
-              style={{ left: `${(TARGET_T / RANGE_MAX_T) * 100}%` }}
-              aria-hidden="true"
-            >
-              <span className={styles.rangeTargetArrow} />
-              <strong>2 tCO₂e,</strong>
-              <span>{t('range.targetLabel')}</span>
             </div>
           </div>
         </div>

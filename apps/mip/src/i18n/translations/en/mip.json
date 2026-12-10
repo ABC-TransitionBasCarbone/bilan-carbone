@@ -79,8 +79,7 @@
       },
       "range": {
         "minLabel": "0",
-        "maxLabel": "12",
-        "targetLabel": "2050 target"
+        "maxLabel": "12"
       },
       "topCategories": {
         "title": "My main emission categories"
