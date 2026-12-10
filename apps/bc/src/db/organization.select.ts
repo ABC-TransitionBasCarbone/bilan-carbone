@@ -40,6 +40,8 @@ export const OrganizationVersionWithOrganizationSelect = {
       id: true,
       name: true,
       siret: true,
+      siren: true,
+      rna: true,
       createdAt: true,
       updatedAt: true,
       importedFileDate: true,

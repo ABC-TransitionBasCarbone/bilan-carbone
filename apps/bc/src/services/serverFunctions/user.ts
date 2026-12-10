@@ -22,6 +22,7 @@ import {
   getRawOrganizationBySiret,
   getRawOrganizationBySiteCNC,
   getRawOrganizationBySiteEstablishmentId,
+  getRawOrganizationsBySiret,
   isOrganizationVersionCR,
 } from '@/db/organization'
 import { addSite } from '@/db/site'
@@ -89,7 +90,7 @@ import { environmentsWithChecklist, isCourseEnvironment } from '@abc-transitionb
 import { generateResetToken, hashResetToken } from '@abc-transitionbascarbone/common/utils/userTokens'
 import jwt from 'jsonwebtoken'
 import { UserSession } from 'next-auth'
-import { getCompanyName, getValidAssociationNameBySiret } from '../associationApi'
+import { getAssociationByIdentifier, getCompanyName } from '../associationApi'
 import { auth, dbActualizedAuth } from '../auth'
 import { getUserCheckList } from '../checklist'
 import {
@@ -824,22 +825,34 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
     }
 
     if (!organizationVersion && siretOrCNC.length < 9) {
-      // Too small to be a SIRET or even SIREN and not a CNC in our DB
+      // Too small to be a SIRET/SIREN or RNA and not a CNC in our DB
       throw new Error(UNKNOWN_SIRET_OR_CNC)
     }
 
     if (!organizationVersion) {
       let companyName = ''
+      let organizationIdentifier = siretOrCNC
+      const isTiltSiret = environment === Environment.TILT && /^\d{14}$/.test(siretOrCNC.trim())
 
       if (environment === Environment.TILT) {
-        const associationName = await getValidAssociationNameBySiret(siretOrCNC)
-        if (!associationName) {
+        const association = await getAssociationByIdentifier(siretOrCNC)
+        if (!association) {
           throw new Error(NOT_ASSOCIATION_SIRET)
         }
-        companyName = associationName
+        companyName = association.name
+        organizationIdentifier = association.identifier
       }
 
-      organization = await getRawOrganizationBySiret(siretOrCNC)
+      if (isTiltSiret) {
+        const organizations = await getRawOrganizationsBySiret(organizationIdentifier)
+        if (organizations.length > 1) {
+          console.error('signUpWithSiretOrCNC: multiple organizations found for SIRET', organizationIdentifier)
+          throw new Error(NOT_AUTHORIZED)
+        }
+        organization = organizations[0] ?? null
+      } else {
+        organization = await getRawOrganizationBySiret(organizationIdentifier)
+      }
 
       if (environment === Environment.CUT && !organization?.id) {
         companyName = (await getCompanyName(siretOrCNC)) || ''
@@ -853,7 +866,11 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
       organizationVersion = organization?.id
         ? await getOrganizationVersionByOrganizationIdAndEnvironment(organization.id, environment)
         : await createOrganizationWithVersion(
-            { wordpressId: siretOrCNC, name: companyName },
+            {
+              wordpressId: organizationIdentifier,
+              name: companyName,
+              ...(isTiltSiret && { siret: organizationIdentifier }),
+            },
             { environment: environment },
           )
     }
