@@ -20,11 +20,17 @@ export enum MipQuestionType {
 
 export type MissingVariables = Record<string, number>
 
+const notificationSeverities = { error: true, warning: true, info: true, success: true } as const
+type NotificationSeverity = keyof typeof notificationSeverities
+
+const isNotificationSeverity = (value: unknown): value is NotificationSeverity =>
+  typeof value === 'string' && Object.hasOwn(notificationSeverities, value)
+
 export type MipRulesMeta = {
   root: string
   everyQuestions: string[]
   mosaicChildrenWithParent: Record<string, string[]>
-  notifications: { ruleName: string; description: string; references: string[] }[]
+  notifications: { ruleName: string; description: string; references: string[]; severity?: NotificationSeverity }[]
   categories: string[]
   subcategories: string[]
   rawMissingVariables: MissingVariables
@@ -110,6 +116,14 @@ const getNotificationRules = (engine: Engine): MipRulesMeta['notifications'] =>
       return []
     }
 
+    const severity = rawNode.severity
+    let validSeverity: NotificationSeverity | undefined
+    if (isNotificationSeverity(severity)) {
+      validSeverity = severity
+    } else if (severity !== undefined) {
+      console.error('Invalid notification severity', { ruleName, severity })
+    }
+
     const references = reduceAST(
       (references, node) => {
         if (node.nodeKind === 'reference' && node.dottedName) {
@@ -120,7 +134,14 @@ const getNotificationRules = (engine: Engine): MipRulesMeta['notifications'] =>
       new Set<string>(),
       rule.explanation.valeur,
     )
-    return [{ ruleName, description: rawNode.description, references: [...references] }]
+    return [
+      {
+        ruleName,
+        description: rawNode.description,
+        references: [...references],
+        severity: validSeverity,
+      },
+    ]
   })
 
 export const getQuestionNotifications = (

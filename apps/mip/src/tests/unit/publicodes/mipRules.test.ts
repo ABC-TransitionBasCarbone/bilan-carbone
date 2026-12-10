@@ -17,7 +17,7 @@ import {
 import { getUpdatedSituationWithInputValue } from '@abc-transitionbascarbone/common/publicodes/form/utils'
 import { isSommeNode } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
-import { describe, expect, it } from '@jest/globals'
+import { describe, expect, it, jest } from '@jest/globals'
 import { getEvaluatedFormElement } from '@publicodes/forms'
 import seedModel from '../../../../prisma/seed/co2-model.FR-lang.fr-opti.json'
 
@@ -49,6 +49,18 @@ const model = {
 
 const viande = 'alimentation . repas . viande'
 const legumes = 'alimentation . repas . légumes'
+const mealCountNotificationRules = {
+  belowFive: 'alimentation . plats . notif moins de 5 repas',
+  aboveFive: 'alimentation . plats . notif plus de 5 repas',
+} as const
+const mealCountSituation = (count: number) => ({
+  'alimentation . plats . végétalien . nombre': count,
+  'alimentation . plats . végétarien . nombre': 0,
+  'alimentation . plats . viande blanche . nombre': 0,
+  'alimentation . plats . viande rouge . nombre': 0,
+  'alimentation . plats . poisson gras . nombre': 0,
+  'alimentation . plats . poisson blanc . nombre': 0,
+})
 
 describe('mip-rules', () => {
   it('recognizes string arrays and sum nodes', () => {
@@ -398,6 +410,97 @@ describe('mip-rules', () => {
 
     engine.setSituation(getUpdatedSituationWithInputValue(engine, engine.getSituation(), familyLodging, false))
     expect(getQuestionNotifications(engine, question, meta)).toEqual([])
+  })
+
+  it.each([
+    [
+      4,
+      [
+        {
+          ruleName: mealCountNotificationRules.belowFive,
+          severity: 'error',
+          description: seedModel[mealCountNotificationRules.belowFive].description,
+        },
+      ],
+    ],
+    [5, []],
+    [
+      6,
+      [
+        {
+          ruleName: mealCountNotificationRules.aboveFive,
+          severity: 'error',
+          description: seedModel[mealCountNotificationRules.aboveFive].description,
+        },
+      ],
+    ],
+  ])('shows the meal count notification for a total of %s', (count, expectedNotifications) => {
+    const engine = createMipEngine(seedModel)
+    const meta = getRulesMeta(engine)
+    engine.setSituation(mealCountSituation(count))
+
+    expect(
+      getQuestionNotifications(engine, 'alimentation . plats', meta).map(({ ruleName, severity, description }) => ({
+        ruleName,
+        severity,
+        description,
+      })),
+    ).toEqual(expectedNotifications)
+    expect(getQuestionNotifications(engine, 'transport . train', meta)).toEqual([])
+  })
+
+  it.each(['error', 'warning', 'info', 'success'] as const)(
+    'uses the notification severity %s from the model',
+    (severity) => {
+      const engine = createMipEngine({
+        ...model,
+        'transport . info': { type: 'notification', description: 'Info', valeur: 'train >= 10', severity },
+      })
+      engine.setSituation({ 'transport . train': 12 })
+
+      expect(getQuestionNotifications(engine, 'transport . train', getRulesMeta(engine))).toMatchObject([{ severity }])
+    },
+  )
+
+  it.each(['red', 'toString', '__proto__'])('leaves missing severity unset and logs invalid value %s', (severity) => {
+    const logError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const engine = createMipEngine({
+        ...model,
+        'transport . default': { type: 'notification', description: 'Default', valeur: 'train >= 10' },
+        'transport . invalid': { type: 'notification', description: 'Invalid', valeur: 'train >= 10', severity },
+      })
+      engine.setSituation({ 'transport . train': 12 })
+
+      expect(getQuestionNotifications(engine, 'transport . train', getRulesMeta(engine))).toMatchObject([
+        { ruleName: 'transport . default', severity: undefined },
+        { ruleName: 'transport . invalid', severity: undefined },
+      ])
+      expect(logError).toHaveBeenCalledWith('Invalid notification severity', {
+        ruleName: 'transport . invalid',
+        severity,
+      })
+    } finally {
+      logError.mockRestore()
+    }
+  })
+
+  it('keeps meal notification acknowledgement out of the footprint calculation', () => {
+    const engine = createMipEngine(seedModel)
+    const meta = getRulesMeta(engine)
+    engine.setSituation(mealCountSituation(4))
+    const result = engine.evaluate('bilan').nodeValue
+    const situation = getUpdatedSituationWithInputValue(
+      engine,
+      engine.getSituation(),
+      mealCountNotificationRules.belowFive,
+      false,
+    )
+    const resumed = createMipEngine(seedModel)
+    resumed.setSituation(JSON.parse(JSON.stringify(situation)))
+
+    expect(getQuestionNotifications(resumed, 'alimentation . plats', meta)).toEqual([])
+    expect(resumed.evaluate('bilan').nodeValue).toBe(result)
   })
 
   it('shows the active mobility notification when a walking or cycling option is selected', () => {

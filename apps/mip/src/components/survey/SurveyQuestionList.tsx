@@ -51,10 +51,10 @@ const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }
           </Fragment>
         ),
       )}
-      {notifications.map(({ ruleName, description }) => (
+      {notifications.map(({ ruleName, description, severity }) => (
         <Alert
           key={ruleName}
-          severity="info"
+          severity={severity ?? 'info'}
           action={
             <Button
               className={styles.notificationAction}
