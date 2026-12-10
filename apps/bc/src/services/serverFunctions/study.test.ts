@@ -81,6 +81,7 @@ jest.mock('../../db/study', () => ({
   updateEngagementAction: jest.fn(),
   deleteEngagementAction: jest.fn(),
   getStudyCreationEmissionFactorVersions: jest.fn(),
+  getDefaultStudyEmissionFactorVersions: jest.fn(),
 }))
 jest.mock('../../db/document', () => ({ getDocumentsForStudy: jest.fn() }))
 const mockTransaction = {
@@ -319,6 +320,7 @@ const mockHasEditAccessOnStudy = studyPermissionsModule.hasEditAccessOnStudy as 
 const mockGetEmissionFactorsImportActiveVersion =
   emissionFactorsModule.getEmissionFactorsImportActiveVersion as jest.Mock
 const mockGetStudyCreationEmissionFactorVersions = jest.mocked(studyDbModule.getStudyCreationEmissionFactorVersions)
+const mockGetDefaultStudyEmissionFactorVersions = jest.mocked(studyDbModule.getDefaultStudyEmissionFactorVersions)
 const mockCanSelectEmissionFactorVersions = jest.mocked(studyPermissionsModule.canSelectEmissionFactorVersions)
 const mockIsAdmin = userUtilsModule.isAdmin as unknown as jest.Mock
 const mockGetFamilyTagsForStudy = emissionSourcesModule.getFamilyTagsForStudy as jest.Mock
@@ -622,6 +624,9 @@ describe('study', () => {
       mockCreateContributorOnStudy.mockResolvedValue(undefined)
       mockIsCourseProfessor.mockResolvedValue(false)
       mockCanSelectEmissionFactorVersions.mockResolvedValue(false)
+      mockGetDefaultStudyEmissionFactorVersions.mockResolvedValue([
+        { source: Import.BaseEmpreinte, importVersionId: 'course-default' },
+      ])
       mockGetOrganizationVersionForRightsCheck.mockResolvedValue(null)
       jest.mocked(documentModule.getDocumentsForStudy).mockResolvedValue([])
     }
@@ -771,11 +776,13 @@ describe('study', () => {
             environment,
             undefined,
           )
+          expect(mockGetDefaultStudyEmissionFactorVersions).toHaveBeenCalledWith(environment, false, undefined)
           expect(mockCreateStudy).toHaveBeenCalledWith(
             expect.objectContaining({ courseSessionType: CourseSessionType.INITIAL }),
             environment,
             true,
             undefined,
+            [{ source: Import.BaseEmpreinte, importVersionId: 'course-default' }],
           )
         },
       )
@@ -795,6 +802,21 @@ describe('study', () => {
           expect(mockCreateStudy).not.toHaveBeenCalled()
         },
       )
+
+      it('does not create a study when default versions are unavailable', async () => {
+        mockDbActualizedAuth.mockResolvedValue({
+          ...mockedSession,
+          user: { ...mockedSession.user, environment: Environment.COURSE_BC },
+        })
+        mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.INITIAL }])
+        mockGetDefaultStudyEmissionFactorVersions.mockRejectedValue(new Error('missingDefaultEmissionFactorVersions'))
+
+        expect(await createStudyCommand(mockedStudyCommand)).toEqual({
+          success: false,
+          errorMessage: 'missingDefaultEmissionFactorVersions',
+        })
+        expect(mockCreateStudy).not.toHaveBeenCalled()
+      })
 
       it('rejects ambiguous registrations rather than choosing an arbitrary session', async () => {
         mockDbActualizedAuth.mockResolvedValue({
@@ -830,6 +852,7 @@ describe('study', () => {
             environment,
             true,
             undefined,
+            [{ source: Import.BaseEmpreinte, importVersionId: 'course-default' }],
           )
         },
       )
@@ -865,6 +888,7 @@ describe('study', () => {
           Environment.COURSE_BC,
           true,
           undefined,
+          [{ source: Import.BaseEmpreinte, importVersionId: 'course-default' }],
         )
       })
 
@@ -895,6 +919,7 @@ describe('study', () => {
 
         expect(result.success).toBe(true)
         expect(mockGetCourseSessionsForTrainee).not.toHaveBeenCalled()
+        expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
         expect(mockCreateStudy).toHaveBeenCalledWith(
           expect.objectContaining({ courseSessionType: null }),
           environment,
@@ -922,6 +947,7 @@ describe('study', () => {
           })
 
           expect(result.success).toBe(true)
+          expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
           expect(mockGetStudyCreationEmissionFactorVersions).toHaveBeenCalledWith(environment)
           expect(mockCreateStudy).toHaveBeenCalledWith(
             expect.objectContaining({ courseSessionType: null }),
@@ -955,6 +981,7 @@ describe('study', () => {
         })
 
         expect(result.success).toBe(true)
+        expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
         expect(mockCreateStudy).toHaveBeenCalledWith(
           expect.objectContaining({ courseSessionType: null }),
           Environment.COURSE_BC,
@@ -1053,6 +1080,7 @@ describe('study', () => {
         const result = await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand)
 
         expect(result.success).toBe(true)
+        expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
         expect(mockGetCourseSessionsForTrainee).toHaveBeenCalledWith(
           mockedSession.user.accountId,
           Environment.COURSE_BC,

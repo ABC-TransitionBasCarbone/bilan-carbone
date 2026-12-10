@@ -1,14 +1,20 @@
-import { isSourceForEnv } from '@/services/importEmissionFactor/import'
+import { getSourcesForEnv } from '@/services/importEmissionFactor/import'
 import { getMockedStudyCreateInput } from '@/tests/utils/models/study'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment, Export, Import } from '@abc-transitionbascarbone/common/db/enums'
-import { createStudy, getStudyCreationEmissionFactorVersions } from './study'
+import {
+  addSourceToStudy,
+  createStudy,
+  getDefaultStudyEmissionFactorVersions,
+  getStudyCreationEmissionFactorVersions,
+} from './study'
 
 jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: {
-    study: { create: jest.fn() },
+    study: { create: jest.fn(), findFirst: jest.fn() },
     studyEmissionFactorVersion: { createMany: jest.fn() },
-    emissionFactorImportVersion: { findMany: jest.fn() },
+    emissionFactorImportVersion: { findFirst: jest.fn(), findMany: jest.fn() },
+    environmentDefaultEmissionFactorVersion: { findFirst: jest.fn(), findMany: jest.fn(), findUnique: jest.fn() },
   },
 }))
 jest.mock('@/services/permissions/study', () => ({}))
@@ -27,13 +33,13 @@ describe('study creation emission factor versions', () => {
     [Environment.BC, [Import.BaseEmpreinte, Import.Manual, Import.CUT], [Import.BaseEmpreinte]],
     [Environment.COURSE_TILT, [Import.ABC, Import.Legifrance], [Import.ABC, Import.Legifrance]],
   ])('loads only the selectable sources configured for %s', async (environment, configuredSources, expectedSources) => {
-    jest.mocked(isSourceForEnv).mockResolvedValue(configuredSources)
+    jest.mocked(getSourcesForEnv).mockResolvedValue(configuredSources)
     findMany.mockResolvedValue([{ id: 'old-version', source: expectedSources[0], name: 'Old' }])
 
     expect(await getStudyCreationEmissionFactorVersions(environment)).toEqual([
       { id: 'old-version', source: expectedSources[0], name: 'Old' },
     ])
-    expect(isSourceForEnv).toHaveBeenCalledWith(environment)
+    expect(getSourcesForEnv).toHaveBeenCalledWith(environment)
     expect(findMany).toHaveBeenCalledWith({
       select: { id: true, source: true, name: true },
       where: { source: { in: expectedSources } },
@@ -99,11 +105,127 @@ describe('study creation emission factor versions', () => {
   })
 
   it('rejects a missing source configuration instead of creating a study without versions', async () => {
-    jest.mocked(isSourceForEnv).mockResolvedValue([])
+    jest.mocked(getSourcesForEnv).mockResolvedValue([])
 
     await expect(getStudyCreationEmissionFactorVersions(Environment.BC)).rejects.toThrow(
       'No emission factor import sources configured for BC',
     )
     expect(findMany).not.toHaveBeenCalled()
+  })
+
+  describe('course default emission factor versions', () => {
+    const findDefaults = prismaClient.environmentDefaultEmissionFactorVersion.findMany as jest.Mock
+    const baseVersion = {
+      source: Import.BaseEmpreinte,
+      importVersionId: 'fixed-base',
+      importVersion: { source: Import.BaseEmpreinte },
+    }
+
+    beforeEach(() => {
+      jest.mocked(getSourcesForEnv).mockResolvedValue([Import.BaseEmpreinte, Import.AIB, Import.Manual])
+      findMany.mockResolvedValue([
+        { id: 'new-base', source: Import.BaseEmpreinte, name: 'Latest' },
+        { id: 'aib', source: Import.AIB, name: 'AIB' },
+      ])
+    })
+
+    it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+      'uses configured defaults instead of the latest versions in %s',
+      async (environment) => {
+        findDefaults.mockResolvedValue([baseVersion])
+
+        expect(await getDefaultStudyEmissionFactorVersions(environment, false)).toEqual([
+          { source: Import.BaseEmpreinte, importVersionId: 'fixed-base' },
+        ])
+        expect(findDefaults).toHaveBeenCalledWith(
+          expect.objectContaining({ where: { environment, source: { in: [Import.BaseEmpreinte] } } }),
+        )
+      },
+    )
+
+    it('requires an AIB default when GHGP is selected', async () => {
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+      findDefaults.mockResolvedValue([baseVersion])
+
+      await expect(getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true)).rejects.toThrow(
+        'missingDefaultEmissionFactorVersions',
+      )
+      consoleError.mockRestore()
+    })
+
+    it('includes the AIB default when GHGP is selected', async () => {
+      findDefaults.mockResolvedValue([
+        baseVersion,
+        { source: Import.AIB, importVersionId: 'fixed-aib', importVersion: { source: Import.AIB } },
+      ])
+
+      expect(await getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, true)).toEqual([
+        { source: Import.BaseEmpreinte, importVersionId: 'fixed-base' },
+        { source: Import.AIB, importVersionId: 'fixed-aib' },
+      ])
+    })
+
+    it('rejects a default whose version belongs to a different source', async () => {
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+      findDefaults.mockResolvedValue([{ ...baseVersion, importVersion: { source: Import.ABC } }])
+
+      await expect(getDefaultStudyEmissionFactorVersions(Environment.COURSE_BC, false)).rejects.toThrow(
+        'missingDefaultEmissionFactorVersions',
+      )
+      consoleError.mockRestore()
+    })
+
+    describe('adding a source to a study', () => {
+      const findStudy = prismaClient.study.findFirst as jest.Mock
+      const findDefault = prismaClient.environmentDefaultEmissionFactorVersion.findUnique as jest.Mock
+      const findLatest = prismaClient.emissionFactorImportVersion.findFirst as jest.Mock
+      const createMany = prismaClient.studyEmissionFactorVersion.createMany as jest.Mock
+
+      beforeEach(() => {
+        jest.mocked(getSourcesForEnv).mockResolvedValue([Import.AIB])
+      })
+
+      it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+        'adds the configured version for %s',
+        async (environment) => {
+          findStudy.mockResolvedValue({ id: 'study', organizationVersion: { environment } })
+          findDefault.mockResolvedValue({ importVersionId: 'fixed', importVersion: { source: Import.AIB } })
+
+          await addSourceToStudy(Import.AIB, 'study')
+
+          expect(createMany).toHaveBeenCalledWith({
+            data: { studyId: 'study', source: Import.AIB, importVersionId: 'fixed' },
+            skipDuplicates: true,
+          })
+          expect(findLatest).not.toHaveBeenCalled()
+        },
+      )
+
+      it('uses the latest version outside training', async () => {
+        findStudy.mockResolvedValue({ id: 'study', organizationVersion: { environment: Environment.BC } })
+        findLatest.mockResolvedValue({ id: 'latest', source: Import.AIB })
+
+        await addSourceToStudy(Import.AIB, 'study')
+
+        expect(createMany).toHaveBeenCalledWith({
+          data: { studyId: 'study', source: Import.AIB, importVersionId: 'latest' },
+          skipDuplicates: true,
+        })
+        expect(findDefault).not.toHaveBeenCalled()
+      })
+
+      it.each([null, { importVersionId: 'wrong', importVersion: { source: Import.ABC } }])(
+        'rejects a missing or invalid training default',
+        async (defaultVersion) => {
+          const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+          findStudy.mockResolvedValue({ id: 'study', organizationVersion: { environment: Environment.COURSE_BC } })
+          findDefault.mockResolvedValue(defaultVersion)
+
+          await expect(addSourceToStudy(Import.AIB, 'study')).rejects.toThrow('missingDefaultEmissionFactorVersions')
+          expect(createMany).not.toHaveBeenCalled()
+          consoleError.mockRestore()
+        },
+      )
+    })
   })
 })

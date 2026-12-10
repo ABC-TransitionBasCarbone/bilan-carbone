@@ -46,6 +46,7 @@ import {
   deleteStudyComment,
   downgradeStudyUserRoles,
   FullStudy,
+  getDefaultStudyEmissionFactorVersions,
   getEngagementActionById,
   getEngagementActions,
   getMinimalStudyForRights,
@@ -259,11 +260,12 @@ export const getStudySite = async (studySiteId: string) =>
     return study.sites.find((site) => site.id === studySiteId)
   })
 
-export const createStudyCommand = async (
+const createStudyCommandInternal = async (
   { organizationVersionId, validator, sites, emissionFactorVersions, ...command }: CreateStudyCommand,
   resultsUnit?: StudyResultUnit,
   sourceTagFamilies?: FullStudy['tagFamilies'],
   tx?: Prisma.TransactionClient,
+  useCourseDefaults = true,
 ) =>
   withServerResponse('createStudyCommand', async () => {
     const session = await dbActualizedAuth()
@@ -344,6 +346,12 @@ export const createStudyCommand = async (
         throw new Error(NOT_AUTHORIZED)
       }
       selectedEmissionFactorVersions = emissionFactorVersions
+    } else if (useCourseDefaults && isCourseEnvironment(session.user.environment)) {
+      selectedEmissionFactorVersions = await getDefaultStudyEmissionFactorVersions(
+        session.user.environment,
+        command.exports.includes(Export.GHGP),
+        tx,
+      )
     }
 
     const rights: Prisma.UserOnStudyCreateManyStudyInput[] = []
@@ -483,6 +491,13 @@ export const createStudyCommand = async (
       throw new Error('default')
     }
   })
+
+export const createStudyCommand = async (
+  command: CreateStudyCommand,
+  resultsUnit?: StudyResultUnit,
+  sourceTagFamilies?: FullStudy['tagFamilies'],
+  tx?: Prisma.TransactionClient,
+) => createStudyCommandInternal(command, resultsUnit, sourceTagFamilies, tx)
 
 const getStudyRightsInformations = async (studyId: string) => {
   const session = await dbActualizedAuth()
@@ -1554,11 +1569,12 @@ export const duplicateStudyCommand = async (
 
     const { createdStudyId, createdStudy } = await prismaClient.$transaction(
       async (tx) => {
-        const createResult = await createStudyCommand(
+        const createResult = await createStudyCommandInternal(
           { ...studyCommand, emissionFactorVersions: undefined },
           sourceStudy.resultsUnit,
           sourceStudy.tagFamilies,
           tx,
+          false,
         )
         if (!createResult.success) {
           throw new Error(createResult.errorMessage || 'Failed to create study')
