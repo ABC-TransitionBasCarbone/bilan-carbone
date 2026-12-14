@@ -112,7 +112,7 @@ export const getSurveyResults = async (campaignId: string): Promise<SurveyResult
   }
 }
 
-export const exportSurveyResponsesToXlsx = async (campaignId: string) =>
+export const exportSurveyResponsesToXlsx = async (campaignId: string, colors: Record<string, string>) =>
   withServerResponse('exportSurveyResponsesToXlsx', async () => {
     const session = await dbActualizedAuth()
     if (!session?.user) {
@@ -135,7 +135,7 @@ export const exportSurveyResponsesToXlsx = async (campaignId: string) =>
 
     const model = (campaign.modelCampaign.organizationVersionMip?.modelCampaign?.model ??
       campaign.modelCampaign.model) as RawRules
-    const xlsxContent = buildSurveyResponsesXlsx(model, campaign.responses)
+    const xlsxContent = await buildSurveyResponsesXlsx(model, campaign.responses, colors)
 
     const safeCampaignName = sanitizeFileName(campaign.name.trim())
     return {

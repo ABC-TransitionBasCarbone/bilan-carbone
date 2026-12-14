@@ -3,6 +3,7 @@ import mipModel, { mipSeedResponses } from '@/lib/publicodes/mip-model-seed'
 import { getEntityFilterDefsFromModel } from '@/utils/entityFilter'
 import {
   buildEntityFilterResults,
+  computeAggregatesForSituations,
   createEmptyCategories,
   getSurveyQuestionColumns,
   parseMipSimulationState,
@@ -52,5 +53,27 @@ describe('MIP seed responses', () => {
     expect(getStat('divers', 'aiRequestsPerDay')).toBe(24)
     expect(getStat('divers', 'videoHoursPerDay')).toBe(2.9)
     expect(getStat('divers', 'internetHoursPerDay')).toBe(3.7)
+  })
+
+  it('uses category CSS variables for dashboard categories, including empty results and unknown categories', () => {
+    const keys = ['transport', 'alimentation', 'numérique', 'bureaux']
+    const expected = [
+      'var(--mip-category-transport)',
+      'var(--mip-category-alimentation)',
+      'var(--mip-category-numerique)',
+      'var(--mip-category-bureaux)',
+    ]
+    const empty = createEmptyCategories(keys)
+    const aggregates = computeAggregatesForSituations(
+      createMipEngineWithoutDefaults(mipModel),
+      [mipSeedResponses[0].situation],
+      keys,
+      empty,
+      resolveKeyStatsRules(mipModel),
+    )
+
+    expect(empty.map(({ color }) => color)).toEqual(expected)
+    expect(aggregates.categories.map(({ color }) => color)).toEqual(expected)
+    expect(createEmptyCategories(['other'])[0].color).toBe('var(--primary-600)')
   })
 })
