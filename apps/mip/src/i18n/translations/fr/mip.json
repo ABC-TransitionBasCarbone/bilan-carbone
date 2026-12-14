@@ -73,7 +73,7 @@
       "transition": {
         "title": "Votre trajectoire de réduction",
         "context": "Cette trajectoire indicative applique à votre empreinte une réduction inspirée de la stratégie nationale bas-carbone. Elle ne représente pas nécessairement les objectifs de votre entreprise. Sa réalisation dépend des changements de pratiques et des transformations structurelles de l'entreprise.",
-        "companyContext": "Cette trajectoire indicative applique à votre empreinte les objectifs de réduction de votre entreprise. Sa réalisation dépend des changements de pratiques et des transformations structurelles de l'entreprise.",
+        "companyContext": "Cette trajectoire indicative applique à votre empreinte les taux de réduction définis dans le modèle. Ils ne représentent pas nécessairement les objectifs de votre entreprise. Sa réalisation dépend des changements de pratiques et des transformations structurelles de l'entreprise.",
         "startLabel": "Empreinte de départ ({year})",
         "endLabel": "Empreinte d'arrivée ({year})"
       },

@@ -4,6 +4,7 @@
 }
 
 .page {
+  max-width: 75rem;
   padding-bottom: 3rem;
 }
 
@@ -17,6 +18,7 @@
 
 .pageTitle::after,
 .sectionTitle::after,
+.topCategoriesTitle::after,
 .transitionTitle::after {
   display: block;
   width: 3rem;
@@ -25,30 +27,6 @@
   border-radius: 999px;
   background-color: var(--secondary-600);
   content: '';
-}
-
-.resultsLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 0.95fr);
-  gap: 2rem;
-  align-items: start;
-}
-
-.resultMain,
-.resultAside {
-  min-width: 0;
-}
-
-.resultAside {
-  position: sticky;
-  top: 1.5rem;
-}
-
-.targetPanel {
-  padding: 1rem;
-  border: 1px solid var(--primary-100);
-  border-radius: 0.75rem;
-  background-color: var(--grayscale-50);
 }
 
 .footprintBanner {
@@ -150,6 +128,7 @@
   bottom: calc(100% + 0.3rem);
   left: -0.25rem;
   display: flex;
+  justify-content: flex-end;
 }
 
 .rangeAxisLabel {
@@ -158,7 +137,10 @@
 }
 
 .transitionEncart {
-  margin-bottom: 0.5rem !important;
+  padding: 1.5rem;
+  border: 1px solid var(--primary-100);
+  border-radius: 0.75rem;
+  background-color: var(--grayscale-50);
 }
 
 .transitionHeader {
@@ -178,11 +160,10 @@
 
 .transitionBody {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
   gap: 0.75rem;
   align-items: start;
   padding: 0 !important;
-  background-color: var(--white);
 }
 
 .transitionInformation {
@@ -235,6 +216,18 @@
   font-weight: 600 !important;
 }
 
+.topCategoriesTitle {
+  margin-bottom: 1rem !important;
+  font-size: 1.5rem !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+}
+
+.topCategoryList {
+  padding: 0;
+  list-style: none;
+}
+
 .keyCategoryCard {
   border: 1px solid var(--neutral-200) !important;
   box-shadow: none !important;
@@ -253,6 +246,28 @@
   border: 2px solid currentColor;
   border-radius: 0.75rem;
   background-color: color-mix(in srgb, currentColor 14%, var(--white));
+  animation: categoryAppear 400ms ease-out both;
+}
+
+.topCategoryItem:nth-child(2) {
+  width: 75%;
+  animation-delay: 80ms;
+}
+
+.topCategoryItem:nth-child(3) {
+  width: 50%;
+  animation-delay: 160ms;
+}
+
+@keyframes categoryAppear {
+  from {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .topCategoryRank {
@@ -270,22 +285,11 @@
   flex-shrink: 0;
 }
 
-.topCategoryIcon {
-  font-size: 1.5rem !important;
-  flex-shrink: 0;
-}
-
 .topCategoryName {
   min-width: 0;
   flex: 1 1 auto;
   font-weight: 500 !important;
-}
-
-.topCategoryMetrics {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.4rem;
+  overflow-wrap: anywhere;
 }
 
 .topCategoryValue {
@@ -295,12 +299,6 @@
   background-color: var(--white);
   color: inherit !important;
   font-weight: 700 !important;
-  white-space: nowrap;
-}
-
-.topCategoryPercent {
-  color: inherit !important;
-  font-weight: 600 !important;
   white-space: nowrap;
 }
 
@@ -553,23 +551,17 @@
     font-size: 0.875rem !important;
   }
 
-  .topCategoryMetrics {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.15rem;
-  }
-
   .topCategoryValue {
     padding: 0.2rem 0.35rem;
     font-size: 0.8rem !important;
   }
 
-  .topCategoryPercent {
-    font-size: 0.75rem !important;
+  .topCategoriesTitle {
+    font-size: 1.125rem !important;
   }
 
-  .transitionBody {
-    grid-template-columns: 1fr;
+  .transitionEncart {
+    padding: 1rem;
   }
 
   .summaryItem {
@@ -588,12 +580,21 @@
 }
 
 @media (max-width: 899px) {
-  .resultsLayout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+  .topCategoryItem:nth-child(2) {
+    width: calc(100% * 11 / 12);
   }
 
-  .resultAside {
-    position: static;
+  .topCategoryItem:nth-child(3) {
+    width: calc(100% * 10 / 12);
+  }
+
+  .transitionBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topCategoryItem {
+    animation: none;
   }
 }

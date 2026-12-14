@@ -1,5 +1,8 @@
 'use client'
 
+import { formatFootprint } from '@/utils/footprint'
+import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
+import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import {
   calculateSimpleLinearTrajectory,
   getSnbcDefaultReductionRates,
@@ -18,6 +21,8 @@ interface Props {
 
 const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
   const safeCurrentValue = Number.isFinite(currentValue) ? Math.max(0, currentValue) : 0
+  const displayScale = safeCurrentValue < 1 ? STUDY_UNIT_VALUES['T'] : 1
+  const displayUnit = safeCurrentValue < 1 ? 'kgCO₂e/an' : 'tCO₂e/an'
   const currentYear = new Date().getFullYear()
 
   const trajectoryPoints = useMemo(() => {
@@ -28,7 +33,10 @@ const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
   const xAxisData = useMemo(() => trajectoryPoints.map((p) => p.year.toString()), [trajectoryPoints])
   const seriesData = useMemo(() => trajectoryPoints.map((p) => p.value), [trajectoryPoints])
 
-  const maxValue = useMemo(() => Math.max(1, Math.ceil(safeCurrentValue) + 1), [safeCurrentValue])
+  const maxValue = useMemo(
+    () => Math.max(1, Math.ceil(safeCurrentValue * displayScale * 1.1)) / displayScale,
+    [safeCurrentValue, displayScale],
+  )
 
   const xAxis = useMemo(
     () => [
@@ -46,24 +54,27 @@ const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
       {
         min: 0,
         max: maxValue,
+        label: displayUnit,
+        valueFormatter: (value: number) => formatNumber(value * displayScale, 1),
         tickNumber: 5,
         tickLabelStyle: { fontSize: 11 },
       },
     ],
-    [maxValue],
+    [maxValue, displayUnit, displayScale],
   )
 
   const series = useMemo(
     () => [
       {
         data: seriesData,
-        label: 'tCO₂e/an',
+        label: displayUnit,
         curve: 'linear' as const,
         showMark: true,
-        valueFormatter: (value: number | null) => `${(value ?? 0).toFixed(1).replace('.', ',')} t`,
+        valueFormatter: (value: number | null) =>
+          value === null ? '' : `${formatFootprint(value * STUDY_UNIT_VALUES['T']).label}/an`,
       },
     ],
-    [seriesData],
+    [seriesData, displayUnit],
   )
 
   return (

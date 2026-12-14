@@ -146,29 +146,21 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
 
   return (
     <div className={styles.scrollWrapper}>
-      <Container maxWidth="md" className={`${styles.page} pt2`}>
+      <Container maxWidth="lg" className={`${styles.page} pt2`}>
         <Typography component="h1" variant="h4" className={styles.pageTitle}>
           {t('title')}
         </Typography>
         <FootprintBanner totalKg={totalKg} />
-        <div className={styles.resultsLayout}>
-          <div className={styles.resultMain}>
-            <TopCategoriesSection topCategories={topCategories} totalKg={totalKg} />
-            <KeyActionsSection sections={pedagogySections} totalKg={totalKg} />
-          </div>
-          <aside className={styles.resultAside}>
-            <div className={styles.targetPanel}>
-              <TransitionEncart
-                totalKg={totalKg}
-                informationDescription={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)?.description}
-                reductionRates={getTrajectoryReductionRates(model, TRAJECTORY_INFORMATION_KEY) ?? undefined}
-              />
-              <FaqSection />
-            </div>
-          </aside>
-        </div>
+        <TransitionEncart
+          totalKg={totalKg}
+          informationDescription={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)?.description}
+          reductionRates={getTrajectoryReductionRates(model, TRAJECTORY_INFORMATION_KEY) ?? undefined}
+        />
+        <TopCategoriesSection topCategories={topCategories} />
+        <KeyActionsSection sections={pedagogySections} totalKg={totalKg} />
 
         <SummarySection categories={summaryCategories} totalKg={totalKg} />
+        <FaqSection />
 
         <div className="justify-center wrap gapped075 mt1">
           <Button variant="outlined" startIcon={<Refresh />} onClick={handleRestart}>

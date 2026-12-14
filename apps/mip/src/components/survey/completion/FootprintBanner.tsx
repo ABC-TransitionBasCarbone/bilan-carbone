@@ -1,9 +1,8 @@
 'use client'
 
 import EquivalentSection from '@/components/results/EquivalentSection'
-import { getRangeLabelLeft } from '@/components/survey/completion/rangeLabel'
+import { formatFootprint } from '@/utils/footprint'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
-import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import { Tab, Tabs, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -20,6 +19,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
   const t = useTranslations('survey.completion')
   const [activeTab, setActiveTab] = useState<BannerTab>('footprint')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
+  const footprint = formatFootprint(totalKg)
   const currentPercent = Math.max(0, Math.min(100, (totalT / RANGE_MAX_T) * 100))
   const markerPosition = Math.max(4, Math.min(96, currentPercent))
   const scoreColor =
@@ -37,7 +37,13 @@ const FootprintBanner = ({ totalKg }: Props) => {
 
     const updateLabelPosition = () => {
       const trackWidth = rangeBar.clientWidth
-      setLabelLeft(getRangeLabelLeft((markerPosition / 100) * trackWidth, trackWidth, currentValue.offsetWidth))
+      const markerPositionPx = (markerPosition / 100) * trackWidth
+      setLabelLeft(
+        Math.max(
+          0,
+          Math.min(markerPositionPx - currentValue.offsetWidth / 2, trackWidth - currentValue.offsetWidth),
+        ),
+      )
     }
 
     const resizeObserver = new ResizeObserver(updateLabelPosition)
@@ -72,10 +78,9 @@ const FootprintBanner = ({ totalKg }: Props) => {
             aria-valuemin={0}
             aria-valuemax={RANGE_MAX_T}
             aria-valuenow={Math.max(0, Math.min(RANGE_MAX_T, totalT))}
-            aria-valuetext={`${formatNumber(totalT, 1)} tCO₂e`}
+            aria-valuetext={footprint.label}
           >
-            <div className={`${styles.rangeAxis} justify-between align-center`}>
-              <Typography className={styles.rangeAxisLabel}>{t('range.minLabel')}</Typography>
+            <div className={styles.rangeAxis}>
               <Typography className={styles.rangeAxisLabel}>{t('range.maxLabel')}</Typography>
             </div>
             <div className={`${styles.rangeBarSpectrum} absolute`} aria-hidden="true" />
@@ -93,7 +98,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
               style={{ left: `${labelLeft}px`, transform: 'none' }}
               aria-hidden="true"
             >
-              {formatNumber(totalT, 1)} <span>tCO₂e</span>
+              {footprint.value} <span>{footprint.unit}</span>
             </Typography>
           </div>
         </div>

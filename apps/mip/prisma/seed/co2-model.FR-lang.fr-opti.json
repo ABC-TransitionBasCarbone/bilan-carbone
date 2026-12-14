@@ -3567,6 +3567,14 @@
       "20 km": 20
     }
   },
+  "informations regionales . encart trajectoire personalisé": {
+    "titre": "Votre trajectoire de réduction",
+    "description": "Cet exemple indicatif applique une réduction linéaire de 10 % par an de l'empreinte de départ jusqu'en 2030, puis de 4 % par an de l'empreinte atteinte en 2030 jusqu'en 2050. Ces taux annuels sont fixes : pour un départ en 2026, ils correspondent à une réduction de 40 % en 2030 et de 88 % en 2050. Ils sont à adapter à votre contexte et ne constituent pas un engagement de votre entreprise.",
+    "reductionRates": {
+      "rateTo2030": 0.1,
+      "rateTo2050": 0.04
+    }
+  },
   "informations regionales . transport . alternartives train": {
     "titre": "Le train qu'il vous faut !",
     "icônes": "🚗❌",
