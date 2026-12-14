@@ -99,6 +99,13 @@
       "restart": "Restart survey"
     }
   },
+  "study": {
+    "results": {
+      "units": {
+        "T": "tCO₂e"
+      }
+    }
+  },
   "email": {
     "subject": {
       "newUser": "You have been invited on My Impact Pro",
@@ -164,7 +171,8 @@
     "subtitle": "Anonymised results from the awareness campaign",
     "stats": {
       "averageFootprint": "Average footprint per collaborator",
-      "respondents": "Respondents"
+      "respondents": "Respondents",
+      "unitLegend": "tCO₂e: tonnes of carbon dioxide equivalent (CO₂)."
     },
     "objective": {
       "nationalTarget": "National target: {value} t CO₂e per person by 2050",

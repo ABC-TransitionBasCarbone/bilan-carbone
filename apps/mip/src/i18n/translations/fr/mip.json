@@ -102,7 +102,7 @@
   "study": {
     "results": {
       "units": {
-        "T": "tonnes"
+        "T": "tCO₂e"
       }
     }
   },
@@ -171,7 +171,8 @@
     "subtitle": "Résultats anonymisés de la campagne de sensibilisation",
     "stats": {
       "averageFootprint": "Empreinte moyenne par collaborateur",
-      "respondents": "Répondants"
+      "respondents": "Répondants",
+      "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂)."
     },
     "objective": {
       "nationalTarget": "Objectif national : {value} t de CO₂e par personne en 2050",

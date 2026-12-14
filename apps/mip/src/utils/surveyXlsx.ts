@@ -185,7 +185,16 @@ export const buildSurveyResponsesXlsx = async (
             : serializeCsvValue(value)
         }
 
-        const value = engine.evaluate(ruleName).nodeValue
+        const evaluation = engine.evaluate(ruleName)
+        const value = evaluation.nodeValue
+        if (value === undefined) {
+          console.warn('buildSurveyResponsesXlsx: unavailable footprint', {
+            response: index + 1,
+            ruleName,
+            missingVariables: Object.keys(evaluation.missingVariables),
+          })
+          return ''
+        }
         if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
           throw new Error(`Invalid footprint value for "${ruleName}" in response ${index + 1}`)
         }

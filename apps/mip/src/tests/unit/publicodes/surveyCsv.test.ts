@@ -118,16 +118,16 @@ describe('survey XLSX export', () => {
     expect(header.slice(0, 3)).toEqual(['Index reponse', 'Date reponse', 'bilan'])
     expect(new Set(header).size).toBe(header.length)
     expect(firstRow.slice(0, 2)).toEqual([1, '2026-01-01T00:00:00.000Z'])
-    for (const row of [firstRow, secondRow, ...otherRows]) {
+    for (const [index, row] of [firstRow, secondRow, ...otherRows].entries()) {
+      engine.setSituation(mipSeedResponses[index].situation)
       expect(row).toHaveLength(header.length)
-      expect(getValue(header, row, 'bilan')).not.toBe('')
-      expect(Number.isFinite(Number(getValue(header, row, 'bilan')))).toBe(true)
-      for (const name of footprintRules) {
+      for (const name of ['bilan', ...footprintRules]) {
         expect(header).toContain(name)
-        expect(getValue(header, row, name)).not.toBe('')
-        expect(Number.isFinite(Number(getValue(header, row, name)))).toBe(true)
+        const value = engine.evaluate(name).nodeValue
+        expect(getValue(header, row, name)).toBe(value === undefined ? '' : Math.ceil(Number(value)))
       }
     }
+    engine.setSituation(response.situation)
     expect(Number(getValue(header, firstRow, 'bilan'))).toBe(Math.ceil(Number(engine.evaluate('bilan').nodeValue)))
     expect(Number(getValue(header, firstRow, 'numérique'))).toBe(
       Math.ceil(Number(engine.evaluate('numérique').nodeValue)),
@@ -333,5 +333,36 @@ describe('survey XLSX export', () => {
     await expect(
       buildSurveyResponsesXlsx(model, [{ createdAt: new Date(), answers: { situation: {} } }], colors),
     ).rejects.toThrow('Invalid footprint value for "bilan" in response 1')
+  })
+
+  it('leaves unavailable footprints blank without blocking other responses', async () => {
+    const model = {
+      bilan: { somme: ['empreinte'] },
+      empreinte: { valeur: 'quantité * 2' },
+      'empreinte . quantité': { question: 'Quantité ?' },
+    }
+    const warning = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const [header, incomplete, complete] = getRows(
+        await buildSurveyResponsesXlsx(
+          model,
+          [
+            { createdAt: new Date(), answers: { situation: {} } },
+            { createdAt: new Date(), answers: { situation: { 'empreinte . quantité': 3 } } },
+          ],
+          colors,
+        ),
+      )
+      expect(getValue(header, incomplete, 'bilan')).toBe('')
+      expect(getValue(header, incomplete, 'empreinte')).toBe('')
+      expect(getValue(header, complete, 'bilan')).toBe(6)
+      expect(getValue(header, complete, 'empreinte')).toBe(6)
+      expect(warning).toHaveBeenCalledWith(
+        'buildSurveyResponsesXlsx: unavailable footprint',
+        expect.objectContaining({ response: 1, ruleName: 'bilan' }),
+      )
+    } finally {
+      warning.mockRestore()
+    }
   })
 })
