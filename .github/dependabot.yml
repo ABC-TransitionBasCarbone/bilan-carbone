@@ -21,6 +21,9 @@ updates:
       - dependency-name: "@prisma/client"
         update-types:
           - "version-update:semver-major"
+      - dependency-name: "@tanstack/react-table"
+        update-types:
+          - "version-update:semver-major"
       # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/3033
       - dependency-name: "ejs"
         update-types:

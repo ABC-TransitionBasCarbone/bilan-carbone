@@ -36,7 +36,7 @@
     "@mui/x-date-pickers": "^9.19.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@publicodes/forms": "^0.6.1",
-    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-table": "^8.21.3",
     "bcryptjs": "^3.0.3",
     "dayjs": "^1.11.23",
     "html-to-image": "^1.11.11",
