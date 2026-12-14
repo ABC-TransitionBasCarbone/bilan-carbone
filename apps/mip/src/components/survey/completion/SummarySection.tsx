@@ -15,6 +15,7 @@ interface Props {
 
 const SummarySection = ({ categories, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
+  const tUnit = useTranslations('carbonResultUnits')
   const maxCategoryValue = Math.max(1, ...categories.map((category) => category.valueKg))
 
   return (
@@ -42,7 +43,9 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                     max={maxCategoryValue}
                     aria-hidden="true"
                   />
-                  <Typography className={styles.summaryValue}>{formatFootprint(category.valueKg).label}</Typography>
+                  <Typography className={styles.summaryValue}>
+                    {formatFootprint(category.valueKg, tUnit).label}
+                  </Typography>
                   <Typography className={styles.summaryPercent}>{categoryShare} %</Typography>
                 </div>
               </AccordionSummary>
@@ -55,7 +58,7 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                         <Typography className={styles.actionIcon}>{subPost.icones}</Typography>
                         <Typography className={styles.actionTitle}>{subPost.titre}</Typography>
                         <Typography className={styles.summaryValue}>
-                          {formatFootprint(subPost.valueKg).label}
+                          {formatFootprint(subPost.valueKg, tUnit).label}
                         </Typography>
                       </div>
                     ))}

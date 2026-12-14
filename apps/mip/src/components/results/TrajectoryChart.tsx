@@ -9,6 +9,7 @@ import {
   ReductionRates,
 } from '@abc-transitionbascarbone/common/utils/trajectory'
 import { LineChart } from '@mui/x-charts/LineChart'
+import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import styles from './TrajectoryChart.module.css'
 
@@ -20,9 +21,10 @@ interface Props {
 }
 
 const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
+  const tUnit = useTranslations('carbonResultUnits')
   const safeCurrentValue = Number.isFinite(currentValue) ? Math.max(0, currentValue) : 0
   const displayScale = safeCurrentValue < 1 ? STUDY_UNIT_VALUES['T'] : 1
-  const displayUnit = safeCurrentValue < 1 ? 'kgCO₂e/an' : 'tCO₂e/an'
+  const displayUnit = `${tUnit(safeCurrentValue < 1 ? 'K' : 'T')}/an`
   const currentYear = new Date().getFullYear()
 
   const trajectoryPoints = useMemo(() => {
@@ -71,10 +73,10 @@ const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
         curve: 'linear' as const,
         showMark: true,
         valueFormatter: (value: number | null) =>
-          value === null ? '' : `${formatFootprint(value * STUDY_UNIT_VALUES['T']).label}/an`,
+          value === null ? '' : `${formatFootprint(value * STUDY_UNIT_VALUES['T'], tUnit).label}/an`,
       },
     ],
-    [seriesData, displayUnit],
+    [seriesData, displayUnit, tUnit],
   )
 
   return (

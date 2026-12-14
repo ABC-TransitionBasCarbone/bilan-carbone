@@ -24,7 +24,7 @@ import {
 import { getPost } from '@/utils/post'
 import { withServerResponse } from '@/utils/serverResponse'
 import { formatEmissionValueForExport, isCASSubPost } from '@/utils/study'
-import { getBcTranslations, getSingularForm } from '@/utils/translation.utils'
+import { getBcTranslations, getCommonTranslations, getSingularForm } from '@/utils/translation.utils'
 import { accountWithUserToUserSession } from '@/utils/userAccounts'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
@@ -680,7 +680,7 @@ async function buildAllEmissionSourcesRows(
   const categorisationsTranslations = bc.categorisations as Record<string, string>
   const unitTranslations = bc.units
   const efImportSourceTranslations = bc.emissionFactors.table as unknown as Record<string, string>
-  const studyResultsUnits = bc.study.results.units as Record<string, string>
+  const studyResultsUnits = getCommonTranslations(locale).study.results.units
   const resultsUnitLabel = studyResultsUnits?.[study.resultsUnit] ?? study.resultsUnit
   const exportTranslations = bc.study.export as Record<string, string>
 

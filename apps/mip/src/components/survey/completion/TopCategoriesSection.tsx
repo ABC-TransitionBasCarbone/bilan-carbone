@@ -15,6 +15,7 @@ interface Props {
 
 const TopCategoriesSection = ({ topCategories }: Props) => {
   const t = useTranslations('survey.completion')
+  const tUnit = useTranslations('carbonResultUnits')
 
   return (
     <section className="mb2" data-testid="survey-completion-top-categories">
@@ -36,7 +37,9 @@ const TopCategoriesSection = ({ topCategories }: Props) => {
                 {index + 1}
               </Typography>
               <Typography className={styles.topCategoryName}>{category.titre}</Typography>
-              <Typography className={styles.topCategoryValue}>{formatFootprint(category.valueKg).label}</Typography>
+              <Typography className={styles.topCategoryValue}>
+                {formatFootprint(category.valueKg, tUnit).label}
+              </Typography>
             </li>
           )
         })}

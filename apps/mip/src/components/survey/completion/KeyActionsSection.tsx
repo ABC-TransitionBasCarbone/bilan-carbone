@@ -14,6 +14,7 @@ interface Props {
 
 const KeyActionsSection = ({ sections, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
+  const tUnit = useTranslations('carbonResultUnits')
 
   if (sections.length === 0) {
     return null
@@ -44,7 +45,9 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                     <div key={action.key} className={styles.actionRow}>
                       <Typography className={styles.actionIcon}>{action.icones}</Typography>
                       <Typography className={styles.actionTitle}>{action.titre}</Typography>
-                      <Typography className={styles.actionImpact}>{formatFootprint(action.savingsKg).label}</Typography>
+                      <Typography className={styles.actionImpact}>
+                        {formatFootprint(action.savingsKg, tUnit).label}
+                      </Typography>
                     </div>
                   ))}
                 </div>
