@@ -2,8 +2,8 @@
 
 import TrajectoryChart from '@/components/results/TrajectoryChart'
 import InformationDescription from '@/components/survey/completion/InformationDescription'
+import { formatFootprint } from '@/utils/footprint'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
-import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import {
   calculateSimpleLinearTrajectory,
   getSnbcDefaultReductionRates,
@@ -33,7 +33,9 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
     <section className="mb2" data-testid="survey-completion-transition-encart">
       <div className={styles.transitionEncart}>
         <div className={styles.transitionHeader}>
-          <Typography className={styles.transitionTitle}>{t('transition.title')}</Typography>
+          <Typography component="h2" className={styles.transitionTitle}>
+            {t('transition.title')}
+          </Typography>
           <Typography className={styles.transitionDescription}>
             {t(reductionRates ? 'transition.companyContext' : 'transition.context')}
           </Typography>
@@ -44,12 +46,14 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.startLabel', { year: currentYear })}
             </Typography>
-            <Typography className={styles.transitionMetricValue}>{formatNumber(totalT, 1)} tCO₂e/an</Typography>
+            <Typography className={styles.transitionMetricValue}>{formatFootprint(totalKg).label}/an</Typography>
 
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.endLabel', { year: endYear })}
             </Typography>
-            <Typography className={styles.transitionMetricValue}>{formatNumber(endT, 1)} tCO₂e/an</Typography>
+            <Typography className={styles.transitionMetricValue}>
+              {formatFootprint(endT * STUDY_UNIT_VALUES['T']).label}/an
+            </Typography>
           </div>
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />
           {informationDescription && (

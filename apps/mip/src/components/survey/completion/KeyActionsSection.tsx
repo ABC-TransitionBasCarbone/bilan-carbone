@@ -2,7 +2,7 @@
 
 import InformationDescription from '@/components/survey/completion/InformationDescription'
 import { PedagogySectionResult } from '@/components/survey/completion/types'
-import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
+import { formatFootprint } from '@/utils/footprint'
 import { Card, CardContent, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import styles from '../SurveyCompletion.module.css'
@@ -44,7 +44,7 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                     <div key={action.key} className={styles.actionRow}>
                       <Typography className={styles.actionIcon}>{action.icones}</Typography>
                       <Typography className={styles.actionTitle}>{action.titre}</Typography>
-                      <Typography className={styles.actionImpact}>{formatMassKilograms(action.savingsKg)}</Typography>
+                      <Typography className={styles.actionImpact}>{formatFootprint(action.savingsKg).label}</Typography>
                     </div>
                   ))}
                 </div>

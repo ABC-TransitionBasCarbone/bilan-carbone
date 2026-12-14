@@ -3,6 +3,10 @@ import mipModel from '@/lib/publicodes/mip-model-seed'
 import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
 import { evaluateRuleValue } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
+import {
+  calculateSimpleLinearTrajectory,
+  getTrajectoryReductionRates,
+} from '@abc-transitionbascarbone/common/utils/trajectory'
 import { describe, expect, it } from '@jest/globals'
 
 const DT_VOITURE_PEDAGOGY_KEY = 'ui . pédagogie . sous catégories . DT . voiture'
@@ -49,6 +53,21 @@ describe('getPedagogyRules', () => {
 })
 
 describe('getInformationContent', () => {
+  it('loads the indicative seed trajectory and applies its yearly rates', () => {
+    const key = 'informations regionales . encart trajectoire personalisé'
+    const information = getInformationContent(mipModel, key)
+    const rates = getTrajectoryReductionRates(mipModel, key)
+
+    expect(information?.description).toContain('ne constituent pas un engagement')
+    if (!rates) {
+      throw new Error('Missing seed trajectory rates')
+    }
+
+    const trajectory = calculateSimpleLinearTrajectory(1000, 2026, rates)
+    expect(trajectory.find((point) => point.year === 2030)?.value).toBeCloseTo(600)
+    expect(trajectory.find((point) => point.year === 2050)?.value).toBeCloseTo(120)
+  })
+
   it('returns the customizable content of an information rule from the seed model', () => {
     const information = getInformationContent(mipModel, 'informations regionales . DT . voiture . covoiturage')
 

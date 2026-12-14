@@ -1,7 +1,8 @@
 'use client'
 
 import { CategoryWithSubPosts } from '@/components/survey/completion/types'
-import { formatMassKilograms, getCategoryClassSuffix } from '@abc-transitionbascarbone/common/publicodes/form'
+import { formatFootprint } from '@/utils/footprint'
+import { getCategoryClassSuffix } from '@abc-transitionbascarbone/common/publicodes/form'
 import { ExpandMore } from '@mui/icons-material'
 import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -41,7 +42,7 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                     max={maxCategoryValue}
                     aria-hidden="true"
                   />
-                  <Typography className={styles.summaryValue}>{formatMassKilograms(category.valueKg)}</Typography>
+                  <Typography className={styles.summaryValue}>{formatFootprint(category.valueKg).label}</Typography>
                   <Typography className={styles.summaryPercent}>{categoryShare} %</Typography>
                 </div>
               </AccordionSummary>
@@ -53,7 +54,9 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                       <div key={subPost.key} className={styles.libraryActionRow}>
                         <Typography className={styles.actionIcon}>{subPost.icones}</Typography>
                         <Typography className={styles.actionTitle}>{subPost.titre}</Typography>
-                        <Typography className={styles.summaryValue}>{formatMassKilograms(subPost.valueKg)}</Typography>
+                        <Typography className={styles.summaryValue}>
+                          {formatFootprint(subPost.valueKg).label}
+                        </Typography>
                       </div>
                     ))}
                   </div>
