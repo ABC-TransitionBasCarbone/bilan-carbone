@@ -52,7 +52,6 @@
     "react-hook-form": "^7.93.0",
     "server-only": "^0.0.1",
     "uuid": "^14.0.2",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz",
     "zod": "^4.6.5",
     "zustand": "^5.1.0"
   },
