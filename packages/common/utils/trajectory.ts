@@ -22,6 +22,13 @@ export interface ReductionRates {
 const isValidReductionRate = (rate: unknown): rate is number =>
     typeof rate === 'number' && Number.isFinite(rate) && rate >= 0 && rate <= 1
 
+export class InvalidTrajectoryReductionRatesError extends Error {
+    constructor(informationKey: string) {
+        super(`${informationKey}.reductionRates must contain yearly rateTo2030 and rateTo2050 values between 0 and 1`)
+        this.name = 'InvalidTrajectoryReductionRatesError'
+    }
+}
+
 const parseReductionRates = (value: unknown): ReductionRates | null => {
     if (!isObject(value)) {
         return null
@@ -54,13 +61,20 @@ export const getTrajectoryReductionRates = (model: unknown, informationKey: stri
 
     const rates = parseReductionRates(rule.reductionRates)
     if (rates === null) {
-        throw new Error(
-            `${informationKey}.reductionRates must contain yearly rateTo2030 and rateTo2050 values between 0 and 1`,
-        )
+        throw new InvalidTrajectoryReductionRatesError(informationKey)
     }
 
     return rates
 }
+
+export const hasInvalidTrajectoryReductionRates = (model: unknown): boolean =>
+    isObject(model) &&
+    Object.values(model).some(
+        (rule) =>
+            isObject(rule) &&
+            Object.hasOwn(rule, 'reductionRates') &&
+            parseReductionRates(rule.reductionRates) === null,
+    )
 
 /**
  * Compute the yearly proportional reduction rate for a linear segment between two emission levels.

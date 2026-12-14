@@ -103,6 +103,8 @@ const SuperAdminPage = ({ modelCampaigns }: Props) => {
 
   const onSubmit = async (command: UpdateModelCampaignCommand) => {
     await callServerFunction(() => updateModelCampaignCommand(command), {
+      getErrorMessage: (errorMessage) =>
+        errorMessage === 'invalidTrajectoryReductionRates' ? t('invalidReductionRates') : '',
       onSuccess: () => {
         showSuccessToast(t('success'))
         router.refresh()

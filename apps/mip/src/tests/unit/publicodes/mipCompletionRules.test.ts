@@ -1,6 +1,12 @@
 import { createMipEngine, createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
 import mipModel from '@/lib/publicodes/mip-model-seed'
-import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
+import {
+  getInformationContent,
+  getPedagogyRules,
+  getSubcategories,
+  getSubPostKeys,
+  getSubPostLabel,
+} from '@/lib/publicodes/mip-rules'
 import { evaluateRuleValue } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
 import {
@@ -127,6 +133,21 @@ describe('getSubPostKeys', () => {
     } as RawRules)
 
     expect(getSubPostKeys(engine, 'DT')).toEqual(['transport . avion', 'DT . avion'])
+  })
+
+  it('uses only the active variation branch for summary while keeping all branches for discovery', () => {
+    const engine = createMipEngine({
+      poste: {
+        variations: [{ si: "mode = 'actif'", alors: { somme: ['actif'] } }, { sinon: { somme: ['inactif'] } }],
+      },
+      mode: { valeur: "'actif'" },
+      actif: { valeur: 100 },
+      inactif: { valeur: 200 },
+    } as RawRules)
+
+    expect(getSubPostKeys(engine.setSituation({ mode: "'actif'" }), 'poste')).toEqual(['actif'])
+    expect(getSubPostKeys(engine.setSituation({ mode: "'inactif'" }), 'poste')).toEqual(['inactif'])
+    expect(getSubcategories(engine, ['poste'])).toEqual(['actif', 'inactif'])
   })
 })
 
