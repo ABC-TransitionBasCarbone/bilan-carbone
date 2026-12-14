@@ -128,11 +128,11 @@
   --trajectory-gray-area: #fef5df;
 
   /* MIP theme */
-  --mip-category-dt: #272768;
-  --mip-category-transport: #0288d1;
-  --mip-category-alimentation: #ed6c02;
-  --mip-category-divers: #d32f2f;
-  --mip-category-logement: #2e7d32;
-  --mip-category-numerique: #0288d1;
-  --mip-category-bureaux: #2e7d32;
+  --mip-category-dt: #346fef;
+  --mip-category-transport: #272768;
+  --mip-category-alimentation: #f59e0b;
+  --mip-category-divers: #fcd34d;
+  --mip-category-logement: #10b981;
+  --mip-category-numerique: #8b5cf6;
+  --mip-category-bureaux: #10b981;
 }

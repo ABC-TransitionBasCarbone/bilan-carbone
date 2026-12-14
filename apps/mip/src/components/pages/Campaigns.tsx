@@ -6,7 +6,7 @@ import { updateCampaignCommand } from '@/services/serverFunctions/campaign'
 import { UpdateCampaignCommand, UpdateCampaignCommandValidation } from '@/services/serverFunctions/campaign.command'
 import { exportSurveyResponsesToXlsx } from '@/services/serverFunctions/survey'
 import { handleCopy } from '@/utils/campaign'
-import { downloadXlsx } from '@/utils/downloadXlsx'
+import { downloadXlsx, getSurveyCategoryColors } from '@/utils/downloadXlsx'
 import { Table as BaseTable, HelpIcon } from '@abc-transitionbascarbone/common/components'
 import Block from '@abc-transitionbascarbone/common/components/base/Block'
 import Form from '@abc-transitionbascarbone/common/components/base/Form'
@@ -89,7 +89,7 @@ const CampaignsPage = ({ campaigns, modelCampaign, accountMipId }: Props) => {
 
   const handleExportCampaignXlsx = useCallback(
     async (campaignId: string, campaignName: string) => {
-      const result = await exportSurveyResponsesToXlsx(campaignId)
+      const result = await exportSurveyResponsesToXlsx(campaignId, getSurveyCategoryColors())
       if (!result.success) {
         showErrorToast(result.errorMessage)
         return

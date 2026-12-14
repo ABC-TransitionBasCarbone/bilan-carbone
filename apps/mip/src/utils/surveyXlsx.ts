@@ -1,12 +1,13 @@
-import { XLSX_CATEGORY_COLORS } from '@/constants/style'
+import { CATEGORY_COLORS } from '@/constants/style'
 import { createMipEngine, createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
 import { getRulesMeta, sortQuestions } from '@/lib/publicodes/mip-rules'
 import { getSurveyQuestionColumns, parseMipSimulationState } from '@/utils/survey'
 import { getRuleCategoryKey, RULE_NAME_SEPARATOR } from '@abc-transitionbascarbone/common/publicodes/form/utils'
+import { serializeCsvValue } from '@abc-transitionbascarbone/common/utils/csv'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
+import ExcelJS from 'exceljs'
 import { Buffer } from 'node:buffer'
 import Engine, { utils } from 'publicodes'
-import * as XLSX from 'xlsx'
 
 type XlsxColumn = { ruleName: string; type: 'answer' | 'footprint' }
 type SurveyResponse = { answers: unknown; createdAt: Date }
@@ -144,100 +145,27 @@ const adjustColor = (color: string, ratio: number, mixWith: number): string => {
     .toUpperCase()
 }
 
-const getXmlCollection = (xml: string, name: string) => {
-  const match = xml.match(new RegExp(`<${name} count="(\\d+)">([\\s\\S]*?)</${name}>`))
-  if (!match) {
-    throw new Error(`Missing ${name} in generated XLSX`)
+const shouldUseBlackText = (color: string): boolean => {
+  const channels = color.match(/.{2}/g)
+  if (!channels || channels.length !== 3) {
+    throw new Error(`Invalid XLSX fill color "${color}"`)
   }
-  return { count: Number(match[1]), xml: match[0], contents: match[2] }
+
+  const luminance = channels
+    .map((channel) => Number.parseInt(channel, 16) / 255)
+    .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0)
+  return luminance > Math.sqrt(0.05 * 1.05) - 0.05
 }
 
-const appendXmlCollectionItems = (xml: string, name: string, items: string[]): string => {
-  if (items.length === 0) {
-    return xml
+export const buildSurveyResponsesXlsx = async (
+  model: RawRules,
+  responses: SurveyResponse[],
+  colors: unknown,
+): Promise<string> => {
+  if (!isObject(colors)) {
+    throw new Error('Invalid XLSX category colors')
   }
-
-  const collection = getXmlCollection(xml, name)
-  return xml.replace(
-    collection.xml,
-    `<${name} count="${collection.count + items.length}">${collection.contents}${items.join('')}</${name}>`,
-  )
-}
-
-const getExcelColumnNumber = (columnName: string): number =>
-  columnName.split('').reduce((column, letter) => column * 26 + letter.charCodeAt(0) - 64, 0)
-
-const addColumnStyles = (workbookBuffer: Buffer, columns: XlsxColumn[]): Buffer => {
-  const archive = XLSX.CFB.read(workbookBuffer, { type: 'buffer', fileType: 'zip' })
-  const stylesFile = XLSX.CFB.find(archive, '/xl/styles.xml')
-  const worksheetFile = XLSX.CFB.find(archive, '/xl/worksheets/sheet1.xml')
-  if (!stylesFile || !worksheetFile) {
-    throw new Error('Missing styles or worksheet XML in generated XLSX')
-  }
-
-  let stylesXml = String(stylesFile.content)
-  const fonts = getXmlCollection(stylesXml, 'fonts')
-  const fills = getXmlCollection(stylesXml, 'fills')
-  const cellXfs = getXmlCollection(stylesXml, 'cellXfs')
-  const whiteFont =
-    '<font><b/><color rgb="FFFFFFFF"/><sz val="12"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>'
-  const newFonts = columns.some(({ type }) => type === 'answer') ? [whiteFont] : []
-  const newFills: string[] = []
-  const newCellXfs: string[] = []
-  const fillIds = new Map<string, number>()
-  const styleIds = new Map<string, number>()
-  const styleByColumn = new Map<number, number>()
-
-  for (const [index, column] of columns.entries()) {
-    const category = column.ruleName === 'bilan' ? 'total' : getRuleCategoryKey(column.ruleName)
-    const categoryColor = XLSX_CATEGORY_COLORS[category] ?? XLSX_CATEGORY_COLORS.total
-    const isAnswer = column.type === 'answer'
-    const fillColor = adjustColor(categoryColor, isAnswer ? 0.18 : 0.72, isAnswer ? 0 : 255)
-    const styleKey = `${fillColor}:${isAnswer}`
-    let styleId = styleIds.get(styleKey)
-
-    if (styleId === undefined) {
-      let fillId = fillIds.get(fillColor)
-      if (fillId === undefined) {
-        fillId = fills.count + newFills.length
-        fillIds.set(fillColor, fillId)
-        newFills.push(
-          `<fill><patternFill patternType="solid"><fgColor rgb="FF${fillColor}"/><bgColor indexed="64"/></patternFill></fill>`,
-        )
-      }
-
-      styleId = cellXfs.count + newCellXfs.length
-      styleIds.set(styleKey, styleId)
-      newCellXfs.push(
-        `<xf numFmtId="0" fontId="${isAnswer ? fonts.count : 0}" fillId="${fillId}" borderId="0" xfId="0" applyFont="${Number(isAnswer)}" applyFill="1"/>`,
-      )
-    }
-
-    styleByColumn.set(index + 3, styleId)
-  }
-
-  stylesXml = appendXmlCollectionItems(stylesXml, 'fonts', newFonts)
-  stylesXml = appendXmlCollectionItems(stylesXml, 'fills', newFills)
-  stylesXml = appendXmlCollectionItems(stylesXml, 'cellXfs', newCellXfs)
-  stylesFile.content = Buffer.from(stylesXml, 'utf8')
-
-  const worksheetXml = String(worksheetFile.content).replace(/<c\b[^>]*\/?>/g, (cellXml) => {
-    const reference = cellXml.match(/\br="([A-Z]+)\d+"/)?.[1]
-    if (!reference) {
-      return cellXml
-    }
-
-    const styleId = styleByColumn.get(getExcelColumnNumber(reference))
-    return styleId === undefined
-      ? cellXml
-      : cellXml.replace(/(\/?)>$/, (_, slash: string) => ` s="${styleId}"${slash}>`)
-  })
-  worksheetFile.content = Buffer.from(worksheetXml, 'utf8')
-
-  return XLSX.CFB.write(archive, { type: 'buffer', fileType: 'zip' })
-}
-
-export const buildSurveyResponsesXlsx = (model: RawRules, responses: SurveyResponse[]): string => {
   const columns = getSurveyXlsxColumns(model)
   const engine = createMipEngineWithoutDefaults(model)
   const rows = responses.map((response, index) => {
@@ -249,7 +177,13 @@ export const buildSurveyResponsesXlsx = (model: RawRules, responses: SurveyRespo
       response.createdAt.toISOString(),
       ...columns.map(({ ruleName, type }) => {
         if (type === 'answer') {
-          return situation[ruleName] ?? ''
+          const value = situation[ruleName]
+          if (value == null) {
+            return ''
+          }
+          return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+            ? value
+            : serializeCsvValue(value)
         }
 
         const value = engine.evaluate(ruleName).nodeValue
@@ -261,13 +195,35 @@ export const buildSurveyResponsesXlsx = (model: RawRules, responses: SurveyRespo
     ]
   })
 
-  const worksheet = XLSX.utils.aoa_to_sheet([
-    ['Index reponse', 'Date reponse', ...columns.map(({ ruleName }) => ruleName)],
-    ...rows,
-  ])
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Reponses')
+  const workbook = new ExcelJS.Workbook()
+  const worksheet = workbook.addWorksheet('Reponses')
+  worksheet.addRows([['Index reponse', 'Date reponse', ...columns.map(({ ruleName }) => ruleName)], ...rows])
 
-  const workbookBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' })
-  return addColumnStyles(workbookBuffer, columns).toString('base64')
+  for (const [index, column] of columns.entries()) {
+    const category = column.ruleName === 'bilan' ? 'total' : getRuleCategoryKey(column.ruleName)
+    const key = Object.hasOwn(CATEGORY_COLORS, category) ? category : 'total'
+    const color = Object.hasOwn(colors, key) ? colors[key] : undefined
+    if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
+      throw new Error(`Missing or invalid XLSX color for category "${category}"`)
+    }
+
+    const categoryColor = color.slice(1).toUpperCase()
+    const fillColor = column.ruleName === 'bilan' ? adjustColor(categoryColor, 0.72, 255) : categoryColor
+    const excelColumn = worksheet.getColumn(index + 3)
+    excelColumn.font = {
+      name: 'Calibri',
+      size: 12,
+      family: 2,
+      scheme: 'minor',
+      bold: column.type === 'answer',
+    }
+    const header = worksheet.getRow(1).getCell(index + 3)
+    header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${fillColor}` } }
+    header.font = {
+      ...excelColumn.font,
+      color: { argb: shouldUseBlackText(fillColor) ? 'FF000000' : 'FFFFFFFF' },
+    }
+  }
+
+  return Buffer.from(await workbook.xlsx.writeBuffer()).toString('base64')
 }
