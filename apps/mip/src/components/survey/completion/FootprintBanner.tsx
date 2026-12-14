@@ -78,7 +78,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
             aria-valuetext={footprint.label}
           >
             <div className={styles.rangeAxis}>
-              <Typography className={styles.rangeAxisLabel}>{t('range.maxLabel')}</Typography>
+              <Typography className={styles.rangeAxisLabel}>{t('range.maxLabel')} tCO₂e</Typography>
             </div>
             <div className={`${styles.rangeBarSpectrum} absolute`} aria-hidden="true" />
 

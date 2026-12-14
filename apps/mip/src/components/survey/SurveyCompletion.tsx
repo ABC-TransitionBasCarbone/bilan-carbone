@@ -18,7 +18,11 @@ import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabe
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
-import { getTrajectoryReductionRates } from '@abc-transitionbascarbone/common/utils/trajectory'
+import {
+  getTrajectoryReductionRates,
+  InvalidTrajectoryReductionRatesError,
+  type ReductionRates,
+} from '@abc-transitionbascarbone/common/utils/trajectory'
 import { Refresh } from '@mui/icons-material'
 import { Button, Container, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -28,6 +32,21 @@ import styles from './SurveyCompletion.module.css'
 
 const TOP_PEDAGOGY_SECTIONS_COUNT = 3
 const TRAJECTORY_INFORMATION_KEY = 'informations regionales . encart trajectoire personalisé'
+
+const getCompletionReductionRates = (model: RawRules): ReductionRates | undefined => {
+  try {
+    return getTrajectoryReductionRates(model, TRAJECTORY_INFORMATION_KEY) ?? undefined
+  } catch (error) {
+    if (!(error instanceof InvalidTrajectoryReductionRatesError)) {
+      throw error
+    }
+
+    console.error('SurveyCompletion: invalid trajectory reduction rates; using defaults', {
+      informationKey: TRAJECTORY_INFORMATION_KEY,
+    })
+    return undefined
+  }
+}
 
 type ModelRule = {
   titre?: string
@@ -61,6 +80,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
   const totalKgFromBilan = getPositiveNodeValue(safeEvaluate(resultEngine, 'bilan'))
   const categoryKeys = useMemo(() => getSurveyCategoryKeysFromRawRules(model), [model])
   const pedagogyRules = useMemo(() => getPedagogyRules(model), [model])
+  const trajectoryReductionRates = useMemo(() => getCompletionReductionRates(model), [model])
   const actionEngine = useMemo(
     () =>
       createMipEngineWithoutDefaults(
@@ -137,8 +157,6 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
     }))
   }, [categories, model, resultEngine])
 
-  const topCategories = categories.slice(0, 3)
-
   const handleRestart = () => {
     clearSurveyState(surveyId)
     router.replace(`/${surveyId}/survey`)
@@ -154,9 +172,9 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
         <TransitionEncart
           totalKg={totalKg}
           informationDescription={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)?.description}
-          reductionRates={getTrajectoryReductionRates(model, TRAJECTORY_INFORMATION_KEY) ?? undefined}
+          reductionRates={trajectoryReductionRates}
         />
-        <TopCategoriesSection topCategories={topCategories} />
+        <TopCategoriesSection topCategories={pedagogySections} />
         <KeyActionsSection sections={pedagogySections} totalKg={totalKg} />
 
         <SummarySection categories={summaryCategories} totalKg={totalKg} />

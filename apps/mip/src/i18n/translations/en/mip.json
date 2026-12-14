@@ -121,7 +121,8 @@
     "json": "JSON",
     "add": "Add new model",
     "edit": "Save changes",
-    "success": "Models changed successfully"
+    "success": "Models changed successfully",
+    "invalidReductionRates": "Model reduction rates must be between 0 and 1 and include values for 2030 and 2050."
   },
   "campaigns": {
     "editCampaigns": "Edit campaign",

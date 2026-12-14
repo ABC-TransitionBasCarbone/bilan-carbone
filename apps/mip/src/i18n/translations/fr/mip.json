@@ -128,7 +128,8 @@
     "json": "JSON",
     "add": "Ajouter un nouveau modèle",
     "edit": "Valider la modification",
-    "success": "Les modèles ont été modifié avec succès"
+    "success": "Les modèles ont été modifié avec succès",
+    "invalidReductionRates": "Les taux de réduction du modèle doivent être compris entre 0 et 1 et inclure les valeurs pour 2030 et 2050."
   },
   "campaigns": {
     "editCampaigns": "Modifier les campagnes",

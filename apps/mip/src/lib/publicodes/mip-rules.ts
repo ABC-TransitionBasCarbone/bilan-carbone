@@ -9,7 +9,7 @@ import {
 import { isSommeNode, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
-import Engine, { reduceAST, Rule, Situation, utils } from 'publicodes'
+import Engine, { reduceAST, Rule, Situation, utils, type ASTNode } from 'publicodes'
 
 export const PEDAGOGY_RULES_PREFIX = ['ui', 'pédagogie', 'sous catégories'].join(RULE_NAME_SEPARATOR)
 
@@ -162,9 +162,11 @@ export const getSubPostKeys = (engine: Engine, categoryKey: string): string[] =>
   const parsedRules = engine.getParsedRules()
   return [
     ...new Set(
-      disambiguate(engine, categoryKey, getSomme(parsedRules[categoryKey]?.rawNode) ?? []).filter((key) =>
-        isObject(parsedRules[key]?.rawNode),
-      ),
+      disambiguate(
+        engine,
+        categoryKey,
+        getActiveSum(engine, categoryKey, parsedRules[categoryKey]?.rawNode) ?? [],
+      ).filter((key) => isObject(parsedRules[key]?.rawNode)),
     ),
   ]
 }
@@ -180,6 +182,42 @@ export const getSubPostLabel = (model: RawRules, key: string): { titre: string; 
 
 const disambiguate = (engine: Engine, referencedIn: string, names: string[]): string[] =>
   names.map((name) => utils.disambiguateReference(engine.getParsedRules(), referencedIn, name))
+
+type ActiveVariationNode = ASTNode<'variations'> & { isActive: true }
+
+const isActiveVariationNode = (node: ASTNode): node is ActiveVariationNode =>
+  node.nodeKind === 'variations' && 'isActive' in node && node.isActive === true
+
+// Keep exhaustive sums for question discovery, but show only the evaluated branch in the completion summary.
+const getActiveSum = (engine: Engine, categoryKey: string, rawNode?: Rule): string[] | undefined => {
+  const source = isObject(rawNode?.formule) ? rawNode.formule : rawNode
+  if (!isObject(source) || !Array.isArray(source.variations)) {
+    return getSomme(rawNode)
+  }
+
+  const evaluatedCategory = engine.evaluate(categoryKey)
+  if (!('explanation' in evaluatedCategory) || !('valeur' in evaluatedCategory.explanation)) {
+    return undefined
+  }
+
+  let activeVariation: ActiveVariationNode | undefined
+  reduceAST(
+    (_, node) => {
+      if (!activeVariation && isActiveVariationNode(node)) {
+        activeVariation = node
+      }
+      return undefined
+    },
+    undefined,
+    evaluatedCategory.explanation.valeur,
+  )
+
+  const activeBranch = activeVariation?.explanation.find(
+    ({ condition }) => 'nodeValue' in condition && condition.nodeValue === true,
+  )
+  const activeBranchRule = activeBranch?.consequence.rawNode
+  return isObject(activeBranchRule) ? getSomme(activeBranchRule) : undefined
+}
 
 export const getEveryQuestions = (engine: Engine): string[] =>
   Object.entries(engine.getParsedRules())
