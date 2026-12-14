@@ -30,12 +30,15 @@ export const buildCsv = (headers: string[], rows: string[][], options?: CsvBuild
   return [headerRow, ...contentRows].join('\n')
 }
 
-export const sanitizeFileName = (name: string): string =>
-  name
+export const sanitizeFileName = (name: string): string => {
+  const fileName = name
     .trim()
     .toLowerCase()
     .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-_]/g, '')
+    .replace(/[^a-z0-9._-]/g, '')
+  const lastDot = fileName.lastIndexOf('.')
+  return lastDot < 0 ? fileName : fileName.slice(0, lastDot).replace(/\./g, '') + fileName.slice(lastDot)
+}
 
 /**
  * Serialize a record as "header\nvalues" using a plain separator format.

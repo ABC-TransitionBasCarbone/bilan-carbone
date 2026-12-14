@@ -137,9 +137,9 @@ export const exportSurveyResponsesToCSV = async (campaignId: string) =>
       campaign.modelCampaign.model) as RawRules
     const csvContent = buildSurveyResponsesCsv(model, campaign.responses)
 
-    const safeCampaignName = sanitizeFileName(campaign.name)
+    const fileName = sanitizeFileName(`${campaign.name.trim()}-reponses-utilisateurs.csv`)
     return {
-      fileName: `${safeCampaignName || 'campagne'}-reponses-utilisateurs.csv`,
+      fileName: fileName === '-reponses-utilisateurs.csv' ? 'campagne-reponses-utilisateurs.csv' : fileName,
       csvContent,
     }
   })

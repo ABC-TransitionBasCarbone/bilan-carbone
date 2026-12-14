@@ -96,6 +96,30 @@ describe('GET /api/download', () => {
       headers: { 'User-Agent': 'Mozilla/5.0' },
     })
     expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="report.pdf"')
+    await expect(response.text()).resolves.toBe('pdf-content')
+  })
+
+  it('keeps the supplied extension and removes earlier dots', async () => {
+    const signedUrl = 'https://my-bucket.s3.fr-par.scw.cloud/report?X-Amz-Signature=abc'
+    Object.defineProperty(globalThis, 'fetch', {
+      value: jest
+        .fn()
+        .mockResolvedValue(
+          new MockResponse('pdf-content', { status: 200, headers: { 'content-type': 'application/pdf' } }),
+        ),
+      writable: true,
+      configurable: true,
+    })
+
+    const req = new MockRequest(
+      `http://localhost/api/download?url=${encodeURIComponent(signedUrl)}&fileName=report.final.png`,
+    )
+
+    const response = await GET(req as unknown as NextRequest)
+
+    expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="reportfinal.png"')
+    expect(response.headers.get('Content-Type')).toBe('application/pdf')
     await expect(response.text()).resolves.toBe('pdf-content')
   })
 
@@ -118,6 +142,6 @@ describe('GET /api/download', () => {
 
     const response = await GET(req as unknown as NextRequest)
 
-    expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="report-pdf"')
+    expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="report-.pdf"')
   })
 })
