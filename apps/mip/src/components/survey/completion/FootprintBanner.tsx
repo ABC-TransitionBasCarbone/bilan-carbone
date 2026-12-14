@@ -39,10 +39,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
       const trackWidth = rangeBar.clientWidth
       const markerPositionPx = (markerPosition / 100) * trackWidth
       setLabelLeft(
-        Math.max(
-          0,
-          Math.min(markerPositionPx - currentValue.offsetWidth / 2, trackWidth - currentValue.offsetWidth),
-        ),
+        Math.max(0, Math.min(markerPositionPx - currentValue.offsetWidth / 2, trackWidth - currentValue.offsetWidth)),
       )
     }
 
