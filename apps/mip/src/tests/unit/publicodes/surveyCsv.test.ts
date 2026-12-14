@@ -1,6 +1,6 @@
 import { createMipEngineWithoutDefaults } from '@/lib/publicodes/mip-engine'
 import model, { mipSeedResponses } from '@/lib/publicodes/mip-model-seed'
-import { buildSurveyResponsesXlsx, getFootprintRules } from '@/utils/surveyXlsx'
+import { buildSurveyResponsesXlsx } from '@/utils/surveyXlsx'
 import { describe, expect, it } from '@jest/globals'
 import { Buffer } from 'node:buffer'
 import * as XLSX from 'xlsx'
@@ -67,7 +67,39 @@ describe('survey XLSX export', () => {
     )
     const [header, firstRow, secondRow, ...otherRows] = getRows(xlsx)
     const engine = createMipEngineWithoutDefaults(model).setSituation(response.situation)
-    const footprintRules = getFootprintRules(model, engine).filter((name) => name !== 'bilan')
+    const footprintRules = [
+      'bilan',
+      'DT',
+      'DT . voiture',
+      'DT . train',
+      'DT . transports commun',
+      'DT . deux roues',
+      'DT . mobilité douce',
+      'transport',
+      'transport . voiture',
+      'transport . train',
+      'transport . transports commun',
+      'transport . deux roues',
+      'transport . mobilité douce',
+      'transport . avion',
+      'transport . taxi',
+      'transport . hébergement',
+      'alimentation',
+      'alimentation . repas',
+      'alimentation . déjeuner',
+      'alimentation . déforestation',
+      'alimentation . boisson',
+      'alimentation . boisson . chaude',
+      'alimentation . boisson . froide',
+      'alimentation . boisson . eau en bouteille',
+      'numérique',
+      'numérique . ia',
+      'numérique . visio',
+      'numérique . appareils',
+      'bureaux',
+      'bureaux . déchets',
+      'bureaux . énergie',
+    ]
     const workbook = XLSX.read(xlsx, { type: 'base64', cellStyles: true })
     const worksheet = workbook.Sheets[workbook.SheetNames[0]]
 
@@ -88,8 +120,6 @@ describe('survey XLSX export', () => {
     expect(firstRow.slice(0, 2)).toEqual([1, '2026-01-01T00:00:00.000Z'])
     for (const row of [firstRow, secondRow, ...otherRows]) {
       expect(row).toHaveLength(header.length)
-      expect(getValue(header, row, 'bilan')).not.toBe('')
-      expect(Number.isFinite(Number(getValue(header, row, 'bilan')))).toBe(true)
       for (const name of footprintRules) {
         expect(header).toContain(name)
         expect(getValue(header, row, name)).not.toBe('')

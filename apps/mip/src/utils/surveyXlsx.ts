@@ -32,7 +32,7 @@ const getSumReferences = (node: unknown): string[] => {
   ]
 }
 
-export const getFootprintRules = (model: RawRules, engine: Engine): string[] => {
+const getFootprintRules = (model: RawRules, engine: Engine): string[] => {
   const footprints = new Set<string>()
   const pending = Object.hasOwn(model, 'bilan') ? ['bilan'] : []
   const ruleNames = Object.keys(model)

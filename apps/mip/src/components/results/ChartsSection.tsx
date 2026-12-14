@@ -1,7 +1,7 @@
 'use client'
 
 import { StudyResultUnit } from '@abc-transitionbascarbone/common/db/enums'
-import { BarChart, PieChart } from '@abc-transitionbascarbone/common/ui'
+import { BarChart, PieArcLabelWithColor, PieChart } from '@abc-transitionbascarbone/common/ui'
 import { BasicTypeCharts } from '@abc-transitionbascarbone/common/utils/charts'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import { Typography } from '@mui/material'
@@ -36,6 +36,7 @@ const ChartsSection = ({ chartItems }: Props) => {
           showLabelsOnPie
           displayAsPercentage
           skipAnimation
+          slots={{ pieArcLabel: PieArcLabelWithColor }}
           results={chartItems}
           type="post"
           tooltipValueFormatter={({ percentage }) =>
