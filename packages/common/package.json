@@ -50,7 +50,7 @@
     "next-intl": "*"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
+    "@anthropic-ai/sdk": "^1.19.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "7.10.1",
     "client-only": "0.0.1",
