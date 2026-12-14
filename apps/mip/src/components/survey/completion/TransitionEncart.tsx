@@ -22,6 +22,7 @@ interface Props {
 
 const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: Props) => {
   const t = useTranslations('survey.completion')
+  const tUnit = useTranslations('carbonResultUnits')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
   const currentYear = new Date().getFullYear()
   const endYear = 2050
@@ -46,13 +47,13 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.startLabel', { year: currentYear })}
             </Typography>
-            <Typography className={styles.transitionMetricValue}>{formatFootprint(totalKg).label}/an</Typography>
+            <Typography className={styles.transitionMetricValue}>{formatFootprint(totalKg, tUnit).label}/an</Typography>
 
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.endLabel', { year: endYear })}
             </Typography>
             <Typography className={styles.transitionMetricValue}>
-              {formatFootprint(endT * STUDY_UNIT_VALUES['T']).label}/an
+              {formatFootprint(endT * STUDY_UNIT_VALUES['T'], tUnit).label}/an
             </Typography>
           </div>
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />

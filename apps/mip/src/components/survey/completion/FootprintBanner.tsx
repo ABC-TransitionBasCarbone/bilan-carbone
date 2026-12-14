@@ -17,9 +17,10 @@ const RANGE_MAX_T = 12
 
 const FootprintBanner = ({ totalKg }: Props) => {
   const t = useTranslations('survey.completion')
+  const tUnit = useTranslations('carbonResultUnits')
   const [activeTab, setActiveTab] = useState<BannerTab>('footprint')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
-  const footprint = formatFootprint(totalKg)
+  const footprint = formatFootprint(totalKg, tUnit)
   const currentPercent = Math.max(0, Math.min(100, (totalT / RANGE_MAX_T) * 100))
   const markerPosition = Math.max(4, Math.min(96, currentPercent))
   const scoreColor =
@@ -78,7 +79,9 @@ const FootprintBanner = ({ totalKg }: Props) => {
             aria-valuetext={footprint.label}
           >
             <div className={styles.rangeAxis}>
-              <Typography className={styles.rangeAxisLabel}>{t('range.maxLabel')} tCO₂e</Typography>
+              <Typography className={styles.rangeAxisLabel}>
+                {t('range.maxLabel')} {tUnit('T')}
+              </Typography>
             </div>
             <div className={`${styles.rangeBarSpectrum} absolute`} aria-hidden="true" />
 

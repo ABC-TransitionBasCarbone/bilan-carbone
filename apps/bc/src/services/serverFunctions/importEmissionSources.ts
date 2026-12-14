@@ -679,7 +679,7 @@ async function buildAllEmissionSourcesRows(
   const categorisationsTranslations = bc.categorisations as Record<string, string>
   const unitTranslations = bc.units
   const efImportSourceTranslations = bc.emissionFactors.table as unknown as Record<string, string>
-  const studyResultsUnits: Record<string, string> = getCommonTranslations(locale).study.results.units
+  const studyResultsUnits = getCommonTranslations(locale).study.results.units
   const resultsUnitLabel = studyResultsUnits?.[study.resultsUnit] ?? study.resultsUnit
   const exportTranslations = bc.study.export as Record<string, string>
 
