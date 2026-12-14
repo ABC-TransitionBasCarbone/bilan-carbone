@@ -65,7 +65,7 @@
     "@jest/globals": "30.5.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "next": "16.5.1",
