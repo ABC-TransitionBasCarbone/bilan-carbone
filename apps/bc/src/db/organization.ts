@@ -2,6 +2,7 @@ import { UpdateOrganizationCommand } from '@/services/serverFunctions/organizati
 import { SitesCommand } from '@/services/serverFunctions/study.command'
 import { OnboardingCommand } from '@/services/serverFunctions/user.command'
 import { unique } from '@/utils/array'
+import { getOrganizationWordpressId } from '@/utils/organizationIdentifier'
 import type { Organization, OrganizationVersion, Site } from '@abc-transitionbascarbone/common/db'
 import { Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
@@ -187,14 +188,15 @@ export const createOrganizationWithVersion = async (
   organization: Prisma.OrganizationCreateInput,
   organizationVersion: Omit<Prisma.OrganizationVersionCreateInput, 'organization'>,
 ) => {
-  const newOrganization = await prismaClient.organization.create({
-    data: organization,
-  })
-
   return prismaClient.organizationVersion.create({
     data: {
       ...organizationVersion,
-      organization: { connect: { id: newOrganization.id } },
+      organization: {
+        create: {
+          ...organization,
+          wordpressId: getOrganizationWordpressId(organization),
+        },
+      },
       isCR: false,
       activatedLicence: [],
     },
@@ -253,6 +255,14 @@ export const updateOrganization = async (
       where: { id: organizationVersion.organizationId },
       data: data,
     }),
+    ...(data.siret?.trim()
+      ? [
+          prismaClient.organization.updateMany({
+            where: { id: organizationVersion.organizationId, OR: [{ wordpressId: null }, { wordpressId: '' }] },
+            data: { wordpressId: data.siret.trim() },
+          }),
+        ]
+      : []),
   ])
 }
 
@@ -366,9 +376,12 @@ export const getRawOrganizationBySiret = (siret: string | null) =>
 
 export const getRawOrganizationsBySiret = (siret: string) =>
   prismaClient.organization.findMany({
-    where: { OR: [{ siret }, { wordpressId: { startsWith: siret } }] },
+    where: { OR: [{ siret }, { wordpressId: siret }] },
     take: 2,
   })
+
+export const getRawOrganizationByWordpressId = (wordpressId: string) =>
+  prismaClient.organization.findUnique({ where: { wordpressId } })
 
 export const fillOrganizationAssociationIdentifiers = async (
   id: string,

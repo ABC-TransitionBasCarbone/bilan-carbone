@@ -3,8 +3,10 @@ import { getDuplicateIdentifiers } from './findDuplicateIdentifiers.utils'
 
 const findDuplicateIdentifiers = async () => {
   const organizations = await prismaClient.organization.findMany({
-    where: { OR: [{ wordpressId: { not: null } }, { siret: { not: null } }] },
-    select: { id: true, name: true, wordpressId: true, siret: true },
+    where: {
+      OR: [{ wordpressId: { not: null } }, { siret: { not: null } }, { rna: { not: null } }, { siren: { not: null } }],
+    },
+    select: { id: true, name: true, wordpressId: true, siret: true, rna: true, siren: true },
   })
   const duplicates = getDuplicateIdentifiers(organizations)
 

@@ -18,6 +18,7 @@ import {
   getOrganizationVersionForRightsCheck,
   getRawOrganizationBySiret,
   getRawOrganizationBySiteCNC,
+  getRawOrganizationByWordpressId,
   getRawOrganizationsBySiret,
 } from '@/db/organization'
 import { addSite } from '@/db/site'
@@ -32,7 +33,6 @@ import {
 import {
   ASSOCIATION_ESTABLISHMENT_REQUIRED,
   ASSOCIATION_IDENTIFIERS_MISMATCH,
-  ASSOCIATION_NO_ESTABLISHMENT,
   NOT_ASSOCIATION_SIRET,
   ORGANIZATION_ACTIVATION_IN_PROGRESS,
   REQUEST_SENT,
@@ -40,7 +40,7 @@ import {
 } from '@/services/permissions/check'
 import { mockedOrganizationVersionId } from '@/tests/utils/models/organization'
 import { mockedAccountId } from '@/tests/utils/models/user'
-import type { Prisma } from '@abc-transitionbascarbone/common/db'
+import { Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   sendAccountActivatedEmail,
@@ -126,6 +126,7 @@ const mockFillOrganizationAssociationIdentifiers = fillOrganizationAssociationId
 const mockAddSite = addSite as jest.Mock
 const mockGetRawOrganizationBySiret = getRawOrganizationBySiret as jest.Mock
 const mockGetRawOrganizationsBySiret = getRawOrganizationsBySiret as jest.Mock
+const mockGetRawOrganizationByWordpressId = getRawOrganizationByWordpressId as jest.Mock
 const mockGetAssociationByIdentifier = getAssociationByIdentifier as jest.Mock
 const mockGetCompanyName = getCompanyName as jest.Mock
 const mockSendActivationEmail = sendActivationEmail as jest.Mock
@@ -1398,8 +1399,12 @@ describe('signUpWithSiretOrCNC', () => {
       expect(result).toEqual({ success: true, data: REQUEST_SENT })
     })
 
-    it('rejects associations without an active SIRET or an RNA', async () => {
+    it('uses the SIREN when there is no active SIRET or RNA', async () => {
       mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({ id: mockedUserId, accounts: [{ id: mockedAccountId }] })
+      mockGetRawOrganizationBySiret.mockResolvedValue(null)
+      mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockGetAssociationByIdentifier.mockResolvedValue({
         name: 'Test Association',
         identifier: '123456789',
@@ -1408,14 +1413,60 @@ describe('signUpWithSiretOrCNC', () => {
       })
 
       expect(await getAssociationEstablishments('123456789')).toEqual({
-        success: false,
-        errorMessage: ASSOCIATION_NO_ESTABLISHMENT,
+        success: true,
+        data: [],
       })
       expect(await signUpWithSiretOrCNC(testEmail, '123456789', Environment.TILT)).toEqual({
-        success: false,
-        errorMessage: ASSOCIATION_NO_ESTABLISHMENT,
+        success: true,
+        data: EMAIL_SENT,
       })
-      expect(mockAddUser).not.toHaveBeenCalled()
+      expect(mockCreateOrganizationWithVersion).toHaveBeenCalledWith(
+        { wordpressId: '123456789', name: 'Test Association', siren: '123456789' },
+        { environment: Environment.TILT },
+      )
+    })
+
+    it('joins an organization created concurrently with the same wordpressId', async () => {
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({ id: mockedUserId, email: testEmail, accounts: [{ id: mockedAccountId }] })
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
+      mockCreateOrganizationWithVersion.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('Duplicate wordpressId', { code: 'P2002', clientVersion: '7' }),
+      )
+      mockGetRawOrganizationByWordpressId.mockResolvedValue({ id: mockedOrganizationId })
+      mockGetOrganizationVersionByOrganizationIdAndEnvironment.mockResolvedValue({ id: mockedOrganizationVersionId })
+      mockGetAccountsFromOrganization.mockResolvedValue([
+        { role: Role.GESTIONNAIRE, status: UserStatus.ACTIVE, user: { email: 'manager@example.com' } },
+      ])
+
+      expect(await signUpWithSiretOrCNC(testEmail, testSiret, Environment.TILT)).toEqual({
+        success: true,
+        data: REQUEST_SENT,
+      })
+      expect(mockGetRawOrganizationByWordpressId).toHaveBeenCalledWith(testSiret)
+      expect(mockFillOrganizationAssociationIdentifiers).toHaveBeenCalledWith(
+        mockedOrganizationId,
+        expect.objectContaining({ identifier: testSiret }),
+        expect.anything(),
+      )
+    })
+
+    it('does not hide an unrelated uniqueness error', async () => {
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({ id: mockedUserId, accounts: [{ id: mockedAccountId }] })
+      mockGetAssociationByIdentifier.mockResolvedValue({ name: 'Test Association', identifier: testSiret })
+      mockCreateOrganizationWithVersion.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('Other unique constraint', { code: 'P2002', clientVersion: '7' }),
+      )
+      mockGetRawOrganizationByWordpressId.mockResolvedValue(null)
+
+      expect(await signUpWithSiretOrCNC(testEmail, testSiret, Environment.TILT)).toEqual({
+        success: false,
+        errorMessage: 'Other unique constraint',
+      })
+      expect(mockUpdateAccount).not.toHaveBeenCalled()
     })
   })
 

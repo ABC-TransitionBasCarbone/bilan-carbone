@@ -18,7 +18,7 @@ model Organization {
   importedFileDate DateTime? @map("imported_file_date")
 
   name        String
-  wordpressId String? @map("wordpress_id")
+  wordpressId String? @unique @map("wordpress_id")
   siret       String?
   siren       String?
   rna         String?

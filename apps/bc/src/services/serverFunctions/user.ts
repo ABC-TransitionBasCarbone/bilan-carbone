@@ -23,6 +23,7 @@ import {
   getRawOrganizationBySiret,
   getRawOrganizationBySiteCNC,
   getRawOrganizationBySiteEstablishmentId,
+  getRawOrganizationByWordpressId,
   getRawOrganizationsBySiret,
   isOrganizationVersionCR,
 } from '@/db/organization'
@@ -56,8 +57,7 @@ import { AccountWithUser } from '@/types/account.types'
 import { withServerResponse } from '@/utils/serverResponse'
 import { getRoleToSetForUntrained } from '@/utils/user'
 import { accountWithUserToUserSession, hasOrganizationVersion, userSessionToDbUser } from '@/utils/userAccounts'
-import type { Prisma } from '@abc-transitionbascarbone/common/db'
-import { Organization } from '@abc-transitionbascarbone/common/db'
+import { Organization, Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { updateUserResetTokenForEmail } from '@abc-transitionbascarbone/common/db/db'
 import {
@@ -734,7 +734,7 @@ export const getAssociationEstablishments = async (identifier: string) =>
     if (!association) {
       throw new Error(NOT_ASSOCIATION_SIRET)
     }
-    if (!association.establishments.length && !association.rna) {
+    if (!association.establishments.length && !association.rna && !association.siren) {
       throw new Error(ASSOCIATION_NO_ESTABLISHMENT)
     }
     return association.establishments
@@ -787,6 +787,7 @@ export const signUpWithSiretOrCNC = async (
       if (!association) {
         throw new Error(NOT_ASSOCIATION_SIRET)
       }
+      const fallbackIdentifier = association.rna || association.siren
       if (isTiltSiret) {
         tiltIdentifier = association.identifier
       } else if (association.establishments.length) {
@@ -797,8 +798,8 @@ export const signUpWithSiretOrCNC = async (
           throw new Error(ASSOCIATION_ESTABLISHMENT_REQUIRED)
         }
         tiltIdentifier = selectedSiret
-      } else if (association.rna && !selectedSiret) {
-        tiltIdentifier = association.rna
+      } else if (fallbackIdentifier && !selectedSiret) {
+        tiltIdentifier = fallbackIdentifier
       } else {
         throw new Error(ASSOCIATION_NO_ESTABLISHMENT)
       }
@@ -904,9 +905,11 @@ export const signUpWithSiretOrCNC = async (
         }
       }
 
-      organizationVersion = organization?.id
-        ? await getOrganizationVersionByOrganizationIdAndEnvironment(organization.id, environment)
-        : await createOrganizationWithVersion(
+      if (organization?.id) {
+        organizationVersion = await getOrganizationVersionByOrganizationIdAndEnvironment(organization.id, environment)
+      } else {
+        try {
+          organizationVersion = await createOrganizationWithVersion(
             {
               wordpressId: organizationIdentifier,
               name: companyName,
@@ -916,6 +919,17 @@ export const signUpWithSiretOrCNC = async (
             },
             { environment: environment },
           )
+        } catch (error) {
+          if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
+            throw error
+          }
+          organization = await getRawOrganizationByWordpressId(organizationIdentifier)
+          if (!organization) {
+            throw error
+          }
+          organizationVersion = await getOrganizationVersionByOrganizationIdAndEnvironment(organization.id, environment)
+        }
+      }
     }
 
     if (!organizationVersion) {
