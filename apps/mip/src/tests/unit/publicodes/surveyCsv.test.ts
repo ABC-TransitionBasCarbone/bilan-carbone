@@ -18,8 +18,8 @@ const colors = {
   divers: '#fcd34d',
 }
 
-const getRows = (content: string): CellValue[][] => {
-  const workbook = XLSX.read(content, { type: 'base64' })
+const getRows = (content: ArrayBuffer): CellValue[][] => {
+  const workbook = XLSX.read(new Uint8Array(content), { type: 'array' })
   expect(workbook.SheetNames).toEqual(['Reponses'])
   const worksheet = workbook.Sheets[workbook.SheetNames[0]]
   return XLSX.utils.sheet_to_json<CellValue[]>(worksheet, { header: 1, raw: true, defval: '' })
@@ -100,7 +100,7 @@ describe('survey XLSX export', () => {
       'bureaux . déchets',
       'bureaux . énergie',
     ]
-    const workbook = XLSX.read(xlsx, { type: 'base64', cellStyles: true })
+    const workbook = XLSX.read(new Uint8Array(xlsx), { type: 'array', cellStyles: true })
     const worksheet = workbook.Sheets[workbook.SheetNames[0]]
 
     for (const [name, color] of [
@@ -195,7 +195,7 @@ describe('survey XLSX export', () => {
       colors,
     )
     const [header] = getRows(content)
-    const archive = XLSX.CFB.read(Buffer.from(content, 'base64'), { type: 'buffer', fileType: 'zip' })
+    const archive = XLSX.CFB.read(Buffer.from(content), { type: 'buffer', fileType: 'zip' })
     const stylesFile = XLSX.CFB.find(archive, '/xl/styles.xml')
     const sheetFile = XLSX.CFB.find(archive, '/xl/worksheets/sheet1.xml')
     if (!stylesFile || !sheetFile) {

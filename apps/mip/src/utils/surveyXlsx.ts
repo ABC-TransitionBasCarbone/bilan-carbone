@@ -5,8 +5,7 @@ import { getSurveyQuestionColumns, parseMipSimulationState } from '@/utils/surve
 import { getRuleCategoryKey, RULE_NAME_SEPARATOR } from '@abc-transitionbascarbone/common/publicodes/form/utils'
 import { serializeCsvValue } from '@abc-transitionbascarbone/common/utils/csv'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
-import ExcelJS from 'exceljs'
-import { Buffer } from 'node:buffer'
+import { buildXlsx } from '@abc-transitionbascarbone/common/utils/xlsx'
 import Engine, { utils } from 'publicodes'
 
 type XlsxColumn = { ruleName: string; type: 'answer' | 'footprint' }
@@ -162,7 +161,7 @@ export const buildSurveyResponsesXlsx = async (
   model: RawRules,
   responses: SurveyResponse[],
   colors: unknown,
-): Promise<string> => {
+): Promise<ArrayBuffer> => {
   if (!isObject(colors)) {
     throw new Error('Invalid XLSX category colors')
   }
@@ -195,35 +194,37 @@ export const buildSurveyResponsesXlsx = async (
     ]
   })
 
-  const workbook = new ExcelJS.Workbook()
-  const worksheet = workbook.addWorksheet('Reponses')
-  worksheet.addRows([['Index reponse', 'Date reponse', ...columns.map(({ ruleName }) => ruleName)], ...rows])
+  return buildXlsx([
+    {
+      name: 'Reponses',
+      rows: [['Index reponse', 'Date reponse', ...columns.map(({ ruleName }) => ruleName)], ...rows],
+      configureWorksheet: (worksheet) => {
+        for (const [index, column] of columns.entries()) {
+          const category = column.ruleName === 'bilan' ? 'total' : getRuleCategoryKey(column.ruleName)
+          const key = Object.hasOwn(CATEGORY_COLORS, category) ? category : 'total'
+          const color = Object.hasOwn(colors, key) ? colors[key] : undefined
+          if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
+            throw new Error(`Missing or invalid XLSX color for category "${category}"`)
+          }
 
-  for (const [index, column] of columns.entries()) {
-    const category = column.ruleName === 'bilan' ? 'total' : getRuleCategoryKey(column.ruleName)
-    const key = Object.hasOwn(CATEGORY_COLORS, category) ? category : 'total'
-    const color = Object.hasOwn(colors, key) ? colors[key] : undefined
-    if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
-      throw new Error(`Missing or invalid XLSX color for category "${category}"`)
-    }
-
-    const categoryColor = color.slice(1).toUpperCase()
-    const fillColor = column.ruleName === 'bilan' ? adjustColor(categoryColor, 0.72, 255) : categoryColor
-    const excelColumn = worksheet.getColumn(index + 3)
-    excelColumn.font = {
-      name: 'Calibri',
-      size: 12,
-      family: 2,
-      scheme: 'minor',
-      bold: column.type === 'answer',
-    }
-    const header = worksheet.getRow(1).getCell(index + 3)
-    header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${fillColor}` } }
-    header.font = {
-      ...excelColumn.font,
-      color: { argb: shouldUseBlackText(fillColor) ? 'FF000000' : 'FFFFFFFF' },
-    }
-  }
-
-  return Buffer.from(await workbook.xlsx.writeBuffer()).toString('base64')
+          const categoryColor = color.slice(1).toUpperCase()
+          const fillColor = column.ruleName === 'bilan' ? adjustColor(categoryColor, 0.72, 255) : categoryColor
+          const excelColumn = worksheet.getColumn(index + 3)
+          excelColumn.font = {
+            name: 'Calibri',
+            size: 12,
+            family: 2,
+            scheme: 'minor',
+            bold: column.type === 'answer',
+          }
+          const header = worksheet.getRow(1).getCell(index + 3)
+          header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${fillColor}` } }
+          header.font = {
+            ...excelColumn.font,
+            color: { argb: shouldUseBlackText(fillColor) ? 'FF000000' : 'FFFFFFFF' },
+          }
+        }
+      },
+    },
+  ])
 }

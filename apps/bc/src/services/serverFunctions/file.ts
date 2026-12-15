@@ -2,9 +2,18 @@
 
 import { withServerResponse } from '@/utils/serverResponse'
 import { Document } from '@abc-transitionbascarbone/common/db'
-import xlsx from 'node-xlsx'
+import { buildXlsx, type Merge } from '@abc-transitionbascarbone/common/utils/xlsx'
 import { canAccessFlowFromStudy } from '../permissions/study'
 import { getFileUrlFromBucket } from '../serverFunctions/scaleway'
+
+type ExportSheet = {
+  name: string
+  data: (string | number)[][]
+  options: {
+    '!cols'?: { wch?: number }[]
+    '!merges'?: Merge[]
+  }
+}
 
 export const getDocumentUrl = async (document: Document, studyId: string) =>
   withServerResponse('getDocumentUrl', async () => {
@@ -15,23 +24,17 @@ export const getDocumentUrl = async (document: Document, studyId: string) =>
     return res.success ? res.data : ''
   })
 
-export const prepareExcel = async (
-  data: {
-    name: string
-    data: (string | number)[][]
-    options: object
-  }[],
-) => {
-  const formattedData = data.map((d) => ({
-    ...d,
-    name: d.name.slice(0, 31),
-  }))
-  const buffer = xlsx.build(formattedData)
-
-  const arrayBuffer = new ArrayBuffer(buffer.length)
-  const view = new Uint8Array(arrayBuffer)
-  for (let i = 0; i < buffer.length; ++i) {
-    view[i] = buffer[i]
-  }
-  return arrayBuffer
-}
+export const prepareExcel = async (sheets: ExportSheet[]) =>
+  buildXlsx(
+    sheets.map(({ name, data, options }) => ({
+      name,
+      rows: data,
+      columnWidths: options['!cols']?.map(({ wch }) => wch),
+      merges: options['!merges']?.map(({ s, e }) => ({
+        startRow: s.r,
+        startColumn: s.c,
+        endRow: e.r,
+        endColumn: e.c,
+      })),
+    })),
+  )

@@ -31,6 +31,7 @@ import {
 import { formatDateFr } from '@abc-transitionbascarbone/common/utils'
 import { Post, STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import { buildCsv } from '@abc-transitionbascarbone/common/utils/csv'
+import type { Merge } from '@abc-transitionbascarbone/common/utils/xlsx'
 import dayjs from 'dayjs'
 import type { ResultType } from '../types/study.types'
 import { AdditionalResultTypes, BaseResultsBySite, ResultsByPost } from '../types/study.types'
@@ -341,11 +342,6 @@ const getFormattedSimplifiedHeaders = (tStudy: Translations, tUnits: Translation
     header !== 'value' ? tStudy(header) : tStudy(header, { unit: tUnits(unit) }),
   )
 
-type Merge = {
-  s: { c: number; r: number }
-  e: { c: number; r: number }
-}
-
 const getStudyResultsExportFilename = (studyName: string, tExport: Translations, simplified = false) => {
   const sanitized = sanitizeStudyName(studyName)
 
@@ -581,7 +577,7 @@ export const formatStudyExportResultsForExport = (
   const length = Object.values(rulesSpans).reduce((res, rule) => res + rule, 0) + 5
   const dataForExport = []
 
-  const sheetOptions: { '!merges': object[]; '!cols': object[] } = {
+  const sheetOptions: { '!merges': Merge[]; '!cols': { wch: number }[] } = {
     '!merges': [],
     '!cols': [
       { wch: 50 },
