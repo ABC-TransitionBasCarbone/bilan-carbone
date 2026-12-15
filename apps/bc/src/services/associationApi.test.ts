@@ -36,6 +36,8 @@ describe('getAssociationByIdentifier', () => {
     await expect(getAssociationByIdentifier(identifier)).resolves.toEqual({
       name: associationResponse.identite.nom,
       identifier: associationResponse.identite.id_siret_siege,
+      siren: associationResponse.id_siren,
+      rna: associationResponse.id_rna,
     })
     expect(mockAxiosGet).toHaveBeenCalledWith(
       `https://lecompteasso.associations.gouv.fr/apim/api-asso/api/structure/${normalizedIdentifier}`,
@@ -48,6 +50,7 @@ describe('getAssociationByIdentifier', () => {
     await expect(getAssociationByIdentifier('W763021036')).resolves.toEqual({
       name: rnaOnlyAssociationResponse.identite.nom,
       identifier: 'W763021036',
+      rna: 'W763021036',
     })
   })
 
@@ -62,6 +65,8 @@ describe('getAssociationByIdentifier', () => {
     await expect(getAssociationByIdentifier(' 53817009300057 ')).resolves.toEqual({
       name: associationResponse.identite.nom,
       identifier: '53817009300057',
+      siren: associationResponse.id_siren,
+      rna: associationResponse.id_rna,
     })
   })
 

@@ -24,6 +24,7 @@
     "siretRequired": "Veuillez entrer un SIRET, un SIREN ou un RNA",
     "Not authorized": "Cet email est déjà inscrit avec un compte Tilt ou cet identifiant (SIRET, SIREN ou RNA) n'est pas valide. N'hésitez pas à consulter <link>la FAQ</link> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
     "Not association SIRET": "L'utilisation de cet outil est réservé aux associations. Veuillez utiliser la version classique du Bilan Carbone®+",
+    "Association identifiers mismatch": "Les identifiants de votre association ne correspondent pas à ceux de l'organisation existante. Veuillez contacter <support>le support</support>.",
     "validation": {
       "siret": "Veuillez entrer un SIRET, un SIREN ou un RNA"
     }

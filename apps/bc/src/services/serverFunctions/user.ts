@@ -16,6 +16,7 @@ import { findCncByCncCode } from '@/db/cnc'
 import { isFeatureActiveForEnvironment } from '@/db/deactivableFeatures'
 import {
   createOrganizationWithVersion,
+  fillOrganizationAssociationIdentifiers,
   getOrganizationVersionByOrganizationIdAndEnvironment,
   getOrganizationVersionForRightsCheck,
   getOrgNameByOrgVersionId,
@@ -94,6 +95,7 @@ import { getAssociationByIdentifier, getCompanyName } from '../associationApi'
 import { auth, dbActualizedAuth } from '../auth'
 import { getUserCheckList } from '../checklist'
 import {
+  ASSOCIATION_IDENTIFIERS_MISMATCH,
   NOT_ASSOCIATION_SIRET,
   ORGANIZATION_ACTIVATION_IN_PROGRESS,
   REQUEST_SENT,
@@ -791,6 +793,7 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
     }
 
     let organizationVersion = null
+    let association: Awaited<ReturnType<typeof getAssociationByIdentifier>> = null
 
     if (environment === Environment.CUT) {
       const CNC = await findCncByCncCode(siretOrCNC)
@@ -835,7 +838,7 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
       const isTiltSiret = environment === Environment.TILT && /^\d{14}$/.test(siretOrCNC.trim())
 
       if (environment === Environment.TILT) {
-        const association = await getAssociationByIdentifier(siretOrCNC)
+        association = await getAssociationByIdentifier(siretOrCNC)
         if (!association) {
           throw new Error(NOT_ASSOCIATION_SIRET)
         }
@@ -870,6 +873,8 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
               wordpressId: organizationIdentifier,
               name: companyName,
               ...(isTiltSiret && { siret: organizationIdentifier }),
+              ...(association?.siren && { siren: association.siren }),
+              ...(association?.rna && { rna: association.rna }),
             },
             { environment: environment },
           )
@@ -884,6 +889,14 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
 
     const { accounts, hasActiveAccounts } = await prismaClient.$transaction(async (transaction) => {
       await checkIfOtherAccountHasReservationActivation(account.id, organizationVersion.id, transaction)
+
+      if (organization && association) {
+        const identifiersMatch = await fillOrganizationAssociationIdentifiers(organization.id, association, transaction)
+        if (!identifiersMatch) {
+          console.error('signUpWithSiretOrCNC: association identifiers mismatch', { organizationId: organization.id })
+          throw new Error(ASSOCIATION_IDENTIFIERS_MISMATCH)
+        }
+      }
 
       const accounts = await getAccountsFromOrganization(organizationVersion.id, transaction)
       const hasActiveAccounts = accounts.some((member) => member.status === UserStatus.ACTIVE)

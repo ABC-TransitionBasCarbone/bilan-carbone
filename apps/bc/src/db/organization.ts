@@ -370,6 +370,30 @@ export const getRawOrganizationsBySiret = (siret: string) =>
     take: 2,
   })
 
+export const fillOrganizationAssociationIdentifiers = async (
+  id: string,
+  identifiers: { siren?: string; rna?: string },
+  transaction: Prisma.TransactionClient = prismaClient,
+) => {
+  const { siren, rna } = identifiers
+  if (!siren && !rna) {
+    return true
+  }
+
+  const result = await transaction.organization.updateMany({
+    where: {
+      id,
+      AND: [
+        ...(siren ? [{ OR: [{ siren: null }, { siren }] }] : []),
+        ...(rna ? [{ OR: [{ rna: null }, { rna: { equals: rna, mode: Prisma.QueryMode.insensitive } }] }] : []),
+      ],
+    },
+    data: { ...(siren && { siren }), ...(rna && { rna }) },
+  })
+
+  return result.count === 1
+}
+
 export const getRawOrganizationBySiteCNC = (cncCode: string | null) =>
   cncCode ? prismaClient.organization.findFirst({ where: { sites: { some: { cncId: cncCode } } } }) : null
 

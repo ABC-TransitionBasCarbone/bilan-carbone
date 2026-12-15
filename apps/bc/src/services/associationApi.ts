@@ -53,7 +53,12 @@ export const getAssociationByIdentifier = async (identifier: string) => {
       return null
     }
 
-    return { name: data.identite.nom, identifier: organizationIdentifier }
+    return {
+      name: data.identite.nom,
+      identifier: organizationIdentifier,
+      ...(data.id_siren && { siren: data.id_siren }),
+      ...(data.id_rna && { rna: data.id_rna.toUpperCase() }),
+    }
   } catch (error) {
     console.error('Error getting association by identifier:', error)
     return null
