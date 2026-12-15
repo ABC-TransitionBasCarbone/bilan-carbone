@@ -829,10 +829,6 @@
       "confidenceIntervalTitle": "95% confidence interval",
       "ges": "GHG emissions ({unit})",
       "gesTag": "GHG emissions by tag ({unit})",
-      "units": {
-        "K": "kgCO₂e",
-        "T": "tCO₂e"
-      },
       "tagGlossary": "Double count on charts by tags",
       "tagGlossaryDescription": "Emission sources can have multiple tags, so these are counted in each tag on this graph. It is therefore normal that you have a larger total here than in your study.",
       "info": "This simplified carbon footprint aims to estimate the greenhouse gas emissions of your activity, and therefore your contribution to climate change as well as your potential dependence on fossil fuels, which are vulnerabilities. \n\nBy ratifying the Paris Agreement, the European Union has committed to carbon neutrality by 2050. To contribute to this goal, your cinema should reduce its impact by 5% per year. \n\nWe therefore invite you to redo this simplified carbon footprint next year to check that you are on the right track!",
