@@ -9,6 +9,7 @@ import {
 import { aggregateBaseResultsByPost, computeBaseResultsByPostFromEngine } from '@/services/results/publicodes'
 import { loadSituations } from '@/services/serverFunctions/situation'
 import type { BaseResultsBySite } from '@/types/study.types'
+import type { Situation as StoredSituation } from '@abc-transitionbascarbone/common/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { useTranslations } from 'next-intl'
 import Engine, { Situation } from 'publicodes'
@@ -19,6 +20,16 @@ interface UsePublicodesResultsReturn extends BaseResultsBySite {
   error: string | null
   refresh: () => void
 }
+
+const situationsBySiteId = (
+  situations: Pick<StoredSituation, 'studySiteId' | 'situation'>[],
+): Record<string, Situation<string>> =>
+  situations.reduce<Record<string, Situation<string>>>((acc, situation) => {
+    if (situation.situation) {
+      acc[situation.studySiteId] = situation.situation as Situation<string>
+    }
+    return acc
+  }, {})
 
 function computeResultsFromConfig(
   engine: Engine,
@@ -65,11 +76,15 @@ export function usePublicodesResults(
   study: FullStudy,
   studySite: string | 'all',
   environment: Environment,
-  skipAuthCheck = false,
+  initialSituations?: Pick<StoredSituation, 'studySiteId' | 'situation'>[],
 ): UsePublicodesResultsReturn {
   const tPost = useTranslations('emissionFactors.post')
-  const [situationBySiteId, setSituationsBySiteId] = useState<Record<string, Situation<string>>>({})
-  const [isLoading, setIsLoading] = useState(true)
+  const [loadedSituations, setSituationsBySiteId] = useState<Record<string, Situation<string>>>({})
+  const situationBySiteId = useMemo(
+    () => (initialSituations === undefined ? loadedSituations : situationsBySiteId(initialSituations)),
+    [initialSituations, loadedSituations],
+  )
+  const [isLoading, setIsLoading] = useState(initialSituations === undefined)
   const [error, setError] = useState<string | null>(null)
 
   const config = useMemo(
@@ -90,6 +105,10 @@ export function usePublicodesResults(
   const refresh = useCallback(() => setRefreshTrigger((t) => t + 1), [])
 
   useEffect(() => {
+    if (initialSituations !== undefined) {
+      return
+    }
+
     const load = async () => {
       if (studySiteIds.length === 0 || !config) {
         setIsLoading(false)
@@ -100,22 +119,12 @@ export function usePublicodesResults(
         setIsLoading(true)
         setError(null)
 
-        const result = await loadSituations(study.id, studySiteIds, skipAuthCheck)
+        const result = await loadSituations(study.id, studySiteIds)
         if (!result.success) {
           throw new Error(result.errorMessage || 'Failed to load situations')
         }
 
-        const loadedSituationBySiteId = (result.data ?? []).reduce(
-          (acc, situation) => {
-            if (situation.situation) {
-              acc[situation.studySiteId] = situation.situation as Situation<string>
-            }
-            return acc
-          },
-          {} as Record<string, Situation<string>>,
-        )
-
-        setSituationsBySiteId(loadedSituationBySiteId)
+        setSituationsBySiteId(situationsBySiteId(result.data ?? []))
         setIsLoading(false)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load situations')
@@ -123,14 +132,14 @@ export function usePublicodesResults(
       }
     }
     load()
-  }, [study.id, studySiteIdsKey, config, refreshTrigger])
+  }, [study.id, studySiteIdsKey, config, refreshTrigger, initialSituations])
 
   const results = useMemo(() => {
     if (!config || Object.keys(situationBySiteId).length === 0) {
       return { aggregated: [], bySite: {} }
     }
     return computeResultsForAllSitesFromSituations(situationBySiteId, config, tPost, environment)
-  }, [config, situationBySiteId, tPost])
+  }, [config, situationBySiteId, tPost, environment])
 
   return { ...results, isLoading, error, refresh }
 }
