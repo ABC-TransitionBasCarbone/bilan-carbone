@@ -1,7 +1,8 @@
 import { parseExcelSheet, parseWorkbook } from '@/utils/excel.utils'
 import { buildXlsx } from '@abc-transitionbascarbone/common/utils/xlsx'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import * as XLSX from 'xlsx'
 
 describe('parseWorkbook', () => {
@@ -32,9 +33,18 @@ describe('parseWorkbook', () => {
   })
 
   it('reads a CSV file path with the same values as its buffer', () => {
-    const path = resolve('src/scripts/actuality/hosting-maintenance-2026-10.csv')
+    const directory = mkdtempSync(join(tmpdir(), 'excel-utils-'))
+    const path = join(directory, 'workbook.csv')
+    const content = Buffer.from('Nom;Valeur\n0001;128,5\n', 'utf8')
 
-    expect(parseWorkbook(path)[0].data).toEqual(parseWorkbook(readFileSync(path))[0].data)
+    try {
+      writeFileSync(path, content)
+
+      expect(parseWorkbook(path)[0].data).toEqual(parseWorkbook(content)[0].data)
+    } finally {
+      unlinkSync(path)
+      rmdirSync(directory)
+    }
   })
 })
 

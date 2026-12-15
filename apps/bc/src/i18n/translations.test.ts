@@ -1,4 +1,5 @@
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
+import { mergeObjects } from '@abc-transitionbascarbone/common/utils/object'
 import { expect } from '@jest/globals'
 import fs from 'fs'
 import path from 'path'
@@ -34,7 +35,15 @@ const loadTranslations = (): TranslationObj[] => {
 
     for (const lang of Object.values(Locale)) {
       const langPath = path.join(translationsDir, lang, `${baseName}.json`)
-      translation[lang] = fs.existsSync(langPath) ? JSON.parse(fs.readFileSync(langPath, 'utf8')) : null
+      const messages = fs.existsSync(langPath) ? JSON.parse(fs.readFileSync(langPath, 'utf8')) : null
+
+      if (baseName === 'bc' && messages) {
+        const commonPath = path.join(__dirname, '../../../../packages/common/i18n/translations', lang, 'common.json')
+        const commonMessages = fs.existsSync(commonPath) ? JSON.parse(fs.readFileSync(commonPath, 'utf8')) : {}
+        translation[lang] = mergeObjects({}, commonMessages, messages)
+      } else {
+        translation[lang] = messages
+      }
     }
 
     return translation as TranslationObj
