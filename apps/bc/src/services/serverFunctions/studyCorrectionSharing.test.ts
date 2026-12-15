@@ -1,7 +1,12 @@
-import { getCorrectionDeliverySession, recordCorrectionDelivery } from '@/db/studyCorrectionDelivery'
+import {
+  getCorrectionDeliverySession,
+  getCorrectionEmissionFactorVersions,
+  recordCorrectionDelivery,
+} from '@/db/studyCorrectionDelivery'
 import { addPlanToStudyCorrection, copyStudyCorrection } from '@/services/trainingCorrection'
+import { Environment, Import } from '@abc-transitionbascarbone/common/db/enums'
 import { getCorrectionTargetSnapshot } from '../studyCorrectionSharing'
-import { recordCorrectionSharing } from './studyCorrectionSharing'
+import { previewCorrectionSharing, recordCorrectionSharing } from './studyCorrectionSharing'
 
 const mockTransaction = {}
 
@@ -18,6 +23,7 @@ jest.mock('@/db/study', () => ({
 }))
 jest.mock('@/db/studyCorrectionDelivery', () => ({
   getCorrectionDeliverySession: jest.fn(),
+  getCorrectionEmissionFactorVersions: jest.fn(),
   recordCorrectionDelivery: jest.fn(),
 }))
 jest.mock('@/services/permissions/study.utils', () => ({ canShareStudyCorrection: jest.fn().mockReturnValue(true) }))
@@ -26,7 +32,9 @@ jest.mock('@/services/trainingCorrection', () => ({
   addPlanToStudyCorrection: jest.fn(),
 }))
 jest.mock('@/utils/study', () => ({ getAccountRoleOnStudy: jest.fn().mockReturnValue('Validator') }))
-jest.mock('@/utils/userAccounts', () => ({ accountWithUserToUserSession: jest.fn().mockReturnValue({}) }))
+jest.mock('@/utils/userAccounts', () => ({
+  accountWithUserToUserSession: jest.fn().mockReturnValue({ accountId: 'trainer', environment: 'COURSE_BC' }),
+}))
 jest.mock('@/utils/serverResponse', () => ({
   withServerResponse: async (_name: string, fn: () => Promise<unknown>) => ({ success: true, data: await fn() }),
 }))
@@ -51,6 +59,12 @@ const mockGetCorrectionDeliverySession = getCorrectionDeliverySession as jest.Mo
 describe('recordCorrectionSharing', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    jest
+      .mocked(getCorrectionEmissionFactorVersions)
+      .mockResolvedValue([
+        [{ source: Import.BaseEmpreinte, importVersionId: 'version' }],
+        [{ source: Import.BaseEmpreinte, importVersionId: 'version' }],
+      ])
   })
 
   it.each([false, true])('copies a first correction with includePlan=%s', async (includePlan) => {
@@ -121,5 +135,41 @@ describe('recordCorrectionSharing', () => {
       recipient.organizationVersionId,
     )
     expect(copyStudyCorrection).not.toHaveBeenCalled()
+  })
+
+  it('blocks delivery if versions change after the preview', async () => {
+    mockGetCorrectionDeliverySession.mockResolvedValue({
+      name: 'Session',
+      correctionDeliveries: [],
+      traineeOrganizations: [
+        {
+          organizationVersionId: recipient.organizationVersionId,
+          organizationVersion: { userAccounts: [{ id: recipient.id, user: recipient }] },
+        },
+      ],
+    })
+
+    const preview = await previewCorrectionSharing({ studyId, courseSessionId })
+    expect(preview.success && preview.data.versionsCompatible).toBe(true)
+    expect(getCorrectionEmissionFactorVersions).toHaveBeenCalledWith(expect.anything(), studyId, Environment.COURSE_BC)
+
+    jest
+      .mocked(getCorrectionEmissionFactorVersions)
+      .mockResolvedValue([
+        [{ source: Import.BaseEmpreinte, importVersionId: 'old-version' }],
+        [{ source: Import.BaseEmpreinte, importVersionId: 'new-version' }],
+      ])
+    const result = await recordCorrectionSharing({
+      studyId,
+      courseSessionId,
+      includePlan: false,
+      confirmationName: 'Session',
+      targetSnapshot: getCorrectionTargetSnapshot([{ ...recipient, status: 'notSent' }]),
+    })
+
+    expect(result).toMatchObject({ success: true, data: { status: 'changed', preview: { versionsCompatible: false } } })
+    expect(copyStudyCorrection).not.toHaveBeenCalled()
+    expect(addPlanToStudyCorrection).not.toHaveBeenCalled()
+    expect(recordCorrectionDelivery).not.toHaveBeenCalled()
   })
 })

@@ -62,8 +62,14 @@
       "sharingWarning": "Figyelem: ez a művelet visszafordíthatatlan.",
       "sessionName": "A megerősítéshez írja be a munkamenet nevét",
       "confirmSharing": "Küldés megerősítése",
-      "changed": "A címzettek vagy a munkamenet megváltozott. Ellenőrizze a listát, mielőtt újra megerősítené.",
-      "recorded": "Küldés rögzítve."
+      "changed": "A címzettek, a munkamenet, az emissziós faktorok verziói vagy a terv elérhetősége megváltozott. Ellenőrizze a küldést, mielőtt újra megerősíti.",
+      "recorded": "Küldés rögzítve.",
+      "incompatibleVersions": "Ez a javítás nem küldhető el: Az emissziós faktorok verziói nem egyeznek a gyakornokok számára elérhetőkkel."
+    },
+    "new": {
+      "error": {
+        "missingDefaultEmissionFactorVersions": "Az emissziós faktorok verziói ehhez a környezethez nincsenek megfelelően beállítva. Kérjük, vegye fel a kapcsolatot az ügyfélszolgálattal."
+      }
     }
   },
   "emissionFactors": {
