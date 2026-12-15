@@ -62,8 +62,14 @@
       "sharingWarning": "Pažnja: ova je radnja nepovratna.",
       "sessionName": "Unesite naziv sesije za potvrdu",
       "confirmSharing": "Potvrdi slanje",
-      "changed": "Primatelji ili sesija su se promijenili. Provjerite popis prije ponovne potvrde.",
-      "recorded": "Slanje zabilježeno."
+      "changed": "Primatelji, sesija, verzije emisijskih faktora ili dostupnost plana su se promijenili. Provjerite slanje prije ponovne potvrde.",
+      "recorded": "Slanje zabilježeno.",
+      "incompatibleVersions": "Ovo ispravljeno rješenje ne može se poslati: Verzije emisijskih faktora ne odgovaraju onima dostupnima polaznicima."
+    },
+    "new": {
+      "error": {
+        "missingDefaultEmissionFactorVersions": "Verzije emisijskih faktora za ovo okruženje nisu ispravno konfigurirane. Molimo kontaktirajte podršku."
+      }
     }
   },
   "emissionFactors": {
