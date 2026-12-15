@@ -1,6 +1,9 @@
 import {
+  clearMessageBannerDismissals,
   getMessageBannerDismissalTimeRemaining,
   getMessageBannerExpirationDelay,
+  isMessageBannerExpired,
+  MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX,
   readMessageBannerDismissal,
   startMessageBannerRefresh,
   writeMessageBannerDismissal,
@@ -33,12 +36,29 @@ it.each([
   expect(getMessageBannerExpirationDelay(expiresAt, now)).toBe(expected)
 })
 
+it.each([
+  { expiresAt: 1000, now: 1000, expected: false },
+  { expiresAt: 1000, now: 1001, expected: true },
+])('marks a banner expired at $now when its end date is $expiresAt', ({ expiresAt, now, expected }) => {
+  expect(isMessageBannerExpired(expiresAt, now)).toBe(expected)
+})
+
 it('stores, reads and clears a dismissal', () => {
   expect(readMessageBannerDismissal('banner')).toBeNull()
   writeMessageBannerDismissal('banner', 123)
   expect(readMessageBannerDismissal('banner')).toBe(123)
   writeMessageBannerDismissal('banner', null)
   expect(readMessageBannerDismissal('banner')).toBeNull()
+})
+
+it('clears only banner dismissals', () => {
+  window.localStorage.setItem(`${MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX}one`, '123')
+  window.localStorage.setItem('other-preference', 'keep')
+
+  clearMessageBannerDismissals()
+
+  expect(window.localStorage.getItem(`${MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX}one`)).toBeNull()
+  expect(window.localStorage.getItem('other-preference')).toBe('keep')
 })
 
 it.each(['invalid', 'NaN', 'Infinity', '-1', '0'])('ignores invalid stored timestamp %s', (value) => {
@@ -55,7 +75,8 @@ it('reports blocked storage without throwing', () => {
   expect(readMessageBannerDismissal('banner')).toBeNull()
   expect(() => writeMessageBannerDismissal('banner', 123)).not.toThrow()
   expect(() => writeMessageBannerDismissal('banner', null)).not.toThrow()
-  expect(console.error).toHaveBeenCalledTimes(3)
+  expect(() => clearMessageBannerDismissals()).not.toThrow()
+  expect(console.error).toHaveBeenCalledTimes(4)
 })
 
 it('reports a failed storage write or removal', () => {

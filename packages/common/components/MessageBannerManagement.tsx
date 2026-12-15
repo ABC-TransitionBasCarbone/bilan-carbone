@@ -2,11 +2,22 @@
 
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'
 import type { MessageBanner } from '@abc-transitionbascarbone/common/db'
-import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, MessageBannerSeverity } from '@abc-transitionbascarbone/common/db/enums'
 import type { MessageBannerCommand } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 import type { ApiResponse } from '@abc-transitionbascarbone/common/utils/serverResponse'
 import { DAY, MIN, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils/time'
-import { Button, Checkbox, FormControl, FormControlLabel, FormGroup, FormLabel, TextField } from '@mui/material'
+import {
+  Button,
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  FormGroup,
+  FormLabel,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import type { FormEvent } from 'react'
@@ -27,6 +38,7 @@ const createEmptyBannerForm = (defaultEnvironments: Environment[]): BannerForm =
   const endDate = new Date(startDate.getTime() + DAY * TIME_IN_MS)
   return {
     message: '',
+    severity: MessageBannerSeverity.INFO,
     environments: defaultEnvironments,
     startDate: toDateTimeInputValue(startDate),
     endDate: toDateTimeInputValue(endDate),
@@ -49,6 +61,7 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
   const [form, setForm] = useState<BannerForm>(() => createEmptyBannerForm(defaultEnvironments))
   const [isSaving, setIsSaving] = useState(false)
   const saving = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const resetForm = () => setForm(createEmptyBannerForm(defaultEnvironments))
 
@@ -82,10 +95,12 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
     setForm({
       id: banner.id,
       message: banner.message,
+      severity: banner.severity,
       environments: banner.environments,
       startDate: toDateTimeInputValue(banner.startDate),
       endDate: toDateTimeInputValue(banner.endDate),
     })
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   const remove = async (id: string) => {
@@ -106,7 +121,7 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
   return (
     <section className="mt2 flex-col gapped1">
       <h2>{t('title')}</h2>
-      <form onSubmit={save} className="flex-col gapped1">
+      <form ref={formRef} onSubmit={save} className="flex-col gapped1">
         <TextField
           label={t('message')}
           value={form.message}
@@ -115,6 +130,21 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
           minRows={2}
           required
         />
+        <FormControl>
+          <InputLabel id="message-banner-severity-label">{t('severity')}</InputLabel>
+          <Select
+            labelId="message-banner-severity-label"
+            label={t('severity')}
+            value={form.severity}
+            onChange={(event) => setForm({ ...form, severity: event.target.value })}
+          >
+            {Object.values(MessageBannerSeverity).map((severity) => (
+              <MenuItem key={severity} value={severity}>
+                {t(`severityOptions.${severity}`)}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
         <FormControl component="fieldset">
           <FormLabel component="legend">{t('environments')}</FormLabel>
           <FormGroup row>
@@ -175,6 +205,7 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
           {banners.map((banner) => (
             <li key={banner.id} className="flex-col gapped1">
               <strong>{banner.message}</strong>
+              <span>{t(`severityOptions.${banner.severity}`)}</span>
               <span>{banner.environments.map((environment) => tEnvironment(environment)).join(', ')}</span>
               <span>
                 {toDateTimeInputValue(banner.startDate)} – {toDateTimeInputValue(banner.endDate)}

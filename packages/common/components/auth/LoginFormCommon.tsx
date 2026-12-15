@@ -1,5 +1,6 @@
 'use client'
 
+import { clearMessageBannerDismissals } from '@abc-transitionbascarbone/common/utils/messageBanner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
@@ -52,6 +53,7 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
       setSubmitting(false)
       setErrorMessage('error')
     } else {
+      clearMessageBannerDismissals()
       router.push('/?fromLogin')
     }
   }
