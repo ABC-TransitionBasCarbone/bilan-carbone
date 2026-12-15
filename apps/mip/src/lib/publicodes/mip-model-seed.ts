@@ -47,7 +47,16 @@ export const mipSeedResponses: MipSimulationState[] = Array.from({ length: 15 },
       'DT . mobilité douce . type . trottinette . présent': 'non',
       'DT . mobilité douce . type . trottinette électrique . présent': 'non',
       'DT . voiture . km': commuteCarPresent ? 10 + (n % 3) * 5 : 0,
-      ...(commuteCarPresent ? { 'DT . voiture . utilisateur': "'non régulier'", 'DT . voiture . voyageurs': 1 } : {}),
+      ...(commuteCarPresent
+        ? {
+            'DT . voiture . utilisateur': "'propriétaire'",
+            'DT . voiture . gabarit': "'moyenne'",
+            'DT . voiture . motorisation': "'thermique'",
+            'DT . voiture . thermique . carburant': "'essence E5 ou E10'",
+            'DT . voiture . thermique . consommation aux 100': 6,
+            'DT . voiture . voyageurs': 1,
+          }
+        : {}),
       'transport . train . présent': businessTrainPresent ? 'oui' : 'non',
       'transport . train . heure': businessTrainPresent ? trainHours * 1.5 : 0,
       'transport . train . km': businessTrainPresent ? 100 + (n % 3) * 100 : 0,
