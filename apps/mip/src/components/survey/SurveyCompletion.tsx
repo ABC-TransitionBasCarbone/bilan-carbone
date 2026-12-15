@@ -6,7 +6,7 @@ import KeyActionsSection from '@/components/survey/completion/KeyActionsSection'
 import SummarySection from '@/components/survey/completion/SummarySection'
 import TopCategoriesSection from '@/components/survey/completion/TopCategoriesSection'
 import TransitionEncart from '@/components/survey/completion/TransitionEncart'
-import { CategoryResult, CategoryWithSubPosts, PedagogySectionResult } from '@/components/survey/completion/types'
+import { CategoryWithSubPosts, PedagogySectionResult } from '@/components/survey/completion/types'
 import { clearSurveyState, loadSurveyState } from '@/components/survey/surveyStateStorage'
 import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import {
@@ -15,6 +15,7 @@ import {
   type RawRules,
 } from '@/lib/publicodes/mip-engine'
 import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
+import type { CategoryResult } from '@/types/survey.types'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
 import { getPositiveNodeValue } from '@abc-transitionbascarbone/common/utils/number'
