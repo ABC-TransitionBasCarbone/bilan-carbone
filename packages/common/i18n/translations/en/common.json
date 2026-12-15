@@ -181,6 +181,9 @@
   },
   "study": {
     "results": {
+      "units": {
+        "T": "tCO₂e"
+      },
       "chartTypes": {
         "table": "Table",
         "bar": "Bar chart",

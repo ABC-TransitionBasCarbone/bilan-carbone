@@ -99,13 +99,6 @@
       "restart": "Restart survey"
     }
   },
-  "study": {
-    "results": {
-      "units": {
-        "T": "tCO₂e"
-      }
-    }
-  },
   "email": {
     "subject": {
       "newUser": "You have been invited on My Impact Pro",

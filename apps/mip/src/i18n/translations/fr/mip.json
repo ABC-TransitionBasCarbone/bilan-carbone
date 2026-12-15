@@ -99,13 +99,6 @@
       "restart": "Recommencer le sondage"
     }
   },
-  "study": {
-    "results": {
-      "units": {
-        "T": "tCO₂e"
-      }
-    }
-  },
   "email": {
     "subject": {
       "newUser": "Vous avez été invité sur Mon Impact Pro",
