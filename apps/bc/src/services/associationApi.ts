@@ -10,7 +10,21 @@ type AssociationResponse = {
     nom?: string
     id_forme_juridique?: number
   }
-  etablissements?: { id_siret?: string; actif?: boolean }[]
+  etablissements?: {
+    id_siret?: string
+    actif?: boolean
+    adresse?: {
+      cplt_1?: string
+      cplt_2?: string
+      cplt_3?: string
+      num_voie?: string
+      type_voie?: string
+      voie?: string
+      cp?: string
+      commune?: string
+      pays?: string
+    }
+  }[]
 }
 
 export const getAssociationByIdentifier = async (identifier: string) => {
@@ -30,7 +44,7 @@ export const getAssociationByIdentifier = async (identifier: string) => {
       data.etablissements?.some((etablissement) => etablissement.id_siret === normalizedIdentifier)
     const organizationIdentifier = /^\d{14}$/.test(normalizedIdentifier)
       ? normalizedIdentifier
-      : (siret ?? data.id_siren ?? data.id_rna)
+      : (siret ?? data.id_siren ?? data.id_rna?.toUpperCase())
 
     if (!matchesIdentifier || !data.identite?.nom || !organizationIdentifier) {
       return null
@@ -53,11 +67,37 @@ export const getAssociationByIdentifier = async (identifier: string) => {
       return null
     }
 
+    const name = data.identite.nom
     return {
-      name: data.identite.nom,
+      name,
       identifier: organizationIdentifier,
       ...(data.id_siren && { siren: data.id_siren }),
       ...(data.id_rna && { rna: data.id_rna.toUpperCase() }),
+      establishments: (data.etablissements ?? []).flatMap((establishment) => {
+        const siret = establishment.id_siret
+        if (!establishment.actif || !siret || !/^\d{14}$/.test(siret)) {
+          return []
+        }
+        return [
+          {
+            siret,
+            name,
+            address: [
+              establishment.adresse?.cplt_1,
+              establishment.adresse?.cplt_2,
+              establishment.adresse?.cplt_3,
+              establishment.adresse?.num_voie,
+              establishment.adresse?.type_voie,
+              establishment.adresse?.voie,
+              establishment.adresse?.cp,
+              establishment.adresse?.commune,
+              establishment.adresse?.pays,
+            ]
+              .filter(Boolean)
+              .join(' '),
+          },
+        ]
+      }),
     }
   } catch (error) {
     console.error('Error getting association by identifier:', error)

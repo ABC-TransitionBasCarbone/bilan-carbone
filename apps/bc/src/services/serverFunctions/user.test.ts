@@ -30,7 +30,9 @@ import {
   validateUser,
 } from '@/db/user'
 import {
+  ASSOCIATION_ESTABLISHMENT_REQUIRED,
   ASSOCIATION_IDENTIFIERS_MISMATCH,
+  ASSOCIATION_NO_ESTABLISHMENT,
   NOT_ASSOCIATION_SIRET,
   ORGANIZATION_ACTIVATION_IN_PROGRESS,
   REQUEST_SENT,
@@ -52,7 +54,13 @@ import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
 import jwt from 'jsonwebtoken'
 import { getAssociationByIdentifier, getCompanyName } from '../associationApi'
 import { getDeactivableFeatureRestrictions } from './deactivableFeatures'
-import { activateEmail, activateEmailForCourse, checkCourseActivation, signUpWithSiretOrCNC } from './user'
+import {
+  activateEmail,
+  activateEmailForCourse,
+  checkCourseActivation,
+  getAssociationEstablishments,
+  signUpWithSiretOrCNC,
+} from './user'
 
 // TODO: ESM module issue with Jest. Remove these mocks when moving to Vitest
 jest.mock('../file', () => ({ download: jest.fn() }))
@@ -1274,6 +1282,7 @@ describe('signUpWithSiretOrCNC', () => {
         name: 'Test Association',
         identifier: rna,
         rna,
+        establishments: [],
       })
       mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
       mockValidateUser.mockResolvedValue(undefined)
@@ -1287,6 +1296,126 @@ describe('signUpWithSiretOrCNC', () => {
         { environment: Environment.TILT },
       )
       expect(result.success).toBe(true)
+    })
+
+    it('uses the RNA when a SIREN has no active establishment with a SIRET', async () => {
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({ id: mockedUserId, accounts: [{ id: mockedAccountId }] })
+      mockGetRawOrganizationBySiret.mockResolvedValue(null)
+      mockGetAssociationByIdentifier.mockResolvedValue({
+        name: 'Test Association',
+        identifier: '123456789',
+        siren: '123456789',
+        rna: 'W123456789',
+        establishments: [],
+      })
+      mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
+
+      expect(await getAssociationEstablishments('123456789')).toEqual({ success: true, data: [] })
+      expect(await signUpWithSiretOrCNC(testEmail, '123456789', Environment.TILT)).toEqual({
+        success: true,
+        data: EMAIL_SENT,
+      })
+      expect(mockGetRawOrganizationBySiret).toHaveBeenCalledWith('W123456789')
+      expect(mockCreateOrganizationWithVersion).toHaveBeenCalledWith(
+        { wordpressId: 'W123456789', name: 'Test Association', siren: '123456789', rna: 'W123456789' },
+        { environment: Environment.TILT },
+      )
+    })
+
+    it('requires an active establishment belonging to the association before creating a user', async () => {
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetAssociationByIdentifier.mockResolvedValue({
+        name: 'Test Association',
+        identifier: testSiret,
+        rna: 'W123456789',
+        establishments: [{ siret: testSiret, name: 'Test Association', address: '' }],
+      })
+
+      expect(await getAssociationEstablishments('W123456789')).toEqual({
+        success: true,
+        data: [{ siret: testSiret, name: 'Test Association', address: '' }],
+      })
+      for (const selectedSiret of [undefined, '99999999999999']) {
+        const result = await signUpWithSiretOrCNC(testEmail, 'W123456789', Environment.TILT, selectedSiret)
+        expect(result).toEqual({ success: false, errorMessage: ASSOCIATION_ESTABLISHMENT_REQUIRED })
+      }
+      expect(mockAddUser).not.toHaveBeenCalled()
+      expect(mockCreateOrganizationWithVersion).not.toHaveBeenCalled()
+    })
+
+    it.each(['123456789', 'W123456789'])('creates an organization for the selected establishment of %s', async (id) => {
+      const selectedSiret = '12345678900022'
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({ id: mockedUserId, accounts: [{ id: mockedAccountId }] })
+      mockGetAssociationByIdentifier.mockResolvedValue({
+        name: 'Test Association',
+        identifier: testSiret,
+        siren: '123456789',
+        rna: 'W123456789',
+        establishments: [{ siret: selectedSiret, name: 'Test Association', address: '' }],
+      })
+      mockCreateOrganizationWithVersion.mockResolvedValue({ id: mockedOrganizationVersionId })
+
+      const result = await signUpWithSiretOrCNC(testEmail, id, Environment.TILT, selectedSiret)
+
+      expect(mockGetRawOrganizationsBySiret).toHaveBeenCalledWith(selectedSiret)
+      expect(mockCreateOrganizationWithVersion).toHaveBeenCalledWith(
+        {
+          wordpressId: selectedSiret,
+          name: 'Test Association',
+          siret: selectedSiret,
+          siren: '123456789',
+          rna: 'W123456789',
+        },
+        { environment: Environment.TILT },
+      )
+      expect(result).toEqual({ success: true, data: EMAIL_SENT })
+    })
+
+    it('requests access to the existing organization for the selected establishment', async () => {
+      const selectedSiret = '12345678900022'
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetUserByEmail.mockResolvedValue(null)
+      mockAddUser.mockResolvedValue({ id: mockedUserId, email: testEmail, accounts: [{ id: mockedAccountId }] })
+      mockGetAssociationByIdentifier.mockResolvedValue({
+        name: 'Test Association',
+        identifier: testSiret,
+        establishments: [{ siret: selectedSiret, name: 'Test Association', address: '' }],
+      })
+      mockGetRawOrganizationsBySiret.mockResolvedValue([{ id: mockedOrganizationId }])
+      mockGetOrganizationVersionByOrganizationIdAndEnvironment.mockResolvedValue({ id: mockedOrganizationVersionId })
+      mockGetAccountsFromOrganization.mockResolvedValue([
+        { role: Role.GESTIONNAIRE, status: UserStatus.ACTIVE, user: { email: 'manager@example.com' } },
+      ])
+
+      const result = await signUpWithSiretOrCNC(testEmail, '123456789', Environment.TILT, selectedSiret)
+
+      expect(mockGetRawOrganizationsBySiret).toHaveBeenCalledWith(selectedSiret)
+      expect(mockCreateOrganizationWithVersion).not.toHaveBeenCalled()
+      expect(result).toEqual({ success: true, data: REQUEST_SENT })
+    })
+
+    it('rejects associations without an active SIRET or an RNA', async () => {
+      mockGetAccountByEmailAndEnvironment.mockResolvedValue(null)
+      mockGetAssociationByIdentifier.mockResolvedValue({
+        name: 'Test Association',
+        identifier: '123456789',
+        siren: '123456789',
+        establishments: [],
+      })
+
+      expect(await getAssociationEstablishments('123456789')).toEqual({
+        success: false,
+        errorMessage: ASSOCIATION_NO_ESTABLISHMENT,
+      })
+      expect(await signUpWithSiretOrCNC(testEmail, '123456789', Environment.TILT)).toEqual({
+        success: false,
+        errorMessage: ASSOCIATION_NO_ESTABLISHMENT,
+      })
+      expect(mockAddUser).not.toHaveBeenCalled()
     })
   })
 

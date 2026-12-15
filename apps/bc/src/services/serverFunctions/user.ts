@@ -95,7 +95,9 @@ import { getAssociationByIdentifier, getCompanyName } from '../associationApi'
 import { auth, dbActualizedAuth } from '../auth'
 import { getUserCheckList } from '../checklist'
 import {
+  ASSOCIATION_ESTABLISHMENT_REQUIRED,
   ASSOCIATION_IDENTIFIERS_MISMATCH,
+  ASSOCIATION_NO_ESTABLISHMENT,
   NOT_ASSOCIATION_SIRET,
   ORGANIZATION_ACTIVATION_IN_PROGRESS,
   REQUEST_SENT,
@@ -726,7 +728,24 @@ export const answerFeeback = async () =>
     updateUserFeedbackDate(session.user.accountId, feedbackDate)
   })
 
-export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, environment: Environment) =>
+export const getAssociationEstablishments = async (identifier: string) =>
+  withServerResponse('getAssociationEstablishments', async () => {
+    const association = await getAssociationByIdentifier(identifier)
+    if (!association) {
+      throw new Error(NOT_ASSOCIATION_SIRET)
+    }
+    if (!association.establishments.length && !association.rna) {
+      throw new Error(ASSOCIATION_NO_ESTABLISHMENT)
+    }
+    return association.establishments
+  })
+
+export const signUpWithSiretOrCNC = async (
+  email: string,
+  siretOrCNC: string,
+  environment: Environment,
+  selectedSiret?: string,
+) =>
   withServerResponse('signUpWithSiretOrCNC', async () => {
     const trimmedEmail = email.trim().toLowerCase()
     const isAccountCreationActiveForEnv = await getDeactivableFeatureRestrictions(DeactivatableFeature.Creation)
@@ -758,6 +777,31 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
         return activation.data
       }
       throw new Error(NOT_AUTHORIZED)
+    }
+
+    let association: Awaited<ReturnType<typeof getAssociationByIdentifier>> = null
+    let tiltIdentifier = ''
+    const isTiltSiret = environment === Environment.TILT && /^\d{14}$/.test(siretOrCNC.trim())
+    if (environment === Environment.TILT) {
+      association = await getAssociationByIdentifier(siretOrCNC)
+      if (!association) {
+        throw new Error(NOT_ASSOCIATION_SIRET)
+      }
+      if (isTiltSiret) {
+        tiltIdentifier = association.identifier
+      } else if (association.establishments.length) {
+        if (
+          !selectedSiret ||
+          !association.establishments.some((establishment) => establishment.siret === selectedSiret)
+        ) {
+          throw new Error(ASSOCIATION_ESTABLISHMENT_REQUIRED)
+        }
+        tiltIdentifier = selectedSiret
+      } else if (association.rna && !selectedSiret) {
+        tiltIdentifier = association.rna
+      } else {
+        throw new Error(ASSOCIATION_NO_ESTABLISHMENT)
+      }
     }
 
     let user = (await getUserByEmail(trimmedEmail)) as UserWithAccounts
@@ -793,7 +837,6 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
     }
 
     let organizationVersion = null
-    let association: Awaited<ReturnType<typeof getAssociationByIdentifier>> = null
 
     if (environment === Environment.CUT) {
       const CNC = await findCncByCncCode(siretOrCNC)
@@ -835,18 +878,13 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
     if (!organizationVersion) {
       let companyName = ''
       let organizationIdentifier = siretOrCNC
-      const isTiltSiret = environment === Environment.TILT && /^\d{14}$/.test(siretOrCNC.trim())
-
-      if (environment === Environment.TILT) {
-        association = await getAssociationByIdentifier(siretOrCNC)
-        if (!association) {
-          throw new Error(NOT_ASSOCIATION_SIRET)
-        }
+      const hasTiltSiret = environment === Environment.TILT && /^\d{14}$/.test(tiltIdentifier)
+      if (association) {
         companyName = association.name
-        organizationIdentifier = association.identifier
+        organizationIdentifier = tiltIdentifier
       }
 
-      if (isTiltSiret) {
+      if (hasTiltSiret) {
         const organizations = await getRawOrganizationsBySiret(organizationIdentifier)
         if (organizations.length > 1) {
           console.error('signUpWithSiretOrCNC: multiple organizations found for SIRET', organizationIdentifier)
@@ -872,7 +910,7 @@ export const signUpWithSiretOrCNC = async (email: string, siretOrCNC: string, en
             {
               wordpressId: organizationIdentifier,
               name: companyName,
-              ...(isTiltSiret && { siret: organizationIdentifier }),
+              ...(hasTiltSiret && { siret: organizationIdentifier }),
               ...(association?.siren && { siren: association.siren }),
               ...(association?.rna && { rna: association.rna }),
             },

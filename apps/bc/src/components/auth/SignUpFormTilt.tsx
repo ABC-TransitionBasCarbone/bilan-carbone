@@ -1,6 +1,7 @@
 'use client'
 
-import { signUpWithSiretOrCNC } from '@/services/serverFunctions/user'
+import type { getAssociationByIdentifier } from '@/services/associationApi'
+import { getAssociationEstablishments, signUpWithSiretOrCNC } from '@/services/serverFunctions/user'
 import { SignUpTiltCommand, SignUpTiltCommandValidation } from '@/services/serverFunctions/user.command'
 import Form from '@abc-transitionbascarbone/common/components/base/Form'
 import LoadingButton from '@abc-transitionbascarbone/common/components/base/LoadingButton'
@@ -10,7 +11,7 @@ import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { getEnvVarClient } from '@abc-transitionbascarbone/common/utils/environmentClient'
 import { getEnvRoute } from '@abc-transitionbascarbone/common/utils/environments'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FormControl } from '@mui/material'
+import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup } from '@mui/material'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -26,6 +27,10 @@ const SignUpFormTilt = () => {
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [success, setSuccess] = useState(false)
+  const [lookup, setLookup] = useState<
+    NonNullable<Awaited<ReturnType<typeof getAssociationByIdentifier>>>['establishments'] | null
+  >(null)
+  const [selectedSiret, setSelectedSiret] = useState('')
 
   const searchParams = useSearchParams()
 
@@ -37,7 +42,6 @@ const SignUpFormTilt = () => {
       email: searchParams.get('email') ?? '',
     },
   })
-
   useEffect(() => {
     const email = searchParams.get('email')
     if (email) {
@@ -46,10 +50,37 @@ const SignUpFormTilt = () => {
   }, [searchParams, setValue])
 
   const onSubmit = async () => {
+    const identifier = getValues().siret.trim().toUpperCase()
     setMessage('')
     setSubmitting(true)
 
-    const activation = await signUpWithSiretOrCNC(getValues().email, getValues().siret, Environment.TILT)
+    if (!/^\d{14}$/.test(identifier) && !lookup) {
+      const result = await getAssociationEstablishments(identifier)
+      if (!result.success) {
+        setSubmitting(false)
+        setSuccess(false)
+        setMessage(result.errorMessage)
+        return
+      }
+      setLookup(result.data)
+      setSelectedSiret('')
+      if (result.data.length) {
+        setSubmitting(false)
+        return
+      }
+    } else if (lookup?.length && !selectedSiret) {
+      setSubmitting(false)
+      setSuccess(false)
+      setMessage('Association establishment required')
+      return
+    }
+
+    const activation = await signUpWithSiretOrCNC(
+      getValues().email,
+      identifier,
+      Environment.TILT,
+      lookup?.length ? selectedSiret : undefined,
+    )
     setSubmitting(false)
 
     if (activation.success) {
@@ -79,7 +110,31 @@ const SignUpFormTilt = () => {
           label={t('siret')}
           placeholder={t('siretPlaceholder')}
           data-testid="activation-siret"
+          onChangeCapture={() => {
+            setLookup(null)
+            setSelectedSiret('')
+            setMessage('')
+          }}
         />
+        {!!lookup?.length && (
+          <FormControl component="fieldset">
+            <FormLabel id="establishment-label">{t('establishment')}</FormLabel>
+            <RadioGroup
+              aria-labelledby="establishment-label"
+              value={selectedSiret}
+              onChange={(event) => setSelectedSiret(event.target.value)}
+            >
+              {lookup.map((establishment) => (
+                <FormControlLabel
+                  key={establishment.siret}
+                  value={establishment.siret}
+                  control={<Radio />}
+                  label={`${establishment.name} — ${establishment.siret} — ${establishment.address || t('addressUnavailable')}`}
+                />
+              ))}
+            </RadioGroup>
+          </FormControl>
+        )}
         <LoadingButton data-testid="activation-button" type="submit" loading={submitting} variant="contained" fullWidth>
           {t('validate')}
         </LoadingButton>

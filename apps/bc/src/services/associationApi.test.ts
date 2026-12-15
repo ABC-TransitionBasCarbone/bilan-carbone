@@ -38,6 +38,7 @@ describe('getAssociationByIdentifier', () => {
       identifier: associationResponse.identite.id_siret_siege,
       siren: associationResponse.id_siren,
       rna: associationResponse.id_rna,
+      establishments: [],
     })
     expect(mockAxiosGet).toHaveBeenCalledWith(
       `https://lecompteasso.associations.gouv.fr/apim/api-asso/api/structure/${normalizedIdentifier}`,
@@ -51,6 +52,7 @@ describe('getAssociationByIdentifier', () => {
       name: rnaOnlyAssociationResponse.identite.nom,
       identifier: 'W763021036',
       rna: 'W763021036',
+      establishments: [],
     })
   })
 
@@ -67,6 +69,33 @@ describe('getAssociationByIdentifier', () => {
       identifier: '53817009300057',
       siren: associationResponse.id_siren,
       rna: associationResponse.id_rna,
+      establishments: [{ siret: '53817009300057', name: associationResponse.identite.nom, address: '' }],
+    })
+  })
+
+  it('returns only active establishments with a SIRET and their available address', async () => {
+    mockAxiosGet.mockResolvedValue({
+      data: {
+        ...associationResponse,
+        etablissements: [
+          ...associationResponse.etablissements,
+          {
+            id_siret: '53817009300057',
+            actif: true,
+            adresse: { num_voie: '12', type_voie: 'rue', voie: 'Verte', cp: '75000', commune: 'Paris' },
+          },
+          { id_siret: '53817009300065', actif: true },
+          { actif: true },
+          { id_siret: 'invalid', actif: true },
+        ],
+      },
+    })
+
+    await expect(getAssociationByIdentifier('538170093')).resolves.toMatchObject({
+      establishments: [
+        { siret: '53817009300057', name: associationResponse.identite.nom, address: '12 rue Verte 75000 Paris' },
+        { siret: '53817009300065', name: associationResponse.identite.nom, address: '' },
+      ],
     })
   })
 

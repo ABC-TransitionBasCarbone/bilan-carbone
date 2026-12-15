@@ -25,6 +25,10 @@
     "Not authorized": "This email is already used for Tilt or this identifier (SIRET, SIREN or RNA) is invalid. Please see <link>the FAQ</link> or <support>contact support</support> if you think this is an error.",
     "Not association SIRET": "This tool is reserved for non-profit organisations. Please use the classic version of Bilan Carbone®+",
     "Association identifiers mismatch": "Your association's identifiers do not match those of the existing organization. Please <support>contact support</support>.",
+    "Association establishment required": "Please choose an establishment for your association.",
+    "Association no establishment": "No usable establishment was found. Please <support>contact support</support>.",
+    "establishment": "Choose your establishment",
+    "addressUnavailable": "Address unavailable",
     "validation": {
       "siret": "Please enter a SIRET, SIREN or RNA"
     }
