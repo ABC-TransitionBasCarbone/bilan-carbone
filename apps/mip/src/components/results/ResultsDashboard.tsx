@@ -3,11 +3,12 @@
 import { isExportDisabled } from '@/constants/survey'
 import { exportSurveyResponsesToXlsx } from '@/services/serverFunctions/survey'
 import { SurveyResults } from '@/types/results.types'
-import { downloadXlsx, getSurveyCategoryColors } from '@/utils/downloadXlsx'
+import { getSurveyCategoryColors } from '@/utils/downloadXlsx'
 import { getResultsForEntity } from '@/utils/survey'
 import { StudyResultUnit } from '@abc-transitionbascarbone/common/db/enums'
 import { useToast } from '@abc-transitionbascarbone/common/ui'
 import { BasicTypeCharts } from '@abc-transitionbascarbone/common/utils/charts'
+import { downloadFile } from '@abc-transitionbascarbone/common/utils/download'
 import { Print } from '@mui/icons-material'
 import DownloadIcon from '@mui/icons-material/Download'
 import { Button, Tooltip, Typography } from '@mui/material'
@@ -54,7 +55,7 @@ const ResultsDashboard = ({ results }: Props) => {
       return
     }
 
-    downloadXlsx(result.data.fileName, result.data.xlsxContent)
+    downloadFile([result.data.xlsxContent], result.data.fileName, 'xlsx')
   }
 
   return (

@@ -6,7 +6,7 @@ import { updateCampaignCommand } from '@/services/serverFunctions/campaign'
 import { UpdateCampaignCommand, UpdateCampaignCommandValidation } from '@/services/serverFunctions/campaign.command'
 import { exportSurveyResponsesToXlsx } from '@/services/serverFunctions/survey'
 import { handleCopy } from '@/utils/campaign'
-import { downloadXlsx, getSurveyCategoryColors } from '@/utils/downloadXlsx'
+import { getSurveyCategoryColors } from '@/utils/downloadXlsx'
 import { Table as BaseTable, HelpIcon } from '@abc-transitionbascarbone/common/components'
 import Block from '@abc-transitionbascarbone/common/components/base/Block'
 import Form from '@abc-transitionbascarbone/common/components/base/Form'
@@ -15,6 +15,7 @@ import { FormSelect } from '@abc-transitionbascarbone/common/components/form/Sel
 import GlossaryModal from '@abc-transitionbascarbone/common/components/modals/GlossaryModal'
 import { CampaignStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { Button, useToast } from '@abc-transitionbascarbone/common/ui'
+import { downloadFile } from '@abc-transitionbascarbone/common/utils/download'
 import { zodResolver } from '@hookform/resolvers/zod'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import CopyIcon from '@mui/icons-material/ContentCopy'
@@ -95,7 +96,11 @@ const CampaignsPage = ({ campaigns, modelCampaign, accountMipId }: Props) => {
         return
       }
 
-      downloadXlsx(result.data.fileName ?? `${campaignName}-reponses-utilisateurs.xlsx`, result.data.xlsxContent)
+      downloadFile(
+        [result.data.xlsxContent],
+        result.data.fileName ?? `${campaignName}-reponses-utilisateurs.xlsx`,
+        'xlsx',
+      )
     },
     [showErrorToast],
   )
