@@ -42,6 +42,7 @@ import {
   canReadStudy,
   canReadStudyDetail,
   canSelectEmissionFactorVersions,
+  canUpgradeSourceVersion,
   getEnvironmentsForDuplication,
   NEWGetAccountRoleOnStudy,
 } from './study'
@@ -65,6 +66,7 @@ jest.mock('@/db/user', () => ({ getUserByEmail: jest.fn() }))
 jest.mock('@/utils/study', () => ({
   getAccountRoleOnStudy: jest.fn(),
   getDuplicableEnvironments: jest.fn(),
+  hasEditionRights: jest.fn(),
   hasSufficientLevel: jest.fn(),
   getUserRoleOnPublicStudy: jest.fn(),
   isProfessorOnStudy: jest.fn(),
@@ -380,6 +382,44 @@ describe('course study invitations', () => {
       }
     },
   )
+})
+
+describe('canUpgradeSourceVersion', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockGetOrganizationVersionForRightsCheck.mockResolvedValue({ id: mockedOrganizationVersionId })
+    mockHasActiveLicence.mockReturnValue(true)
+    mockIsAdminOnOrga.mockReturnValue(true)
+  })
+
+  it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+    'denies students and allows professors with study edition rights in %s',
+    async (environment) => {
+      const user = { ...mockedSession, environment, role: Role.ADMIN }
+      const study = getMockedFullStudy()
+      jest.mocked(dbCourseSessionModule.isCourseProfessor).mockResolvedValue(false)
+
+      expect(await canUpgradeSourceVersion(user, study)).toBe(false)
+
+      jest.mocked(dbCourseSessionModule.isCourseProfessor).mockResolvedValue(true)
+      expect(await canUpgradeSourceVersion(user, study)).toBe(true)
+      expect(dbCourseSessionModule.isCourseProfessor).toHaveBeenCalledWith(user.organizationVersionId, environment)
+
+      mockHasActiveLicence.mockReturnValue(false)
+      expect(await canUpgradeSourceVersion(user, study)).toBe(false)
+    },
+  )
+
+  it('preserves super-admin access in course environments', async () => {
+    const user = { ...mockedSession, environment: Environment.COURSE_BC, role: Role.SUPER_ADMIN }
+    expect(await canUpgradeSourceVersion(user, getMockedFullStudy())).toBe(true)
+    expect(dbCourseSessionModule.isCourseProfessor).not.toHaveBeenCalled()
+  })
+
+  it.each([Environment.BC, Environment.TILT])('preserves edition rights in %s', async (environment) => {
+    expect(await canUpgradeSourceVersion({ ...mockedSession, environment }, getMockedFullStudy())).toBe(true)
+    expect(dbCourseSessionModule.isCourseProfessor).not.toHaveBeenCalled()
+  })
 })
 
 const mockedStudyToDelete = {

@@ -16,9 +16,9 @@ import {
   getBaseFunc,
   getEmissionFactorOverrideData,
   getEmissionFactorPartOverrideData,
+  getSourcesForEnv,
   getSubPosts,
   ImportEmissionFactor,
-  isSourceForEnv,
 } from './import'
 import { parseEmissionFactorFile } from './parseXlsx'
 
@@ -68,7 +68,7 @@ describe('import Service', () => {
     })
   })
 
-  describe('isSourceForEnv', () => {
+  describe('getSourcesForEnv', () => {
     const mockGetEnvVar = jest.mocked(getEnvVar)
 
     beforeEach(() => {
@@ -78,7 +78,7 @@ describe('import Service', () => {
     it('should retrieve sources for env', async () => {
       mockGetEnvVar.mockResolvedValue('BaseEmpreinte,Legifrance,NegaOctet,Manual,ADEME,CUT,ABC')
 
-      const result = await isSourceForEnv(Environment.BC)
+      const result = await getSourcesForEnv(Environment.BC)
 
       expect(result).toEqual([
         Import.BaseEmpreinte,
@@ -95,7 +95,7 @@ describe('import Service', () => {
     it('should not retrieve sources when env has no import', async () => {
       mockGetEnvVar.mockResolvedValue('')
 
-      const result = await isSourceForEnv(Environment.BC)
+      const result = await getSourcesForEnv(Environment.BC)
 
       expect(result).toEqual([])
     })
@@ -103,7 +103,7 @@ describe('import Service', () => {
     it('uses the base environment sources for a course environment when no course-specific sources are configured', async () => {
       mockGetEnvVar.mockResolvedValueOnce('').mockResolvedValueOnce('BaseEmpreinte,ABC')
 
-      expect(await isSourceForEnv(Environment.COURSE_BC)).toEqual([Import.BaseEmpreinte, Import.ABC])
+      expect(await getSourcesForEnv(Environment.COURSE_BC)).toEqual([Import.BaseEmpreinte, Import.ABC])
       expect(mockGetEnvVar).toHaveBeenNthCalledWith(1, 'FE_SOURCES_IMPORT', Environment.COURSE_BC)
       expect(mockGetEnvVar).toHaveBeenNthCalledWith(2, 'FE_SOURCES_IMPORT', Environment.BC)
     })
@@ -111,7 +111,7 @@ describe('import Service', () => {
     it('prefers course-specific sources over the base environment sources', async () => {
       mockGetEnvVar.mockResolvedValueOnce('ABC')
 
-      expect(await isSourceForEnv(Environment.COURSE_BC)).toEqual([Import.ABC])
+      expect(await getSourcesForEnv(Environment.COURSE_BC)).toEqual([Import.ABC])
       expect(mockGetEnvVar).toHaveBeenCalledTimes(1)
     })
   })

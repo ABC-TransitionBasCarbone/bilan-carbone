@@ -1,4 +1,4 @@
-import { isSourceForEnv } from '@/services/importEmissionFactor/import'
+import { getSourcesForEnv } from '@/services/importEmissionFactor/import'
 import { EmissionFactorCommand, UpdateEmissionFactorCommand } from '@/services/serverFunctions/emissionFactor.command'
 import { FeFilters } from '@/types/filters'
 import { unique } from '@/utils/array'
@@ -517,7 +517,7 @@ export const getEmissionFactorImportVersionsCUT = async () => {
 }
 
 export const getEmissionFactorImportVersionsClickson = async () => {
-  const sources = await isSourceForEnv(Environment.CLICKSON)
+  const sources = await getSourcesForEnv(Environment.CLICKSON)
   return prismaClient.emissionFactorImportVersion.findMany({
     where: {
       source: { in: sources },

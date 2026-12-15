@@ -26,12 +26,21 @@ interface Props {
   user: UserSession
   study: MinimalStudyForRights
   editionDisabled: boolean
+  canUpgradeVersions: boolean
   userRoleOnStudy: StudyRole
   emissionFactorSources: EmissionFactorImportVersion[]
   studySites: StudySiteWithNameList
 }
 
-const StudyRights = ({ user, study, editionDisabled, userRoleOnStudy, emissionFactorSources, studySites }: Props) => {
+const StudyRights = ({
+  user,
+  study,
+  editionDisabled,
+  canUpgradeVersions,
+  userRoleOnStudy,
+  emissionFactorSources,
+  studySites,
+}: Props) => {
   const t = useTranslations('study.rights')
   const router = useRouter()
   const { callServerFunction } = useServerFunction()
@@ -88,7 +97,13 @@ const StudyRights = ({ user, study, editionDisabled, userRoleOnStudy, emissionFa
       iconPosition="after"
       rightComponent={<SelectStudySite sites={studySites} siteSelectionDisabled />}
     >
-      <StudyParams user={user} study={study} disabled={editionDisabled} emissionFactorSources={emissionFactorSources} />
+      <StudyParams
+        user={user}
+        study={study}
+        disabled={editionDisabled}
+        canUpgradeVersions={canUpgradeVersions}
+        emissionFactorSources={emissionFactorSources}
+      />
       <StudyRightsTable study={study} user={user} canAddMember={!editionDisabled} userRoleOnStudy={userRoleOnStudy} />
       <StudyContributorsTable study={study} canAddContributor={!editionDisabled} />
       <Modal

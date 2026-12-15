@@ -77,6 +77,7 @@ const users = async () => {
   await prisma.transitionPlan.deleteMany()
   await prisma.study.deleteMany()
 
+  await prisma.environmentDefaultEmissionFactorVersion.deleteMany()
   await prisma.emissionFactorImportVersion.deleteMany()
 
   await prisma.response.deleteMany()

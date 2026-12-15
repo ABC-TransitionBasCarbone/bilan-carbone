@@ -408,7 +408,8 @@
       "sharingWarning": "Attention : cette action est irréversible.",
       "sessionName": "Saisissez le nom de la session pour confirmer",
       "confirmSharing": "Confirmer l’envoi",
-      "changed": "Les destinataires, la session ou la disponibilité du plan ont changé. Vérifiez l’envoi avant de confirmer à nouveau.",
+      "changed": "Les destinataires, la session, les versions de facteurs d’émission ou la disponibilité du plan ont changé. Vérifiez l’envoi avant de confirmer à nouveau.",
+      "incompatibleVersions": "Ce corrigé ne peut pas être envoyé : Les versions des FEs ne correspondent pas à celles disponibles pour les stagiaires.",
       "recorded": "Envoi enregistré."
     },
     "duplicateCopy": " - Copie",
@@ -549,7 +550,8 @@
         "default": "Une erreur s'est produite ...",
         "noActiveVersion_BaseEmpreinte": "Aucune version active de Base Empreinte. Veuillez contacter le support.",
         "noCourseSession": "Vous devez être inscrit à une session de formation pour créer une étude.",
-        "multipleCourseSessions": "Vous êtes inscrit à plusieurs sessions de formation. Veuillez contacter le support."
+        "multipleCourseSessions": "Vous êtes inscrit à plusieurs sessions de formation. Veuillez contacter le support.",
+        "missingDefaultEmissionFactorVersions": "Les versions de facteurs d’émission pour cet environnement ne sont pas correctement configurées. Veuillez contacter le support."
       },
       "coming": "à venir"
     },

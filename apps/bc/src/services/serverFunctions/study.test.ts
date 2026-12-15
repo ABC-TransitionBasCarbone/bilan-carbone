@@ -3,6 +3,7 @@ import {
   CourseSessionType,
   EngagementPhase,
   Environment,
+  Export,
   Import,
   Role,
   StudyRole,
@@ -81,6 +82,7 @@ jest.mock('../../db/study', () => ({
   updateEngagementAction: jest.fn(),
   deleteEngagementAction: jest.fn(),
   getStudyCreationEmissionFactorVersions: jest.fn(),
+  getDefaultStudyEmissionFactorVersions: jest.fn(),
 }))
 jest.mock('../../db/document', () => ({ getDocumentsForStudy: jest.fn() }))
 const mockTransaction = {
@@ -115,6 +117,7 @@ jest.mock('../../services/permissions/study', () => ({
   canAddRightOnStudy: jest.fn(),
   hasEditAccessOnStudy: jest.fn(),
   canSelectEmissionFactorVersions: jest.fn(),
+  canUpgradeSourceVersion: jest.fn(),
 }))
 jest.mock('../../services/permissions/study.utils', () => ({
   isAdminOnStudyOrga: jest.fn(),
@@ -171,7 +174,10 @@ jest.mock('../../utils/serverResponse', () => ({
 }))
 jest.mock('../../db/emissionFactors', () => ({
   getEmissionFactorsImportActiveVersion: jest.fn(),
+  getEmissionFactorVersionsBySource: jest.fn(),
+  getEmissionFactorsByImportedIdsAndVersion: jest.fn(),
 }))
+jest.mock('@/i18n/locale', () => ({ getLocale: jest.fn().mockResolvedValue('fr') }))
 jest.mock('../../db/emissionSource', () => ({
   getFamilyTagsForStudy: jest.fn(),
   createEmissionSourcesWithReturn: jest.fn(),
@@ -256,6 +262,8 @@ const {
   deleteEngagementAction,
   newStudyContributor,
   getStudyCreationEmissionFactorOptions,
+  simulateStudyEmissionFactorSourceUpgrade,
+  upgradeStudyEmissionFactorSource,
 } = jest.requireActual('./study')
 
 it('does not expose training jobs or template administration as Server Actions', () => {
@@ -313,6 +321,7 @@ const mockHasEditAccessOnStudy = studyPermissionsModule.hasEditAccessOnStudy as 
 const mockGetEmissionFactorsImportActiveVersion =
   emissionFactorsModule.getEmissionFactorsImportActiveVersion as jest.Mock
 const mockGetStudyCreationEmissionFactorVersions = jest.mocked(studyDbModule.getStudyCreationEmissionFactorVersions)
+const mockGetDefaultStudyEmissionFactorVersions = jest.mocked(studyDbModule.getDefaultStudyEmissionFactorVersions)
 const mockCanSelectEmissionFactorVersions = jest.mocked(studyPermissionsModule.canSelectEmissionFactorVersions)
 const mockIsAdmin = userUtilsModule.isAdmin as unknown as jest.Mock
 const mockGetFamilyTagsForStudy = emissionSourcesModule.getFamilyTagsForStudy as jest.Mock
@@ -328,6 +337,41 @@ const mockGetLinkedAndExternalStudies = (
     getLinkedAndExternalStudies: jest.Mock
   }
 ).getLinkedAndExternalStudies
+
+describe('emission factor version upgrade authorization', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockDbActualizedAuth.mockResolvedValue(mockedSession)
+    mockGetStudyById.mockResolvedValue(mockedSourceStudy)
+    jest.mocked(emissionFactorsModule.getEmissionFactorVersionsBySource).mockResolvedValue([
+      {
+        id: 'latest-version',
+        source: Import.BaseEmpreinte,
+        name: 'Latest',
+        archived: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ])
+    jest.mocked(studyPermissionsModule.canUpgradeSourceVersion).mockResolvedValue(false)
+  })
+
+  it('rejects simulation and upgrade before changing a study', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    expect(await simulateStudyEmissionFactorSourceUpgrade(TEST_IDS.sourceStudy, Import.BaseEmpreinte)).toEqual({
+      success: false,
+      errorMessage: NOT_AUTHORIZED,
+    })
+    expect(await upgradeStudyEmissionFactorSource(TEST_IDS.sourceStudy, Import.BaseEmpreinte)).toEqual({
+      success: false,
+      errorMessage: NOT_AUTHORIZED,
+    })
+    expect(emissionFactorsModule.getEmissionFactorsByImportedIdsAndVersion).not.toHaveBeenCalled()
+    expect(mockUpdateStudyEmissionFactorVersion).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+})
 
 describe('getStudyCreationEmissionFactorOptions', () => {
   beforeEach(() => {
@@ -581,6 +625,14 @@ describe('study', () => {
       mockCreateContributorOnStudy.mockResolvedValue(undefined)
       mockIsCourseProfessor.mockResolvedValue(false)
       mockCanSelectEmissionFactorVersions.mockResolvedValue(false)
+      mockGetDefaultStudyEmissionFactorVersions.mockImplementation(async (_environment, hasGHGP, _tx, inherited) => {
+        if (inherited) {
+          return hasGHGP && !inherited.some(({ source }) => source === Import.AIB)
+            ? [...inherited, { source: Import.AIB, importVersionId: 'fixed-aib' }]
+            : inherited
+        }
+        return [{ source: Import.BaseEmpreinte, importVersionId: 'course-default' }]
+      })
       mockGetOrganizationVersionForRightsCheck.mockResolvedValue(null)
       jest.mocked(documentModule.getDocumentsForStudy).mockResolvedValue([])
     }
@@ -730,11 +782,18 @@ describe('study', () => {
             environment,
             undefined,
           )
+          expect(mockGetDefaultStudyEmissionFactorVersions).toHaveBeenCalledWith(
+            environment,
+            false,
+            undefined,
+            undefined,
+          )
           expect(mockCreateStudy).toHaveBeenCalledWith(
             expect.objectContaining({ courseSessionType: CourseSessionType.INITIAL }),
             environment,
             true,
             undefined,
+            [{ source: Import.BaseEmpreinte, importVersionId: 'course-default' }],
           )
         },
       )
@@ -754,6 +813,21 @@ describe('study', () => {
           expect(mockCreateStudy).not.toHaveBeenCalled()
         },
       )
+
+      it('does not create a study when default versions are unavailable', async () => {
+        mockDbActualizedAuth.mockResolvedValue({
+          ...mockedSession,
+          user: { ...mockedSession.user, environment: Environment.COURSE_BC },
+        })
+        mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.INITIAL }])
+        mockGetDefaultStudyEmissionFactorVersions.mockRejectedValue(new Error('missingDefaultEmissionFactorVersions'))
+
+        expect(await createStudyCommand(mockedStudyCommand)).toEqual({
+          success: false,
+          errorMessage: 'missingDefaultEmissionFactorVersions',
+        })
+        expect(mockCreateStudy).not.toHaveBeenCalled()
+      })
 
       it('rejects ambiguous registrations rather than choosing an arbitrary session', async () => {
         mockDbActualizedAuth.mockResolvedValue({
@@ -789,6 +863,7 @@ describe('study', () => {
             environment,
             true,
             undefined,
+            [{ source: Import.BaseEmpreinte, importVersionId: 'course-default' }],
           )
         },
       )
@@ -824,6 +899,7 @@ describe('study', () => {
           Environment.COURSE_BC,
           true,
           undefined,
+          [{ source: Import.BaseEmpreinte, importVersionId: 'course-default' }],
         )
       })
 
@@ -854,6 +930,7 @@ describe('study', () => {
 
         expect(result.success).toBe(true)
         expect(mockGetCourseSessionsForTrainee).not.toHaveBeenCalled()
+        expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
         expect(mockCreateStudy).toHaveBeenCalledWith(
           expect.objectContaining({ courseSessionType: null }),
           environment,
@@ -881,6 +958,7 @@ describe('study', () => {
           })
 
           expect(result.success).toBe(true)
+          expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
           expect(mockGetStudyCreationEmissionFactorVersions).toHaveBeenCalledWith(environment)
           expect(mockCreateStudy).toHaveBeenCalledWith(
             expect.objectContaining({ courseSessionType: null }),
@@ -914,6 +992,7 @@ describe('study', () => {
         })
 
         expect(result.success).toBe(true)
+        expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
         expect(mockCreateStudy).toHaveBeenCalledWith(
           expect.objectContaining({ courseSessionType: null }),
           Environment.COURSE_BC,
@@ -1008,10 +1087,19 @@ describe('study', () => {
           user: { ...mockedSession.user, environment: Environment.COURSE_BC },
         })
         mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.PROFESSIONNEL }])
+        mockGetDefaultStudyEmissionFactorVersions.mockResolvedValue([
+          { source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion },
+        ])
 
         const result = await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand)
 
         expect(result.success).toBe(true)
+        expect(mockGetDefaultStudyEmissionFactorVersions).toHaveBeenCalledWith(
+          Environment.COURSE_BC,
+          false,
+          expect.objectContaining(mockTransaction),
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
+        )
         expect(mockGetCourseSessionsForTrainee).toHaveBeenCalledWith(
           mockedSession.user.accountId,
           Environment.COURSE_BC,
@@ -1022,6 +1110,191 @@ describe('study', () => {
           Environment.COURSE_BC,
           true,
           mockTransaction,
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
+        )
+      })
+
+      it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+        'copies inherited versions without checking training defaults in %s',
+        async (environment) => {
+          mockDbActualizedAuth.mockResolvedValue({
+            ...mockedSession,
+            user: { ...mockedSession.user, environment },
+          })
+          mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.INITIAL }])
+
+          expect(await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand)).toEqual({
+            success: true,
+            data: { id: TEST_IDS.newStudy },
+          })
+          expect(mockCreateStudy).toHaveBeenCalledWith(
+            expect.anything(),
+            environment,
+            true,
+            mockTransaction,
+            [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
+            [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
+          )
+        },
+      )
+
+      it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+        'preserves the inherited AIB version when keeping GHGP in %s',
+        async (environment) => {
+          mockDbActualizedAuth.mockResolvedValue({
+            ...mockedSession,
+            user: { ...mockedSession.user, environment },
+          })
+          mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.INITIAL }])
+          mockGetStudyById.mockResolvedValueOnce(
+            getMockeFullStudy({
+              emissionFactorVersions: [
+                ...mockedSourceStudy.emissionFactorVersions,
+                {
+                  id: 'aib-version',
+                  source: Import.AIB,
+                  importVersionId: 'old-aib',
+                  importVersion: { id: 'old-aib', source: Import.AIB, name: 'AIB' },
+                },
+              ],
+            }),
+          )
+          const result = await duplicateStudyCommand(TEST_IDS.sourceStudy, {
+            ...mockedStudyCommand,
+            exports: [Export.GHGP],
+          })
+
+          expect(result.success).toBe(true)
+          const inherited = [
+            { source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion },
+            { source: Import.AIB, importVersionId: 'old-aib' },
+          ]
+          expect(mockCreateStudy).toHaveBeenCalledWith(
+            expect.anything(),
+            environment,
+            true,
+            mockTransaction,
+            inherited,
+            inherited,
+          )
+        },
+      )
+
+      it('removes AIB and its emission factor links when GHGP is removed', async () => {
+        mockDbActualizedAuth.mockResolvedValue({
+          ...mockedSession,
+          user: { ...mockedSession.user, environment: Environment.COURSE_BC },
+        })
+        mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.INITIAL }])
+        mockGetStudyById.mockResolvedValueOnce(
+          getMockeFullStudy({
+            emissionFactorVersions: [
+              ...mockedSourceStudy.emissionFactorVersions,
+              {
+                id: 'aib-version',
+                source: Import.AIB,
+                importVersionId: 'old-aib',
+                importVersion: { id: 'old-aib', source: Import.AIB, name: 'AIB' },
+              },
+            ],
+            emissionSources: [
+              {
+                ...mockedSourceStudy.emissionSources[0],
+                emissionFactor: { ...mockedSourceStudy.emissionSources[0].emissionFactor, importedFrom: Import.AIB },
+              },
+            ],
+          }),
+        )
+
+        expect(await duplicateStudyCommand(TEST_IDS.sourceStudy, { ...mockedStudyCommand, exports: [] })).toEqual({
+          success: true,
+          data: { id: TEST_IDS.newStudy },
+        })
+        const inherited = [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }]
+        expect(mockCreateStudy).toHaveBeenCalledWith(
+          expect.anything(),
+          Environment.COURSE_BC,
+          true,
+          mockTransaction,
+          inherited,
+          inherited,
+        )
+        expect(mockCreateEmissionSourcesWithReturn).toHaveBeenCalledWith(
+          expect.arrayContaining([expect.objectContaining({ emissionFactorId: null })]),
+          mockTransaction,
+        )
+      })
+
+      it('adds the training AIB version when enabling GHGP during duplication', async () => {
+        mockDbActualizedAuth.mockResolvedValue({
+          ...mockedSession,
+          user: { ...mockedSession.user, environment: Environment.COURSE_BC },
+        })
+        mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.INITIAL }])
+        const result = await duplicateStudyCommand(TEST_IDS.sourceStudy, {
+          ...mockedStudyCommand,
+          exports: [Export.GHGP],
+        })
+
+        expect(result.success).toBe(true)
+        expect(mockGetDefaultStudyEmissionFactorVersions).toHaveBeenCalledWith(
+          Environment.COURSE_BC,
+          true,
+          expect.objectContaining(mockTransaction),
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
+        )
+        expect(mockCreateStudy).toHaveBeenCalledWith(
+          expect.anything(),
+          Environment.COURSE_BC,
+          true,
+          mockTransaction,
+          [
+            { source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion },
+            { source: Import.AIB, importVersionId: 'fixed-aib' },
+          ],
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
+        )
+      })
+
+      it('rejects enabling GHGP when no AIB version is available', async () => {
+        const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+        mockDbActualizedAuth.mockResolvedValue({
+          ...mockedSession,
+          user: { ...mockedSession.user, environment: Environment.COURSE_BC },
+        })
+        mockGetCourseSessionsForTrainee.mockResolvedValue([{ type: CourseSessionType.INITIAL }])
+        mockGetDefaultStudyEmissionFactorVersions.mockRejectedValue(new Error('missingDefaultEmissionFactorVersions'))
+
+        expect(
+          await duplicateStudyCommand(TEST_IDS.sourceStudy, { ...mockedStudyCommand, exports: [Export.GHGP] }),
+        ).toEqual({ success: false, errorMessage: 'missingDefaultEmissionFactorVersions' })
+        expect(mockCreateStudy).not.toHaveBeenCalled()
+        consoleError.mockRestore()
+      })
+
+      it('preserves inherited versions for trainers without consulting training defaults', async () => {
+        mockDbActualizedAuth.mockResolvedValue({
+          ...mockedSession,
+          user: {
+            ...mockedSession.user,
+            environment: Environment.COURSE_BC,
+            organizationVersionId: mockedStudyCommand.organizationVersionId,
+          },
+        })
+        mockIsCourseProfessor.mockResolvedValue(true)
+
+        const result = await duplicateStudyCommand(TEST_IDS.sourceStudy, mockedStudyCommand)
+
+        expect(result.success).toBe(true)
+        expect(mockGetDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
+        expect(mockCreateStudy).toHaveBeenCalledWith(
+          expect.anything(),
+          Environment.COURSE_BC,
+          true,
+          mockTransaction,
+          undefined,
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
         )
       })
     })
@@ -1056,12 +1329,13 @@ describe('study', () => {
           emissionFactorVersions: [{ source: Import.BaseEmpreinte, importVersionId: 'requested-version' }],
         })
 
-        expect(mockCreateStudy).toHaveBeenCalledWith(expect.anything(), Environment.BC, true, mockTransaction)
-        expect(mockUpdateStudyEmissionFactorVersion).toHaveBeenCalledWith(
-          TEST_IDS.newStudy,
-          Import.BaseEmpreinte,
-          TEST_IDS.importVersion,
+        expect(mockCreateStudy).toHaveBeenCalledWith(
+          expect.anything(),
+          Environment.BC,
+          true,
           mockTransaction,
+          undefined,
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
         )
       })
 
@@ -1199,6 +1473,8 @@ describe('study', () => {
           Environment.BC,
           true,
           mockTransaction,
+          undefined,
+          [{ source: Import.BaseEmpreinte, importVersionId: TEST_IDS.importVersion }],
         )
 
         expect(mockCreateEmissionSourcesWithReturn).toHaveBeenCalledWith(

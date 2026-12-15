@@ -1,4 +1,18 @@
+import type { Import } from '@abc-transitionbascarbone/common/db/enums'
 import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
+
+type EmissionFactorVersion = { source: Import; importVersionId: string }
+
+export const areCorrectionEmissionFactorVersionsCompatible = (
+  studyVersions: EmissionFactorVersion[],
+  defaultVersions: EmissionFactorVersion[],
+) => {
+  const defaultsBySource = new Map(defaultVersions.map(({ source, importVersionId }) => [source, importVersionId]))
+  return (
+    studyVersions.length > 0 &&
+    studyVersions.every(({ source, importVersionId }) => defaultsBySource.get(source) === importVersionId)
+  )
+}
 
 export interface CorrectionRecipient {
   id: string
