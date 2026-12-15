@@ -442,7 +442,8 @@
         "default": "Si è verificato un errore...",
         "noActiveVersion_BaseEmpreinte": "Nessuna versione attiva di Base Empreinte. Contatta l'assistenza.",
         "noCourseSession": "Devi essere iscritto a una sessione di formazione per creare uno studio.",
-        "multipleCourseSessions": "Sei iscritto a più sessioni di formazione. Contatta l'assistenza."
+        "multipleCourseSessions": "Sei iscritto a più sessioni di formazione. Contatta l'assistenza.",
+        "missingDefaultEmissionFactorVersions": "Le versioni dei fattori di emissione per questo ambiente non sono configurate correttamente. Contatta il supporto."
       },
       "coming": "in arrivo"
     },
@@ -1548,8 +1549,9 @@
       "sharingWarning": "Attenzione: questa azione è irreversibile.",
       "sessionName": "Inserisci il nome della sessione per confermare",
       "confirmSharing": "Conferma l’invio",
-      "changed": "I destinatari o la sessione sono cambiati. Verifica l’elenco prima di confermare di nuovo.",
-      "recorded": "Invio registrato."
+      "changed": "I destinatari, la sessione, le versioni dei fattori di emissione o la disponibilità del piano sono cambiati. Verifica l'invio prima di confermare nuovamente.",
+      "recorded": "Invio registrato.",
+      "incompatibleVersions": "Questa correzione non può essere inviata: le versioni dei fattori di emissione non corrispondono a quelle disponibili per i tirocinanti."
     }
   },
   "importFileModal": {

@@ -62,8 +62,14 @@
       "sharingWarning": "Atenție: această acțiune este ireversibilă.",
       "sessionName": "Introduceți numele sesiunii pentru a confirma",
       "confirmSharing": "Confirmați trimiterea",
-      "changed": "Destinatarii sau sesiunea s-au schimbat. Verificați lista înainte de a confirma din nou.",
-      "recorded": "Trimitere înregistrată."
+      "changed": "Destinatarii, sesiunea, versiunile factorilor de emisie sau disponibilitatea planului s-au modificat. Verificați trimiterea înainte de a confirma din nou.",
+      "recorded": "Trimitere înregistrată.",
+      "incompatibleVersions": "Acest corectat nu poate fi trimis: Versiunile factorilor de emisie nu corespund celor disponibile pentru cursanți."
+    },
+    "new": {
+      "error": {
+        "missingDefaultEmissionFactorVersions": "Versiunile factorilor de emisie pentru acest mediu nu sunt configurate corect. Vă rugăm să contactați suportul."
+      }
     }
   },
   "emissionFactors": {
