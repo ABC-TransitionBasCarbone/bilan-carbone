@@ -26,6 +26,7 @@ const SummarySection = ({ categories, totalKg }: Props) => {
 
       <div className="flex-col gapped1">
         {categories.map((category) => {
+          const categoryFootprint = formatFootprint(category.valueKg)
           const categoryClassSuffix = getCategoryClassSuffix(category.key)
           const toneClass = styles[`tone${categoryClassSuffix}`] ?? styles.toneDt
           const summaryToneClass = styles[`summaryAccordion${categoryClassSuffix}`] ?? styles.summaryAccordionDt
@@ -44,7 +45,7 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                     aria-hidden="true"
                   />
                   <Typography className={styles.summaryValue}>
-                    {formatFootprint(category.valueKg, tUnit).label}
+                    {`${categoryFootprint.value} ${tUnit(categoryFootprint.unitKey)}`}
                   </Typography>
                   <Typography className={styles.summaryPercent}>{categoryShare} %</Typography>
                 </div>
@@ -53,15 +54,19 @@ const SummarySection = ({ categories, totalKg }: Props) => {
               <AccordionDetails>
                 {category.subPosts.length > 0 ? (
                   <div className="flex-col">
-                    {category.subPosts.map((subPost) => (
-                      <div key={subPost.key} className={styles.libraryActionRow}>
-                        <Typography className={styles.actionIcon}>{subPost.icones}</Typography>
-                        <Typography className={styles.actionTitle}>{subPost.titre}</Typography>
-                        <Typography className={styles.summaryValue}>
-                          {formatFootprint(subPost.valueKg, tUnit).label}
-                        </Typography>
-                      </div>
-                    ))}
+                    {category.subPosts.map((subPost) => {
+                      const subPostFootprint = formatFootprint(subPost.valueKg)
+
+                      return (
+                        <div key={subPost.key} className={styles.libraryActionRow}>
+                          <Typography className={styles.actionIcon}>{subPost.icones}</Typography>
+                          <Typography className={styles.actionTitle}>{subPost.titre}</Typography>
+                          <Typography className={styles.summaryValue}>
+                            {`${subPostFootprint.value} ${tUnit(subPostFootprint.unitKey)}`}
+                          </Typography>
+                        </div>
+                      )
+                    })}
                   </div>
                 ) : (
                   <Typography className={styles.subPostsLabel}>{t('summary.noSubPosts')}</Typography>

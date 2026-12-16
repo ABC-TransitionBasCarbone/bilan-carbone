@@ -30,8 +30,8 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
   const rates = reductionRates ?? getSnbcDefaultReductionRates(currentYear)
   const trajectory = calculateSimpleLinearTrajectory(totalT, currentYear, rates, [2030, 2040, endYear])
   const endT = trajectory.find((point) => point.year === endYear)?.value ?? totalT
-  const startFootprint = formatFootprint(totalKg, tUnit)
-  const endFootprint = formatFootprint(endT * STUDY_UNIT_VALUES['T'], tUnit)
+  const startFootprint = formatFootprint(totalKg)
+  const endFootprint = formatFootprint(endT * STUDY_UNIT_VALUES['T'])
 
   return (
     <section className="mb2" data-testid="survey-completion-transition-encart">
@@ -51,14 +51,14 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
               {t('transition.startLabel', { year: currentYear })}
             </Typography>
             <Typography className={styles.transitionMetricValue}>
-              {`${startFootprint.value} ${tPaceUnit('paceUnit', { unit: startFootprint.unit })}`}
+              {`${startFootprint.value} ${tPaceUnit('paceUnit', { unit: tUnit(startFootprint.unitKey) })}`}
             </Typography>
 
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.endLabel', { year: endYear })}
             </Typography>
             <Typography className={styles.transitionMetricValue}>
-              {`${endFootprint.value} ${tPaceUnit('paceUnit', { unit: endFootprint.unit })}`}
+              {`${endFootprint.value} ${tPaceUnit('paceUnit', { unit: tUnit(endFootprint.unitKey) })}`}
             </Typography>
           </div>
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />

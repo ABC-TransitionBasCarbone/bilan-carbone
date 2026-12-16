@@ -13,17 +13,23 @@ const InformationDescription = ({ description }: Props) => {
     return null
   }
 
+  const descriptionParts = splitInformationDescription(description)
+
   return (
     <Typography className={styles.informationDescription}>
-      {splitInformationDescription(description).map((part, index, parts) =>
-        index % 3 === 1 ? (
-          <Link key={index} href={parts[index + 1]} target="_blank" rel="noreferrer noopener">
-            {part}
-          </Link>
-        ) : index % 3 === 0 ? (
-          part
-        ) : null,
-      )}
+      {descriptionParts.map((descriptionPart, partIndex) => {
+        if (partIndex % 3 === 1) {
+          const linkUrl = descriptionParts[partIndex + 1]
+
+          return (
+            <Link key={partIndex} href={linkUrl} target="_blank" rel="noreferrer noopener">
+              {descriptionPart}
+            </Link>
+          )
+        }
+
+        return partIndex % 3 === 0 ? descriptionPart : null
+      })}
     </Typography>
   )
 }

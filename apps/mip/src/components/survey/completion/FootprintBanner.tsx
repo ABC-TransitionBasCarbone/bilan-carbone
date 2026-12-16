@@ -20,7 +20,8 @@ const FootprintBanner = ({ totalKg }: Props) => {
   const tUnit = useTranslations('study.results.units')
   const [activeTab, setActiveTab] = useState<BannerTab>('footprint')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
-  const footprint = formatFootprint(totalKg, tUnit)
+  const footprint = formatFootprint(totalKg)
+  const footprintLabel = `${footprint.value} ${tUnit(footprint.unitKey)}`
   const currentPercent = Math.max(0, Math.min(100, (totalT / RANGE_MAX_T) * 100))
   const markerPosition = Math.max(4, Math.min(96, currentPercent))
   const scoreColor =
@@ -76,7 +77,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
             aria-valuemin={0}
             aria-valuemax={RANGE_MAX_T}
             aria-valuenow={Math.max(0, Math.min(RANGE_MAX_T, totalT))}
-            aria-valuetext={footprint.label}
+            aria-valuetext={footprintLabel}
           >
             <div className={styles.rangeAxis}>
               <Typography className={styles.rangeAxisLabel}>
@@ -98,7 +99,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
               style={{ left: `${labelLeft}px`, transform: 'none' }}
               aria-hidden="true"
             >
-              {footprint.value} <span>{footprint.unit}</span>
+              {footprint.value} <span>{tUnit(footprint.unitKey)}</span>
             </Typography>
           </div>
         </div>

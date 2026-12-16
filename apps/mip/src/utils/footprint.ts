@@ -1,9 +1,8 @@
 import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 
-export const formatFootprint = (valueKg: number, translateUnit: (unit: 'K' | 'T') => string) => {
+export const formatFootprint = (valueKg: number) => {
   const mass = formatMassKilograms(valueKg)
   const [value, massUnit] = mass.split(' ')
-  const unit = translateUnit(massUnit === 't' ? 'T' : 'K')
 
-  return { value, unit, label: `${value} ${unit}` }
+  return { value, unitKey: massUnit === 't' ? 'T' : 'K' }
 }
