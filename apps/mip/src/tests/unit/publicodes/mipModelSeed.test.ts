@@ -1,3 +1,4 @@
+import { CATEGORY_COLORS } from '@/constants/style'
 import { createMipEngineWithoutDefaults, getSurveyCategoryKeysFromRawRules } from '@/lib/publicodes/mip-engine'
 import mipModel, { mipSeedResponses } from '@/lib/publicodes/mip-model-seed'
 import { getEntityFilterDefsFromModel } from '@/utils/entityFilter'
@@ -57,12 +58,7 @@ describe('MIP seed responses', () => {
 
   it('uses category colors for dashboard categories, including empty results and unknown categories', () => {
     const keys = ['transport', 'alimentation', 'numérique', 'bureaux']
-    const expected = [
-      'var(--mip-category-transport)',
-      'var(--mip-category-alimentation)',
-      'var(--mip-category-numérique)',
-      'var(--mip-category-bureaux)',
-    ]
+    const expected = keys.map((key) => CATEGORY_COLORS[key])
     const empty = createEmptyCategories(keys)
     const aggregates = computeAggregatesForSituations(
       createMipEngineWithoutDefaults(mipModel),
@@ -74,6 +70,6 @@ describe('MIP seed responses', () => {
 
     expect(empty.map(({ color }) => color)).toEqual(expected)
     expect(aggregates.categories.map(({ color }) => color)).toEqual(expected)
-    expect(createEmptyCategories(['other'])[0].color).toBe('var(--mip-category-total)')
+    expect(createEmptyCategories(['other'])[0].color).toBe(CATEGORY_COLORS.total)
   })
 })

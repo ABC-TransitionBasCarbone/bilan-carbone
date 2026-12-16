@@ -28,6 +28,19 @@ const getContrastRatio = (background: string, foreground: string): number => {
   return (values[1] + 0.05) / (values[0] + 0.05)
 }
 
+const getFootprintColor = (color: string): string => {
+  const channels = color.slice(1).match(/.{2}/g)
+  if (!channels) {
+    throw new Error(`Invalid category color "${color}"`)
+  }
+
+  return channels
+    .map((channel) => Math.round(Number.parseInt(channel, 16) * 0.28 + 255 * 0.72))
+    .map((channel) => channel.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()
+}
+
 describe('survey XLSX export', () => {
   it('validates the server-owned color palette before evaluating responses', async () => {
     const previousColor = CATEGORY_COLORS.transport
@@ -91,18 +104,18 @@ describe('survey XLSX export', () => {
     const worksheet = workbook.Sheets[workbook.SheetNames[0]]
 
     for (const [name, color] of [
-      ['DT . voiture', 'C6D7FB'],
-      ['transport . train', 'C3C3D5'],
-      ['alimentation . boisson . chaude', 'FCE4BB'],
-      ['numérique', 'DFD1FC'],
-      ['bureaux', 'BCEBDC'],
+      ['DT . voiture', getFootprintColor(CATEGORY_COLORS.DT)],
+      ['transport . train', getFootprintColor(CATEGORY_COLORS.transport)],
+      ['alimentation . boisson . chaude', getFootprintColor(CATEGORY_COLORS.alimentation)],
+      ['numérique', getFootprintColor(CATEGORY_COLORS.numérique)],
+      ['bureaux', getFootprintColor(CATEGORY_COLORS.bureaux)],
     ]) {
       expect(header).toContain(name)
       const address = XLSX.utils.encode_cell({ c: header.indexOf(name), r: 0 })
       expect(worksheet[address].s.fgColor.rgb).toBe(color)
     }
     const answerHeader = XLSX.utils.encode_cell({ c: header.indexOf('DT . filtrage'), r: 0 })
-    expect(worksheet[answerHeader].s.fgColor.rgb).toBe('346FEF')
+    expect(worksheet[answerHeader].s.fgColor.rgb).toBe(CATEGORY_COLORS.DT.slice(1).toUpperCase())
 
     expect(header.slice(0, 3)).toEqual(['Index reponse', 'Date reponse', 'bilan'])
     expect(new Set(header).size).toBe(header.length)
@@ -147,16 +160,10 @@ describe('survey XLSX export', () => {
   })
 
   it.each([true, false])('uses readable category colors on headers only (responses: %s)', async (hasResponses) => {
-    const categories = [
-      ['DT', '346FEF', 'C6D7FB'],
-      ['transport', '272768', 'C3C3D5'],
-      ['alimentation', 'F59E0B', 'FCE4BB'],
-      ['numérique', '8B5CF6', 'DFD1FC'],
-      ['bureaux', '10B981', 'BCEBDC'],
-      ['logement', '10B981', 'BCEBDC'],
-      ['divers', 'FCD34D', 'FEF3CD'],
-      ['autre', '005CFA', 'B8D1FE'],
-    ]
+    const categories = [...Object.keys(CATEGORY_COLORS), 'autre'].map((category) => {
+      const color = CATEGORY_COLORS[category] ?? CATEGORY_COLORS.total
+      return [category, color.slice(1).toUpperCase(), getFootprintColor(color)]
+    })
     const model = {
       bilan: { somme: categories.map(([category]) => category) },
       ...Object.fromEntries(
