@@ -1,27 +1,22 @@
 import { CATEGORY_COLORS } from '@/constants/style'
-import { createEmptyCategories } from '@/utils/survey'
 import { buildSurveyResponsesXlsx } from '@/utils/surveyXlsx'
 import { describe, expect, it } from '@jest/globals'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import * as XLSX from 'xlsx'
 
+const getFootprintColor = (color: string): string => {
+  const channels = color.slice(1).match(/.{2}/g)
+  if (!channels) {
+    throw new Error(`Invalid category color "${color}"`)
+  }
+
+  return channels
+    .map((channel) => Math.round(Number.parseInt(channel, 16) * 0.28 + 255 * 0.72))
+    .map((channel) => channel.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()
+}
+
 describe('survey XLSX category colors', () => {
-  it('generates CSS variables for every category token', () => {
-    const style = document.createElement('style')
-    style.textContent = readFileSync(resolve('src/css/category-colors.generated.css'), 'utf8')
-    document.head.append(style)
-
-    try {
-      const styles = getComputedStyle(document.documentElement)
-      for (const [category, color] of Object.entries(CATEGORY_COLORS)) {
-        expect(styles.getPropertyValue(`--mip-category-${category}`).trim()).toBe(color)
-      }
-    } finally {
-      style.remove()
-    }
-  })
-
   it('uses the dashboard category color for answer headers', async () => {
     const content = await buildSurveyResponsesXlsx(
       {
@@ -38,16 +33,7 @@ describe('survey XLSX category colors', () => {
     const column = headers.indexOf('transport . train . km')
     expect(column).toBeGreaterThanOrEqual(0)
     const address = XLSX.utils.encode_cell({ c: column, r: 0 })
-    const cssVariable = createEmptyCategories(['transport'])[0].color.slice(4, -1)
-    const style = document.createElement('style')
-    style.textContent = readFileSync(resolve('src/css/category-colors.generated.css'), 'utf8')
-    document.head.append(style)
-    try {
-      const dashboardColor = getComputedStyle(document.documentElement).getPropertyValue(cssVariable).trim()
-      expect(sheet[address].s.fgColor.rgb).toBe(dashboardColor.slice(1).toUpperCase())
-    } finally {
-      style.remove()
-    }
+    expect(sheet[address].s.fgColor.rgb).toBe(CATEGORY_COLORS.transport.slice(1).toUpperCase())
   })
 
   it('exports commuting and professional travel with distinct category colors', async () => {
@@ -66,8 +52,8 @@ describe('survey XLSX category colors', () => {
     const headers = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 })[0]
 
     for (const [name, color] of [
-      ['DT . voiture', 'C6D7FB'],
-      ['transport . train', 'C3C3D5'],
+      ['DT . voiture', getFootprintColor(CATEGORY_COLORS.DT)],
+      ['transport . train', getFootprintColor(CATEGORY_COLORS.transport)],
     ]) {
       expect(headers).toContain(name)
       const address = XLSX.utils.encode_cell({ c: headers.indexOf(name), r: 0 })

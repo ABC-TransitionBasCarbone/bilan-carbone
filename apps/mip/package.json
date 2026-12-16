@@ -2,13 +2,10 @@
   "name": "mip",
   "version": "0.0.0",
   "scripts": {
-    "generate:category-colors": "node scripts/generate-category-colors.mjs",
-    "predev": "yarn generate:category-colors",
     "dev": "dotenv -e .env.local -- sh -c 'next dev --port ${MIP_PORT:-3002}'",
     "test": "jest",
     "test:watch": "jest --watch",
     "postbuild": "node ../../packages/common/tooling/config/copy-assets.js apps/mip",
-    "prebuild": "yarn generate:category-colors",
     "build": "next build && node ../../packages/common/tooling/config/copy-assets.js apps/mip",
     "start": "node -r dotenv/config .next/standalone/apps/mip/server.js dotenv_config_path=.env",
     "lint": "prettier --check . && eslint .",
@@ -19,7 +16,6 @@
     "cypress": "cypress run",
     "cypress:gui": "cypress open",
     "db:test:reset": "dotenv -e .env.test -- prisma migrate reset --force --schema=../../packages/common/db/prisma/schema/schema.prisma && dotenv -e .env.test -- tsx prisma/seed/index.ts",
-    "predev:test": "yarn generate:category-colors",
     "dev:test": "dotenv -e .env.test -- next dev --port 3001",
     "start:test": "dotenv -e .env.test -- env PORT=3001 node .next/standalone/apps/mip/server.js"
   },

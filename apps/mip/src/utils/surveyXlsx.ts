@@ -1,7 +1,6 @@
 import { CATEGORY_COLORS } from '@/constants/style'
 import { createMipEngine, createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
 import { getRulesMeta, sortQuestions } from '@/lib/publicodes/mip-rules'
-import { getSurveyCategoryColors } from '@/utils/downloadXlsx'
 import { getSurveyQuestionColumns, parseMipSimulationState } from '@/utils/survey'
 import { getRuleCategoryKey, RULE_NAME_SEPARATOR } from '@abc-transitionbascarbone/common/publicodes/form/utils'
 import { serializeCsvValue } from '@abc-transitionbascarbone/common/utils/csv'
@@ -171,7 +170,7 @@ const validateCategoryColors = (colors: Record<string, string>): Record<string, 
   )
 
 export const buildSurveyResponsesXlsx = async (model: RawRules, responses: SurveyResponse[]): Promise<ArrayBuffer> => {
-  const colors = validateCategoryColors(getSurveyCategoryColors())
+  const colors = validateCategoryColors(CATEGORY_COLORS)
   const columns = getSurveyXlsxColumns(model)
   const engine = createMipEngineWithoutDefaults(model)
   const rows = responses.map((response, index) => {
