@@ -15,7 +15,7 @@ interface Props {
 
 const SummarySection = ({ categories, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
-  const tUnit = useTranslations('carbonResultUnits')
+  const tUnit = useTranslations('study.results.units')
   const maxCategoryValue = Math.max(1, ...categories.map((category) => category.valueKg))
 
   return (

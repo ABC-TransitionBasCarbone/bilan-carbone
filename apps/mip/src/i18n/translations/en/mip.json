@@ -122,7 +122,7 @@
     "add": "Add new model",
     "edit": "Save changes",
     "success": "Models changed successfully",
-    "invalidReductionRates": "Model reduction rates must be between 0 and 1 and include values for 2030 and 2050."
+    "invalidTrajectoryReductionRates": "Model reduction rates must be between 0 and 1 and include values for 2030 and 2050."
   },
   "campaigns": {
     "editCampaigns": "Edit campaign",
@@ -176,7 +176,7 @@
       "unit": "tonnes CO₂e / year",
       "aboveTarget": "Today you are above {target} tonnes, the intermediate target we propose for 2030.",
       "paceTitle": "Your indicative pace to reach {target} T by {year}",
-      "paceUnit": "kg per year",
+      "paceUnit": "{unit} per year",
       "responseRate": "Response rate",
       "respondentsDetail": "{count} out of {total} recipients ({rate}%)"
     },

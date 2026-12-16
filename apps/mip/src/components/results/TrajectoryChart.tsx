@@ -21,10 +21,11 @@ interface Props {
 }
 
 const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
-  const tUnit = useTranslations('carbonResultUnits')
+  const tPaceUnit = useTranslations('results.objective')
+  const tUnit = useTranslations('study.results.units')
   const safeCurrentValue = Number.isFinite(currentValue) ? Math.max(0, currentValue) : 0
   const displayScale = safeCurrentValue < 1 ? STUDY_UNIT_VALUES['T'] : 1
-  const displayUnit = `${tUnit(safeCurrentValue < 1 ? 'K' : 'T')}/an`
+  const displayUnit = tPaceUnit('paceUnit', { unit: tUnit(safeCurrentValue < 1 ? 'K' : 'T') })
   const currentYear = new Date().getFullYear()
 
   const trajectoryPoints = useMemo(() => {
@@ -72,11 +73,17 @@ const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
         label: displayUnit,
         curve: 'linear' as const,
         showMark: true,
-        valueFormatter: (value: number | null) =>
-          value === null ? '' : `${formatFootprint(value * STUDY_UNIT_VALUES['T'], tUnit).label}/an`,
+        valueFormatter: (value: number | null) => {
+          if (value === null) {
+            return ''
+          }
+
+          const footprint = formatFootprint(value * STUDY_UNIT_VALUES['T'], tUnit)
+          return `${footprint.value} ${tPaceUnit('paceUnit', { unit: footprint.unit })}`
+        },
       },
     ],
-    [seriesData, displayUnit, tUnit],
+    [seriesData, displayUnit, tPaceUnit, tUnit],
   )
 
   return (
