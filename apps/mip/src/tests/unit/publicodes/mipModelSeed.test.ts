@@ -55,12 +55,12 @@ describe('MIP seed responses', () => {
     expect(getStat('divers', 'internetHoursPerDay')).toBe(3.7)
   })
 
-  it('uses category CSS variables for dashboard categories, including empty results and unknown categories', () => {
+  it('uses category colors for dashboard categories, including empty results and unknown categories', () => {
     const keys = ['transport', 'alimentation', 'numérique', 'bureaux']
     const expected = [
       'var(--mip-category-transport)',
       'var(--mip-category-alimentation)',
-      'var(--mip-category-numerique)',
+      'var(--mip-category-numérique)',
       'var(--mip-category-bureaux)',
     ]
     const empty = createEmptyCategories(keys)
@@ -74,6 +74,6 @@ describe('MIP seed responses', () => {
 
     expect(empty.map(({ color }) => color)).toEqual(expected)
     expect(aggregates.categories.map(({ color }) => color)).toEqual(expected)
-    expect(createEmptyCategories(['other'])[0].color).toBe('var(--primary-600)')
+    expect(createEmptyCategories(['other'])[0].color).toBe('var(--mip-category-total)')
   })
 })

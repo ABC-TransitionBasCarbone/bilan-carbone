@@ -1,9 +1,9 @@
+import { buildWorkbook } from '@/tests/utils/buildWorkbook'
 import { COLUMNS } from '@/types/importEmissionFactors.types'
 import { EmissionFactorBase, Environment, SubPost, Unit } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { expect } from '@jest/globals'
-import * as XLSX from 'xlsx'
 import {
   buildPostsAndSubPostsCell,
   getAllPostsLabel,
@@ -15,12 +15,6 @@ import {
 jest.mock('../services/auth', () => ({ auth: jest.fn() }))
 jest.mock('next-intl', () => ({ useTranslations: jest.fn(() => (key: string) => key), useFormatter: jest.fn() }))
 jest.mock('next-intl/server', () => ({ getTranslations: jest.fn(() => (key: string) => key) }))
-
-const buildWorkbook = (rows: (string | number)[][]): Buffer => {
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Sheet1')
-  return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
-}
 
 // Ordered by COLUMNS index
 type RowInput = {

@@ -1,19 +1,4 @@
-import * as XLSX from 'xlsx'
-
-export type Worksheet<Row extends unknown[] = unknown[]> = {
-  name: string
-  data: Row[]
-}
-
-export const parseWorkbook = <Row extends unknown[] = unknown[]>(source: Buffer | string): Worksheet<Row>[] => {
-  const workbook =
-    typeof source === 'string' ? XLSX.readFile(source, { raw: true }) : XLSX.read(source, { type: 'buffer', raw: true })
-
-  return Object.keys(workbook.Sheets).map((name) => ({
-    name,
-    data: XLSX.utils.sheet_to_json<Row>(workbook.Sheets[name], { header: 1, raw: true }),
-  }))
-}
+import xlsx from 'node-xlsx'
 
 type ParseSheetError = { lineNumber: number | null; key: string }
 
@@ -26,9 +11,10 @@ export const parseExcelSheet = (
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): { success: false; errors: ParseSheetError[] } | { success: true; dataRows: any[][]; headerRowIndex: number } => {
-  let workbook: Worksheet[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let workbook: ReturnType<typeof xlsx.parse<any[]>>
   try {
-    workbook = parseWorkbook(buffer)
+    workbook = xlsx.parse(buffer, { raw: true })
   } catch {
     return { success: false, errors: [{ lineNumber: null, key: 'invalidFileType' }] }
   }
@@ -67,6 +53,11 @@ export const parseExcelSheet = (
   }
 
   return { success: true, dataRows, headerRowIndex }
+}
+
+export type Worksheet = {
+  name: string
+  data: unknown[][]
 }
 
 const getWorksheetRecords = (worksheet: Worksheet): Record<string, unknown>[] => {

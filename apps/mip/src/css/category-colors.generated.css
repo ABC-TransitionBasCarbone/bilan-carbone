@@ -1,0 +1,11 @@
+/* Generated from category-colors.json; run node scripts/generate-category-colors.mjs. */
+:root {
+  --mip-category-total: #005cfa;
+  --mip-category-DT: #346fef;
+  --mip-category-transport: #272768;
+  --mip-category-alimentation: #f59e0b;
+  --mip-category-divers: #fcd34d;
+  --mip-category-logement: #10b981;
+  --mip-category-numérique: #8b5cf6;
+  --mip-category-bureaux: #10b981;
+}

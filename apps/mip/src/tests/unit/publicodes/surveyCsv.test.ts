@@ -1,3 +1,4 @@
+import { CATEGORY_COLORS } from '@/constants/style'
 import { createMipEngineWithoutDefaults } from '@/lib/publicodes/mip-engine'
 import model, { mipSeedResponses } from '@/lib/publicodes/mip-model-seed'
 import { buildSurveyResponsesXlsx } from '@/utils/surveyXlsx'
@@ -6,17 +7,6 @@ import { Buffer } from 'node:buffer'
 import * as XLSX from 'xlsx'
 
 type CellValue = string | number
-
-const colors = {
-  total: '#005cfa',
-  DT: '#346fef',
-  transport: '#272768',
-  alimentation: '#f59e0b',
-  numérique: '#8b5cf6',
-  bureaux: '#10b981',
-  logement: '#10b981',
-  divers: '#fcd34d',
-}
 
 const getRows = (content: ArrayBuffer): CellValue[][] => {
   const workbook = XLSX.read(new Uint8Array(content), { type: 'array' })
@@ -39,20 +29,18 @@ const getContrastRatio = (background: string, foreground: string): number => {
 }
 
 describe('survey XLSX export', () => {
-  it('rejects missing or invalid category colors', async () => {
-    const model = { bilan: { valeur: 1 } }
-    const categoryModel = { bilan: { somme: ['transport'] }, transport: { valeur: 1 } }
-    await expect(buildSurveyResponsesXlsx(model, [], null)).rejects.toThrow('Invalid XLSX category colors')
-    await expect(buildSurveyResponsesXlsx(model, [], {})).rejects.toThrow('Missing or invalid XLSX color')
-    await expect(buildSurveyResponsesXlsx(model, [], { total: '#fff' })).rejects.toThrow(
-      'Missing or invalid XLSX color',
-    )
-    await expect(buildSurveyResponsesXlsx(categoryModel, [], { total: colors.total })).rejects.toThrow(
-      'Missing or invalid XLSX color for category "transport"',
-    )
-    await expect(buildSurveyResponsesXlsx(categoryModel, [], { ...colors, transport: '#12zz56' })).rejects.toThrow(
-      'Missing or invalid XLSX color for category "transport"',
-    )
+  it('validates the server-owned color palette before evaluating responses', async () => {
+    const previousColor = CATEGORY_COLORS.transport
+    CATEGORY_COLORS.transport = 'invalid'
+    try {
+      await expect(
+        buildSurveyResponsesXlsx({ bilan: { valeur: "'invalid'" } }, [
+          { createdAt: new Date(), answers: { situation: {} } },
+        ]),
+      ).rejects.toThrow('Missing or invalid XLSX color for category "transport"')
+    } finally {
+      CATEGORY_COLORS.transport = previousColor
+    }
   })
 
   it('exports grouped answers and footprints without action questions', async () => {
@@ -63,7 +51,6 @@ describe('survey XLSX export', () => {
         answers: JSON.stringify(answer),
         createdAt: new Date('2026-01-01T00:00:00Z'),
       })),
-      colors,
     )
     const [header, firstRow, secondRow, ...otherRows] = getRows(xlsx)
     const engine = createMipEngineWithoutDefaults(model).setSituation(response.situation)
@@ -104,16 +91,18 @@ describe('survey XLSX export', () => {
     const worksheet = workbook.Sheets[workbook.SheetNames[0]]
 
     for (const [name, color] of [
-      ['DT . voiture', '346FEF'],
-      ['transport . train', '272768'],
-      ['alimentation . boisson . chaude', 'F59E0B'],
-      ['numérique', '8B5CF6'],
-      ['bureaux', '10B981'],
+      ['DT . voiture', 'C6D7FB'],
+      ['transport . train', 'C3C3D5'],
+      ['alimentation . boisson . chaude', 'FCE4BB'],
+      ['numérique', 'DFD1FC'],
+      ['bureaux', 'BCEBDC'],
     ]) {
       expect(header).toContain(name)
       const address = XLSX.utils.encode_cell({ c: header.indexOf(name), r: 0 })
       expect(worksheet[address].s.fgColor.rgb).toBe(color)
     }
+    const answerHeader = XLSX.utils.encode_cell({ c: header.indexOf('DT . filtrage'), r: 0 })
+    expect(worksheet[answerHeader].s.fgColor.rgb).toBe('346FEF')
 
     expect(header.slice(0, 3)).toEqual(['Index reponse', 'Date reponse', 'bilan'])
     expect(new Set(header).size).toBe(header.length)
@@ -159,14 +148,14 @@ describe('survey XLSX export', () => {
 
   it.each([true, false])('uses readable category colors on headers only (responses: %s)', async (hasResponses) => {
     const categories = [
-      ['DT', '346FEF', '000000'],
-      ['transport', '272768', 'FFFFFF'],
-      ['alimentation', 'F59E0B', '000000'],
-      ['numérique', '8B5CF6', '000000'],
-      ['bureaux', '10B981', '000000'],
-      ['logement', '10B981', '000000'],
-      ['divers', 'FCD34D', '000000'],
-      ['autre', '005CFA', 'FFFFFF'],
+      ['DT', '346FEF', 'C6D7FB'],
+      ['transport', '272768', 'C3C3D5'],
+      ['alimentation', 'F59E0B', 'FCE4BB'],
+      ['numérique', '8B5CF6', 'DFD1FC'],
+      ['bureaux', '10B981', 'BCEBDC'],
+      ['logement', '10B981', 'BCEBDC'],
+      ['divers', 'FCD34D', 'FEF3CD'],
+      ['autre', '005CFA', 'B8D1FE'],
     ]
     const model = {
       bilan: { somme: categories.map(([category]) => category) },
@@ -192,7 +181,6 @@ describe('survey XLSX export', () => {
             },
           ]
         : [],
-      colors,
     )
     const [header] = getRows(content)
     const archive = XLSX.CFB.read(Buffer.from(content), { type: 'buffer', fileType: 'zip' })
@@ -208,7 +196,7 @@ describe('survey XLSX export', () => {
     const fills = styles.getElementsByTagName('fills')[0].children
     const fonts = styles.getElementsByTagName('fonts')[0].children
 
-    for (const [category, expectedFill, expectedFont] of categories) {
+    for (const [category, expectedAnswerFill, expectedFootprintFill] of categories) {
       for (const name of [category, `${category} . sous poste`, `${category} . sous poste . quantité`]) {
         const column = header.indexOf(name)
         expect(column).toBeGreaterThanOrEqual(0)
@@ -223,11 +211,18 @@ describe('survey XLSX export', () => {
           expect(font.getElementsByTagName('b')).toHaveLength(Number(name.endsWith(' . quantité')))
           if (row === 0) {
             const foreground = font.getElementsByTagName('color')[0]?.getAttribute('rgb')
+            const isAnswer = name.endsWith(' . quantité')
+            const expectedFill = isAnswer ? expectedAnswerFill : expectedFootprintFill
             expect(background).toBe(`FF${expectedFill}`)
-            expect(foreground).toBe(`FF${expectedFont}`)
             if (!background || !foreground) {
               throw new Error('Missing workbook colors')
             }
+            const backgroundColor = background.slice(2)
+            const expectedFont =
+              getContrastRatio(backgroundColor, '000000') > getContrastRatio(backgroundColor, 'FFFFFF')
+                ? 'FF000000'
+                : 'FFFFFFFF'
+            expect(foreground).toBe(expectedFont)
             expect(getContrastRatio(background.slice(2), foreground.slice(2))).toBeGreaterThanOrEqual(4.5)
           } else {
             expect(background).toBeUndefined()
@@ -255,16 +250,12 @@ describe('survey XLSX export', () => {
     }
     const createdAt = new Date('2026-01-01T00:00:00Z')
     const [header, first, second, third, fourth] = getRows(
-      await buildSurveyResponsesXlsx(
-        model,
-        [
-          { createdAt, answers: { situation: { 'transport . train . km': 3 } } },
-          { createdAt, answers: { situation: { 'transport . train . km': 0.6 } } },
-          { createdAt, answers: { situation: {} } },
-          { createdAt, answers: { situation: { 'transport . train . km': { valeur: 3 } } } },
-        ],
-        colors,
-      ),
+      await buildSurveyResponsesXlsx(model, [
+        { createdAt, answers: { situation: { 'transport . train . km': 3 } } },
+        { createdAt, answers: { situation: { 'transport . train . km': 0.6 } } },
+        { createdAt, answers: { situation: {} } },
+        { createdAt, answers: { situation: { 'transport . train . km': { valeur: 3 } } } },
+      ]),
     )
 
     expect(getValue(header, first, 'bilan')).toBe(6)
@@ -290,16 +281,12 @@ describe('survey XLSX export', () => {
       'énergie . éolien': { valeur: 3 },
     }
     const [header, row] = getRows(
-      await buildSurveyResponsesXlsx(
-        model,
-        [
-          {
-            createdAt: new Date('2026-01-01T00:00:00Z'),
-            answers: { situation: { 'énergie . choix': 'oui', 'énergie . solaire . quantité': 4 } },
-          },
-        ],
-        colors,
-      ),
+      await buildSurveyResponsesXlsx(model, [
+        {
+          createdAt: new Date('2026-01-01T00:00:00Z'),
+          answers: { situation: { 'énergie . choix': 'oui', 'énergie . solaire . quantité': 4 } },
+        },
+      ]),
     )
 
     expect(getValue(header, row, 'bilan')).toBe(8)
@@ -315,11 +302,9 @@ describe('survey XLSX export', () => {
       empreinte: { unité: 'kgCO2e', valeur: '2.5 kgCO2e' },
     }
     const [header, row] = getRows(
-      await buildSurveyResponsesXlsx(
-        model,
-        [{ createdAt: new Date('2026-01-01T00:00:00Z'), answers: { situation: {} } }],
-        colors,
-      ),
+      await buildSurveyResponsesXlsx(model, [
+        { createdAt: new Date('2026-01-01T00:00:00Z'), answers: { situation: {} } },
+      ]),
     )
 
     expect(getValue(header, row, 'empreinte')).toBe(3)
@@ -329,7 +314,7 @@ describe('survey XLSX export', () => {
     const model = { bilan: { valeur: "'invalide'" } }
 
     await expect(
-      buildSurveyResponsesXlsx(model, [{ createdAt: new Date(), answers: { situation: {} } }], colors),
+      buildSurveyResponsesXlsx(model, [{ createdAt: new Date(), answers: { situation: {} } }]),
     ).rejects.toThrow('Invalid footprint value for "bilan" in response 1')
   })
 })

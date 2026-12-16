@@ -1,10 +1,5 @@
 import ExcelJS from 'exceljs'
 
-export type Merge = {
-  s: { c: number; r: number }
-  e: { c: number; r: number }
-}
-
 export type XlsxCellValue = string | number | boolean | null
 
 export type XlsxMergeRange = {

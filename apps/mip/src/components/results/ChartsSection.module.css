@@ -7,7 +7,6 @@
   fill: var(--neutral-950) !important;
 }
 
-.chartsGrid :global(.MuiPieArcLabel-root[data-sector-color='var(--mip-category-transport)']),
-.chartsGrid :global(.MuiPieArcLabel-root[data-sector-color='var(--primary-600)']) {
+.chartsGrid :global(.MuiPieArcLabel-root[data-dark-sector='true']) {
   fill: var(--white) !important;
 }

@@ -1,13 +1,14 @@
 'use client'
 
 import { StudyResultUnit } from '@abc-transitionbascarbone/common/db/enums'
-import { BarChart, PieArcLabelWithColor, PieChart } from '@abc-transitionbascarbone/common/ui'
+import { BarChart, PieChart } from '@abc-transitionbascarbone/common/ui'
 import { BasicTypeCharts } from '@abc-transitionbascarbone/common/utils/charts'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import { Typography } from '@mui/material'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
 import styles from './ChartsSection.module.css'
+import MipPieArcLabel from './MipPieArcLabel'
 
 interface Props {
   chartItems: BasicTypeCharts[]
@@ -36,7 +37,7 @@ const ChartsSection = ({ chartItems }: Props) => {
           showLabelsOnPie
           displayAsPercentage
           skipAnimation
-          slots={{ pieArcLabel: PieArcLabelWithColor }}
+          slots={{ pieArcLabel: MipPieArcLabel }}
           results={chartItems}
           type="post"
           tooltipValueFormatter={({ percentage }) =>
