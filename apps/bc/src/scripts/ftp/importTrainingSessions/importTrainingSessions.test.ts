@@ -1,6 +1,5 @@
 import { createUsersWithAccount } from '@/db/user'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
-import { parseWorkbook } from '@/utils/excel.utils'
 import type { CourseSession, CourseSessionTraineeOrganization, Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
@@ -12,6 +11,7 @@ import { sendCourseSessionsCreatedEmail } from '@abc-transitionbascarbone/common
 import { Client } from 'basic-ftp'
 import { getJsDateFromExcel } from 'excel-date-to-js'
 import fs from 'fs'
+import xlsx from 'node-xlsx'
 import { getCourseSessionsFromFTP, importCourseSessionsFromFTP } from './importTrainingSessions'
 import { parseCourseSessionWorkbook } from './importTrainingSessionsParsing'
 import { isSameSession, shouldImportCourseSessionTrainee } from './importTrainingSessionsUtils'
@@ -57,9 +57,9 @@ jest.mock('fs', () => {
   return { __esModule: true, default: mockedFs, ...mockedFs }
 })
 
-jest.mock('@/utils/excel.utils', () => ({
-  ...jest.requireActual('@/utils/excel.utils'),
-  parseWorkbook: jest.fn(),
+jest.mock('node-xlsx', () => ({
+  __esModule: true,
+  default: { parse: jest.fn() },
 }))
 
 const mockFindCourseOrganisms = jest.mocked(prismaClient.courseOrganism.findMany)
@@ -225,7 +225,7 @@ describe('getCourseSessionsFromFTP', () => {
     ])
     jest.mocked(fs.createWriteStream).mockReturnValue('stream' as unknown as fs.WriteStream)
     jest.mocked(fs.promises.readFile).mockResolvedValue(Buffer.from('xlsx content'))
-    jest.mocked(parseWorkbook).mockReturnValue(workbook)
+    jest.mocked(xlsx.parse).mockReturnValue(workbook)
     mockCreateUsersWithAccount.mockResolvedValue({
       newUsers: { count: 6 },
       newAccounts: { count: 6 },
@@ -274,7 +274,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('still repairs linked professors when the FTP workbook is empty', async () => {
-    jest.mocked(parseWorkbook).mockReturnValue(workbook.map((sheet) => ({ ...sheet, data: sheet.data.slice(0, 1) })))
+    jest.mocked(xlsx.parse).mockReturnValue(workbook.map((sheet) => ({ ...sheet, data: sheet.data.slice(0, 1) })))
     await importCourseSessionsFromFTP()
     expect(mockUpsertCourseSession).not.toHaveBeenCalled()
     expect(mockEnsureProfessorCorrections).toHaveBeenCalledTimes(1)
@@ -333,7 +333,7 @@ describe('getCourseSessionsFromFTP', () => {
             }
           : sheet,
       )
-      jest.mocked(parseWorkbook).mockReturnValue(datedWorkbook)
+      jest.mocked(xlsx.parse).mockReturnValue(datedWorkbook)
       mockFindCourseSessions.mockResolvedValueOnce([previous])
       mockFindTraineeRemovals.mockResolvedValue([
         {
@@ -433,7 +433,7 @@ describe('getCourseSessionsFromFTP', () => {
     expect(ftpClient.access).toHaveBeenCalledWith({ host: 'host', user: 'user', password: 'password', port: 21 })
     expect(ftpClient.downloadTo).toHaveBeenCalledWith(expect.anything(), '/training/partner-a/sessions.xlsx')
     expect(fs.promises.readFile).toHaveBeenCalledWith('sessions.xlsx')
-    expect(parseWorkbook).toHaveBeenCalledWith(Buffer.from('xlsx content'))
+    expect(xlsx.parse).toHaveBeenCalledWith(Buffer.from('xlsx content'))
     expect(ftpClient.close).toHaveBeenCalledTimes(1)
     expect(deletions).toEqual([])
     expect(sessions).toEqual([
@@ -467,7 +467,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('imports trainees using ParcoursProg and E-mail columns', () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       workbook[0],
       {
         name: 'Stagiaires',
@@ -490,7 +490,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('uses only ParcoursProg and E-mail for trainees when old headers are also present', () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       workbook[0],
       {
         name: 'Stagiaires',
@@ -509,7 +509,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('reports the actual missing trainee columns', () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       workbook[0],
       {
         name: 'Stagiaires',
@@ -535,7 +535,7 @@ describe('getCourseSessionsFromFTP', () => {
 
   it('imports a session without a professor and creates only trainee accounts', async () => {
     const [sessions, trainees, professors] = workbook
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       { ...sessions, data: sessions.data.slice(0, 2) },
       { ...trainees, data: [trainees.data[0], trainees.data[1], trainees.data[3]] },
       { ...professors, data: [] },
@@ -585,7 +585,7 @@ describe('getCourseSessionsFromFTP', () => {
   it('keeps existing sessions, trainees and professor when they are absent from the FTP file', async () => {
     const previous = savedSessions.map(withParticipants)
     const [sessions, trainees, professors] = workbook
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       { ...sessions, data: sessions.data.slice(0, 2) },
       { ...trainees, data: trainees.data.slice(0, 2) },
       { ...professors, data: [] },
@@ -757,7 +757,7 @@ describe('getCourseSessionsFromFTP', () => {
 
   it('allows a professor who is also a trainee', () => {
     const [sessions, trainees, professors] = workbook
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       sessions,
       {
         ...trainees,
@@ -1022,7 +1022,7 @@ describe('getCourseSessionsFromFTP', () => {
 
   it('uses the last listed professor when a session has more than one', () => {
     const [sessions, trainees, professors] = workbook
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       sessions,
       trainees,
       {
@@ -1042,7 +1042,7 @@ describe('getCourseSessionsFromFTP', () => {
 
   it('parses sessions without a professor', () => {
     const [sessions, trainees, professors] = workbook
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       sessions,
       trainees,
       {
@@ -1067,7 +1067,7 @@ describe('getCourseSessionsFromFTP', () => {
     ['professionnel', CourseSessionType.PROFESSIONNEL],
     ['maitrise', CourseSessionType.MAITRISE],
   ])('imports training type %s as %s', (input, expected) => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       {
         name: 'Sessions',
         data: [
@@ -1085,7 +1085,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it.each(['M4', '', ' ', undefined, null])('rejects unknown or missing training type %s', (type) => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       {
         name: 'Sessions',
         data: [
@@ -1118,7 +1118,7 @@ describe('getCourseSessionsFromFTP', () => {
     [46277, 46277, 'Second'],
     ['2026-10-29T10:00:00Z', '2026-10-29T09:00:00Z', 'First'],
   ])('selects one session per trainee and type using dates %s and %s', (firstDate, secondDate, winner) => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       {
         name: 'Sessions',
         data: [
@@ -1159,7 +1159,7 @@ describe('getCourseSessionsFromFTP', () => {
     [46277, 46278, CourseSessionType.PROFESSIONNEL],
     [undefined, undefined, CourseSessionType.PROFESSIONNEL],
   ])('selects the most recent session definition, then the lowest row', (firstDate, secondDate, type) => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       {
         name: 'Sessions',
         data: [
@@ -1185,7 +1185,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('rejects invalid modification dates instead of using row order', () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       workbook[0],
       {
         name: 'Stagiaires',
@@ -1337,7 +1337,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('keeps the same trainee registered in BC and TILT for the same training type', () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       {
         name: 'Sessions',
         data: [
@@ -1389,7 +1389,7 @@ describe('getCourseSessionsFromFTP', () => {
       }
       const sourceRow = [source.name, 46277, 46377, 'BC', importedType]
       const targetRow = [target.name, 46277, 46377, 'BC', 'M1']
-      jest.mocked(parseWorkbook).mockReturnValue([
+      jest.mocked(xlsx.parse).mockReturnValue([
         {
           name: 'Sessions',
           data: [workbook[0].data[0], ...(sourceFirst ? [sourceRow, targetRow] : [targetRow, sourceRow])],
@@ -1441,7 +1441,7 @@ describe('getCourseSessionsFromFTP', () => {
   )
 
   it('removes the losing registration when both sessions are present in Excel', async () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       {
         name: 'Sessions',
         data: [
@@ -1532,7 +1532,7 @@ describe('getCourseSessionsFromFTP', () => {
     ['2026-09-12T18:00:00.000Z', '2026-12-21T12:00:00.000Z'],
     ['2026-10-28T18:00:00.000Z', '2026-10-28T09:00:00.000Z'],
   ])('normalizes session dates to the start and end of their UTC days for %s and %s', (startDate, endDate) => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       {
         name: 'Sessions',
         data: [
@@ -1579,7 +1579,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('normalizes deletion rows', () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       workbook[0],
       workbook[1],
       workbook[2],
@@ -1632,7 +1632,7 @@ describe('getCourseSessionsFromFTP', () => {
     [['', 'Session Numéro 1'], 'Missing Type in training sessions file'],
   ])('logs and ignores invalid deletion row %j while importing valid sessions', async (row, message) => {
     jest
-      .mocked(parseWorkbook)
+      .mocked(xlsx.parse)
       .mockReturnValue([...workbook, { name: 'A supprimer', data: [['Type', 'ParcoursProg', 'E-mail'], row] }])
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined)
     try {
@@ -1654,7 +1654,7 @@ describe('getCourseSessionsFromFTP', () => {
       professorOrganization: null,
       professorOrganizationVersionId: null,
     }
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       ...workbook,
       {
         name: 'A supprimer',
@@ -1762,7 +1762,7 @@ describe('getCourseSessionsFromFTP', () => {
       ])
     mockUpdateCourseSessions.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 1 })
     mockDeleteCourseSessions.mockResolvedValueOnce({ count: 1 })
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       ...workbook,
       {
         name: 'A supprimer',
@@ -1808,7 +1808,7 @@ describe('getCourseSessionsFromFTP', () => {
     const before = withParticipants(savedSessions[0])
     const after = { ...before, traineeOrganizations: before.traineeOrganizations.slice(1) }
     jest.setSystemTime(new Date('2030-01-01'))
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       ...workbook.map((sheet) => ({ ...sheet, data: sheet.data.slice(0, 1) })),
       {
         name: 'A supprimer',
@@ -1845,7 +1845,7 @@ describe('getCourseSessionsFromFTP', () => {
   })
 
   it('propagates deletion failures without importing or sending a success email', async () => {
-    jest.mocked(parseWorkbook).mockReturnValue([
+    jest.mocked(xlsx.parse).mockReturnValue([
       ...workbook,
       {
         name: 'A supprimer',

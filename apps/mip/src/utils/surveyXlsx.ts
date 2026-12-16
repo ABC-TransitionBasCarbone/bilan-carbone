@@ -1,6 +1,7 @@
 import { CATEGORY_COLORS } from '@/constants/style'
 import { createMipEngine, createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
 import { getRulesMeta, sortQuestions } from '@/lib/publicodes/mip-rules'
+import { getSurveyCategoryColors } from '@/utils/downloadXlsx'
 import { getSurveyQuestionColumns, parseMipSimulationState } from '@/utils/survey'
 import { getRuleCategoryKey, RULE_NAME_SEPARATOR } from '@abc-transitionbascarbone/common/publicodes/form/utils'
 import { serializeCsvValue } from '@abc-transitionbascarbone/common/utils/csv'
@@ -157,14 +158,20 @@ const shouldUseBlackText = (color: string): boolean => {
   return luminance > Math.sqrt(0.05 * 1.05) - 0.05
 }
 
-export const buildSurveyResponsesXlsx = async (
-  model: RawRules,
-  responses: SurveyResponse[],
-  colors: unknown,
-): Promise<ArrayBuffer> => {
-  if (!isObject(colors)) {
-    throw new Error('Invalid XLSX category colors')
-  }
+const validateCategoryColors = (colors: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(
+    Object.keys(CATEGORY_COLORS).map((category) => {
+      const color = colors[category]
+      if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
+        throw new Error(`Missing or invalid XLSX color for category "${category}"`)
+      }
+
+      return [category, color.slice(1).toUpperCase()]
+    }),
+  )
+
+export const buildSurveyResponsesXlsx = async (model: RawRules, responses: SurveyResponse[]): Promise<ArrayBuffer> => {
+  const colors = validateCategoryColors(getSurveyCategoryColors())
   const columns = getSurveyXlsxColumns(model)
   const engine = createMipEngineWithoutDefaults(model)
   const rows = responses.map((response, index) => {
@@ -202,13 +209,11 @@ export const buildSurveyResponsesXlsx = async (
         for (const [index, column] of columns.entries()) {
           const category = column.ruleName === 'bilan' ? 'total' : getRuleCategoryKey(column.ruleName)
           const key = Object.hasOwn(CATEGORY_COLORS, category) ? category : 'total'
-          const color = Object.hasOwn(colors, key) ? colors[key] : undefined
-          if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
-            throw new Error(`Missing or invalid XLSX color for category "${category}"`)
-          }
-
-          const categoryColor = color.slice(1).toUpperCase()
-          const fillColor = column.ruleName === 'bilan' ? adjustColor(categoryColor, 0.72, 255) : categoryColor
+          const categoryColor = colors[key]
+          const fillColor =
+            column.ruleName === 'bilan' || column.type === 'footprint'
+              ? adjustColor(categoryColor, 0.72, 255)
+              : categoryColor
           const excelColumn = worksheet.getColumn(index + 3)
           excelColumn.font = {
             name: 'Calibri',

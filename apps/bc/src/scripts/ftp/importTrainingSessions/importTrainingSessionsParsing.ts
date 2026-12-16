@@ -1,5 +1,6 @@
-import { getRecords, parseWorkbook, Worksheet } from '@/utils/excel.utils'
+import { getRecords, Worksheet } from '@/utils/excel.utils'
 import { CourseSessionType } from '@abc-transitionbascarbone/common/db/enums'
+import xlsx from 'node-xlsx'
 import {
   CourseParticipant,
   CourseSession,
@@ -220,7 +221,7 @@ const handleProfessorTab = (
 }
 
 export const parseCourseSessionWorkbook = (data: Buffer, courseOrganismId: string): CourseSessionImport => {
-  const worksheets = parseWorkbook(data)
+  const worksheets = xlsx.parse(data) as Worksheet[]
 
   const deletions = handleDeletionTab(worksheets, courseOrganismId)
   const deletedSessionNames = new Set(deletions.filter(({ type }) => type === 'session').map(({ name }) => name))
