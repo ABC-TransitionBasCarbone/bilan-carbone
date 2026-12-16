@@ -21,7 +21,6 @@ export default getRequestConfig(async () => {
     messages: mergeObjects(
       {},
       isObject(commonMessages) ? commonMessages : {},
-      { carbonResultUnits: commonMessages.study.results.units },
       isObject(mipMessages) ? mipMessages : {},
     ),
   }

@@ -106,7 +106,7 @@
     "add": "Add new model",
     "edit": "Save changes",
     "success": "Models changed successfully",
-    "invalidReductionRates": "Model reduction rates must be between 0 and 1 and include values for 2030 and 2050."
+    "invalidTrajectoryReductionRates": "Model reduction rates must be between 0 and 1 and include values for 2030 and 2050."
   },
   "campaigns": {
     "editCampaigns": "Edit campaign",
@@ -151,8 +151,19 @@
     "subtitle": "Anonymised results from the awareness campaign",
     "stats": {
       "averageFootprint": "Average footprint per collaborator",
-      "respondents": "Respondents",
-      "unitLegend": "tCO₂e: tonnes of carbon dioxide (CO₂) equivalent."
+      "unitLegend": "tCO₂e: tonnes of carbon dioxide (CO₂) equivalent.",
+      "respondents": "Respondents"
+    },
+    "objective": {
+      "nationalTarget": "National target: {value} t CO₂e per person by 2050",
+      "nationalTargetDescription": "France's goal to reach carbon neutrality by 2050 and help limit global warming to +2 °C.",
+      "you": "You",
+      "unit": "tonnes CO₂e / year",
+      "aboveTarget": "Today you are above {target} tonnes, the intermediate target we propose for 2030.",
+      "paceTitle": "Your indicative pace to reach {target} T by {year}",
+      "paceUnit": "{unit} per year",
+      "responseRate": "Response rate",
+      "respondentsDetail": "{count} out of {total} recipients ({rate}%)"
     },
     "filter": {
       "title": "Filter by entity"

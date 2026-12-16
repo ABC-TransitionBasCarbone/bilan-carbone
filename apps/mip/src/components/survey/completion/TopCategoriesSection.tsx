@@ -15,7 +15,7 @@ interface Props {
 
 const TopCategoriesSection = ({ topCategories }: Props) => {
   const t = useTranslations('survey.completion')
-  const tUnit = useTranslations('carbonResultUnits')
+  const tUnit = useTranslations('study.results.units')
 
   return (
     <section className="mb2" data-testid="survey-completion-top-categories">

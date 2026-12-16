@@ -14,7 +14,7 @@ interface Props {
 
 const KeyActionsSection = ({ sections, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
-  const tUnit = useTranslations('carbonResultUnits')
+  const tUnit = useTranslations('study.results.units')
 
   if (sections.length === 0) {
     return null

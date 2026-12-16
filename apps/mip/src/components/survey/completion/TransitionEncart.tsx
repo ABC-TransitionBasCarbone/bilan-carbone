@@ -22,13 +22,16 @@ interface Props {
 
 const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: Props) => {
   const t = useTranslations('survey.completion')
-  const tUnit = useTranslations('carbonResultUnits')
+  const tPaceUnit = useTranslations('results.objective')
+  const tUnit = useTranslations('study.results.units')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
   const currentYear = new Date().getFullYear()
   const endYear = 2050
   const rates = reductionRates ?? getSnbcDefaultReductionRates(currentYear)
   const trajectory = calculateSimpleLinearTrajectory(totalT, currentYear, rates, [2030, 2040, endYear])
   const endT = trajectory.find((point) => point.year === endYear)?.value ?? totalT
+  const startFootprint = formatFootprint(totalKg, tUnit)
+  const endFootprint = formatFootprint(endT * STUDY_UNIT_VALUES['T'], tUnit)
 
   return (
     <section className="mb2" data-testid="survey-completion-transition-encart">
@@ -47,13 +50,15 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.startLabel', { year: currentYear })}
             </Typography>
-            <Typography className={styles.transitionMetricValue}>{formatFootprint(totalKg, tUnit).label}/an</Typography>
+            <Typography className={styles.transitionMetricValue}>
+              {`${startFootprint.value} ${tPaceUnit('paceUnit', { unit: startFootprint.unit })}`}
+            </Typography>
 
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.endLabel', { year: endYear })}
             </Typography>
             <Typography className={styles.transitionMetricValue}>
-              {formatFootprint(endT * STUDY_UNIT_VALUES['T'], tUnit).label}/an
+              {`${endFootprint.value} ${tPaceUnit('paceUnit', { unit: endFootprint.unit })}`}
             </Typography>
           </div>
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />

@@ -106,7 +106,7 @@
     "add": "Ajouter un nouveau modèle",
     "edit": "Valider la modification",
     "success": "Les modèles ont été modifié avec succès",
-    "invalidReductionRates": "Les taux de réduction du modèle doivent être compris entre 0 et 1 et inclure les valeurs pour 2030 et 2050."
+    "invalidTrajectoryReductionRates": "Les taux de réduction du modèle doivent être compris entre 0 et 1 et inclure les valeurs pour 2030 et 2050."
   },
   "campaigns": {
     "editCampaigns": "Modifier les campagnes",
@@ -151,6 +151,17 @@
     "subtitle": "Résultats anonymisés de la campagne de sensibilisation",
     "stats": {
       "averageFootprint": "Empreinte moyenne par collaborateur",
+      "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂).",
+      "respondents": "Répondants"
+    },
+    "objective": {
+      "nationalTarget": "Objectif national : {value} t de CO₂e par personne en 2050",
+      "nationalTargetDescription": "L'objectif de la France pour atteindre la neutralité carbone en 2050 et aider à limiter le réchauffement mondial à + 2 °C.",
+      "you": "Vous",
+      "unit": "tonnes CO₂e / an",
+      "aboveTarget": "Aujourd'hui, vous êtes au-dessus des {target} tonnes, l'objectif intermédiaire que nous proposons pour 2030.",
+      "paceTitle": "Votre rythme indicatif pour parvenir à {target} T en {year}",
+      "paceUnit": "{unit} par an",
       "respondents": "Répondants",
       "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂)."
     },

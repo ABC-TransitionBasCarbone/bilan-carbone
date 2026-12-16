@@ -17,7 +17,7 @@ const RANGE_MAX_T = 12
 
 const FootprintBanner = ({ totalKg }: Props) => {
   const t = useTranslations('survey.completion')
-  const tUnit = useTranslations('carbonResultUnits')
+  const tUnit = useTranslations('study.results.units')
   const [activeTab, setActiveTab] = useState<BannerTab>('footprint')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
   const footprint = formatFootprint(totalKg, tUnit)
