@@ -4,7 +4,7 @@ enum MessageBannerSeverity {
   WARNING
   ERROR
 
-  @@schema("bilan_carbone")
+  @@schema("common")
 }
 
 model MessageBanner {
@@ -18,5 +18,5 @@ model MessageBanner {
   updatedAt    DateTime              @default(now()) @updatedAt @map("updated_at")
 
   @@map("message_banners")
-  @@schema("bilan_carbone")
+  @@schema("common")
 }

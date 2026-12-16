@@ -3,16 +3,10 @@ import { clearMessageBannerDismissals } from '@abc-transitionbascarbone/common/u
 import { signIn, signOut, SignOutParams } from 'next-auth/react'
 
 export async function accountHandler(accountId: string) {
-  const result = await signIn('credentials', {
+  return await signIn('credentials', {
     redirect: false,
     accountId,
   })
-
-  if (result && !result.error) {
-    clearMessageBannerDismissals()
-  }
-
-  return result
 }
 
 export const signOutEnv = async <P extends boolean = true>(
