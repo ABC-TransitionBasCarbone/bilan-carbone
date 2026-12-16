@@ -7,11 +7,15 @@ import styles from './ImportFileModal.module.css'
 
 interface Props {
   w: ImportWarning
-  lineNumber: number | null
+  lineNumbers: number[]
   t: ReturnType<typeof useTranslations>
 }
 
-const WarningItem = ({ w, lineNumber, t }: Props) => {
+const WarningItem = ({ w, lineNumbers, t }: Props) => {
+  const lines =
+    lineNumbers.length > 0
+      ? ` (${t('affectedLines', { count: lineNumbers.length, lines: lineNumbers.join(', ') })})`
+      : ''
   let warningMessage: string | null = null
   if (w.type === 'validationSkipped') {
     warningMessage = t('warningValidationSkipped')
@@ -31,12 +35,21 @@ const WarningItem = ({ w, lineNumber, t }: Props) => {
   if (w.type === 'tagNotFound') {
     warningMessage = t('warningTagNotFound', { tagName: w.searchedName ?? '' })
   }
+  if (w.type === 'tagAmbiguous') {
+    warningMessage = t('warningTagAmbiguous', { tagName: w.searchedName ?? '' })
+  }
+  if (w.type === 'siteReplaced' || w.type === 'tagReplaced') {
+    warningMessage = t(w.type === 'siteReplaced' ? 'warningSiteReplaced' : 'warningTagReplaced', {
+      searched: w.searchedName ?? '',
+      found: w.foundTitle ?? '',
+    })
+  }
   if (warningMessage) {
     return (
-      <ListItem disableGutters className={lineNumber !== null ? 'pl15' : undefined}>
+      <ListItem disableGutters>
         <Typography variant="body2">
-          {lineNumber !== null ? '• ' : ''}
           {warningMessage}
+          {lines}
         </Typography>
       </ListItem>
     )
@@ -47,11 +60,11 @@ const WarningItem = ({ w, lineNumber, t }: Props) => {
     w.foundTitle !== undefined || w.foundValue !== undefined ? formatEf(w.foundTitle, w.foundValue, w.foundUnit) : null
 
   return (
-    <ListItem disableGutters className={lineNumber !== null ? 'pl15' : undefined}>
+    <ListItem disableGutters>
       <div>
         <Typography variant="body2">
-          {lineNumber !== null ? '• ' : ''}
           {t('warningEfNotFound', { searched })}
+          {lines}
         </Typography>
         {w.candidates ? (
           <>

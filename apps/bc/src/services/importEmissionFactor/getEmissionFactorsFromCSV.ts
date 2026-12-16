@@ -1,9 +1,9 @@
 import type { Prisma, PrismaClient } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Import } from '@abc-transitionbascarbone/common/db/enums'
 import { MIN, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
 import { parse } from 'csv-parse'
 import fs from 'fs'
-import { prismaClient } from '../../db/client'
 import { getEncoding } from '../../utils/csv'
 import {
   addSourceToStudies,
@@ -228,6 +228,10 @@ export const getEmissionFactorsFromCSV = async (
 
   return prismaClient.$transaction(
     async (transaction) => {
+      const existingSource = await transaction.emissionFactorImportVersion.findFirst({
+        where: { source: importFrom },
+        select: { id: true },
+      })
       const importVersionId = await getEmissionFactorImportVersion(transaction, name, importFrom)
 
       const importedIdToEfId = new Map<string, string>()
@@ -283,7 +287,7 @@ export const getEmissionFactorsFromCSV = async (
       await propagatePartOverrides(transaction, mergedOverrideEfIds)
       await cleanImport(transaction, newEmissionFactorIds)
 
-      await addSourceToStudies(importFrom, transaction)
+      await addSourceToStudies(importFrom, transaction, existingSource ? undefined : importVersionId)
 
       console.log('Done')
     },

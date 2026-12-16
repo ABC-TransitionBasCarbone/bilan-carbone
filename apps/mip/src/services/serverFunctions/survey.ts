@@ -15,13 +15,13 @@ import {
   buildEntityFilterResults,
   computeAggregatesForSituations,
   createEmptyCategories,
-  getSurveyQuestionColumns,
   parseMipSimulationState,
   resolveKeyStatsRules,
 } from '@/utils/survey'
+import { buildSurveyResponsesCsv } from '@/utils/surveyCsv'
 import { isAdmin } from '@/utils/user'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
-import { buildCsv, sanitizeFileName, serializeCsvValue } from '@abc-transitionbascarbone/common/utils/csv'
+import { sanitizeFileName } from '@abc-transitionbascarbone/common/utils/csv'
 import { Situation } from 'publicodes'
 
 export const getEntityFilterDefsFromModel = async (rules: RawRules) => getEntityFilterDefsFromModelFromUtil(rules)
@@ -135,25 +135,11 @@ export const exportSurveyResponsesToCSV = async (campaignId: string) =>
 
     const model = (campaign.modelCampaign.organizationVersionMip?.modelCampaign?.model ??
       campaign.modelCampaign.model) as RawRules
-    const questionColumns = getSurveyQuestionColumns(model)
+    const csvContent = buildSurveyResponsesCsv(model, campaign.responses)
 
-    const rows = campaign.responses.map((response, index) => {
-      const situation = parseMipSimulationState(response.answers).situation as Record<string, unknown>
-
-      return [
-        String(index + 1),
-        response.createdAt.toISOString(),
-        ...questionColumns.map((column) => serializeCsvValue(situation[column.ruleName])),
-      ]
-    })
-
-    const questionHeaderVariableNames = questionColumns.map((column) => column.ruleName)
-
-    const csvContent = buildCsv(['Index reponse', 'Date reponse', ...questionHeaderVariableNames], rows)
-
-    const safeCampaignName = sanitizeFileName(campaign.name)
+    const fileName = sanitizeFileName(`${campaign.name.trim()}-reponses-utilisateurs.csv`)
     return {
-      fileName: `${safeCampaignName || 'campagne'}-reponses-utilisateurs.csv`,
+      fileName: fileName === '-reponses-utilisateurs.csv' ? 'campagne-reponses-utilisateurs.csv' : fileName,
       csvContent,
     }
   })

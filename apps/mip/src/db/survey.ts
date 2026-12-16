@@ -1,4 +1,4 @@
-import { prismaClient } from './client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 export const getResponsesByCampaignId = (campaignId: string) =>
   prismaClient.response.findMany({

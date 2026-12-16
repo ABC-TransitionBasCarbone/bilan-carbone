@@ -51,9 +51,11 @@ const YearPickerInput = <RuleName extends string = string>({
       disabled={formElement.applicable === false}
       views={['year']}
       openTo="year"
+      localeText={
+        defaultAsPlaceholder ? { fieldYearPlaceholder: () => String(formElement.defaultValue ?? '') } : undefined
+      }
       slotProps={{
         textField: {
-          placeholder: defaultAsPlaceholder ? String(formElement.defaultValue ?? '') : undefined,
           sx: {
             backgroundColor: 'white',
             width: '6.5rem',

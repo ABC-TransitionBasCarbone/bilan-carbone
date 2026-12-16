@@ -1,6 +1,6 @@
-import { prismaClient } from '@/db/client'
 import { FullStudy, getStudyById, getStudyTemplates } from '@/db/study'
 import type { Prisma, Site } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { DuplicableStudy, Environment, Import, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
 import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
 import {
@@ -357,7 +357,7 @@ export const ensureCourseProfessorCorrections = async () => {
     try {
       await prismaClient.$transaction(
         (transaction) => ensureProfessorCorrectionClient(professor.id, professor.environment, transaction),
-        { isolationLevel: 'Serializable' },
+        { isolationLevel: 'Serializable', timeout: 60_000 },
       )
     } catch (error) {
       console.error('Error creating correction studies for professor:', {

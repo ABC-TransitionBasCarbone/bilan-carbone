@@ -1,6 +1,5 @@
 'use server'
 
-import { prismaClient } from '@/db/client'
 import {
   createManyObjectiveSites,
   createManyObjectiveSubPosts,
@@ -17,6 +16,7 @@ import {
 import { getOldestPastStudyYear, getTrajectoryTypeAndRefYear, updateTrajectoryType } from '@/db/trajectory'
 import { getTrajectoryWithTransitionPlan, getTransitionPlanById } from '@/db/transitionPlan'
 import { withServerResponse } from '@/utils/serverResponse'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { SubPost, TrajectoryType } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { hasEditAccessOnStudy, hasReadAccessOnStudy } from '../permissions/study'

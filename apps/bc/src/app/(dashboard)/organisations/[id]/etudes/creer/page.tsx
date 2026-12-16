@@ -4,6 +4,7 @@ import NewStudyPage from '@/components/pages/NewStudy'
 import { getAccountOrganizationVersions } from '@/db/account'
 import { getOrganizationVersionAccounts, getOrganizationVersionForRightsCheck } from '@/db/organization'
 import { canCreateAStudy } from '@/services/permissions/study'
+import { getStudyCreationEmissionFactorOptions } from '@/services/serverFunctions/study'
 import { getUserSettings } from '@/services/serverFunctions/user'
 import { defaultCAUnit } from '@/utils/number'
 import { hasActiveLicence } from '@/utils/organization'
@@ -28,6 +29,11 @@ const NewStudyInOrganization = async (props: Props & UserSessionProps & StudyCre
     getAccountOrganizationVersions(user.accountId),
     getOrganizationVersionAccounts(user.organizationVersionId),
   ])
+  const emissionFactorOptions = await getStudyCreationEmissionFactorOptions(!!props.duplicateStudyId)
+  if (!emissionFactorOptions.success) {
+    throw new Error(emissionFactorOptions.errorMessage)
+  }
+  const { canSelectEmissionFactorVersions, emissionFactorVersions } = emissionFactorOptions.data
 
   const organizationVersionId = organizationVersions.find(
     (organizationVersion) => organizationVersion.id === user.organizationVersionId,
@@ -46,6 +52,8 @@ const NewStudyInOrganization = async (props: Props & UserSessionProps & StudyCre
       organizationVersions={organizationVersions}
       user={user}
       accounts={accounts}
+      canSelectEmissionFactorVersions={canSelectEmissionFactorVersions}
+      emissionFactorVersions={emissionFactorVersions}
       defaultOrganizationVersion={organizationVersions.find((organizationVersion) => organizationVersion.id === id)}
       caUnit={caUnit}
       duplicateStudyId={props.duplicateStudyId}

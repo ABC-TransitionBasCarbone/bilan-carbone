@@ -1,6 +1,12 @@
 import { convertInputValueToPublicodes } from '@publicodes/forms'
 import Engine, { Situation } from 'publicodes'
+import { isStringArray } from '../utils/array'
+import { isObject } from '../utils/object'
 import { ListLayoutSituations } from './context/types'
+
+type SommeNode = { somme: string[] }
+
+export const isSommeNode = (value: unknown): value is SommeNode => isObject(value) && isStringArray(value.somme)
 
 export const evaluateRuleValue = (engine: Engine, ruleName?: string): unknown => {
   if (!ruleName) {

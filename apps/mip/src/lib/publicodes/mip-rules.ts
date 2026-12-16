@@ -1,24 +1,14 @@
 import { getSurveyCategoryKeysFromParsedRules } from '@/lib/publicodes/mip-engine'
-import { getRuleCategoryKey, getRuleSubCategoryKey } from '@abc-transitionbascarbone/common/publicodes/form/utils'
-import { safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
-import Engine, { Situation, utils } from 'publicodes'
-
-type RuleRawNode = {
-  question?: unknown
-  mosaique?: { options?: string[] }
-  unité?: unknown
-  'une possibilité'?: unknown
-  ordre?: number | string
-  plancher?: number
-  avertissement?: string
-  formule?: unknown
-  somme?: unknown
-  variations?: unknown
-  'applicable si'?: unknown
-  'non applicable si'?: unknown
-}
-
-type ParsedRules = Record<string, { rawNode?: RuleRawNode }>
+import {
+  getRelativeRuleName,
+  getRuleCategoryKey,
+  getRuleParentName,
+  getRuleSubCategoryKey,
+} from '@abc-transitionbascarbone/common/publicodes/form/utils'
+import { isSommeNode, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
+import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
+import { isObject } from '@abc-transitionbascarbone/common/utils/object'
+import Engine, { reduceAST, Rule, Situation, utils } from 'publicodes'
 
 export enum MipQuestionType {
   NoRenderableQuestion = 'noRenderableQuestion',
@@ -30,45 +20,46 @@ export enum MipQuestionType {
 
 export type MissingVariables = Record<string, number>
 
+const notificationSeverities = { error: true, warning: true, info: true, success: true } as const
+type NotificationSeverity = keyof typeof notificationSeverities
+
+const isNotificationSeverity = (value: unknown): value is NotificationSeverity =>
+  typeof value === 'string' && Object.hasOwn(notificationSeverities, value)
+
 export type MipRulesMeta = {
   root: string
   everyQuestions: string[]
   mosaicChildrenWithParent: Record<string, string[]>
+  notifications: { ruleName: string; description: string; references: string[]; severity?: NotificationSeverity }[]
   categories: string[]
   subcategories: string[]
   rawMissingVariables: MissingVariables
 }
 
-type SommeVariations = Array<{ alors?: { somme?: string[] } }>
-
 const MAX = Number.MAX_SAFE_INTEGER
-
-const getParsedRules = (engine: Engine) => engine.getParsedRules() as ParsedRules
 
 const booleanSecureTypes = ['présent', 'propriétaire']
 
-const getChoiceOption = (rawNode?: RuleRawNode): unknown => {
+const getChoiceOption = (rawNode?: Rule): unknown => {
   const formula = rawNode?.formule
-  const source = formula && typeof formula === 'object' ? (formula as Record<string, unknown>) : rawNode
+  const source = isObject(formula) ? formula : rawNode
   return source && Object.hasOwn(source, 'une possibilité') ? source['une possibilité'] : undefined
 }
 
 export const getQuestionType = (engine: Engine, ruleName: string): MipQuestionType => {
-  const rules = getParsedRules(engine)
-  const rule = rules[ruleName]
-
-  if (!rule?.rawNode?.question) {
+  const rawNode = engine.getParsedRules()[ruleName]?.rawNode
+  if (!rawNode?.question) {
     return MipQuestionType.NoRenderableQuestion
   }
-  if (rule.rawNode.mosaique) {
+  if (rawNode.mosaique) {
     return MipQuestionType.Mosaic
   }
 
   const evaluation = engine.evaluate(ruleName)
-  const unePossibilite = getChoiceOption(rule.rawNode)
+  const unePossibilite = getChoiceOption(rawNode)
 
   if (
-    (rule.rawNode.unité === undefined && typeof evaluation.nodeValue !== 'number') ||
+    (rawNode.unité === undefined && typeof evaluation.nodeValue !== 'number') ||
     booleanSecureTypes.some((key) => ruleName.includes(key))
   ) {
     return unePossibilite ? MipQuestionType.Choices : MipQuestionType.Boolean
@@ -78,16 +69,19 @@ export const getQuestionType = (engine: Engine, ruleName: string): MipQuestionTy
 }
 
 // Optimized models unfold `formule`, so `somme` can sit at the root, in `formule` or in `variations`.
-export const getSomme = (rawNode?: RuleRawNode): string[] | undefined => {
+export const getSomme = (rawNode?: Rule): string[] | undefined => {
   if (!rawNode) {
     return undefined
   }
-  const source = rawNode.formule && typeof rawNode.formule === 'object' ? (rawNode.formule as RuleRawNode) : rawNode
-  if (Array.isArray(source.somme)) {
-    return source.somme as string[]
+  const source = isObject(rawNode.formule) ? rawNode.formule : rawNode
+  if (isSommeNode(source)) {
+    return source.somme
   }
   if (Array.isArray(source.variations)) {
-    return (source.variations as SommeVariations)[0]?.alors?.somme
+    const first = source.variations[0]
+    if (isObject(first) && isSommeNode(first.alors)) {
+      return first.alors.somme
+    }
   }
   return undefined
 }
@@ -96,21 +90,88 @@ const disambiguate = (engine: Engine, referencedIn: string, names: string[]): st
   names.map((name) => utils.disambiguateReference(engine.getParsedRules(), referencedIn, name))
 
 export const getEveryQuestions = (engine: Engine): string[] =>
-  Object.entries(getParsedRules(engine))
+  Object.entries(engine.getParsedRules())
     .filter(([, rule]) => rule.rawNode?.question)
     .map(([ruleName]) => ruleName)
 
 export const getMosaicChildrenWithParent = (engine: Engine): Record<string, string[]> =>
   Object.fromEntries(
-    Object.entries(getParsedRules(engine))
-      .filter(([, rule]) => rule.rawNode?.mosaique?.options)
-      .map(([ruleName, rule]) => [ruleName, disambiguate(engine, ruleName, rule.rawNode?.mosaique?.options ?? [])]),
+    Object.entries(engine.getParsedRules()).flatMap(([ruleName, rule]) => {
+      const mosaic = rule.rawNode?.mosaique
+      return isObject(mosaic) && isStringArray(mosaic.options)
+        ? [[ruleName, disambiguate(engine, ruleName, mosaic.options)]]
+        : []
+    }),
   )
 
 export const getSubcategories = (engine: Engine, categories: string[]): string[] =>
   categories.flatMap((category) =>
-    disambiguate(engine, category, getSomme(getParsedRules(engine)[category]?.rawNode) ?? []),
+    disambiguate(engine, category, getSomme(engine.getParsedRules()[category]?.rawNode) ?? []),
   )
+
+const getNotificationRules = (engine: Engine): MipRulesMeta['notifications'] =>
+  Object.entries(engine.getParsedRules()).flatMap(([ruleName, rule]) => {
+    const { rawNode } = rule
+    if (rawNode.type !== 'notification' || typeof rawNode.description !== 'string') {
+      return []
+    }
+
+    const severity = rawNode.severity
+    let validSeverity: NotificationSeverity | undefined
+    if (isNotificationSeverity(severity)) {
+      validSeverity = severity
+    } else if (severity !== undefined) {
+      console.error('Invalid notification severity', { ruleName, severity })
+    }
+
+    const references = reduceAST(
+      (references, node) => {
+        if (node.nodeKind === 'reference' && node.dottedName) {
+          references.add(node.dottedName)
+        }
+        return undefined
+      },
+      new Set<string>(),
+      rule.explanation.valeur,
+    )
+    return [
+      {
+        ruleName,
+        description: rawNode.description,
+        references: [...references],
+        severity: validSeverity,
+      },
+    ]
+  })
+
+export const getQuestionNotifications = (
+  engine: Engine,
+  currentQuestion: string | null,
+  meta: MipRulesMeta,
+): MipRulesMeta['notifications'] => {
+  if (!currentQuestion) {
+    return []
+  }
+
+  const questions = [currentQuestion, ...(meta.mosaicChildrenWithParent[currentQuestion] ?? [])]
+  return meta.notifications.filter((notification) => {
+    const parent = getRuleParentName(notification.ruleName)
+    const referencesQuestion = notification.references.some((reference) => meta.everyQuestions.includes(reference))
+    const matchesQuestion =
+      notification.references.some((reference) => questions.includes(reference)) ||
+      (!referencesQuestion &&
+        parent !== null &&
+        (parent === currentQuestion ||
+          getRelativeRuleName(parent, currentQuestion) !== null ||
+          getRelativeRuleName(currentQuestion, parent) !== null))
+
+    return (
+      getRuleCategoryKey(notification.ruleName) === getRuleCategoryKey(currentQuestion) &&
+      matchesQuestion &&
+      engine.evaluate(notification.ruleName).nodeValue === true
+    )
+  })
+}
 
 const getRootMissingVariables = (engine: Engine, root: string): MissingVariables => {
   try {
@@ -128,9 +189,32 @@ const isApplicable = (engine: Engine, ruleName: string): boolean => {
   }
 }
 
+const getEngineWithFoldedDefaults = (engine: Engine, foldedSteps: string[]): Engine => {
+  const situation = engine.getSituation()
+  const rules = engine.getParsedRules()
+  const defaults: Situation<string> = {}
+  // A folded question is skipped, so use its default only to discover follow-ups, not as a user answer.
+  for (const step of foldedSteps) {
+    if (situation[step] !== undefined || !Object.hasOwn(rules[step]?.rawNode ?? {}, 'par défaut')) {
+      continue
+    }
+
+    const value = engine.evaluate(step).nodeValue
+    if (typeof value === 'string') {
+      defaults[step] = `'${value}'`
+    } else if (typeof value === 'boolean') {
+      defaults[step] = value ? 'oui' : 'non'
+    } else if (typeof value === 'number') {
+      defaults[step] = value
+    }
+  }
+
+  return Object.keys(defaults).length ? engine.shallowCopy().setSituation({ ...situation, ...defaults }) : engine
+}
+
 // Unconditional questions stay relevant once answered, even if their own answer disables them.
 const getRawMissingVariables = (engine: Engine, root: string, everyQuestions: string[]): MissingVariables => {
-  const rules = getParsedRules(engine)
+  const rules = engine.getParsedRules()
   const pristineEngine = engine.shallowCopy().setSituation({})
   return Object.fromEntries(
     Object.entries(getRootMissingVariables(pristineEngine, root)).filter(
@@ -149,6 +233,7 @@ export const getRulesMeta = (engine: Engine, root = 'bilan'): MipRulesMeta => {
     root,
     everyQuestions,
     mosaicChildrenWithParent: getMosaicChildrenWithParent(engine),
+    notifications: getNotificationRules(engine),
     categories,
     subcategories: getSubcategories(engine, categories),
     rawMissingVariables: getRawMissingVariables(engine, root, everyQuestions),
@@ -170,27 +255,9 @@ export const hasRuleAnswer = (
   })
 }
 
-// Mosaic children are replaced by their parent, scored with the max of its children.
-export const getMissingVariables = (engine: Engine, meta: MipRulesMeta): MissingVariables => {
-  const missingVariables = Object.fromEntries(
-    Object.entries(getRootMissingVariables(engine, meta.root)).filter(([ruleName]) =>
-      meta.everyQuestions.includes(ruleName),
-    ),
-  )
-
-  for (const [parent, children] of Object.entries(meta.mosaicChildrenWithParent)) {
-    const scores = children.map((child) => missingVariables[child]).filter((score) => score !== undefined)
-    if (scores.length > 0) {
-      missingVariables[parent] = Math.max(...scores)
-      children.forEach((child) => delete missingVariables[child])
-    }
-  }
-
-  return missingVariables
-}
-
-const getRuleOrder = (rawNode?: RuleRawNode): number => {
-  const value = typeof rawNode?.ordre === 'number' ? rawNode.ordre : Number.parseFloat(rawNode?.ordre ?? '')
+const getRuleOrder = (rawNode?: Rule): number => {
+  const order = rawNode?.ordre
+  const value = typeof order === 'number' ? order : typeof order === 'string' ? Number.parseFloat(order) : NaN
   return Number.isFinite(value) ? value : MAX
 }
 
@@ -205,7 +272,7 @@ export const sortQuestions = (
   meta: MipRulesMeta,
   missingVariables: MissingVariables,
 ): string[] => {
-  const rules = getParsedRules(engine)
+  const rules = engine.getParsedRules()
   return [...questions].sort((a, b) => {
     const categoryDiff =
       getIndex(meta.categories, getRuleCategoryKey(a)) - getIndex(meta.categories, getRuleCategoryKey(b))
@@ -234,20 +301,49 @@ export const sortQuestions = (
 
 export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps: string[]) => {
   const situation = engine.getSituation()
-  const missingVariables = getMissingVariables(engine, meta)
-  const mosaicChildren = new Set(Object.values(meta.mosaicChildrenWithParent).flat())
+  const questionEngine = getEngineWithFoldedDefaults(engine, foldedSteps)
+  const mosaicChildren = Object.values(meta.mosaicChildrenWithParent).flat()
+  const mosaicChildSet = new Set(mosaicChildren)
+  const rules = questionEngine.getParsedRules()
+  const missingVariables = Object.fromEntries(
+    Object.entries(getRootMissingVariables(questionEngine, meta.root)).filter(([ruleName]) =>
+      meta.everyQuestions.includes(ruleName),
+    ),
+  )
+
+  // Keep single-option confirmations visible when evaluation omits them; mosaic children are grouped below.
+  for (const question of meta.everyQuestions) {
+    const choice = getChoiceOption(rules[question]?.rawNode)
+    const possibilities =
+      choice && typeof choice === 'object' && 'possibilités' in choice ? choice.possibilités : choice
+    if (Array.isArray(possibilities) && possibilities.length === 1 && isApplicable(questionEngine, question)) {
+      missingVariables[question] ??= 1
+    }
+  }
+
+  for (const [parent, children] of Object.entries(meta.mosaicChildrenWithParent)) {
+    const scores = children.map((child) => missingVariables[child]).filter((score) => score !== undefined)
+    if (scores.length > 0) {
+      missingVariables[parent] = Math.max(...scores)
+      children.forEach((child) => delete missingVariables[child])
+    }
+  }
 
   const remainingQuestions = sortQuestions(
     engine,
     meta.everyQuestions.filter(
-      (question) => !mosaicChildren.has(question) && !foldedSteps.includes(question) && question in missingVariables,
+      (question) =>
+        !mosaicChildSet.has(question) &&
+        !foldedSteps.includes(question) &&
+        question in missingVariables &&
+        isApplicable(questionEngine, question),
     ),
     meta,
     missingVariables,
   )
 
   const relevantAnsweredQuestions = meta.everyQuestions.filter((question) => {
-    const isMosaicChild = mosaicChildren.has(question)
+    const isMosaicChild = mosaicChildSet.has(question)
     const isAnswered =
       foldedSteps.includes(question) || hasRuleAnswer(question, situation, meta.mosaicChildrenWithParent)
     const wasMissingBeforeAnswers =
@@ -274,6 +370,9 @@ export const getFormQuestions = (engine: Engine, meta: MipRulesMeta, foldedSteps
   return { missingVariables, remainingQuestions, relevantAnsweredQuestions, relevantQuestions }
 }
 
+const isBranchQuestion = (question: string, branches: string[]): boolean =>
+  branches.some((branch) => question.startsWith(`${branch} . `))
+
 export const getStableQuestionOrder = (
   currentOrder: string[],
   currentQuestion: string | null,
@@ -285,12 +384,8 @@ export const getStableQuestionOrder = (
   const order = currentOrder.filter((question) => available.has(question))
   const additions = sortedQuestions.filter((question) => available.has(question) && !order.includes(question))
 
-  if (currentOrder.length === 0) {
-    order.push(...additions)
-  } else if (additions.length > 0) {
-    const activeIndex = currentQuestion ? order.indexOf(currentQuestion) : -1
-    order.splice(activeIndex >= 0 ? activeIndex + 1 : order.length, 0, ...additions)
-  }
+  const activeIndex = currentQuestion ? order.indexOf(currentQuestion) : -1
+  order.splice(activeIndex >= 0 ? activeIndex + 1 : order.length, 0, ...additions)
 
   const sortedIndex = new Map(sortedQuestions.map((question, index) => [question, index]))
   const parents = Object.entries(mosaicChildrenWithParent).sort(
@@ -299,24 +394,27 @@ export const getStableQuestionOrder = (
 
   for (const [parent, children] of parents) {
     const branches = children.map((child) => child.split(' . ').slice(0, -1).join(' . '))
-    const isBranchQuestion = (question: string) => branches.some((branch) => question.startsWith(`${branch} . `))
     const groupedQuestions = new Set(
-      sortedQuestions.filter((question) => available.has(question) && isBranchQuestion(question)),
+      sortedQuestions.filter((question) => available.has(question) && isBranchQuestion(question, branches)),
     )
     if (groupedQuestions.size === 0) {
       continue
     }
 
     const previousIndex = new Map(order.map((question, index) => [question, index]))
+    const activeIndex = currentQuestion ? order.indexOf(currentQuestion) : -1
     const groups = new Map<string, string[]>()
     for (const branch of branches) {
       const branchQuestions = [...groupedQuestions].filter((question) => question.startsWith(`${branch} . `))
       if (branchQuestions.length > 0) {
-        branchQuestions.sort(
-          (a, b) =>
-            (previousIndex.get(a) ?? Number.MAX_SAFE_INTEGER) - (previousIndex.get(b) ?? Number.MAX_SAFE_INTEGER) ||
-            (sortedIndex.get(a) ?? Number.MAX_SAFE_INTEGER) - (sortedIndex.get(b) ?? Number.MAX_SAFE_INTEGER),
-        )
+        branchQuestions.sort((a, b) => {
+          const previousA = previousIndex.get(a) ?? Number.MAX_SAFE_INTEGER
+          const previousB = previousIndex.get(b) ?? Number.MAX_SAFE_INTEGER
+          if (previousA <= activeIndex || previousB <= activeIndex) {
+            return previousA - previousB
+          }
+          return (sortedIndex.get(a) ?? Number.MAX_SAFE_INTEGER) - (sortedIndex.get(b) ?? Number.MAX_SAFE_INTEGER)
+        })
         groups.set(branch, branchQuestions)
       }
     }
@@ -343,7 +441,8 @@ export const getStableQuestionOrder = (
     }
   }
 
-  return order
+  const categories = [...new Set(sortedQuestions.map(getRuleCategoryKey))]
+  return order.sort((a, b) => getIndex(categories, getRuleCategoryKey(a)) - getIndex(categories, getRuleCategoryKey(b)))
 }
 
 export const getNextQuestion = (currentQuestion: string | null, orderedQuestions: string[]): string | null => {
@@ -365,8 +464,8 @@ export const getMosaicResetSituation = (
 
 // `plancher` clamps the evaluated value, so the raw situation input is compared instead.
 export const getPlancherWarning = (engine: Engine, ruleName: string): string | null => {
-  const rawNode = getParsedRules(engine)[ruleName]?.rawNode
-  if (rawNode?.plancher === undefined || !rawNode.avertissement) {
+  const rawNode = engine.getParsedRules()[ruleName]?.rawNode
+  if (typeof rawNode?.plancher !== 'number' || typeof rawNode.avertissement !== 'string' || !rawNode.avertissement) {
     return null
   }
   const value = Number(engine.getSituation()[ruleName])
@@ -374,7 +473,7 @@ export const getPlancherWarning = (engine: Engine, ruleName: string): string | n
 }
 
 export const getActions = (engine: Engine, actionsRule = 'actions'): string[] => {
-  const somme = getSomme(getParsedRules(engine)[actionsRule]?.rawNode)
+  const somme = getSomme(engine.getParsedRules()[actionsRule]?.rawNode)
   if (!somme) {
     return []
   }

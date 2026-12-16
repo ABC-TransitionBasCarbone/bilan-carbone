@@ -1,4 +1,5 @@
 import { getMockedAccount } from '@/tests/utils/models/user'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   CourseSessionTraineeOrganizationStatus,
   CourseSessionType,
@@ -7,7 +8,6 @@ import {
   UserSource,
   UserStatus,
 } from '@abc-transitionbascarbone/common/db/enums'
-import { prismaClient } from './client'
 import {
   getCourseSessionForProfessor,
   getCourseSessionStudies,
@@ -23,7 +23,7 @@ import { createUsersWithAccount } from './user'
 
 jest.mock('./user', () => ({ createUsersWithAccount: jest.fn() }))
 
-jest.mock('./client', () => {
+jest.mock('@abc-transitionbascarbone/common/db/client', () => {
   const transaction = {
     courseSession: { findFirst: jest.fn(), findMany: jest.fn(), findUniqueOrThrow: jest.fn() },
     account: { findMany: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },

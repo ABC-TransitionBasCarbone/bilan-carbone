@@ -8,6 +8,7 @@ import { AmbiguousRow, ImportError, ImportWarning } from './import.types'
 
 export type PreviewEmissionSourceRow = {
   site: string
+  tags: string
   post: string
   subPost: string
   name: string

@@ -1,7 +1,6 @@
 'use server'
 
 import { getAccountById } from '@/db/account'
-import { prismaClient } from '@/db/client'
 import {
   createEmissionFactorWithParts,
   deleteEmissionFactorAndDependencies,
@@ -27,6 +26,7 @@ import { ManualEmissionFactorUnitList } from '@/utils/emissionFactors'
 import { hasActiveLicence } from '@/utils/organization'
 import { flattenSubposts } from '@/utils/post'
 import { withServerResponse } from '@/utils/serverResponse'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { EmissionFactorStatus, Environment, Import, Unit } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'
@@ -212,7 +212,7 @@ export const createEmissionFactorCommand = async ({
       throw new Error(NOT_AUTHORIZED)
     }
 
-    if (!(await canCreateEmissionFactor(account))) {
+    if (!(await canCreateEmissionFactor({ ...account, accountId: account.id }))) {
       throw new Error(NOT_AUTHORIZED)
     }
 

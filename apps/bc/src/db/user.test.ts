@@ -1,6 +1,6 @@
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment, Level, Role, UserChecklist, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
-import { prismaClient } from './client'
 import { createUsersWithAccount, updateUserPasswordForEmail } from './user'
 
 let mockBlockedEnvironments: Environment[] = []
@@ -11,7 +11,7 @@ const mockTransaction = {
   userCheckedStep: { upsert: jest.fn() },
 }
 
-jest.mock('./client', () => ({
+jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: {
     get user() {
       return mockTransaction.user

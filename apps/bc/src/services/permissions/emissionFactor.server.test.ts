@@ -2,13 +2,15 @@ import * as dbOrganization from '@/db/organization'
 import * as dbUser from '@/db/user'
 import { getMockedAccount } from '@/tests/utils/models/user'
 import * as organizationUtils from '@/utils/organization'
-import { Level, Role } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, Level, Role } from '@abc-transitionbascarbone/common/db/enums'
 import { expect } from '@jest/globals'
 import { canCreateEmissionFactor } from './emissionFactorAccess'
+import { canCreateAStudy } from './study'
 
 jest.mock('@/db/organization', () => ({ getOrganizationVersionForRightsCheck: jest.fn() }))
 jest.mock('@/db/user', () => ({ getUserById: jest.fn() }))
 jest.mock('@/utils/organization', () => ({ hasActiveLicence: jest.fn() }))
+jest.mock('./study', () => ({ canCreateAStudy: jest.fn() }))
 
 const mockGetOrganizationVersionForRightsCheck = dbOrganization.getOrganizationVersionForRightsCheck as jest.Mock
 const mockGetUserById = dbUser.getUserById as jest.Mock
@@ -19,6 +21,24 @@ describe('canCreateEmissionFactor', () => {
     jest.clearAllMocks()
   })
 
+  describe.each([Environment.COURSE_BC, Environment.COURSE_TILT])('course access in %s', (environment) => {
+    it.each([true, false])('uses study creation permission: %s', async (allowed) => {
+      const account = getMockedAccount({ environment })
+      mockGetUserById.mockResolvedValue({ level: null })
+      jest.mocked(canCreateAStudy).mockResolvedValue(allowed)
+
+      await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBe(allowed)
+
+      expect(canCreateAStudy).toHaveBeenCalledWith({
+        accountId: account.id,
+        environment,
+        organizationVersionId: account.organizationVersionId,
+        role: account.role,
+        level: null,
+      })
+    })
+  })
+
   it.each([Role.ADMIN, Role.COLLABORATOR, Role.SUPER_ADMIN])(
     'allows role %s with an active licence and a level',
     async (role) => {
@@ -27,7 +47,7 @@ describe('canCreateEmissionFactor', () => {
       mockGetOrganizationVersionForRightsCheck.mockResolvedValue({ id: 'organization-version-id' })
       mockHasActiveLicence.mockReturnValue(true)
 
-      await expect(canCreateEmissionFactor(account)).resolves.toBe(true)
+      await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBe(true)
 
       expect(mockGetUserById).toHaveBeenCalledWith(account.userId)
       expect(mockGetOrganizationVersionForRightsCheck).toHaveBeenCalledWith(account.organizationVersionId)
@@ -39,7 +59,7 @@ describe('canCreateEmissionFactor', () => {
     const account = getMockedAccount()
     mockGetUserById.mockResolvedValue(null)
 
-    await expect(canCreateEmissionFactor(account)).resolves.toBe(false)
+    await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBe(false)
 
     expect(mockGetOrganizationVersionForRightsCheck).not.toHaveBeenCalled()
     expect(mockHasActiveLicence).not.toHaveBeenCalled()
@@ -50,7 +70,7 @@ describe('canCreateEmissionFactor', () => {
     mockGetUserById.mockResolvedValue({ level: Level.Initial })
     mockGetOrganizationVersionForRightsCheck.mockResolvedValue(null)
 
-    await expect(canCreateEmissionFactor(account)).resolves.toBeNull()
+    await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBeNull()
 
     expect(mockHasActiveLicence).not.toHaveBeenCalled()
   })
@@ -61,7 +81,7 @@ describe('canCreateEmissionFactor', () => {
     mockGetOrganizationVersionForRightsCheck.mockResolvedValue({ id: 'organization-version-id' })
     mockHasActiveLicence.mockReturnValue(false)
 
-    await expect(canCreateEmissionFactor(account)).resolves.toBe(false)
+    await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBe(false)
   })
 
   it.each([Role.GESTIONNAIRE, Role.DEFAULT])(
@@ -72,7 +92,7 @@ describe('canCreateEmissionFactor', () => {
       mockGetOrganizationVersionForRightsCheck.mockResolvedValue({ id: 'organization-version-id' })
       mockHasActiveLicence.mockReturnValue(true)
 
-      await expect(canCreateEmissionFactor(account)).resolves.toBe(false)
+      await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBe(false)
     },
   )
 
@@ -82,7 +102,7 @@ describe('canCreateEmissionFactor', () => {
     mockGetOrganizationVersionForRightsCheck.mockResolvedValue({ id: 'organization-version-id' })
     mockHasActiveLicence.mockReturnValue(true)
 
-    await expect(canCreateEmissionFactor(account)).resolves.toBe(false)
+    await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBe(false)
   })
 
   it.each(Object.values(Level))('denies members with training level %s', async (level) => {
@@ -91,6 +111,6 @@ describe('canCreateEmissionFactor', () => {
     mockGetOrganizationVersionForRightsCheck.mockResolvedValue({ id: 'organization-version-id' })
     mockHasActiveLicence.mockReturnValue(true)
 
-    await expect(canCreateEmissionFactor(account)).resolves.toBe(false)
+    await expect(canCreateEmissionFactor({ ...account, accountId: account.id })).resolves.toBe(false)
   })
 })

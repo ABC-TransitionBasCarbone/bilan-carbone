@@ -4,6 +4,7 @@
   "exports": {
     ".": "./index.ts",
     "./db": "./db/src/index.ts",
+    "./db/client": "./db/src/db/client.ts",
     "./db/enums": "./db/src/enums.ts",
     "./db/types": "./db/src/types.ts",
     "./db/db": "./db/src/db/index.ts",
@@ -35,6 +36,7 @@
     "./utils/*": "./utils/*.ts"
   },
   "scripts": {
+    "test": "jest",
     "db:migrate": "prisma migrate dev --config db/prisma.config.ts",
     "db:generate": "prisma generate --config db/prisma.config.ts",
     "db:status": "prisma migrate status --config db/prisma.config.ts",
@@ -48,20 +50,28 @@
     "next-intl": "*"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.10.0",
+    "@anthropic-ai/sdk": "^1.19.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "7.10.1",
     "client-only": "0.0.1",
     "pg": "^8.23.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "publicodes": "^1.10.4",
     "server-only": "^0.0.1",
-    "yargs": "^18.2.0",
+    "yargs": "^18.2.1",
     "zod": "*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@jest/globals": "30.5.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "next": "16.5.1",
+    "ts-jest": "^29.4.14",
+    "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.3"
   }
 }

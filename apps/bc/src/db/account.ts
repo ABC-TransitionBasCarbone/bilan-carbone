@@ -1,12 +1,12 @@
 import { getDeactivableFeatureRestrictions } from '@/services/serverFunctions/deactivableFeatures'
 import { findUserInfo } from '@/utils/user'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { DeactivatableFeature, Environment, Role, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import { UserSession } from 'next-auth'
 import { AccountWithUserSelect } from './account.select'
-import { prismaClient } from './client'
 import { OrganizationVersionWithOrganizationSelect } from './organization.select'
 
 export const getAccountByEmailAndOrganizationVersionId = (email: string, organizationVersionId: string | null) => {

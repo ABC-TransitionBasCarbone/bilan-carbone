@@ -21,6 +21,7 @@ interface Props {
   study: MinimalStudyForRights
   emissionFactorSources: EmissionFactorImportVersion[]
   canUpdate: boolean
+  canUpgradeVersions: boolean
 }
 
 type SimulateStudyEmissionFactorSourceUpgradeResponse = IsSuccess<
@@ -32,7 +33,7 @@ type SimulationResult = {
   deleted: Exclude<SimulateStudyEmissionFactorSourceUpgradeResponse['deleted'], undefined> | []
 }
 
-const StudyVersions = ({ study, emissionFactorSources, canUpdate }: Props) => {
+const StudyVersions = ({ study, emissionFactorSources, canUpdate, canUpgradeVersions }: Props) => {
   const t = useTranslations('study.rights.versions')
   const tSources = useTranslations('emissionFactors.table')
   const unit = useTranslations('study.results.units')(StudyResultUnit.K)
@@ -103,7 +104,7 @@ const StudyVersions = ({ study, emissionFactorSources, canUpdate }: Props) => {
         {sources.map((source) => (
           <li key={source.source} className={classNames(styles.source, 'flex align-center mb-2')}>
             {tSources(source.source)} {source.name}
-            {source.upgradable && canUpdate && (
+            {source.upgradable && canUpdate && canUpgradeVersions && (
               <div className="ml1">
                 <Button
                   className={styles.upgradeButton}

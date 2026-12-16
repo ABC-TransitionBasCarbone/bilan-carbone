@@ -1,7 +1,16 @@
 'use client'
 
-import { AmbiguousRow, FEChoices, ImportError, ImportResult, ImportWarning, Phase } from '@/types/import.types'
+import {
+  AmbiguousRow,
+  FEChoices,
+  GroupedImportMessage,
+  ImportError,
+  ImportResult,
+  ImportWarning,
+  Phase,
+} from '@/types/import.types'
 import { ValidateEmissionSourcesResult } from '@/types/importEmissionSources.types'
+import { groupImportMessages } from '@/utils/import.utils'
 import LoadingButton from '@abc-transitionbascarbone/common/components/base/LoadingButton'
 import Modal from '@abc-transitionbascarbone/common/components/modals/Modal'
 import DownloadIcon from '@mui/icons-material/Download'
@@ -14,19 +23,6 @@ import AmbiguousEmissionFactorList from './AmbiguousEmissionFactorList'
 import ErrorList from './ErrorList'
 import styles from './ImportFileModal.module.css'
 import WarningList from './WarningList'
-
-function groupByLine<T extends { lineNumber: number | null }>(items: T[]): { lineNumber: number | null; items: T[] }[] {
-  const map = new Map<number | null, T[]>()
-  for (const item of items) {
-    const existing = map.get(item.lineNumber)
-    if (existing) {
-      existing.push(item)
-    } else {
-      map.set(item.lineNumber, [item])
-    }
-  }
-  return Array.from(map.entries()).map(([lineNumber, items]) => ({ lineNumber, items }))
-}
 
 interface Props<TPreviewRow> {
   open: boolean
@@ -65,8 +61,8 @@ const ImportFileModal = <TPreviewRow,>({
   const [isPending, startTransition] = useTransition()
   const [isDownloading, setIsDownloading] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
-  const [errors, setErrors] = useState<{ lineNumber: number | null; items: ImportError[] }[]>([])
-  const [warnings, setWarnings] = useState<{ lineNumber: number | null; items: ImportWarning[] }[]>([])
+  const [errors, setErrors] = useState<GroupedImportMessage<ImportError>[]>([])
+  const [warnings, setWarnings] = useState<GroupedImportMessage<ImportWarning>[]>([])
   const [ambiguousRows, setAmbiguousRows] = useState<AmbiguousRow[]>([])
   const [feChoices, setFeChoices] = useState<FEChoices>({})
   const [previewRows, setPreviewRows] = useState<TPreviewRow[]>([])
@@ -105,18 +101,18 @@ const ImportFileModal = <TPreviewRow,>({
           setPreviewRows(resolved.rows)
           setPhase('preview')
         } else {
-          setErrors(groupByLine(resolved.errors))
+          setErrors(groupImportMessages(resolved.errors))
           setPhase('error')
         }
       } else if (result.status === 'warnings') {
-        setWarnings(groupByLine(result.warnings))
+        setWarnings(groupImportMessages(result.warnings))
         setAmbiguousRows(result.ambiguousRows)
         setPhase('warnings')
       } else if (result.status === 'ambiguous') {
         setAmbiguousRows(result.rows)
         setPhase('ambiguous')
       } else {
-        setErrors(groupByLine(result.errors))
+        setErrors(groupImportMessages(result.errors))
         setPhase('error')
       }
     })
@@ -129,7 +125,7 @@ const ImportFileModal = <TPreviewRow,>({
         setPreviewRows(result.rows)
         setPhase('preview')
       } else {
-        setErrors(groupByLine(result.errors))
+        setErrors(groupImportMessages(result.errors))
         setPhase('error')
       }
     })
@@ -163,7 +159,7 @@ const ImportFileModal = <TPreviewRow,>({
         reset()
         onSuccess()
       } else {
-        setErrors(groupByLine(result.errors ?? []))
+        setErrors(groupImportMessages(result.errors ?? []))
         setPhase('error')
       }
     })
@@ -174,7 +170,7 @@ const ImportFileModal = <TPreviewRow,>({
       return
     }
     if (files.length > 1) {
-      setErrors(groupByLine([{ lineNumber: null, key: 'tooManyFiles' }]))
+      setErrors(groupImportMessages([{ lineNumber: null, key: 'tooManyFiles' }]))
       return
     }
     previewFile(files[0])
@@ -257,7 +253,7 @@ const ImportFileModal = <TPreviewRow,>({
           </div>
         )}
 
-        {phase === 'warnings' && <WarningList warnings={warnings} t={t} tCommon={tCommon} />}
+        {phase === 'warnings' && <WarningList warnings={warnings} t={t} />}
 
         {phase === 'ambiguous' && (
           <AmbiguousEmissionFactorList
@@ -308,7 +304,7 @@ const ImportFileModal = <TPreviewRow,>({
               )}
             </div>
 
-            {phase === 'error' && <ErrorList errors={errors} t={t} tCommon={tCommon} />}
+            {phase === 'error' && <ErrorList errors={errors} t={t} />}
           </>
         )}
       </div>

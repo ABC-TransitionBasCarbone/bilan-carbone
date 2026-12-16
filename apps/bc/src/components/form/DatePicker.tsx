@@ -26,7 +26,9 @@ export const FormDatePicker = <T extends FieldValues>({
   fullWidth = false,
   required,
   ...datePickerProps
-}: Props<T> & DatePickerProps<true>) => {
+}: Props<T> & DatePickerProps) => {
+  const testIdProps = { 'data-testid': dataTestId }
+
   return (
     <Controller
       name={name}
@@ -44,8 +46,7 @@ export const FormDatePicker = <T extends FieldValues>({
             slotProps={{
               textField: {
                 error: !!error,
-                //@ts-expect-error: Missing in MUI Props
-                'data-testid': dataTestId,
+                ...testIdProps,
                 className: styles.datePickerInput,
                 required,
               },

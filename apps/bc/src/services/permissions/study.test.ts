@@ -1,4 +1,5 @@
 import * as dbAccountModule from '@/db/account'
+import * as dbCourseSessionModule from '@/db/courseSession'
 import * as dbOrganizationModule from '@/db/organization'
 import * as dbStudyModule from '@/db/study'
 import { mockedOrganizationVersionId } from '@/tests/utils/models/organization'
@@ -17,7 +18,14 @@ import {
 } from '@/tests/utils/models/user'
 import * as organizationUtils from '@/utils/organization'
 import * as studyUtils from '@/utils/study'
-import { CourseSessionType, Environment, Level, Role, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
+import {
+  CourseSessionTraineeOrganizationStatus,
+  CourseSessionType,
+  Environment,
+  Level,
+  Role,
+  StudyRole,
+} from '@abc-transitionbascarbone/common/db/enums'
 import { mockedUserId } from '@abc-transitionbascarbone/common/services/tests/models/user'
 import { expect } from '@jest/globals'
 import * as authModule from '../auth'
@@ -27,11 +35,14 @@ import * as organizationModule from './organization'
 import {
   canAddContributorOnStudy,
   canAddRightOnStudy,
+  canCreateAStudy,
   canCreateSpecificStudy,
   canDeleteStudy,
   canDuplicateStudy,
   canReadStudy,
   canReadStudyDetail,
+  canSelectEmissionFactorVersions,
+  canUpgradeSourceVersion,
   getEnvironmentsForDuplication,
   NEWGetAccountRoleOnStudy,
 } from './study'
@@ -44,6 +55,7 @@ jest.mock('uuid', () => ({ v4: jest.fn() }))
 
 // mocked called function
 jest.mock('@/db/account', () => ({ getAccountById: jest.fn() }))
+jest.mock('@/db/courseSession', () => ({ isCourseProfessor: jest.fn() }))
 jest.mock('@/db/organization', () => ({
   getOrganizationVersionsByOrganizationId: jest.fn(),
   getOrganizationVersionById: jest.fn(),
@@ -54,6 +66,7 @@ jest.mock('@/db/user', () => ({ getUserByEmail: jest.fn() }))
 jest.mock('@/utils/study', () => ({
   getAccountRoleOnStudy: jest.fn(),
   getDuplicableEnvironments: jest.fn(),
+  hasEditionRights: jest.fn(),
   hasSufficientLevel: jest.fn(),
   getUserRoleOnPublicStudy: jest.fn(),
   isProfessorOnStudy: jest.fn(),
@@ -100,6 +113,92 @@ const mockIsProfessorOnStudy = jest.mocked(studyUtils.isProfessorOnStudy)
 const advancedStudy = getMockedStudyCreateInput({ level: Level.Advanced })
 const standardStudy = getMockedStudyCreateInput({ level: Level.Standard })
 const initialStudy = getMockedStudyCreateInput({ level: Level.Initial })
+
+describe.each([Environment.COURSE_BC, Environment.COURSE_TILT])('study creation access in %s', (environment) => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockHasActiveLicence.mockImplementation(
+      jest.requireActual<typeof import('@/utils/organization')>('@/utils/organization').hasActiveLicence,
+    )
+  })
+
+  afterEach(() => {
+    mockHasActiveLicence.mockReset()
+  })
+
+  it.each([
+    [CourseSessionTraineeOrganizationStatus.ACTIVE, true],
+    [CourseSessionTraineeOrganizationStatus.INACTIVE, false],
+  ])('allows trainee status %s: %s', async (courseStatus, allowed) => {
+    mockGetAccountById.mockResolvedValue({
+      ...getMockedDbAccount({ environment }),
+      organizationVersion: {
+        environment,
+        activatedLicence: [],
+        parent: null,
+        traineeCourseSessions: [{ courseStatus }],
+        professorCourseSessions: [],
+      },
+    })
+
+    await expect(canCreateAStudy({ ...mockedSession, environment })).resolves.toBe(allowed)
+  })
+
+  it.each([false, true])('preserves professor access through parent: %s', async (throughParent) => {
+    const professorOrganization = {
+      environment,
+      activatedLicence: [],
+      traineeCourseSessions: [],
+      professorCourseSessions: [{ id: 'course-session' }],
+    }
+    mockGetAccountById.mockResolvedValue({
+      ...getMockedDbAccount({ environment }),
+      organizationVersion: throughParent
+        ? { ...professorOrganization, professorCourseSessions: [], parent: professorOrganization }
+        : { ...professorOrganization, parent: null },
+    })
+
+    await expect(canCreateAStudy({ ...mockedSession, environment })).resolves.toBe(true)
+  })
+})
+
+describe('emission factor version selection', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  it.each([Environment.BC, Environment.TILT, Environment.COURSE_BC, Environment.COURSE_TILT])(
+    'allows a super admin in %s',
+    async (environment) => {
+      expect(await canSelectEmissionFactorVersions(mockedOrganizationVersionId, environment, Role.SUPER_ADMIN)).toBe(
+        true,
+      )
+    },
+  )
+
+  it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+    'allows a professor and rejects a trainee in %s',
+    async (environment) => {
+      jest.mocked(dbCourseSessionModule.isCourseProfessor).mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+
+      expect(await canSelectEmissionFactorVersions(mockedOrganizationVersionId, environment, Role.DEFAULT)).toBe(true)
+      expect(await canSelectEmissionFactorVersions(mockedOrganizationVersionId, environment, Role.DEFAULT)).toBe(false)
+    },
+  )
+
+  it.each([Environment.CUT, Environment.CLICKSON, Environment.MIP])(
+    'denies a super admin in %s',
+    async (environment) => {
+      expect(await canSelectEmissionFactorVersions(mockedOrganizationVersionId, environment, Role.SUPER_ADMIN)).toBe(
+        false,
+      )
+    },
+  )
+
+  it('does not allow other users', async () => {
+    expect(await canSelectEmissionFactorVersions(mockedOrganizationVersionId, Environment.BC, Role.DEFAULT)).toBe(false)
+  })
+})
 
 describe('professor study access', () => {
   beforeEach(() => {
@@ -285,6 +384,44 @@ describe('course study invitations', () => {
   )
 })
 
+describe('canUpgradeSourceVersion', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockGetOrganizationVersionForRightsCheck.mockResolvedValue({ id: mockedOrganizationVersionId })
+    mockHasActiveLicence.mockReturnValue(true)
+    mockIsAdminOnOrga.mockReturnValue(true)
+  })
+
+  it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+    'denies students and allows professors with study edition rights in %s',
+    async (environment) => {
+      const user = { ...mockedSession, environment, role: Role.ADMIN }
+      const study = getMockedFullStudy()
+      jest.mocked(dbCourseSessionModule.isCourseProfessor).mockResolvedValue(false)
+
+      expect(await canUpgradeSourceVersion(user, study)).toBe(false)
+
+      jest.mocked(dbCourseSessionModule.isCourseProfessor).mockResolvedValue(true)
+      expect(await canUpgradeSourceVersion(user, study)).toBe(true)
+      expect(dbCourseSessionModule.isCourseProfessor).toHaveBeenCalledWith(user.organizationVersionId, environment)
+
+      mockHasActiveLicence.mockReturnValue(false)
+      expect(await canUpgradeSourceVersion(user, study)).toBe(false)
+    },
+  )
+
+  it('preserves super-admin access in course environments', async () => {
+    const user = { ...mockedSession, environment: Environment.COURSE_BC, role: Role.SUPER_ADMIN }
+    expect(await canUpgradeSourceVersion(user, getMockedFullStudy())).toBe(true)
+    expect(dbCourseSessionModule.isCourseProfessor).not.toHaveBeenCalled()
+  })
+
+  it.each([Environment.BC, Environment.TILT])('preserves edition rights in %s', async (environment) => {
+    expect(await canUpgradeSourceVersion({ ...mockedSession, environment }, getMockedFullStudy())).toBe(true)
+    expect(dbCourseSessionModule.isCourseProfessor).not.toHaveBeenCalled()
+  })
+})
+
 const mockedStudyToDelete = {
   id: mockedStudyId,
   organizationVersionId: mockedOrganizationVersionId,
@@ -319,6 +456,20 @@ describe('Study permissions service', () => {
       it('User should be able to create an "Advanced" study', async () => {
         const result = await canCreateSpecificStudy(mockedSession, advancedStudy, mockedOrganizationVersionId)
         expect(result).toBe(true)
+      })
+
+      it('denies a BC DEFAULT account despite sufficient level, active licence and organization membership', async () => {
+        mockGetAccountById.mockResolvedValue(
+          getMockedDbAccount({ environment: Environment.BC, role: Role.DEFAULT }, { level: Level.Advanced }),
+        )
+
+        const result = await canCreateSpecificStudy(
+          { ...mockedSession, environment: Environment.BC, role: Role.DEFAULT, level: Level.Advanced },
+          advancedStudy,
+          mockedOrganizationVersionId,
+        )
+
+        expect(result).toBe(false)
       })
 
       it('User should be able to create a "Standard" study', async () => {

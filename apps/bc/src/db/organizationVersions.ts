@@ -1,4 +1,4 @@
-import { prismaClient } from './client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { OrganizationVersionCourseAccessSelect } from './organization.select'
 
 export const getOrganizationVersionsByIds = (organizationVersionIds: string[]) =>

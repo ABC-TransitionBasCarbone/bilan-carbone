@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { prismaClient } from './client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 export const getStudyTagsFromIds = async (studyId: string, tagIds: string[]) =>
   prismaClient.studyTag.findMany({

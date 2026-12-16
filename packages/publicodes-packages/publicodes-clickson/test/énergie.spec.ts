@@ -12,12 +12,15 @@ describe("Sous-poste : Énergie", () => {
       "énergie . combustibles . fioul lourd . consommation": 100,
       "énergie . combustibles . gaz naturel . consommation": 1000,
       "énergie . combustibles . granulés de bois . consommation": 100,
-      "énergie . électricité . consommation": 1000,
+      "énergie . électricité . janvier . consommation": 1000,
     };
     localEngine.setSituation(situation);
     const result = localEngine.evaluate("bilan");
 
     expect(result.nodeValue).toBeGreaterThan(0);
+    expect(
+      localEngine.evaluate("énergie . électricité").nodeValue,
+    ).toBeGreaterThan(0);
   });
 
   test("Les autres gaz sont exprimés en kgCO2e sans unité au dénominateur", () => {

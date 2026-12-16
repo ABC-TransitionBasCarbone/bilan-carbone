@@ -97,6 +97,7 @@ export const hasActiveLicence = (
         ) || (ov?.professorCourseSessions?.length ?? 0) > 0,
     )
   }
+
   if (!needsLicenceToUseApp(organizationVersion.environment)) {
     return true
   }

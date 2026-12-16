@@ -1,3 +1,5 @@
+import { OrganizationVersionCourseAccessSelect } from './organization.select'
+
 export const AccountWithUserSelect = {
   id: true,
   createdAt: true,
@@ -11,11 +13,12 @@ export const AccountWithUserSelect = {
   organizationVersionId: true,
   organizationVersion: {
     select: {
+      ...OrganizationVersionCourseAccessSelect,
       id: true,
       organizationId: true,
       environment: true,
       activatedLicence: true,
-      parent: true,
+      parent: { include: OrganizationVersionCourseAccessSelect },
     },
   },
   role: true,

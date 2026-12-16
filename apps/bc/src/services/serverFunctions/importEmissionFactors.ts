@@ -29,7 +29,7 @@ async function checkAuth(requireCreatePermission = true): Promise<AccountWithUse
   const account = await getAuthenticatedAccountWithOrga()
 
   if (requireCreatePermission) {
-    if (!(await canCreateEmissionFactor(account))) {
+    if (!(await canCreateEmissionFactor({ ...account, accountId: account.id }))) {
       throw new Error(NOT_AUTHORIZED)
     }
   } else {

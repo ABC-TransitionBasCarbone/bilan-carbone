@@ -3,7 +3,7 @@ import 'server-only'
 import { getAccountMipById } from '@/db/accountMip'
 import { getUserByEmailWithSensibleInformations } from '@/db/user'
 import { AccountMipWithUser } from '@/types/accountMip.types'
-import { RoleMip, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, RoleMip, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { DAY } from '@abc-transitionbascarbone/common/utils'
 import bcrypt from 'bcryptjs'
 import { GetServerSidePropsContext, NextApiRequest, NextApiResponse } from 'next'
@@ -74,6 +74,7 @@ export const authOptions: NextAuthOptions = {
           role: token.role as RoleMip,
           organizationVersionMipId: token.organizationVersionMipId as string,
           organizationId: token.organizationId as string,
+          environment: Environment.MIP,
         }
       }
       return session

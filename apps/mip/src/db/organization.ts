@@ -1,5 +1,5 @@
 import { Prisma } from '@abc-transitionbascarbone/common/db'
-import { prismaClient } from './client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 export const getOrgNameByOrgVersionMipId = async (id: string | null) => {
   if (!id) {

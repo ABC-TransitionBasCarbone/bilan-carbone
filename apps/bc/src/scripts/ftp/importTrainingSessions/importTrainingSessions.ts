@@ -1,4 +1,3 @@
-import { prismaClient } from '@/db/client'
 import {
   courseSessionStudyFilter,
   createCourseParticipantAccounts,
@@ -7,6 +6,7 @@ import {
 import { correctionShareSessionDates } from '@/services/studyCorrectionSharing'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import {
   sendCourseSessionsCreatedEmail,

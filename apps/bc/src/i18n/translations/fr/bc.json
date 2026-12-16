@@ -408,7 +408,8 @@
       "sharingWarning": "Attention : cette action est irréversible.",
       "sessionName": "Saisissez le nom de la session pour confirmer",
       "confirmSharing": "Confirmer l’envoi",
-      "changed": "Les destinataires, la session ou la disponibilité du plan ont changé. Vérifiez l’envoi avant de confirmer à nouveau.",
+      "changed": "Les destinataires, la session, les versions de facteurs d’émission ou la disponibilité du plan ont changé. Vérifiez l’envoi avant de confirmer à nouveau.",
+      "incompatibleVersions": "Ce corrigé ne peut pas être envoyé : Les versions des FEs ne correspondent pas à celles disponibles pour les stagiaires.",
       "recorded": "Envoi enregistré."
     },
     "duplicateCopy": " - Copie",
@@ -482,6 +483,9 @@
       "numberOfOpenDays": "Nombre de jours d'ouverture",
       "openingHours": "Horaires d'ouverture",
       "openingHoursHoliday": "Horaires d'ouverture pendant les vacances scolaires",
+      "emissionFactorVersionsTitle": "Version des facteurs d'émission",
+      "latestEmissionFactorVersionDefault": "La dernière version est sélectionnée par défaut.",
+      "emissionFactorVersion": "Version des facteurs d'émission - {source}",
       "clear": "Supprimer la valeur",
       "days": {
         "Monday": "Lundi",
@@ -546,7 +550,8 @@
         "default": "Une erreur s'est produite ...",
         "noActiveVersion_BaseEmpreinte": "Aucune version active de Base Empreinte. Veuillez contacter le support.",
         "noCourseSession": "Vous devez être inscrit à une session de formation pour créer une étude.",
-        "multipleCourseSessions": "Vous êtes inscrit à plusieurs sessions de formation. Veuillez contacter le support."
+        "multipleCourseSessions": "Vous êtes inscrit à plusieurs sessions de formation. Veuillez contacter le support.",
+        "missingDefaultEmissionFactorVersions": "Les versions de facteurs d’émission pour cet environnement ne sont pas correctement configurées. Veuillez contacter le support."
       },
       "coming": "à venir"
     },
@@ -1285,7 +1290,7 @@
         "subtitle": "Suivez une des trajectoires de référence ou créez votre propre trajectoire de réduction en approche descendante, ou top-down, pour commencer à construire votre plan de transition",
         "sbti": {
           "title": "SBTi",
-          "subtitle": "Je suis un des trajectoires SBTi",
+          "subtitle": "Je suis une des trajectoires SBTi",
           "benefit1": "Pour viser une cohérence et une reconnaissance <strong>à l'échelle internationale</strong>",
           "benefit2": "Pour viser un <strong>niveau de maturité Standard</strong>",
           "benefit3": "Pour m'aligner avec une <b>limitation du réchauffement climatique à 1,5°C ou 2°C</b>"
@@ -1638,6 +1643,7 @@
     "acceptedFormats": "Formats acceptés : .xlsx, .xls",
     "errorTitle": "Erreurs détectées",
     "warningTitle": "Avertissements",
+    "affectedLines": "{count, plural, one {ligne {lines}} other {lignes {lines}}}",
     "confirmAnyway": "Continuer quand même",
     "previewWarning": "Vérifiez les données ci-dessous avant de confirmer l'import.",
     "warningEfNotFound": "Facteur d'émission non trouvé pour \"{searched}\"",
@@ -1674,6 +1680,7 @@
     "invalidQuality": "Qualité invalide : {value}",
     "invalidValue": "Valeur numérique invalide : {value}",
     "siteNotFound": "Site non trouvé dans l'étude : {value}",
+    "siteAmbiguous": "Plusieurs sites correspondent à : {value}",
     "emissionFactorNotFound": "Facteur d'émission non trouvé : {value}",
     "invalidEmissionFactorValue": "Valeur du facteur d'émission invalide : {value}",
     "missingEmissionFactorName": "Nom du facteur d'émission manquant",
@@ -1682,6 +1689,9 @@
     "warningEfMissing": "Aucun facteur d'émission renseigné pour \"{sourceName}\"",
     "warningEfMissingUnit": "Facteur d'émission \"{searched}\" non trouvé — unité manquante",
     "warningTagNotFound": "Tag \"{tagName}\" non trouvé dans l'étude — il sera ignoré",
+    "warningTagAmbiguous": "Plusieurs tags correspondent à \"{tagName}\" — il sera ignoré",
+    "warningSiteReplaced": "Site \"{searched}\" remplacé par \"{found}\"",
+    "warningTagReplaced": "Tag \"{searched}\" remplacé par \"{found}\"",
     "ambiguousTitle": "Plusieurs facteurs d'émission correspondent pour les sources suivantes. Sélectionnez celui à utiliser :",
     "ambiguousSearched": "Recherché : \"{name}\"",
     "ambiguousTooMany": "Trop de facteurs d'émission correspondent à cette saisie. Affinez le nom dans le fichier pour réduire les résultats. Cette source sera importée sans facteur d'émission.",

@@ -1,10 +1,11 @@
-import { isSourceForEnv } from '@/services/importEmissionFactor/import'
+import { getSourcesForEnv } from '@/services/importEmissionFactor/import'
 import { EmissionFactorCommand, UpdateEmissionFactorCommand } from '@/services/serverFunctions/emissionFactor.command'
 import { FeFilters } from '@/types/filters'
 import { unique } from '@/utils/array'
 import { getEmissionFactorSubPostsMap, isMonetaryEmissionFactor } from '@/utils/emissionFactors'
 import { flattenSubposts } from '@/utils/post'
 import { Prisma } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   EmissionFactorBase,
   EmissionFactorStatus,
@@ -15,7 +16,6 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { Session } from 'next-auth'
-import { prismaClient } from './client'
 import { getOrgVersionWithOrgId } from './organization'
 
 const versionsSelect = {
@@ -508,6 +508,7 @@ export type DetailedEmissionFactor = AsyncReturnType<typeof getEmissionFactorDet
 export const getEmissionFactorImportVersionsBC = async (withArchived?: boolean) => {
   return prismaClient.emissionFactorImportVersion.findMany({
     where: { source: { not: Import.CUT }, ...(!withArchived && { archived: false }) },
+    orderBy: { createdAt: 'desc' },
   })
 }
 
@@ -516,7 +517,7 @@ export const getEmissionFactorImportVersionsCUT = async () => {
 }
 
 export const getEmissionFactorImportVersionsClickson = async () => {
-  const sources = await isSourceForEnv(Environment.CLICKSON)
+  const sources = await getSourcesForEnv(Environment.CLICKSON)
   return prismaClient.emissionFactorImportVersion.findMany({
     where: {
       source: { in: sources },
@@ -543,6 +544,9 @@ export const getStudyEmissionFactorSources = async (studyId: string, withCut: bo
 
 export const getEmissionFactorVersionsBySource = async (source: Import) =>
   prismaClient.emissionFactorImportVersion.findMany({ where: { source }, orderBy: { createdAt: 'desc' } })
+
+export const getEmissionFactorImportVersionsByIds = async (ids: string[]) =>
+  prismaClient.emissionFactorImportVersion.findMany({ where: { id: { in: ids } } })
 
 export const getManualEmissionFactors = async (units: Unit[]) =>
   prismaClient.emissionFactor.findMany({ where: { importedFrom: Import.Manual, unit: { in: units } } })

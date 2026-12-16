@@ -1,4 +1,4 @@
-import { prismaClient } from '@/db/client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Command } from 'commander'
 
 const removeAllMigrations = async () => {

@@ -2,7 +2,10 @@
 
 ## Rules
 
-Do not run commands in the terminal without approval. When we approve a command, only that command is approved.
+Run read-only inspection, tests, formatting in the active workspace, local dev/test servers, and local browser navigation without asking for approval. Check command arguments and scripts for side effects first.
+Do not request a separate approval for these already-authorized actions; proceed directly after checking for side effects.
+For long-running commands (for example, `yarn ts`), use asynchronous execution when available and continue with independent work instead of waiting or polling unnecessarily. Retrieve the result when it is needed to verify the task. Do not stop the session or command just to avoid waiting, since that can cancel the work and prevent verification.
+Ask before dependency installation, destructive operations, file deletion, writes outside the active workspace, deployment, or external communication. Follow stricter applicable Git and GitHub rules.
 Do not run git commands that edit the repository state (only read-only commands like git status, show, etc. are allowed).
 Write unit tests for all logical methods. Do not write tests for components. Write End-to-End tests for some user flows when critical. Focus on testing the behavior and outcomes rather than implementation details.
 Ask me before editing database models. I need to review and approve any changes to the schema.
@@ -84,7 +87,7 @@ Run from repo root unless specified:
 - When updating dependencies, try removing matching `resolutions` from the root `package.json`; regenerate `yarn.lock` and run relevant checks before keeping or restoring each resolution.
 - Do not add per-app prettier configs.
 - Keep app tsconfig focused on app-specific overrides only.
-- Do not add a README explanation for each bug fix. Keep bug-specific causes, implementation details, and regression test commands in the PR description. Update READMEs only for lasting changes to setup, usage, or maintenance.
+- Do not add README explanations unless explicitly requested. Keep bug-specific causes, implementation details, and regression test commands in the PR description; update READMEs only for lasting changes to setup, usage, or maintenance. Keep code self-explanatory through clear naming and structure.
 - Keep README footprint minimal:
   - root README.md
   - apps/bc/README.md
@@ -117,5 +120,5 @@ Never validate my claims without checking them. Prefer evidence over my approval
 
 ## PR
 
-- When preparing or reviewing a PR, count nonblank code and test lines added and deleted in the full branch diff against its base, excluding generated files, lockfiles, and documentation. If the total exceeds 600 lines, report the count and propose a split. Even at or below 600 lines, propose splitting the branch when separating distinct concerns would make review easier. State the scope of each proposed PR and any dependencies or required merge order. Do not split the branch automatically.
+- When preparing or reviewing a PR, count nonblank code and test lines added and deleted in the full diff against its base, excluding generated files, lockfiles, and documentation. If the total exceeds 600 lines, report the count and propose a split into smaller, independently reviewable PRs. Even at or below 600 lines, propose splitting when separating distinct concerns would make review easier. State each proposed PR's scope and any dependencies or required merge order. Do not split the branch automatically.
 - Do not comment on french text that are not translated. We have a script that translate it automatically after the PR is merged.

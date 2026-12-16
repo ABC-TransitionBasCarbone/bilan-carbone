@@ -10,7 +10,6 @@ import {
   getAccountsFromOrganization,
   getAccountsUserLevel,
 } from '@/db/account'
-import { prismaClient } from '@/db/client'
 import { findCncByCncCode, updateNumberOfProgrammedFilms } from '@/db/cnc'
 import { getCourseSessionsForTrainee } from '@/db/courseOrganism'
 import { isCourseProfessor } from '@/db/courseSession'
@@ -47,6 +46,7 @@ import {
   deleteStudyComment,
   downgradeStudyUserRoles,
   FullStudy,
+  getDefaultStudyEmissionFactorVersions,
   getEngagementActionById,
   getEngagementActions,
   getMinimalStudyForRights,
@@ -58,6 +58,7 @@ import {
   getStudyCommentsCountFromOrganizationVersionId,
   getStudyCommentsFromOrganizationVersionId,
   getStudyCommentsWithStudyIdAndSubPost,
+  getStudyCreationEmissionFactorVersions,
   getStudyForDeletion,
   getStudySites,
   getStudySitesWithName,
@@ -85,7 +86,12 @@ import {
   UserWithAccounts,
 } from '@/db/user'
 import { getLocale } from '@/i18n/locale'
-import { buildStudyForDuplication, duplicateEmissionSources, getSitesForDuplication } from '@/services/studyDuplication'
+import {
+  buildStudyForDuplication,
+  duplicateEmissionSources,
+  duplicateStudyFlowDocuments,
+  getSitesForDuplication,
+} from '@/services/studyDuplication'
 import { StudySiteFields, studySiteToSituation } from '@/services/studySiteToSituation'
 import { AccountWithUser } from '@/types/account.types'
 import { mapCncToStudySite } from '@/utils/cnc'
@@ -105,6 +111,7 @@ import {
 import { mapStudyForReport } from '@/utils/studyReport.utils'
 import { isAdmin } from '@/utils/user'
 import { accountWithUserToUserSession } from '@/utils/userAccounts'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'
@@ -167,6 +174,7 @@ import {
   canDuplicateStudy,
   canEditStudyFlows,
   canReadStudy,
+  canSelectEmissionFactorVersions,
   canUpgradeSourceVersion,
   getEnvironmentsForDuplication,
   hasEditAccessOnStudy,
@@ -197,6 +205,25 @@ import {
 } from './study.command'
 import { getLinkedAndExternalStudies } from './transitionPlan'
 import { addUserChecklistItem, getUserActiveAccounts, sendInvitation } from './user'
+
+export const getStudyCreationEmissionFactorOptions = async (isDuplication = false) =>
+  withServerResponse('getStudyCreationEmissionFactorOptions', async () => {
+    const session = await dbActualizedAuth()
+    if (!session?.user) {
+      console.error('getStudyCreationEmissionFactorOptions: unauthenticated request')
+      throw new Error(NOT_AUTHORIZED)
+    }
+
+    const canSelectVersions = await canSelectEmissionFactorVersions(
+      session.user.organizationVersionId,
+      session.user.environment,
+      session.user.role,
+    )
+    const emissionFactorVersions =
+      canSelectVersions && !isDuplication ? await getStudyCreationEmissionFactorVersions(session.user.environment) : []
+
+    return { canSelectEmissionFactorVersions: canSelectVersions, emissionFactorVersions }
+  })
 
 export const getStudy = async (studyId: string) =>
   withServerResponse('getStudy', async () => {
@@ -233,11 +260,19 @@ export const getStudySite = async (studySiteId: string) =>
     return study.sites.find((site) => site.id === studySiteId)
   })
 
-export const createStudyCommand = async (
-  { organizationVersionId, validator, sites, ...command }: CreateStudyCommand,
+const createStudyCommandInternal = async (
+  { organizationVersionId, validator, sites, emissionFactorVersions, ...command }: CreateStudyCommand,
   resultsUnit?: StudyResultUnit,
   sourceTagFamilies?: FullStudy['tagFamilies'],
-  tx?: Prisma.TransactionClient,
+  {
+    tx,
+    useCourseDefaults = true,
+    inheritedVersions,
+  }: {
+    tx?: Prisma.TransactionClient
+    useCourseDefaults?: boolean
+    inheritedVersions?: { source: Import; importVersionId: string }[]
+  } = {},
 ) =>
   withServerResponse('createStudyCommand', async () => {
     const session = await dbActualizedAuth()
@@ -247,8 +282,10 @@ export const createStudyCommand = async (
     }
 
     let courseSessionType: CourseSessionType | null = null
+    let isProfessor = false
     if (isCourseEnvironment(session.user.environment)) {
-      if (await isCourseProfessor(session.user.organizationVersionId, session.user.environment, tx)) {
+      isProfessor = await isCourseProfessor(session.user.organizationVersionId, session.user.environment, tx)
+      if (isProfessor) {
         if (!(await isInOrgaOrParentFromId(session.user.organizationVersionId, organizationVersionId))) {
           console.error('createStudyCommand: professor cannot create a study outside their organization', {
             accountId: session.user.accountId,
@@ -270,6 +307,59 @@ export const createStudyCommand = async (
         }
         courseSessionType = courseSessions[0].type
       }
+    }
+
+    let selectedEmissionFactorVersions: { source: Import; importVersionId: string }[] | undefined
+    if (emissionFactorVersions !== undefined) {
+      if (
+        !(await canSelectEmissionFactorVersions(
+          session.user.organizationVersionId,
+          session.user.environment,
+          session.user.role,
+          tx,
+        ))
+      ) {
+        console.error('createStudyCommand: unauthorized emission factor version selection', {
+          accountId: session.user.accountId,
+          environment: session.user.environment,
+        })
+        throw new Error(NOT_AUTHORIZED)
+      }
+
+      const hasGHGP = command.exports.includes(Export.GHGP)
+      const availableVersions = (await getStudyCreationEmissionFactorVersions(session.user.environment)).filter(
+        ({ source }) => source !== Import.AIB || hasGHGP,
+      )
+      const selectedSources = new Set(emissionFactorVersions.map(({ source }) => source))
+      const availableSources = new Set(availableVersions.map(({ source }) => source))
+      const hasInvalidSelection =
+        emissionFactorVersions.length !== availableSources.size ||
+        selectedSources.size !== emissionFactorVersions.length ||
+        [...availableSources].some((source) => !selectedSources.has(source))
+
+      if (
+        hasInvalidSelection ||
+        emissionFactorVersions.some(
+          (selection) =>
+            !availableVersions.some(
+              (version) => version.id === selection.importVersionId && version.source === selection.source,
+            ),
+        )
+      ) {
+        console.error('createStudyCommand: invalid emission factor version selection', {
+          accountId: session.user.accountId,
+          environment: session.user.environment,
+        })
+        throw new Error(NOT_AUTHORIZED)
+      }
+      selectedEmissionFactorVersions = emissionFactorVersions
+    } else if (useCourseDefaults && isCourseEnvironment(session.user.environment)) {
+      selectedEmissionFactorVersions = await getDefaultStudyEmissionFactorVersions(
+        session.user.environment,
+        command.exports.includes(Export.GHGP),
+        tx,
+        inheritedVersions,
+      )
     }
 
     const rights: Prisma.UserOnStudyCreateManyStudyInput[] = []
@@ -387,7 +477,18 @@ export const createStudyCommand = async (
     }
 
     try {
-      const createdStudy = await createStudy(study, session.user.environment, true, tx)
+      const createdStudy = inheritedVersions
+        ? await createStudy(
+            study,
+            session.user.environment,
+            true,
+            tx,
+            selectedEmissionFactorVersions,
+            inheritedVersions,
+          )
+        : selectedEmissionFactorVersions
+          ? await createStudy(study, session.user.environment, true, tx, selectedEmissionFactorVersions)
+          : await createStudy(study, session.user.environment, true, tx)
       if (!tx) {
         // This cannot be part of a transaction easily so it is done in the duplication flow after the transaction is committed
         await addUserChecklistItem(UserChecklist.CreateFirstStudy)
@@ -407,6 +508,13 @@ export const createStudyCommand = async (
       throw new Error('default')
     }
   })
+
+export const createStudyCommand = async (
+  command: CreateStudyCommand,
+  resultsUnit?: StudyResultUnit,
+  sourceTagFamilies?: FullStudy['tagFamilies'],
+  tx?: Prisma.TransactionClient,
+) => createStudyCommandInternal(command, resultsUnit, sourceTagFamilies, { tx })
 
 const getStudyRightsInformations = async (studyId: string) => {
   const session = await dbActualizedAuth()
@@ -1476,50 +1584,62 @@ export const duplicateStudyCommand = async (
       throw new Error(NOT_AUTHORIZED)
     }
 
-    const { createdStudyId, createdStudy } = await prismaClient.$transaction(async (tx) => {
-      const createResult = await createStudyCommand(studyCommand, sourceStudy.resultsUnit, sourceStudy.tagFamilies, tx)
-      if (!createResult.success) {
-        throw new Error(createResult.errorMessage || 'Failed to create study')
-      }
+    const { createdStudyId, createdStudy } = await prismaClient.$transaction(
+      async (tx) => {
+        const isTrainee =
+          isCourseEnvironment(session.user.environment) &&
+          !(await isCourseProfessor(session.user.organizationVersionId, session.user.environment, tx))
+        const removeAib = isTrainee && !studyCommand.exports.includes(Export.GHGP)
+        const inheritedVersions = sourceStudy.emissionFactorVersions
+          .filter(
+            ({ source }) =>
+              (!removeAib || source !== Import.AIB) &&
+              (session.user.environment !== Environment.BC ||
+                (source !== Import.Manual &&
+                  source !== Import.CUT &&
+                  (source !== Import.AIB || studyCommand.exports.includes(Export.GHGP)))),
+          )
+          .map(({ source, importVersionId }) => ({ source, importVersionId }))
 
-      const id = createResult.data.id
-      const study = await getStudyById(id, session.user.organizationVersionId, tx)
-      if (!study) {
-        throw new Error('Failed to retrieve created study')
-      }
-
-      const allowedSourcesForNewStudy =
-        session.user.environment === Environment.BC
-          ? (() => {
-              const hasGHGP = studyCommand.exports?.includes(Export.GHGP)
-              return Object.values(Import).filter(
-                (source) => source !== Import.Manual && source !== Import.CUT && (source !== Import.AIB || hasGHGP),
-              )
-            })()
-          : undefined
-
-      for (const sourceVersion of sourceStudy.emissionFactorVersions) {
-        if (
-          sourceVersion.importVersionId &&
-          (!allowedSourcesForNewStudy || allowedSourcesForNewStudy.includes(sourceVersion.source))
-        ) {
-          await updateStudyEmissionFactorVersion(id, sourceVersion.source, sourceVersion.importVersionId, tx)
+        const createResult = await createStudyCommandInternal(
+          { ...studyCommand, emissionFactorVersions: undefined },
+          sourceStudy.resultsUnit,
+          sourceStudy.tagFamilies,
+          { tx, useCourseDefaults: isTrainee, inheritedVersions },
+        )
+        if (!createResult.success) {
+          throw new Error(createResult.errorMessage || 'Failed to create study')
         }
-      }
 
-      const shouldClearCaracterisations = studyCommand.controlMode !== sourceStudy.exports?.control
+        const id = createResult.data.id
+        const study = await getStudyById(id, session.user.organizationVersionId, tx)
+        if (!study) {
+          throw new Error('Failed to retrieve created study')
+        }
 
-      await duplicateEmissionSources(
-        tx,
-        sourceStudy.emissionSources,
-        study,
-        sourceStudy.id,
-        shouldClearCaracterisations,
-        true,
-      )
+        const shouldClearCaracterisations = studyCommand.controlMode !== sourceStudy.exports?.control
 
-      return { createdStudyId: id, createdStudy: study }
-    })
+        await duplicateEmissionSources(
+          tx,
+          removeAib
+            ? sourceStudy.emissionSources.map((emissionSource) =>
+                emissionSource.emissionFactor?.importedFrom === Import.AIB
+                  ? { ...emissionSource, emissionFactor: null, emissionFactorId: null }
+                  : emissionSource,
+              )
+            : sourceStudy.emissionSources,
+          study,
+          sourceStudy.id,
+          shouldClearCaracterisations,
+          true,
+        )
+
+        await duplicateStudyFlowDocuments(tx, sourceStudy.id, id)
+
+        return { createdStudyId: id, createdStudy: study }
+      },
+      { timeout: 60_000 },
+    )
 
     await addUserChecklistItem(UserChecklist.CreateFirstStudy)
 
@@ -1710,25 +1830,29 @@ export const duplicateStudyInOtherEnvironment = async (studyId: string, targetEn
       sites,
     )
 
-    await prismaClient.$transaction(async (tx) => {
-      const createdStudy = await createStudy(studyCommand, targetEnvironment, false, tx)
-      const createdStudyWithSites = (await getStudyById(
-        createdStudy.id,
-        targetUserAccount.organizationVersionId,
-        tx,
-      )) as FullStudy
+    await prismaClient.$transaction(
+      async (tx) => {
+        const createdStudy = await createStudy(studyCommand, targetEnvironment, false, tx)
+        const createdStudyWithSites = (await getStudyById(
+          createdStudy.id,
+          targetUserAccount.organizationVersionId,
+          tx,
+        )) as FullStudy
 
-      await duplicateEmissionSources(
-        tx,
-        study.emissionSources,
-        createdStudyWithSites,
-        studyId,
-        false,
-        false,
-        study.organizationVersion.environment,
-        targetEnvironment,
-      )
-    })
+        await duplicateEmissionSources(
+          tx,
+          study.emissionSources,
+          createdStudyWithSites,
+          studyId,
+          false,
+          false,
+          study.organizationVersion.environment,
+          targetEnvironment,
+        )
+        await duplicateStudyFlowDocuments(tx, studyId, createdStudy.id)
+      },
+      { timeout: 60_000 },
+    )
 
     return
   })

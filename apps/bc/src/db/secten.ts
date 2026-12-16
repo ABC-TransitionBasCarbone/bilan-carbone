@@ -1,5 +1,5 @@
 import type { SectenInfo, SectenVersion } from '@abc-transitionbascarbone/common/db'
-import { prismaClient } from './client'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 
 export const getLatestSectenVersion = async (): Promise<(SectenVersion & { sectenInfos: SectenInfo[] }) | null> => {
   return prismaClient.sectenVersion.findFirst({

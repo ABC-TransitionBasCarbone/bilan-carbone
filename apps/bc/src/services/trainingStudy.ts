@@ -1,6 +1,6 @@
-import { prismaClient } from '@/db/client'
 import { getStudyById, getStudyTemplates, upsertStudyTemplate } from '@/db/study'
 import { groupBy } from '@/utils/array'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { DuplicableStudy, Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { duplicateTrainingStudy } from './studyDuplication'

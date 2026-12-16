@@ -1,3 +1,5 @@
+import { isStringArray } from '@abc-transitionbascarbone/common/utils/array'
+
 export const readStoredStringArray = (key: string): string[] | null => {
   if (typeof window === 'undefined') {
     return null
@@ -20,7 +22,7 @@ export const readStoredStringArray = (key: string): string[] | null => {
     return null
   }
 
-  if (!Array.isArray(parsed) || !parsed.every((value): value is string => typeof value === 'string')) {
+  if (!isStringArray(parsed)) {
     console.error('readStoredStringArray: expected a string array', { key })
     localStorage.removeItem(key)
     return null
