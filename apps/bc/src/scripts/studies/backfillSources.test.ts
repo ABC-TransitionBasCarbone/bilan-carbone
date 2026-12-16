@@ -2,7 +2,7 @@ import { getSourceLatestImportVersionId } from '@/db/study'
 import { addSourceToStudies, getSourcesForEnv } from '@/services/importEmissionFactor/import'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment, Import } from '@abc-transitionbascarbone/common/db/enums'
-import { backfillSources } from './backfillAbcAdemeSources'
+import { backfillSources } from './backfillSources'
 
 jest.mock('@/db/study', () => ({ getSourceLatestImportVersionId: jest.fn() }))
 jest.mock('@/services/importEmissionFactor/import', () => ({

@@ -1,15 +1,18 @@
 import { getSourceLatestImportVersionId } from '@/db/study'
 import { addSourceToStudies, getSourcesForEnv } from '@/services/importEmissionFactor/import'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
-import { Environment, Import } from '@abc-transitionbascarbone/common/db/enums'
+import { Import } from '@abc-transitionbascarbone/common/db/enums'
+import { advancedEnvironments } from '@abc-transitionbascarbone/common/utils/environments'
 
 const sourcesToBackfill = [Import.ABC, Import.ADEME]
 
 export const backfillSources = async () => {
-  const configuredSources = await getSourcesForEnv(Environment.BC)
-  const missingSources = sourcesToBackfill.filter((source) => !configuredSources.includes(source))
-  if (missingSources.length > 0) {
-    throw new Error(`Sources not configured for BC: ${missingSources.join(', ')}`)
+  for (const env of advancedEnvironments) {
+    const configuredSources = await getSourcesForEnv(env)
+    const missingSources = sourcesToBackfill.filter((source) => !configuredSources.includes(source))
+    if (missingSources.length > 0) {
+      throw new Error(`Sources not configured for BC: ${missingSources.join(', ')}`)
+    }
   }
 
   await prismaClient.$transaction(
