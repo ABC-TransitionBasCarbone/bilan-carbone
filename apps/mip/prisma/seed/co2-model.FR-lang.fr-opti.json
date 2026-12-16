@@ -224,6 +224,13 @@
     "description": "La chicorée a une empreinte carbone moins élevée que le café. Utilisée depuis longtemps comme substitut au café, cette plante (dont la France est le premier producteur mondial !) fait en ce moment un retour progressif dans nos tasses, pour des raisons écologiques et de santé.\n\nEt si vous goûtiez à la chicorée ?\n",
     "valeur": "boisson . chaude . café . nombre * (boisson . tasse de café - boisson . tasse de chicorée)"
   },
+  "alimentation . boisson . réduire chocolat chaud . max un par jour": {
+    "applicable si": "boisson . chaude . chocolat chaud . nombre > 1 tasse/jour",
+    "titre": "Se limiter à un chocolat chaud par jour",
+    "icônes": "🍫1️⃣",
+    "description": "Réduire sa consommation de chocolat chaud permet de diminuer l'empreinte carbone des boissons consommées au travail.",
+    "valeur": "(boisson . chaude . chocolat chaud . nombre - 1 tasse/jour) * boisson . tasse de chocolat chaud * (251 - DT . congé)"
+  },
   "alimentation . bonus . manger local": {
     "non applicable si": "local . consommation = 'oui toujours'",
     "titre": "Manger essentiellement des produits locaux",
@@ -5847,7 +5854,8 @@
       "alimentation . repas . viande faible empreinte",
       "alimentation . devenir végétarien",
       "alimentation . devenir végétalien",
-      "alimentation . boisson . réduire café . remplace un café par jour par thé"
+      "alimentation . boisson . réduire café . remplace un café par jour par thé",
+      "alimentation . boisson . réduire chocolat chaud . max un par jour"
     ],
     "informations": ["informations regionales . alimentation . défi"],
     "somme": ["alimentation . repas", "alimentation . boisson"]

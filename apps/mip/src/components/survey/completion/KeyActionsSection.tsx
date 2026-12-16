@@ -25,6 +25,7 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
       <Typography variant="h6" className={styles.sectionTitle}>
         {t('actions.title')}
       </Typography>
+      <Typography className={styles.informationDescription}>{t('actions.description')}</Typography>
 
       <div className="flex-col gapped1 mt1">
         {sections.map((section, index) => {
@@ -41,13 +42,23 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                 </div>
 
                 <div className="flex-col gapped075">
+                  {section.actions.length === 0 && (
+                    <Typography className={styles.informationDescription}>{t('actions.empty')}</Typography>
+                  )}
                   {section.actions.map((action) => {
                     const actionFootprint = formatFootprint(action.savingsKg)
 
                     return (
                       <div key={action.key} className={styles.actionRow}>
                         <Typography className={styles.actionIcon}>{action.icones}</Typography>
-                        <Typography className={styles.actionTitle}>{action.titre}</Typography>
+                        {action.description ? (
+                          <details>
+                            <summary className={`${styles.actionTitle} ${styles.actionToggle}`}>{action.titre}</summary>
+                            <InformationDescription description={action.description} />
+                          </details>
+                        ) : (
+                          <Typography className={styles.actionTitle}>{action.titre}</Typography>
+                        )}
                         <Typography className={styles.actionImpact}>
                           {`${actionFootprint.value} ${tUnit(actionFootprint.unitKey)}`}
                         </Typography>

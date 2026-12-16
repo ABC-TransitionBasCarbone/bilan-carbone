@@ -45,9 +45,9 @@
     "completion": {
       "title": "My work-related footprint",
       "actions": {
-        "title": "Take action",
-        "keyTab": "Key actions",
-        "equivalentTab": "What does it correspond to?",
+        "title": "Your individual actions",
+        "description": "Select an action to find out how to take it.",
+        "empty": "No action has a calculated saving for your answers in this category.",
         "available": "actions"
       },
       "banner": {
@@ -71,16 +71,6 @@
       "summary": {
         "title": "My footprint details",
         "noSubPosts": "No sub-category to display"
-      },
-      "faq": {
-        "alone": {
-          "question": "Can I do it all on my own?",
-          "answer": "No. The ecological transition is a collective effort. The State, local authorities and companies all have a key role. Individual actions still matter to lead by example and accelerate change."
-        },
-        "start": {
-          "question": "Where should I start?",
-          "answer": "Focus on your two or three biggest emission sources first. High-impact actions usually reduce car travel, improve food habits, and avoid unnecessary digital purchases."
-        }
       },
       "restart": "Restart survey"
     }

@@ -1,6 +1,6 @@
 'use client'
 
-import FaqSection from '@/components/survey/completion/FaqSection'
+import PartnerLogos from '@/components/survey/PartnerLogos'
 import FootprintBanner from '@/components/survey/completion/FootprintBanner'
 import KeyActionsSection from '@/components/survey/completion/KeyActionsSection'
 import SummarySection from '@/components/survey/completion/SummarySection'
@@ -52,6 +52,7 @@ const getCompletionReductionRates = (model: RawRules): ReductionRates | undefine
 type ModelRule = {
   titre?: string
   icônes?: string
+  description?: string
   somme?: Array<string | number>
 }
 
@@ -133,6 +134,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
               key: actionKey,
               titre: actionRule?.titre ?? actionKey,
               icones: actionRule?.icônes ?? '',
+              description: typeof actionRule?.description === 'string' ? actionRule.description : '',
               savingsKg: getPositiveNodeValue(evaluateRuleValue(actionEngine, actionKey)),
             }
           })
@@ -179,12 +181,14 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
         <KeyActionsSection sections={pedagogySections} totalKg={totalKg} />
 
         <SummarySection categories={summaryCategories} totalKg={totalKg} />
-        <FaqSection />
 
         <div className="justify-center wrap gapped075 mt1">
           <Button variant="outlined" startIcon={<Refresh />} onClick={handleRestart}>
             {t('restart')}
           </Button>
+        </div>
+        <div className="mt2">
+          <PartnerLogos />
         </div>
       </Container>
     </div>

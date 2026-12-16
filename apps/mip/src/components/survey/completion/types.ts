@@ -5,6 +5,7 @@ export interface ActionResult {
   key: string
   titre: string
   icones: string
+  description: string
   savingsKg: number
 }
 
