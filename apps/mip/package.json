@@ -39,7 +39,7 @@
     "bcryptjs": "^3.0.3",
     "client-only": "0.0.1",
     "dayjs": "^1.11.23",
-    "exceljs": "^4.4.0",
+    "html-to-image": "^1.11.11",
     "next": "16.5.1",
     "next-auth": "^4.24.15",
     "next-intl": "^4.17.2",

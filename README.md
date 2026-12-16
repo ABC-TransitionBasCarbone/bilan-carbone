@@ -1,4 +1,4 @@
-# Bilan Carbone & MIP — Monorepo
+# Bilan Carbone — Monorepo
 
 Ce monorepo contient les applications et packages partagés du projet Bilan Carbone.
 This monorepo contains apps and shared packages for Bilan Carbone & MEP Pro
