@@ -38,11 +38,53 @@ describe('Survey completion', () => {
     cy.getByTestId('survey-completion-equivalent').should('be.visible')
     cy.getByTestId('survey-completion-summary').should('contain.text', 'Détail de mon empreinte')
     cy.getByTestId('survey-completion-actions').should('be.visible')
+    cy.get('img[alt="France Travail"]').should('be.visible')
 
     cy.reload()
 
     cy.url().should('include', `/${surveyId}/results`)
     cy.getByTestId('survey-completion-footprint-banner').should('be.visible')
+  })
+
+  it('shows applicable actions and expands their descriptions without the FAQ', () => {
+    cy.visit(`/${surveyId}/results`, {
+      onBeforeLoad: (window) => {
+        window.localStorage.setItem(
+          `mip-publicodes-state-${surveyId}`,
+          JSON.stringify({
+            situation: {
+              'alimentation . plats . végétalien . nombre': 0,
+              'alimentation . plats . végétarien . nombre': 0,
+              'alimentation . plats . viande blanche . nombre': 0,
+              'alimentation . plats . viande rouge . nombre': 0,
+              'alimentation . plats . poisson gras . nombre': 0,
+              'alimentation . plats . poisson blanc . nombre': 0,
+              'alimentation . boisson . chaude . café . nombre': 0,
+              'alimentation . boisson . chaude . chocolat chaud . nombre': 2,
+              'transport . avion . présent': 'oui',
+              'transport . avion . court courrier . heures de vol': 2,
+            },
+          }),
+        )
+      },
+    })
+
+    cy.getByTestId('survey-completion-actions').should('contain.text', 'Vos actions individuelles')
+    cy.getByTestId('pedagogy-section-ui . pédagogie . sous catégories . alimentation').within(() => {
+      cy.contains('Se limiter à un chocolat chaud par jour').should('be.visible')
+    })
+    cy.getByTestId('pedagogy-section-ui . pédagogie . sous catégories . alimentation . boisson').within(() => {
+      cy.contains('summary', 'Se limiter à un chocolat chaud par jour').click()
+      cy.contains('Réduire sa consommation de chocolat chaud').should('be.visible')
+    })
+    cy.getByTestId('pedagogy-section-ui . pédagogie . sous catégories . alimentation')
+      .should('contain.text', 'Opter pour un régime végétarien')
+      .and('not.contain.text', 'Remplacer une tasse de café par du thé')
+    cy.getByTestId('pedagogy-section-ui . pédagogie . sous catégories . transport . avion').within(() => {
+      cy.contains('summary', "Ne plus prendre l'avion pour les déplacements professionnels").click()
+      cy.contains('Arrêter de prendre l’avion pour les déplacements professionnels').should('be.visible')
+    })
+    cy.getByTestId('survey-completion-faq').should('not.exist')
   })
 
   it('respondent can complete survey and keep completion page after refresh', () => {

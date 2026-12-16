@@ -159,6 +159,37 @@ describe('getSubPostLabel', () => {
 })
 
 describe('completion screen pedagogy evaluation', () => {
+  it('calculates the annual saving from limiting hot chocolate to one cup per workday', () => {
+    const action = 'alimentation . boisson . réduire chocolat chaud . max un par jour'
+    const pedagogyKey = 'ui . pédagogie . sous catégories . alimentation'
+    const pedagogyRule = getPedagogyRules(mipModel).find(({ key }) => key === pedagogyKey)
+    expect(pedagogyRule?.actionKeys).toContain(action)
+
+    const engine = createMipEngineWithoutDefaults(mipModel, [action])
+    const situation = {
+      'DT . filtrage': 99,
+      'DT . congé': 25,
+      'alimentation . plats . végétalien . nombre': 0,
+      'alimentation . plats . végétarien . nombre': 0,
+      'alimentation . plats . viande blanche . nombre': 0,
+      'alimentation . plats . viande rouge . nombre': 0,
+      'alimentation . plats . poisson gras . nombre': 0,
+      'alimentation . plats . poisson blanc . nombre': 0,
+      'alimentation . boisson . chaude . café . nombre': 0,
+      'alimentation . boisson . chaude . chocolat chaud . nombre': 2,
+    }
+
+    engine.setSituation(situation)
+    expect(getPositiveNodeValue(evaluateRuleValue(engine, pedagogyKey))).toBeGreaterThan(0)
+    const dailyFootprint = getPositiveNodeValue(
+      evaluateRuleValue(engine, 'alimentation . boisson . chaude . chocolat chaud'),
+    )
+    expect(getPositiveNodeValue(evaluateRuleValue(engine, action))).toBeCloseTo((dailyFootprint / 2) * 226)
+
+    engine.setSituation({ ...situation, 'alimentation . boisson . chaude . chocolat chaud . nombre': 1 })
+    expect(getPositiveNodeValue(evaluateRuleValue(engine, action))).toBe(0)
+  })
+
   it('calculates carpool savings with the action parameter default', () => {
     const action = 'DT . voiture . faire du covoiturage'
     const engine = createMipEngineWithoutDefaults(mipModel, [action]).setSituation({
