@@ -25,6 +25,7 @@ const TopCategoriesSection = ({ topCategories }: Props) => {
 
       <ol className={`${styles.topCategoryList} flex-col gapped1`}>
         {topCategories.map((category, index) => {
+          const categoryFootprint = formatFootprint(category.valueKg)
           const categoryKey = category.key
             .slice(PEDAGOGY_RULES_PREFIX.length + RULE_NAME_SEPARATOR.length)
             .split(RULE_NAME_SEPARATOR)[0]
@@ -38,7 +39,7 @@ const TopCategoriesSection = ({ topCategories }: Props) => {
               </Typography>
               <Typography className={styles.topCategoryName}>{category.titre}</Typography>
               <Typography className={styles.topCategoryValue}>
-                {formatFootprint(category.valueKg, tUnit).label}
+                {`${categoryFootprint.value} ${tUnit(categoryFootprint.unitKey)}`}
               </Typography>
             </li>
           )

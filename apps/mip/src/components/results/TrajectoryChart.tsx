@@ -24,7 +24,7 @@ const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
   const tPaceUnit = useTranslations('results.objective')
   const tUnit = useTranslations('study.results.units')
   const safeCurrentValue = Number.isFinite(currentValue) ? Math.max(0, currentValue) : 0
-  const displayScale = safeCurrentValue < 1 ? STUDY_UNIT_VALUES['T'] : 1
+  const displayScale = safeCurrentValue < 1 ? STUDY_UNIT_VALUES['T'] : STUDY_UNIT_VALUES['K']
   const displayUnit = tPaceUnit('paceUnit', { unit: tUnit(safeCurrentValue < 1 ? 'K' : 'T') })
   const currentYear = new Date().getFullYear()
 
@@ -78,8 +78,8 @@ const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
             return ''
           }
 
-          const footprint = formatFootprint(value * STUDY_UNIT_VALUES['T'], tUnit)
-          return `${footprint.value} ${tPaceUnit('paceUnit', { unit: footprint.unit })}`
+          const footprint = formatFootprint(value * STUDY_UNIT_VALUES['T'])
+          return `${footprint.value} ${tPaceUnit('paceUnit', { unit: tUnit(footprint.unitKey) })}`
         },
       },
     ],

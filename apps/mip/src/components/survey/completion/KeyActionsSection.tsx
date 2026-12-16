@@ -41,15 +41,19 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                 </div>
 
                 <div className="flex-col gapped075">
-                  {section.actions.map((action) => (
-                    <div key={action.key} className={styles.actionRow}>
-                      <Typography className={styles.actionIcon}>{action.icones}</Typography>
-                      <Typography className={styles.actionTitle}>{action.titre}</Typography>
-                      <Typography className={styles.actionImpact}>
-                        {formatFootprint(action.savingsKg, tUnit).label}
-                      </Typography>
-                    </div>
-                  ))}
+                  {section.actions.map((action) => {
+                    const actionFootprint = formatFootprint(action.savingsKg)
+
+                    return (
+                      <div key={action.key} className={styles.actionRow}>
+                        <Typography className={styles.actionIcon}>{action.icones}</Typography>
+                        <Typography className={styles.actionTitle}>{action.titre}</Typography>
+                        <Typography className={styles.actionImpact}>
+                          {`${actionFootprint.value} ${tUnit(actionFootprint.unitKey)}`}
+                        </Typography>
+                      </div>
+                    )
+                  })}
                 </div>
 
                 {section.informations.length > 0 && (
