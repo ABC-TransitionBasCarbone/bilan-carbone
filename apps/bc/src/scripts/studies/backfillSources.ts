@@ -11,7 +11,7 @@ export const backfillSources = async () => {
     const configuredSources = await getSourcesForEnv(env)
     const missingSources = sourcesToBackfill.filter((source) => !configuredSources.includes(source))
     if (missingSources.length > 0) {
-      throw new Error(`Sources not configured for BC: ${missingSources.join(', ')}`)
+      throw new Error(`Sources not configured for ${env}: ${missingSources.join(', ')}`)
     }
   }
 
