@@ -1,18 +1,30 @@
-export interface CategoryResult {
+import type { InformationContent } from '@/lib/publicodes/mip-rules'
+import type { CategoryResult } from '@/types/survey.types'
+
+export interface ActionResult {
+  key: string
+  titre: string
+  icones: string
+  description: string
+  savingsKg: number
+}
+
+export interface PedagogySectionResult {
+  key: string
+  titre: string
+  icones: string
+  valueKg: number
+  actions: ActionResult[]
+  informations: InformationContent[]
+}
+
+export interface SubPostResult {
   key: string
   titre: string
   icones: string
   valueKg: number
 }
 
-export interface ActionResult {
-  key: string
-  titre: string
-  icones: string
-  categoryKey: string
-  savingsKg: number
-}
-
-export interface CategoryWithActions extends CategoryResult {
-  actions: ActionResult[]
+export interface CategoryWithSubPosts extends CategoryResult {
+  subPosts: SubPostResult[]
 }
