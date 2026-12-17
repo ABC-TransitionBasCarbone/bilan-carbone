@@ -39,7 +39,7 @@ import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permis
 import { yearToDate } from '@abc-transitionbascarbone/common/utils'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { buildCsv } from '@abc-transitionbascarbone/common/utils/csv'
-import xlsx from 'node-xlsx'
+import * as XLSX from 'xlsx'
 import { getAuthenticatedAccountWithOrga } from '../auth'
 import { canBeValidated, getCaracterisationsBySubPost, getEmissionSourceEmission } from '../emissionSource'
 import { hasStudyBasicRights } from '../permissions/emissionSource'
@@ -460,7 +460,10 @@ function buildEmissionSourcesSheet(study: FullStudy, locale: LocaleType, dataRow
     headerRow,
     ...dataRows,
   ]
-  const buffer = xlsx.build([{ name: sheetName, data: sheetData, options: { '!merges': merges } }])
+  const workbook = XLSX.utils.book_new()
+  const worksheet = Object.assign(XLSX.utils.aoa_to_sheet(sheetData), { '!merges': merges })
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName)
+  const buffer: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
   const arrayBuffer = new ArrayBuffer(buffer.length)
   const view = new Uint8Array(arrayBuffer)
   for (let i = 0; i < buffer.length; ++i) {

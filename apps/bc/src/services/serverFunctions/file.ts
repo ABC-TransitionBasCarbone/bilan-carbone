@@ -2,7 +2,7 @@
 
 import { withServerResponse } from '@/utils/serverResponse'
 import { Document } from '@abc-transitionbascarbone/common/db'
-import xlsx from 'node-xlsx'
+import * as XLSX from 'xlsx'
 import { canAccessFlowFromStudy } from '../permissions/study'
 import { getFileUrlFromBucket } from '../serverFunctions/scaleway'
 
@@ -26,7 +26,11 @@ export const prepareExcel = async (
     ...d,
     name: d.name.slice(0, 31),
   }))
-  const buffer = xlsx.build(formattedData)
+  const workbook = XLSX.utils.book_new()
+  for (const { name, data, options } of formattedData) {
+    XLSX.utils.book_append_sheet(workbook, Object.assign(XLSX.utils.aoa_to_sheet(data), options), name)
+  }
+  const buffer: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
 
   const arrayBuffer = new ArrayBuffer(buffer.length)
   const view = new Uint8Array(arrayBuffer)
