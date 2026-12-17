@@ -3,7 +3,7 @@ import { EmissionFactorBase, Environment, SubPost, Unit } from '@abc-transitionb
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { expect } from '@jest/globals'
-import xlsx from 'node-xlsx'
+import * as XLSX from 'xlsx'
 import {
   buildPostsAndSubPostsCell,
   getAllPostsLabel,
@@ -72,8 +72,9 @@ function makeBuffer(rows: RowInput[]): Buffer {
     row[COLUMNS.base] = r.base ?? ''
     return row
   })
-  const buffer = xlsx.build([{ name: 'Sheet1', data: [header, ...dataRows], options: {} }])
-  return Buffer.from(buffer)
+  const workbook = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([header, ...dataRows]), 'Sheet1')
+  return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
 }
 
 const QUALITY = 'Bonne'
@@ -236,8 +237,10 @@ describe('buildPostsAndSubPostsCell', () => {
 describe('parseImportFile', () => {
   describe('sheet-level errors', () => {
     it('returns emptyFile error for an empty sheet', () => {
-      const buffer = xlsx.build([{ name: 'Sheet1', data: [new Array(24).fill('')], options: {} }])
-      const result = parseImportFile(Buffer.from(buffer), Locale.FR, Environment.BC)
+      const workbook = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([new Array(24).fill('')]), 'Sheet1')
+      const buffer: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
+      const result = parseImportFile(buffer, Locale.FR, Environment.BC)
       expect(result.success).toBe(false)
       if (!result.success) {
         expect(result.errors[0].key).toBe('emptyFile')
@@ -245,7 +248,6 @@ describe('parseImportFile', () => {
     })
 
     it('returns emptyFile error for a buffer that is not a valid xlsx', () => {
-      // node-xlsx does not throw on arbitrary buffers, it just returns empty sheets
       const result = parseImportFile(Buffer.from('not a xlsx file'), Locale.FR, Environment.BC)
       expect(result.success).toBe(false)
       if (!result.success) {
