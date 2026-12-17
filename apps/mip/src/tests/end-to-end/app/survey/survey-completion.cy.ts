@@ -67,8 +67,8 @@ describe('Survey completion', () => {
             situation: {
               'alimentation . plats . végétalien . nombre': 0,
               'alimentation . plats . végétarien . nombre': 0,
-              'alimentation . plats . viande blanche . nombre': 0,
-              'alimentation . plats . viande rouge . nombre': 0,
+              'alimentation . plats . viande blanche . nombre': 3,
+              'alimentation . plats . viande rouge . nombre': 2,
               'alimentation . plats . poisson gras . nombre': 0,
               'alimentation . plats . poisson blanc . nombre': 0,
               'alimentation . boisson . chaude . café . nombre': 0,
