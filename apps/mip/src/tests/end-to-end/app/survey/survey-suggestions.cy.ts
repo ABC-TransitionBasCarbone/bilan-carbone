@@ -83,6 +83,7 @@ describe('Survey suggestions behavior', () => {
   beforeEach(() => {
     cy.clearLocalStorage(`mip-publicodes-state-${surveyId}`)
     cy.visit(`/${surveyId}/survey`)
+    cy.getByTestId('survey-start-button').should('be.visible').click()
   })
 
   it('shows ordered telework suggestions and category-specific suggestion color', () => {
@@ -121,7 +122,7 @@ describe('Survey suggestions behavior', () => {
     cy.getByTestId('survey-suggestions').should('be.visible')
     cy.getByTestId('survey-suggestion-1').click()
 
-    cy.get('input').then(($inputs) => {
+    cy.get('input[type="number"]').then(($inputs) => {
       const values = [...$inputs].map((input) => Number((input as HTMLInputElement).value || 0))
       expect(values).to.include(2)
       expect(values).to.include(3)
@@ -134,7 +135,7 @@ describe('Survey suggestions behavior', () => {
     cy.getByTestId('survey-suggestions').should('be.visible')
     cy.getByTestId('survey-suggestion-1').click()
 
-    cy.get('input').then(($inputs) => {
+    cy.get('input[type="number"]').then(($inputs) => {
       const values = [...$inputs].map((input) => Number((input as HTMLInputElement).value || 0))
       expect(values).to.include(2)
     })
