@@ -1,25 +1,36 @@
 'use client'
 
+import { MessageBannerSeverity } from '@abc-transitionbascarbone/common/db/enums'
+import type { AlertProps } from '@mui/material/Alert'
 import Alert from '@mui/material/Alert'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import {
   getMessageBannerDismissalTimeRemaining,
   getMessageBannerExpirationDelay,
+  MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX,
   readMessageBannerDismissal,
   startMessageBannerRefresh,
   writeMessageBannerDismissal,
 } from '../utils/messageBanner'
 import styles from './MessageBanners.module.css'
 
+const severityToAlertColor: Record<MessageBannerSeverity, NonNullable<AlertProps['severity']>> = {
+  [MessageBannerSeverity.INFO]: 'info',
+  [MessageBannerSeverity.SUCCESS]: 'success',
+  [MessageBannerSeverity.WARNING]: 'warning',
+  [MessageBannerSeverity.ERROR]: 'error',
+}
+
 interface MessageBanner {
   id: string
   message: string
+  severity: MessageBannerSeverity
   endDate: Date
 }
 
-const MessageBannerItem = ({ id, message, endDate }: MessageBanner) => {
-  const storageKey = `message-banner-dismissed-${id}`
+const MessageBannerItem = ({ id, message, severity, endDate }: MessageBanner) => {
+  const storageKey = `${MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX}${id}`
   const [dismissedAt, setDismissedAt] = useState<number | null>(null)
   const [dismissalLoaded, setDismissalLoaded] = useState(false)
   const [now, setNow] = useState(Date.now)
@@ -77,7 +88,7 @@ const MessageBannerItem = ({ id, message, endDate }: MessageBanner) => {
   }
 
   return (
-    <Alert severity="info" onClose={dismiss} className={styles.banner}>
+    <Alert severity={severityToAlertColor[severity]} variant="filled" onClose={dismiss} className={styles.banner}>
       <span className={styles.message}>{message}</span>
     </Alert>
   )
@@ -99,7 +110,7 @@ const MessageBanners = ({ banners }: Props) => {
   }
 
   return (
-    <div className="flex-col gapped1 p1">
+    <div className={`flex-col gapped1 p1 ${styles.banners}`}>
       {nonEmptyBanners.map((banner) => (
         <MessageBannerItem key={banner.id} {...banner} />
       ))}

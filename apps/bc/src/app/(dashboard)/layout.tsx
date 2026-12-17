@@ -1,3 +1,4 @@
+import MessageBannerPlacement from '@/components/breadcrumbs/MessageBannerPlacement'
 import ChecklistButton from '@/components/checklist/ChecklistButton'
 import withAuth, { UserSessionProps } from '@/components/hoc/withAuth'
 import Navbar from '@/components/navbar/Navbar'
@@ -76,10 +77,12 @@ const NavLayout = async ({ children, user: account }: Props & UserSessionProps) 
             shouldRenewLicenseText={shouldRenewLicenseText}
           />
         )}
-        {messageBanners.success && <MessageBanners banners={messageBanners.data} />}
-        <Box component="main" className={styles.content}>
+        <MessageBannerPlacement
+          banners={messageBanners.success ? <MessageBanners banners={messageBanners.data} /> : null}
+          className={styles.content}
+        >
           {children}
-        </Box>
+        </MessageBannerPlacement>
         {accountOrganizationVersion && environmentsWithChecklist.includes(accountOrganizationVersion.environment) && (
           <ChecklistButton
             accountOrganizationVersion={accountOrganizationVersion}

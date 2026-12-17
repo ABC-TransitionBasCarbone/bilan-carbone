@@ -1,7 +1,12 @@
+.banners:empty {
+  display: none;
+}
+
 .banner {
   width: 100%;
 }
 
 .message {
   white-space: pre-line;
+  text-align: center;
 }
