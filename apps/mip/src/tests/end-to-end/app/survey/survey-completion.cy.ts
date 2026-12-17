@@ -11,13 +11,25 @@ describe('Survey completion', () => {
     }
 
     cy.get('body').then(($body) => {
+      if ($body.find('[data-testid="survey-start-button"]').length > 0) {
+        cy.getByTestId('survey-start-button').click()
+        completeSurveyFromCurrentPage(remainingSteps - 1)
+        return
+      }
+
       if ($body.find('[data-testid="survey-complete-button"]').length > 0) {
         cy.getByTestId('survey-complete-button').click()
-        cy.get('body').then(($body) => {
-          if ($body.find('[data-testid="survey-category-interstitial"]').length > 0) {
+        cy.get('body').then(($bodyAfterFirstClick) => {
+          if ($bodyAfterFirstClick.find('[data-testid="survey-category-interstitial"]').length > 0) {
             cy.getByTestId('survey-complete-button').click()
           }
         })
+        return
+      }
+
+      if ($body.find('[data-testid="survey-category-interstitial"]').length > 0) {
+        cy.getByTestId('survey-next-button').click()
+        completeSurveyFromCurrentPage(remainingSteps - 1)
         return
       }
 
