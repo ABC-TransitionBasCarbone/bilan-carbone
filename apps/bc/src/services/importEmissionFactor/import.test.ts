@@ -8,10 +8,10 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { getEnvVar } from '@abc-transitionbascarbone/common/utils/environment'
 import { expect } from '@jest/globals'
-import { mkdtempSync, rmdirSync, unlinkSync } from 'fs'
+import ExcelJS from 'exceljs'
+import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import * as XLSX from 'xlsx'
 import {
   getBaseFunc,
   getEmissionFactorOverrideData,
@@ -36,7 +36,7 @@ jest.mock('@abc-transitionbascarbone/common/utils/environment', () => ({ getEnvV
 
 describe('import Service', () => {
   describe('parseEmissionFactorFile', () => {
-    it.each(['csv', 'xlsx'] as const)('should preserve decimal values from %s overrides', (extension) => {
+    it.each(['csv', 'xlsx'] as const)('should preserve decimal values from %s overrides', async (extension) => {
       const directory = mkdtempSync(join(tmpdir(), 'fe-overrides-'))
       const file = join(directory, `overrides.${extension}`)
       const rows = ['128,3389168', '128.3389168', 128.3389168, 0].map((value, index) => ({
@@ -47,13 +47,18 @@ describe('import Service', () => {
         CO2f: value,
         Incertitude: '12,5',
       }))
-      const workbook = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), 'Overrides')
-
       try {
-        XLSX.writeFile(workbook, file, { bookType: extension, FS: ';' })
+        const headers = Object.keys(rows[0])
+        if (extension === 'csv') {
+          writeFileSync(file, [headers, ...rows.map(Object.values)].map((row) => row.join(';')).join('\n'))
+        } else {
+          const workbook = new ExcelJS.Workbook()
+          const sheet = workbook.addWorksheet('Overrides')
+          sheet.addRows([headers, ...rows.map(Object.values)])
+          await workbook.xlsx.writeFile(file)
+        }
 
-        const parsed = parseEmissionFactorFile(file)
+        const parsed = await parseEmissionFactorFile(file)
 
         expect(parsed).toHaveLength(4)
         expect(parsed.map((row) => row.Total_poste_non_décomposé)).toEqual([128.3389168, 128.3389168, 128.3389168, 0])
@@ -61,6 +66,96 @@ describe('import Service', () => {
         expect(parsed.map((row) => row.Incertitude)).toEqual([12.5, 12.5, 12.5, 12.5])
         expect(parsed.map((row) => row["Identifiant_de_l'élément"])).toEqual(['000', '001', '002', '003'])
         expect(parsed[0].Type_Ligne).toBe('Poste')
+      } finally {
+        unlinkSync(file)
+        rmdirSync(directory)
+      }
+    })
+
+    it.each([',', '\t', '|'])('detects CSV delimiter %j while preserving quoted text', async (delimiter) => {
+      const directory = mkdtempSync(join(tmpdir(), 'fe-overrides-'))
+      const file = join(directory, 'overrides.csv')
+      try {
+        writeFileSync(
+          file,
+          [
+            ["Identifiant de l'élément", "Statut de l'élément", 'CO2f', 'Nom base français'].join(delimiter),
+            ['001', 'Valide générique', '"128,3"', '"Test; avec, séparateurs"'].join(delimiter),
+          ].join('\n'),
+        )
+        const [row] = await parseEmissionFactorFile(file)
+        expect(row["Identifiant_de_l'élément"]).toBe('001')
+        expect(row.CO2f).toBe(128.3)
+        expect(row.Nom_base_français).toBe('Test; avec, séparateurs')
+      } finally {
+        unlinkSync(file)
+        rmdirSync(directory)
+      }
+    })
+
+    it('detects a semicolon CSV with separators and newlines in quoted headers', async () => {
+      const directory = mkdtempSync(join(tmpdir(), 'fe-overrides-'))
+      const file = join(directory, 'overrides.csv')
+      try {
+        writeFileSync(
+          file,
+          '\uFEFF"Note, avec\nvirgule";Identifiant de l\'élément;Statut de l\'élément;CO2f\n"Texte";001;Valide générique;1,5',
+        )
+        const [row] = await parseEmissionFactorFile(file)
+        expect(row["Identifiant_de_l'élément"]).toBe('001')
+        expect(row.CO2f).toBe(1.5)
+      } finally {
+        unlinkSync(file)
+        rmdirSync(directory)
+      }
+    })
+
+    it('honors an Excel CSV separator hint', async () => {
+      const directory = mkdtempSync(join(tmpdir(), 'fe-overrides-'))
+      const file = join(directory, 'overrides.csv')
+      try {
+        writeFileSync(file, "sep=;\nIdentifiant de l'élément;Statut de l'élément;CO2f\n001;Valide générique;1,5")
+        const [row] = await parseEmissionFactorFile(file)
+        expect(row["Identifiant_de_l'élément"]).toBe('001')
+        expect(row.CO2f).toBe(1.5)
+      } finally {
+        unlinkSync(file)
+        rmdirSync(directory)
+      }
+    })
+
+    it('uses the first populated XLSX row as headers and reads formula results', async () => {
+      const directory = mkdtempSync(join(tmpdir(), 'fe-overrides-'))
+      const file = join(directory, 'overrides.xlsx')
+      try {
+        const workbook = new ExcelJS.Workbook()
+        const sheet = workbook.addWorksheet('Overrides')
+        sheet.addRow([])
+        sheet.addRow(["Identifiant de l'élément", "Statut de l'élément", 'CO2f', 'Nom base français'])
+        sheet.addRow(['001', 'Valide générique', { formula: '1+2', result: 3 }, 'Test'])
+        await workbook.xlsx.writeFile(file)
+
+        const [row] = await parseEmissionFactorFile(file)
+        expect(row["Identifiant_de_l'élément"]).toBe('001')
+        expect(row.CO2f).toBe(3)
+        expect(row.Nom_base_français).toBe('Test')
+      } finally {
+        unlinkSync(file)
+        rmdirSync(directory)
+      }
+    })
+
+    it('does not turn a missing XLSX identifier into the string "undefined"', async () => {
+      const directory = mkdtempSync(join(tmpdir(), 'fe-overrides-'))
+      const file = join(directory, 'overrides.xlsx')
+      try {
+        const workbook = new ExcelJS.Workbook()
+        const sheet = workbook.addWorksheet('Overrides')
+        sheet.addRow(["Identifiant de l'élément", "Statut de l'élément", 'CO2f'])
+        sheet.addRow([null, 'Valide générique', 3])
+        await workbook.xlsx.writeFile(file)
+        const [row] = await parseEmissionFactorFile(file)
+        expect(row["Identifiant_de_l'élément"]).toBeUndefined()
       } finally {
         unlinkSync(file)
         rmdirSync(directory)

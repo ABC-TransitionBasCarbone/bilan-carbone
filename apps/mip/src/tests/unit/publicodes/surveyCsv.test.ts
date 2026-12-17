@@ -3,17 +3,37 @@ import { createMipEngineWithoutDefaults } from '@/lib/publicodes/mip-engine'
 import model, { mipSeedResponses } from '@/lib/publicodes/mip-model-seed'
 import { buildSurveyResponsesXlsx } from '@/utils/surveyXlsx'
 import { describe, expect, it } from '@jest/globals'
-import { Buffer } from 'node:buffer'
-import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
 
-type CellValue = string | number
+type CellValue = string | number | boolean
 
-const getRows = (content: ArrayBuffer): CellValue[][] => {
-  const workbook = XLSX.read(new Uint8Array(content), { type: 'array' })
-  expect(workbook.SheetNames).toEqual(['Reponses'])
-  const worksheet = workbook.Sheets[workbook.SheetNames[0]]
-  return XLSX.utils.sheet_to_json<CellValue[]>(worksheet, { header: 1, raw: true, defval: '' })
+const getWorksheet = async (content: ArrayBuffer): Promise<ExcelJS.Worksheet> => {
+  const workbook = new ExcelJS.Workbook()
+  await workbook.xlsx.load(content)
+  expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(['Reponses'])
+  const worksheet = workbook.getWorksheet('Reponses')
+  if (!worksheet) {
+    throw new Error('Missing responses worksheet')
+  }
+  return worksheet
 }
+
+const getRows = (worksheet: ExcelJS.Worksheet): CellValue[][] =>
+  Array.from({ length: worksheet.rowCount }, (_, row) =>
+    Array.from({ length: worksheet.columnCount }, (_, column) => {
+      const value = worksheet.getCell(row + 1, column + 1).value
+      if (value === null) {
+        return ''
+      }
+      if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+        throw new Error('Unexpected workbook cell value')
+      }
+      return value
+    }),
+  )
+
+const getFillColor = (cell: ExcelJS.Cell): string | undefined =>
+  cell.fill?.type === 'pattern' ? cell.fill.fgColor?.argb : undefined
 
 const getValue = (header: CellValue[], row: CellValue[], name: string) => row[header.indexOf(name)]
 
@@ -65,7 +85,8 @@ describe('survey XLSX export', () => {
         createdAt: new Date('2026-01-01T00:00:00Z'),
       })),
     )
-    const [header, firstRow, secondRow, ...otherRows] = getRows(xlsx)
+    const worksheet = await getWorksheet(xlsx)
+    const [header, firstRow, secondRow, ...otherRows] = getRows(worksheet)
     const engine = createMipEngineWithoutDefaults(model).setSituation(response.situation)
     const footprintRules = [
       'bilan',
@@ -100,9 +121,6 @@ describe('survey XLSX export', () => {
       'bureaux . déchets',
       'bureaux . énergie',
     ]
-    const workbook = XLSX.read(new Uint8Array(xlsx), { type: 'array', cellStyles: true })
-    const worksheet = workbook.Sheets[workbook.SheetNames[0]]
-
     for (const [name, color] of [
       ['DT . voiture', getFootprintColor(CATEGORY_COLORS.DT)],
       ['transport . train', getFootprintColor(CATEGORY_COLORS.transport)],
@@ -111,11 +129,11 @@ describe('survey XLSX export', () => {
       ['bureaux', getFootprintColor(CATEGORY_COLORS.bureaux)],
     ]) {
       expect(header).toContain(name)
-      const address = XLSX.utils.encode_cell({ c: header.indexOf(name), r: 0 })
-      expect(worksheet[address].s.fgColor.rgb).toBe(color)
+      expect(getFillColor(worksheet.getCell(1, header.indexOf(name) + 1))).toBe(`FF${color}`)
     }
-    const answerHeader = XLSX.utils.encode_cell({ c: header.indexOf('DT . filtrage'), r: 0 })
-    expect(worksheet[answerHeader].s.fgColor.rgb).toBe(CATEGORY_COLORS.DT.slice(1).toUpperCase())
+    expect(getFillColor(worksheet.getCell(1, header.indexOf('DT . filtrage') + 1))).toBe(
+      `FF${CATEGORY_COLORS.DT.slice(1).toUpperCase()}`,
+    )
 
     expect(header.slice(0, 3)).toEqual(['Index reponse', 'Date reponse', 'bilan'])
     expect(new Set(header).size).toBe(header.length)
@@ -189,35 +207,19 @@ describe('survey XLSX export', () => {
           ]
         : [],
     )
-    const [header] = getRows(content)
-    const archive = XLSX.CFB.read(Buffer.from(content), { type: 'buffer', fileType: 'zip' })
-    const stylesFile = XLSX.CFB.find(archive, '/xl/styles.xml')
-    const sheetFile = XLSX.CFB.find(archive, '/xl/worksheets/sheet1.xml')
-    if (!stylesFile || !sheetFile) {
-      throw new Error('Missing workbook styles or worksheet')
-    }
-
-    const styles = new DOMParser().parseFromString(String(stylesFile.content), 'application/xml')
-    const sheet = new DOMParser().parseFromString(String(sheetFile.content), 'application/xml')
-    const xfs = styles.getElementsByTagName('cellXfs')[0].children
-    const fills = styles.getElementsByTagName('fills')[0].children
-    const fonts = styles.getElementsByTagName('fonts')[0].children
+    const worksheet = await getWorksheet(content)
+    const [header] = getRows(worksheet)
 
     for (const [category, expectedAnswerFill, expectedFootprintFill] of categories) {
       for (const name of [category, `${category} . sous poste`, `${category} . sous poste . quantité`]) {
         const column = header.indexOf(name)
         expect(column).toBeGreaterThanOrEqual(0)
         for (const row of hasResponses ? [0, 1] : [0]) {
-          const address = XLSX.utils.encode_cell({ c: column, r: row })
-          const cell = sheet.querySelector(`c[r="${address}"]`)
-          expect(cell).not.toBeNull()
-          const xf = xfs[Number(cell?.getAttribute('s'))]
-          const fill = fills[Number(xf.getAttribute('fillId'))]
-          const background = fill.getElementsByTagName('fgColor')[0]?.getAttribute('rgb')
-          const font = fonts[Number(xf.getAttribute('fontId'))]
-          expect(font.getElementsByTagName('b')).toHaveLength(Number(name.endsWith(' . quantité')))
+          const cell = worksheet.getCell(row + 1, column + 1)
+          const background = getFillColor(cell)
+          expect(Boolean(cell.font?.bold)).toBe(name.endsWith(' . quantité'))
           if (row === 0) {
-            const foreground = font.getElementsByTagName('color')[0]?.getAttribute('rgb')
+            const foreground = cell.font?.color?.argb
             const isAnswer = name.endsWith(' . quantité')
             const expectedFill = isAnswer ? expectedAnswerFill : expectedFootprintFill
             expect(background).toBe(`FF${expectedFill}`)
@@ -233,19 +235,14 @@ describe('survey XLSX export', () => {
             expect(getContrastRatio(background.slice(2), foreground.slice(2))).toBeGreaterThanOrEqual(4.5)
           } else {
             expect(background).toBeUndefined()
-            expect(font.getElementsByTagName('color')).toHaveLength(0)
+            expect(cell.font?.color).toBeUndefined()
           }
         }
       }
     }
     const totalColumn = header.indexOf('bilan')
     expect(totalColumn).toBeGreaterThanOrEqual(0)
-    const totalCell = sheet.querySelector(`c[r="${XLSX.utils.encode_cell({ c: totalColumn, r: 0 })}"]`)
-    expect(totalCell).not.toBeNull()
-    const totalXf = xfs[Number(totalCell?.getAttribute('s'))]
-    expect(fills[Number(totalXf.getAttribute('fillId'))].getElementsByTagName('fgColor')[0].getAttribute('rgb')).toBe(
-      'FFB8D1FE',
-    )
+    expect(getFillColor(worksheet.getCell(1, totalColumn + 1))).toBe('FFB8D1FE')
   })
 
   it('rounds footprints and uses each response without applying defaults', async () => {
@@ -257,12 +254,14 @@ describe('survey XLSX export', () => {
     }
     const createdAt = new Date('2026-01-01T00:00:00Z')
     const [header, first, second, third, fourth] = getRows(
-      await buildSurveyResponsesXlsx(model, [
-        { createdAt, answers: { situation: { 'transport . train . km': 3 } } },
-        { createdAt, answers: { situation: { 'transport . train . km': 0.6 } } },
-        { createdAt, answers: { situation: {} } },
-        { createdAt, answers: { situation: { 'transport . train . km': { valeur: 3 } } } },
-      ]),
+      await getWorksheet(
+        await buildSurveyResponsesXlsx(model, [
+          { createdAt, answers: { situation: { 'transport . train . km': 3 } } },
+          { createdAt, answers: { situation: { 'transport . train . km': 0.6 } } },
+          { createdAt, answers: { situation: {} } },
+          { createdAt, answers: { situation: { 'transport . train . km': { valeur: 3 } } } },
+        ]),
+      ),
     )
 
     expect(getValue(header, first, 'bilan')).toBe(6)
@@ -288,12 +287,14 @@ describe('survey XLSX export', () => {
       'énergie . éolien': { valeur: 3 },
     }
     const [header, row] = getRows(
-      await buildSurveyResponsesXlsx(model, [
-        {
-          createdAt: new Date('2026-01-01T00:00:00Z'),
-          answers: { situation: { 'énergie . choix': 'oui', 'énergie . solaire . quantité': 4 } },
-        },
-      ]),
+      await getWorksheet(
+        await buildSurveyResponsesXlsx(model, [
+          {
+            createdAt: new Date('2026-01-01T00:00:00Z'),
+            answers: { situation: { 'énergie . choix': 'oui', 'énergie . solaire . quantité': 4 } },
+          },
+        ]),
+      ),
     )
 
     expect(getValue(header, row, 'bilan')).toBe(8)
@@ -309,9 +310,11 @@ describe('survey XLSX export', () => {
       empreinte: { unité: 'kgCO2e', valeur: '2.5 kgCO2e' },
     }
     const [header, row] = getRows(
-      await buildSurveyResponsesXlsx(model, [
-        { createdAt: new Date('2026-01-01T00:00:00Z'), answers: { situation: {} } },
-      ]),
+      await getWorksheet(
+        await buildSurveyResponsesXlsx(model, [
+          { createdAt: new Date('2026-01-01T00:00:00Z'), answers: { situation: {} } },
+        ]),
+      ),
     )
 
     expect(getValue(header, row, 'empreinte')).toBe(3)
