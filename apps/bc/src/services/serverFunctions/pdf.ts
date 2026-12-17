@@ -1,6 +1,7 @@
 'use server'
 
 import { dbActualizedAuth } from '@/services/auth'
+import { hasReadAccessOnStudy } from '@/services/permissions/study'
 import { withServerResponse } from '@/utils/serverResponse'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import axios, { isAxiosError } from 'axios'
@@ -11,7 +12,8 @@ import { SERVER_ERROR } from '../permissions/check'
 export const generateStudySummaryPDF = async (studyId: string, studyName: string, referenceYear: number) =>
   withServerResponse('generateStudySummaryPDF', async () => {
     const session = await dbActualizedAuth()
-    if (!session?.user) {
+    if (!session?.user || !(await hasReadAccessOnStudy(studyId, session))) {
+      console.error('generateStudySummaryPDF: user not authorized', { studyId, accountId: session?.user?.accountId })
       throw new Error(NOT_AUTHORIZED)
     }
 
@@ -30,6 +32,7 @@ export const generateStudySummaryPDF = async (studyId: string, studyName: string
       const token = jwt.sign(
         {
           userId: session.user.id,
+          accountId: session.user.accountId,
           studyId: studyId,
           organizationVersionId: session.user.organizationVersionId,
           environment: session.user.environment,
@@ -78,7 +81,9 @@ export const generateStudySummaryPDF = async (studyId: string, studyName: string
     } catch (error) {
       let errorMessage = 'Unknown error'
       if (isAxiosError(error)) {
-        errorMessage = error.response?.data?.message || error.message || 'Axios request failed'
+        // responseType is arraybuffer, so the JSON error body must be decoded manually
+        const body = error.response?.data ? Buffer.from(error.response.data).toString('utf-8') : ''
+        errorMessage = body || error.message || 'Axios request failed'
       } else if (error instanceof Error) {
         errorMessage = error.message
       }
