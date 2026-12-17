@@ -156,10 +156,12 @@ export const isFromEmissionFactorOrganization = async (id: string) =>
   withServerResponse('isFromEmissionFactorOrganization', async () => {
     const [session, emissionFactor] = await Promise.all([dbActualizedAuth(), getEmissionFactorById(id)])
 
-    if (!emissionFactor || !session || !session.user) {
+    if (!emissionFactor || !session?.user.organizationVersionId) {
       return false
     }
-    return emissionFactor.organizationId === session.user.organizationId
+
+    const organizationVersion = await getOrgVersionWithOrgId(session.user.organizationVersionId)
+    return !!organizationVersion && emissionFactor.organizationId === organizationVersion.organizationId
   })
 
 export const canEditEmissionFactor = async (id: string) => {
