@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@abc-transitionbascarbone/common": "*",
-    "client-only": "0.0.1",
     "@base-ui-components/react": "^1.0.0-rc.0",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
@@ -38,6 +37,7 @@
     "@publicodes/forms": "^0.6.1",
     "@tanstack/react-table": "^8.21.3",
     "bcryptjs": "^3.0.3",
+    "client-only": "0.0.1",
     "dayjs": "^1.11.23",
     "html-to-image": "^1.11.11",
     "next": "16.5.1",
@@ -68,6 +68,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-cypress": "^7.2.1",
     "eslint-plugin-prettier": "^5.5.6",
+    "exceljs": "^4.4.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "prettier": "^3.10.2",

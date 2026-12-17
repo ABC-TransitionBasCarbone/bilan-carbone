@@ -1,9 +1,9 @@
+import { buildWorkbook } from '@/tests/utils/buildWorkbook'
 import { COLUMNS } from '@/types/importEmissionFactors.types'
 import { EmissionFactorBase, Environment, SubPost, Unit } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { expect } from '@jest/globals'
-import xlsx from 'node-xlsx'
 import {
   buildPostsAndSubPostsCell,
   getAllPostsLabel,
@@ -72,8 +72,7 @@ function makeBuffer(rows: RowInput[]): Buffer {
     row[COLUMNS.base] = r.base ?? ''
     return row
   })
-  const buffer = xlsx.build([{ name: 'Sheet1', data: [header, ...dataRows], options: {} }])
-  return Buffer.from(buffer)
+  return buildWorkbook([header, ...dataRows])
 }
 
 const QUALITY = 'Bonne'
@@ -236,7 +235,7 @@ describe('buildPostsAndSubPostsCell', () => {
 describe('parseImportFile', () => {
   describe('sheet-level errors', () => {
     it('returns emptyFile error for an empty sheet', () => {
-      const buffer = xlsx.build([{ name: 'Sheet1', data: [new Array(24).fill('')], options: {} }])
+      const buffer = buildWorkbook([new Array(24).fill('')])
       const result = parseImportFile(Buffer.from(buffer), Locale.FR, Environment.BC)
       expect(result.success).toBe(false)
       if (!result.success) {
@@ -245,7 +244,7 @@ describe('parseImportFile', () => {
     })
 
     it('returns emptyFile error for a buffer that is not a valid xlsx', () => {
-      // node-xlsx does not throw on arbitrary buffers, it just returns empty sheets
+      // SheetJS can interpret arbitrary text as a single-row worksheet.
       const result = parseImportFile(Buffer.from('not a xlsx file'), Locale.FR, Environment.BC)
       expect(result.success).toBe(false)
       if (!result.success) {

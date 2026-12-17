@@ -8,6 +8,7 @@ import { Typography } from '@mui/material'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
 import styles from './ChartsSection.module.css'
+import MipPieArcLabel from './MipPieArcLabel'
 
 interface Props {
   chartItems: BasicTypeCharts[]
@@ -36,6 +37,7 @@ const ChartsSection = ({ chartItems }: Props) => {
           showLabelsOnPie
           displayAsPercentage
           skipAnimation
+          slots={{ pieArcLabel: MipPieArcLabel }}
           results={chartItems}
           type="post"
           tooltipValueFormatter={({ percentage }) =>
