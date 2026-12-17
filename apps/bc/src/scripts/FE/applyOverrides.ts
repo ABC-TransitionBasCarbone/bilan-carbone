@@ -20,9 +20,5 @@ program
 
 const params = program.opts<{ file: string; base: Import; dryRun?: boolean }>()
 
-parseEmissionFactorFile(params.file)
-  .then((rows) => applyOverridesFromRows(params.base, rows, params.dryRun))
-  .catch((error: unknown) => {
-    console.error('Failed to apply emission factor overrides', error)
-    process.exitCode = 1
-  })
+const rows = parseEmissionFactorFile(params.file)
+applyOverridesFromRows(params.base, rows, params.dryRun)
