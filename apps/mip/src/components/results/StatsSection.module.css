@@ -9,3 +9,8 @@
   font-size: 1rem !important;
   font-weight: 400 !important;
 }
+
+.unitLegend {
+  align-self: center;
+  max-width: 20rem;
+}

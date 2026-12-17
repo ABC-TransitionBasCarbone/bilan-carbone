@@ -5,4 +5,6 @@ export const CATEGORY_COLORS: Record<string, string> = {
   alimentation: 'var(--mip-category-alimentation)',
   divers: 'var(--mip-category-divers)',
   logement: 'var(--mip-category-logement)',
+  numérique: 'var(--mip-category-numerique)',
+  bureaux: 'var(--mip-category-bureaux)',
 }

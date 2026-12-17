@@ -1,13 +1,15 @@
+import { CATEGORY_COLORS } from '@/constants/style'
 import { createMipEngine, createMipEngineWithoutDefaults, RawRules } from '@/lib/publicodes/mip-engine'
 import { getRulesMeta, sortQuestions } from '@/lib/publicodes/mip-rules'
 import { getSurveyQuestionColumns, parseMipSimulationState } from '@/utils/survey'
 import { getRuleCategoryKey, RULE_NAME_SEPARATOR } from '@abc-transitionbascarbone/common/publicodes/form/utils'
-import { buildCsv, serializeCsvValue } from '@abc-transitionbascarbone/common/utils/csv'
+import { serializeCsvValue } from '@abc-transitionbascarbone/common/utils/csv'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
+import { buildXlsx } from '@abc-transitionbascarbone/common/utils/xlsx'
 import Engine, { utils } from 'publicodes'
 
-type CsvColumn = { ruleName: string; type: 'answer' | 'footprint' }
-type CsvResponse = { answers: unknown; createdAt: Date }
+type XlsxColumn = { ruleName: string; type: 'answer' | 'footprint' }
+type SurveyResponse = { answers: unknown; createdAt: Date }
 
 const isActionQuestion = (name: string, actionNamespaces: string[]) =>
   actionNamespaces.some((action) => name === action || name.startsWith(`${action} . `))
@@ -63,9 +65,9 @@ const getFootprintRules = (model: RawRules, engine: Engine): string[] => {
   return [...footprints]
 }
 
-const groupColumns = (columns: CsvColumn[], parent: string): CsvColumn[] => {
+const groupColumns = (columns: XlsxColumn[], parent: string): XlsxColumn[] => {
   const prefix = `${parent}${RULE_NAME_SEPARATOR}`
-  const grouped: CsvColumn[] = []
+  const grouped: XlsxColumn[] = []
   const children = new Set<string>()
 
   for (const column of columns) {
@@ -80,7 +82,7 @@ const groupColumns = (columns: CsvColumn[], parent: string): CsvColumn[] => {
   return [...grouped, ...[...children].flatMap((child) => groupColumns(columns, child))]
 }
 
-const getSurveyCsvColumns = (model: RawRules): CsvColumn[] => {
+const getSurveyXlsxColumns = (model: RawRules): XlsxColumn[] => {
   const engine = createMipEngine(model)
   const meta = getRulesMeta(engine)
   const actionRule = model.actions
@@ -120,8 +122,8 @@ const getSurveyCsvColumns = (model: RawRules): CsvColumn[] => {
       const categoryFootprints = footprints.filter((name) => getRuleCategoryKey(name) === category)
       return groupColumns(
         [
-          ...categoryQuestions.map((ruleName): CsvColumn => ({ ruleName, type: 'answer' })),
-          ...categoryFootprints.map((ruleName): CsvColumn => ({ ruleName, type: 'footprint' })),
+          ...categoryQuestions.map((ruleName): XlsxColumn => ({ ruleName, type: 'answer' })),
+          ...categoryFootprints.map((ruleName): XlsxColumn => ({ ruleName, type: 'footprint' })),
         ],
         category,
       )
@@ -129,29 +131,109 @@ const getSurveyCsvColumns = (model: RawRules): CsvColumn[] => {
   ]
 }
 
-export const buildSurveyResponsesCsv = (model: RawRules, responses: CsvResponse[]): string => {
-  const columns = getSurveyCsvColumns(model)
+const adjustColor = (color: string, ratio: number, mixWith: number): string => {
+  const channels = color.match(/.{2}/g)
+  if (!channels || channels.length !== 3) {
+    throw new Error(`Invalid XLSX category color "${color}"`)
+  }
+
+  return channels
+    .map((channel) => Math.round(Number.parseInt(channel, 16) * (1 - ratio) + mixWith * ratio))
+    .map((channel) => channel.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()
+}
+
+const shouldUseBlackText = (color: string): boolean => {
+  const channels = color.match(/.{2}/g)
+  if (!channels || channels.length !== 3) {
+    throw new Error(`Invalid XLSX fill color "${color}"`)
+  }
+
+  const luminance = channels
+    .map((channel) => Number.parseInt(channel, 16) / 255)
+    .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0)
+  return luminance > Math.sqrt(0.05 * 1.05) - 0.05
+}
+
+export const buildSurveyResponsesXlsx = async (
+  model: RawRules,
+  responses: SurveyResponse[],
+  colors: unknown,
+): Promise<ArrayBuffer> => {
+  if (!isObject(colors)) {
+    throw new Error('Invalid XLSX category colors')
+  }
+  const columns = getSurveyXlsxColumns(model)
   const engine = createMipEngineWithoutDefaults(model)
   const rows = responses.map((response, index) => {
     const { situation } = parseMipSimulationState(response.answers)
     engine.setSituation(situation)
 
     return [
-      String(index + 1),
+      index + 1,
       response.createdAt.toISOString(),
       ...columns.map(({ ruleName, type }) => {
         if (type === 'answer') {
-          return serializeCsvValue(situation[ruleName])
+          const value = situation[ruleName]
+          if (value == null) {
+            return ''
+          }
+          return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+            ? value
+            : serializeCsvValue(value)
         }
 
-        const value = engine.evaluate(ruleName).nodeValue
+        const evaluation = engine.evaluate(ruleName)
+        const value = evaluation.nodeValue
+        if (value === undefined) {
+          console.warn('buildSurveyResponsesXlsx: unavailable footprint', {
+            response: index + 1,
+            ruleName,
+            missingVariables: Object.keys(evaluation.missingVariables),
+          })
+          return ''
+        }
         if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
           throw new Error(`Invalid footprint value for "${ruleName}" in response ${index + 1}`)
         }
-        return serializeCsvValue(Math.ceil(value ?? 0))
+        return Math.ceil(value ?? 0)
       }),
     ]
   })
 
-  return buildCsv(['Index reponse', 'Date reponse', ...columns.map(({ ruleName }) => ruleName)], rows)
+  return buildXlsx([
+    {
+      name: 'Reponses',
+      rows: [['Index reponse', 'Date reponse', ...columns.map(({ ruleName }) => ruleName)], ...rows],
+      configureWorksheet: (worksheet) => {
+        for (const [index, column] of columns.entries()) {
+          const category = column.ruleName === 'bilan' ? 'total' : getRuleCategoryKey(column.ruleName)
+          const key = Object.hasOwn(CATEGORY_COLORS, category) ? category : 'total'
+          const color = Object.hasOwn(colors, key) ? colors[key] : undefined
+          if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
+            throw new Error(`Missing or invalid XLSX color for category "${category}"`)
+          }
+
+          const categoryColor = color.slice(1).toUpperCase()
+          const fillColor = column.ruleName === 'bilan' ? adjustColor(categoryColor, 0.72, 255) : categoryColor
+          const excelColumn = worksheet.getColumn(index + 3)
+          excelColumn.font = {
+            name: 'Calibri',
+            size: 12,
+            family: 2,
+            scheme: 'minor',
+            bold: column.type === 'answer',
+          }
+          const header = worksheet.getRow(1).getCell(index + 3)
+          header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${fillColor}` } }
+          header.font = {
+            ...excelColumn.font,
+            color: { argb: shouldUseBlackText(fillColor) ? 'FF000000' : 'FFFFFFFF' },
+          }
+        }
+      },
+    },
+  ])
 }

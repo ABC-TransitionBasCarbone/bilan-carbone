@@ -1,13 +1,5 @@
 {
   "survey": {
-    "loading": "Chargement du sondage...",
-    "completed": {
-      "title": "Sondage terminé !",
-      "description": "Merci d'avoir complété le sondage.",
-      "responseId": "ID de réponse : {id}",
-      "viewResults": "Voir les résultats de la campagne"
-    },
-    "notFound": "Aucune question trouvée",
     "progress": {
       "question": "Question {current} sur {total}",
       "complete": "{percent}% Complété"
@@ -40,13 +32,9 @@
         "title": "A propos du développement de l'outil ?",
         "description": "Cet outil a été développé par l'Association pour la transition Bas Carbone en partenariat avec des organisations engagées. Cette déclinaison s'appuie librement sur la version officielle de Nos Gestes Climat développée par l'ADEME (Agence de la transition écologique) en partenariat avec l'ABC (Association pour la Transition Bas Carbone)."
       },
-      "partners": {
-        "title": "Organisations partenaires"
-      },
       "note": {
         "title": "Note",
-        "description": "Cet outil est actuellement à l'état de prototype : il peut donc comporter des bugs, des fonctionnalités incomplètes ou certaines informations et messages encore manquants, qui seront progressivement corrigés et enrichis.",
-        "summary": "Cet outil est actuellement à l'état de prototype : il peut donc comporter des bugs, des fonctionnalités incomplètes ou certaines informations et messages encore manquants, qui seront progressivement corrigés et enrichis."
+        "description": "Cet outil est actuellement à l'état de prototype : il peut donc comporter des bugs, des fonctionnalités incomplètes ou certaines informations et messages encore manquants, qui seront progressivement corrigés et enrichis."
       }
     },
     "resume": "Reprendre le sondage",
@@ -56,17 +44,10 @@
     "characterCount": "{current} / {max} caractères",
     "completion": {
       "title": "Mon empreinte professionnelle",
-      "unit": "kg de CO₂e",
-      "loadingState": "Chargement de vos résultats...",
-      "headlineDescription": "Vos principaux postes d'émissions et les actions les plus efficaces pour les réduire.",
-      "kgUnit": "kg",
-      "target": "Objectif 2050",
-      "ofFootprint": "de votre empreinte",
       "actions": {
         "title": "Passer à l'action",
         "keyTab": "Actions clés",
-        "equivalentTab": "A quoi cela équivaut ?",
-        "available": "actions"
+        "equivalentTab": "A quoi cela équivaut ?"
       },
       "transition": {
         "title": "Votre trajectoire de réduction",
@@ -97,13 +78,6 @@
         }
       },
       "restart": "Recommencer le sondage"
-    }
-  },
-  "study": {
-    "results": {
-      "units": {
-        "T": "tonnes"
-      }
     }
   },
   "email": {
@@ -137,8 +111,7 @@
     "OPEN": "Ouverte",
     "CLOSED": "Fermée",
     "responsesCount": "Nombre de réponses",
-    "exportCsv": "Exporter les réponses (CSV)",
-    "exportCsvDisabledMinRespondents": "L'export CSV n'est pas disponible : il faut au moins 10 répondants pour protéger l'anonymat des répondants.",
+    "exportXlsx": "Exporter les réponses (Excel)",
     "shareLink": "Lien à partager",
     "delete": "Supprimer",
     "add": "Ajouter une nouvelle campagne",
@@ -149,8 +122,8 @@
       "description": "Chaque ligne correspond à une campagne de sondage envoyée à vos collaborateurs.",
       "resultsTitle": "Voir les résultats :",
       "resultsDescription": "cliquez sur l'icône graphique pour ouvrir le tableau de bord de la campagne (empreinte moyenne, taux de réponse, détails par poste).",
-      "csvTitle": "Exporter les réponses (CSV) :",
-      "csvDescription": "cliquez sur l'icône téléchargement pour récupérer les réponses en format CSV et les analyser dans votre outil de reporting.",
+      "xlsxTitle": "Exporter les réponses (Excel) :",
+      "xlsxDescription": "cliquez sur l'icône téléchargement pour récupérer les réponses en format Excel et les analyser dans votre outil de reporting.",
       "shareTitle": "Partager le lien du sondage :",
       "shareDescription": "cliquez sur l'icône de copie dans \"Lien à partager\", puis envoyez le lien à vos collaborateurs (email, intranet, messagerie interne)."
     }
@@ -171,19 +144,8 @@
     "subtitle": "Résultats anonymisés de la campagne de sensibilisation",
     "stats": {
       "averageFootprint": "Empreinte moyenne par collaborateur",
-      "respondents": "Répondants"
-    },
-    "objective": {
-      "nationalTarget": "Objectif national : {value} t de CO₂e par personne en 2050",
-      "nationalTargetDescription": "L'objectif de la France pour atteindre la neutralité carbone en 2050 et aider à limiter le réchauffement mondial à + 2 °C.",
-      "you": "Vous",
-      "unit": "tonnes CO₂e / an",
-      "aboveTarget": "Aujourd'hui, vous êtes au-dessus des {target} tonnes, l'objectif intermédiaire que nous proposons pour 2030.",
-      "paceTitle": "Votre rythme indicatif pour parvenir à {target} T en {year}",
-      "paceUnit": "kg par an",
       "respondents": "Répondants",
-      "responseRate": "Taux de réponse",
-      "respondentsDetail": "{count} sur {total} destinataires ({rate}%)"
+      "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂)."
     },
     "filter": {
       "title": "Filtrer par entité"
@@ -202,11 +164,8 @@
       "title": "Répartition des empreintes carbone",
       "pieTitle": "Répartition par poste d'émission (moyennes)",
       "barTitle": "Empreinte carbone moyenne par poste",
-      "totalLimitColumn": "Total",
       "postDetail": "{tco2e} tCO₂e",
-      "postDetailHover": "{tco2e} tCO₂e, soit environ {people} personnes",
-      "postDetailHoverPercent": "{percent} %",
-      "target2050": "Objectif 2050"
+      "postDetailHoverPercent": "{percent} %"
     },
     "keyStats": {
       "title": "Chiffres clés",
@@ -249,36 +208,13 @@
         "internetHoursPerDay": "Nombre moyen d'heures d'internet par salarié et par jour"
       }
     },
-    "comments": {
-      "title": "Commentaires des collaborateurs",
-      "noComments": "Aucun commentaire pour l'instant"
-    },
-    "collectiveEffort": {
-      "title": "Important : c'est aussi un effort collectif",
-      "state": {
-        "label": "L'État français",
-        "description": "Il peut accélérer la <strong>décarbonation</strong> de la société en <strong>votant des lois</strong> et des <strong>aides financières ciblées</strong>, ainsi qu'au travers de ses investissements."
-      },
-      "collectivities": {
-        "label": "Les collectivités",
-        "description": "Par leurs choix d'aménagements du territoire, elles participent à <strong>l'adoption de nouvelles pratiques plus durables</strong> à l'échelle locale."
-      },
-      "companies": {
-        "label": "Les entreprises",
-        "description": "Sous l'impulsion de l'État et des citoyens, les entreprises travaillent à la <strong>réduction progressive de l'empreinte des biens et services</strong>."
-      }
-    },
     "equivalent": {
       "title": "A quoi cela équivaut ?",
       "description": "Comparez l'empreinte moyenne de la campagne avec des ordres de grandeur concrets pour mieux situer son impact."
     },
     "export": {
-      "comments": {
-        "title": "Commentaires des collaborateurs"
-      },
-      "dataCsv": "Exporter les données (CSV)",
-      "disabledMinRespondents": "L'export CSV n'est pas disponible : il faut au moins 10 répondants pour protéger l'anonymat des répondants.",
-      "visual": "Exporter (visuel)",
+      "dataXlsx": "Exporter les données (Excel)",
+      "disabledMinRespondents": "L'export Excel n'est pas disponible : il faut au moins 10 répondants pour protéger l'anonymat des répondants.",
       "print": "Imprimer"
     }
   }

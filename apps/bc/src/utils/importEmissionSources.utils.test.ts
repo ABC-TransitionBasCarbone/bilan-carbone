@@ -8,10 +8,10 @@ import {
   Unit,
 } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
-import xlsx from 'node-xlsx'
 import { EmissionFactorMatchType, findEmissionFactorMatch } from './findEmissionFactor.utils'
 import { groupImportMessages, matchImportName } from './import.utils'
 import { parseEmissionSourcesFile, resolveEmissionFactorRows } from './importEmissionSources.utils'
+import { buildWorkbook } from './xlsx.test-utils'
 
 jest.mock('@/db/emissionFactors', () => ({
   findEmissionFactorByIdForMatch: jest.fn(),
@@ -94,8 +94,7 @@ function makeBuffer(rows: RowInput[]): Buffer {
     row[SOURCE_IMPORT_COLUMNS.validation] = r.validation ?? ''
     return row
   })
-  const buffer = xlsx.build([{ name: 'Sheet1', data: [...headerRows, ...dataRows], options: {} }])
-  return Buffer.from(buffer)
+  return buildWorkbook([...headerRows, ...dataRows])
 }
 
 const VALID_ROW: RowInput = {
@@ -116,8 +115,8 @@ describe('parseEmissionSourcesFile', () => {
   })
 
   it('returns emptyHeader error if no header row', () => {
-    const buffer = xlsx.build([{ name: 'Sheet1', data: [new Array(35).fill('test')], options: {} }])
-    const result = parseEmissionSourcesFile(Buffer.from(buffer), Locale.FR, [], Environment.BC)
+    const buffer = buildWorkbook([new Array(35).fill('test')])
+    const result = parseEmissionSourcesFile(buffer, Locale.FR, [], Environment.BC)
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(result.errors[0].key).toBe('emptyHeader')
