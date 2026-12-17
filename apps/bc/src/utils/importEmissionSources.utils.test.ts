@@ -8,10 +8,10 @@ import {
   Unit,
 } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
-import * as XLSX from 'xlsx'
 import { EmissionFactorMatchType, findEmissionFactorMatch } from './findEmissionFactor.utils'
 import { groupImportMessages, matchImportName } from './import.utils'
 import { parseEmissionSourcesFile, resolveEmissionFactorRows } from './importEmissionSources.utils'
+import { buildWorkbook } from './xlsx.test-utils'
 
 jest.mock('@/db/emissionFactors', () => ({
   findEmissionFactorByIdForMatch: jest.fn(),
@@ -36,12 +36,6 @@ const TEST_STUDY_SITES = [
   { id: 'study-site-a', site: { name: 'Site principal' } },
   { id: 'study-site-b', site: { name: 'Site secondaire' } },
 ]
-
-const buildWorkbook = (rows: (string | number)[][]): Buffer => {
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Sheet1')
-  return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
-}
 
 type RowInput = {
   site?: string
