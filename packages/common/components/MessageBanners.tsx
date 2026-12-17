@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react'
 import {
   getMessageBannerDismissalTimeRemaining,
   getMessageBannerExpirationDelay,
-  isMessageBannerExpired,
   MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX,
   readMessageBannerDismissal,
   startMessageBannerRefresh,
@@ -82,7 +81,7 @@ const MessageBannerItem = ({ id, message, severity, endDate }: MessageBanner) =>
 
   if (
     !dismissalLoaded ||
-    isMessageBannerExpired(expiresAt, now) ||
+    now > expiresAt ||
     (dismissedAt !== null && getMessageBannerDismissalTimeRemaining(dismissedAt) > 0)
   ) {
     return null

@@ -9,8 +9,6 @@ export const getMessageBannerDismissalTimeRemaining = (dismissedAt: number, now:
 export const getMessageBannerExpirationDelay = (expiresAt: number, now: number = Date.now()) =>
   now > expiresAt ? null : Math.min(expiresAt - now + 1, 2_147_483_647)
 
-export const isMessageBannerExpired = (expiresAt: number, now: number = Date.now()) => now > expiresAt
-
 export const readMessageBannerDismissal = (storageKey: string): number | null => {
   try {
     const stored = Number(window.localStorage.getItem(storageKey))

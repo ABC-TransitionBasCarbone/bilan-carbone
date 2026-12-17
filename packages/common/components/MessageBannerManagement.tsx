@@ -61,7 +61,6 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
   const [form, setForm] = useState<BannerForm>(() => createEmptyBannerForm(defaultEnvironments))
   const [isSaving, setIsSaving] = useState(false)
   const saving = useRef(false)
-  const formRef = useRef<HTMLFormElement>(null)
 
   const resetForm = () => setForm(createEmptyBannerForm(defaultEnvironments))
 
@@ -100,7 +99,6 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
       startDate: toDateTimeInputValue(banner.startDate),
       endDate: toDateTimeInputValue(banner.endDate),
     })
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   const remove = async (id: string) => {
@@ -121,7 +119,7 @@ const MessageBannerManagement = ({ banners, environments, defaultEnvironments, s
   return (
     <section className="mt2 flex-col gapped1">
       <h2>{t('title')}</h2>
-      <form ref={formRef} onSubmit={save} className="flex-col gapped1">
+      <form onSubmit={save} className="flex-col gapped1">
         <TextField
           label={t('message')}
           value={form.message}

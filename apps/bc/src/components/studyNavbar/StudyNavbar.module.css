@@ -6,6 +6,10 @@
   }
 }
 
+.closed {
+  width: 4.5rem;
+}
+
 .toggleButtonContainer {
   top: calc(var(--total-header-height) + 1.75rem);
   left: 1.5rem;

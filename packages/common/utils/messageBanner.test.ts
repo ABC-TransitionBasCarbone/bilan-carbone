@@ -2,7 +2,6 @@ import {
   clearMessageBannerDismissals,
   getMessageBannerDismissalTimeRemaining,
   getMessageBannerExpirationDelay,
-  isMessageBannerExpired,
   MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX,
   readMessageBannerDismissal,
   startMessageBannerRefresh,
@@ -34,13 +33,6 @@ it.each([
   { expiresAt: 3_000_000_000, now: 1000, expected: 2_147_483_647 },
 ])('schedules expiration safely for $expiresAt at $now', ({ expiresAt, now, expected }) => {
   expect(getMessageBannerExpirationDelay(expiresAt, now)).toBe(expected)
-})
-
-it.each([
-  { expiresAt: 1000, now: 1000, expected: false },
-  { expiresAt: 1000, now: 1001, expected: true },
-])('marks a banner expired at $now when its end date is $expiresAt', ({ expiresAt, now, expected }) => {
-  expect(isMessageBannerExpired(expiresAt, now)).toBe(expected)
 })
 
 it('stores, reads and clears a dismissal', () => {
