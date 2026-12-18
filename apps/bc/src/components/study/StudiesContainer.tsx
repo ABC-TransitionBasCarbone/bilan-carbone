@@ -1,10 +1,10 @@
 import { getOrganizationVersionForRightsCheck } from '@/db/organization'
 import {
-  StudyCardItem,
   getAllowedStudiesByAccount,
   getAllowedStudiesByUserAndOrganization,
   getExternalAllowedStudiesByUser,
   getStudyCards,
+  StudyCardItem,
 } from '@/db/study'
 import { canCreateStudyOnlyAsAdministrator, isTilt } from '@/services/permissions/environment'
 import { isTiltSimplifiedFeatureActive } from '@/services/permissions/environmentFeature'

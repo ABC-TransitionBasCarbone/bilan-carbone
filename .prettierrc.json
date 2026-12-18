@@ -13,5 +13,5 @@
     }
   ],
   "printWidth": 120,
-  "plugins": ["prettier-plugin-organize-imports", "prettier-plugin-prisma"]
+  "plugins": ["@ianvs/prettier-plugin-sort-imports", "prettier-plugin-prisma"]
 }

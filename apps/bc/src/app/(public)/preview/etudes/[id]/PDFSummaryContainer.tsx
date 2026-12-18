@@ -1,4 +1,5 @@
 'use client'
+
 import type { FullStudy } from '@/db/study'
 import DynamicComponent from '@/environments/core/utils/DynamicComponent'
 import { getMessages } from '@/i18n/utils'

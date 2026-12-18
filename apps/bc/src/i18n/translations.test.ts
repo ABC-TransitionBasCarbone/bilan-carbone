@@ -1,7 +1,7 @@
-import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
-import { expect } from '@jest/globals'
 import fs from 'fs'
 import path from 'path'
+import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
+import { expect } from '@jest/globals'
 
 type Translation = { [k: string]: string | Translation }
 

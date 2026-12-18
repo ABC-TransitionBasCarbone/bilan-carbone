@@ -1,5 +1,6 @@
-import { AccessOptions, Client } from 'basic-ftp'
 import fs from 'fs'
+import { AccessOptions, Client } from 'basic-ftp'
+
 export const getFTPClient = async () => {
   const client = new Client()
   const accessOptions: AccessOptions = {

@@ -8,7 +8,7 @@
     "postbuild": "node ../../packages/common/tooling/config/copy-assets.js apps/mip",
     "build": "next build && node ../../packages/common/tooling/config/copy-assets.js apps/mip",
     "start": "node -r dotenv/config .next/standalone/apps/mip/server.js dotenv_config_path=.env",
-    "lint": "prettier --check . && eslint .",
+    "lint": "prettier --check . && oxlint",
     "format": "prettier --write .",
     "ts": "tsc --noEmit",
     "seed": "dotenv -e .env tsx prisma/seed/index.ts",
@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@abc-transitionbascarbone/common": "*",
-    "client-only": "0.0.1",
     "@base-ui-components/react": "^1.0.0-rc.0",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
@@ -38,6 +37,7 @@
     "@publicodes/forms": "^0.6.1",
     "@tanstack/react-table": "^8.21.3",
     "bcryptjs": "^3.0.3",
+    "client-only": "0.0.1",
     "dayjs": "^1.11.23",
     "html-to-image": "^1.11.11",
     "next": "16.5.1",
@@ -53,7 +53,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
+    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/bcryptjs": "^3.0.0",
     "@types/jest": "^30.0.0",
@@ -63,17 +63,12 @@
     "@types/uuid": "^11.0.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "cypress": "^16.5.1",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.1",
-    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-cypress": "^7.2.1",
-    "eslint-plugin-prettier": "^5.5.6",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "oxlint": "^1.98.0",
     "prettier": "^3.10.2",
-    "prettier-plugin-organize-imports": "^4.2.0",
-    "ts-jest": "^29.4.14",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }

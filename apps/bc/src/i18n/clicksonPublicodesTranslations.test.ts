@@ -1,6 +1,6 @@
-import { expect } from '@jest/globals'
 import fs from 'fs'
 import path from 'path'
+import { expect } from '@jest/globals'
 
 describe('Clickson publicodes transport labels', () => {
   const i18nPackagePath = path.dirname(require.resolve('@abc-transitionbascarbone/common/i18n/config'))

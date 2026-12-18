@@ -14,8 +14,8 @@ import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import EngagementActionModal from './EngagementActionModal'
-import EngagementActionTable from './EngagementActionTable'
 import EngagementActionsFiltersComponent from './EngagementActionsFiltersComponent'
+import EngagementActionTable from './EngagementActionTable'
 
 interface Props {
   actions: EngagementActionWithSites[]

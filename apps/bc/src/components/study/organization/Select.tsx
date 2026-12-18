@@ -1,4 +1,5 @@
 'use client'
+
 import SiteDeselectionWarningModal from '@/components/modals/SiteDeselectionWarningModal'
 import { OrganizationWithSites } from '@/db/account'
 import DynamicSites from '@/environments/core/organization/DynamicSites'

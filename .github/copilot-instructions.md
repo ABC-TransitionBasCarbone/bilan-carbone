@@ -76,14 +76,14 @@ Run from repo root unless specified:
 - Group by feature folder.
 - Do not add app-local empty re-export files.
 - Do not declare functions inside other functions; move shared helpers to module scope.
-- follow eslint.config.base.mjs conventions for import order and grouping.
+- follow the root .oxlintrc.json lint rules.
 - follow .prettierrc.json conventions for formatting.
 - Before creating app-local types/components, check if it belongs in packages/common.
 - Survey reusable UI/types should live in packages/common and be imported from there.
 
 ## Tooling Rules
 
-- Root prettier/eslint/tsconfig base are canonical.
+- Root prettier/oxlint/tsconfig base are canonical.
 - When updating dependencies, try removing matching `resolutions` from the root `package.json`; regenerate `yarn.lock` and run relevant checks before keeping or restoring each resolution.
 - Do not add per-app prettier configs.
 - Keep app tsconfig focused on app-specific overrides only.

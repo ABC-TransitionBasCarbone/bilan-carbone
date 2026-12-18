@@ -1,6 +1,6 @@
-import styles from '@/components/study/results/ResultsContainer.module.css'
 import CarbonIntensity from '@/components/study/results/consolidated/CarbonIntensity'
 import Data from '@/components/study/results/consolidated/Data'
+import styles from '@/components/study/results/ResultsContainer.module.css'
 import type { FullStudy } from '@/db/study'
 import Box from '@abc-transitionbascarbone/common/components/base/Box'
 import Title from '@abc-transitionbascarbone/common/components/base/Title'

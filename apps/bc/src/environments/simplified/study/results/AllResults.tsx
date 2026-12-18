@@ -1,8 +1,5 @@
 'use client'
 
-import Block from '@abc-transitionbascarbone/common/components/base/Block'
-import LoadingButton from '@abc-transitionbascarbone/common/components/base/LoadingButton'
-
 import CarbonIntensities from '@/components/study/results/consolidated/CarbonIntensities'
 import ConsolidatedResultsTable from '@/components/study/results/consolidated/ConsolidatedResultsTable'
 import SelectStudySite from '@/components/study/site/SelectStudySite'
@@ -29,6 +26,8 @@ import { downloadStudyResults } from '@/services/study'
 import { useAppEnvironmentStore } from '@/store/AppEnvironment'
 import { BCEnvironment } from '@/types/environment'
 import type { BaseResultsBySite } from '@/types/study.types'
+import Block from '@abc-transitionbascarbone/common/components/base/Block'
+import LoadingButton from '@abc-transitionbascarbone/common/components/base/LoadingButton'
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'
 import { SiteCAUnit } from '@abc-transitionbascarbone/common/db/enums'
 import { BarChart, PieChart } from '@abc-transitionbascarbone/common/ui'

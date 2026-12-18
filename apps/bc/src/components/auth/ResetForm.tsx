@@ -1,4 +1,5 @@
 'use client'
+
 import { checkToken, reset } from '@/services/serverFunctions/auth'
 import ResetFormCommon from '@abc-transitionbascarbone/common/components/auth/ResetFormCommon'
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'

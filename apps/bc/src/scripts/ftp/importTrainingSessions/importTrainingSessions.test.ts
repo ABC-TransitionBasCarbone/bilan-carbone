@@ -1,3 +1,4 @@
+import fs from 'fs'
 import { createUsersWithAccount } from '@/db/user'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import type { CourseSession, CourseSessionTraineeOrganization, Prisma } from '@abc-transitionbascarbone/common/db'
@@ -10,7 +11,6 @@ import {
 import { sendCourseSessionsCreatedEmail } from '@abc-transitionbascarbone/common/services/email/email'
 import { Client } from 'basic-ftp'
 import { getJsDateFromExcel } from 'excel-date-to-js'
-import fs from 'fs'
 import xlsx from 'node-xlsx'
 import { getCourseSessionsFromFTP, importCourseSessionsFromFTP } from './importTrainingSessions'
 import { parseCourseSessionWorkbook } from './importTrainingSessionsParsing'

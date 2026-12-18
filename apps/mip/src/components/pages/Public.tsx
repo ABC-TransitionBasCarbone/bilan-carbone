@@ -1,4 +1,5 @@
 'use client'
+
 import { PARTNER_LOGOS } from '@/constants/logos'
 import PublicContainer from '@abc-transitionbascarbone/common/components/base/PublicContainer'
 import classNames from 'classnames'
