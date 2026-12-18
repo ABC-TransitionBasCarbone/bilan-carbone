@@ -1,11 +1,11 @@
 'use client'
 
+import { UUID } from 'crypto'
 import { Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
 import MenuIcon from '@mui/icons-material/Menu'
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import { Drawer, Fab } from '@mui/material'
 import classNames from 'classnames'
-import { UUID } from 'crypto'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import DrawerPaper from './DrawerPaper'

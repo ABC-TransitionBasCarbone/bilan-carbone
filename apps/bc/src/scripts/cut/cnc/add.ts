@@ -1,9 +1,9 @@
+import fs from 'fs'
 import { getOrCreateCncVersion, upsertCNC } from '@/db/cnc'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
 import { removeDiacritics } from '@abc-transitionbascarbone/common/utils/parsing'
 import { Command } from 'commander'
 import { parse } from 'csv-parse'
-import fs from 'fs'
 import { getEncoding } from '../../../utils/csv'
 
 const parseInteger = (value: string | number | undefined): number | undefined => {

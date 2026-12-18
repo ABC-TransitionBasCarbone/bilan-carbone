@@ -29,7 +29,7 @@ import { Getter } from '@tanstack/react-table'
 import { UserSession } from 'next-auth'
 import { unique } from './array'
 import { getEmissionSourcesTotalCo2 } from './emissionSources'
-import { type CourseAccess, hasActiveLicence, isInOrgaOrParent } from './organization'
+import { hasActiveLicence, isInOrgaOrParent, type CourseAccess } from './organization'
 
 export const getUserRoleOnPublicStudy = (
   user: Pick<UserSession, 'role' | 'level' | 'environment'>,

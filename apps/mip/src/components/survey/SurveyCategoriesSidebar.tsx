@@ -1,8 +1,8 @@
 'use client'
 
-import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import { getSurveyCategoryKeysFromParsedRules } from '@/lib/publicodes/mip-engine'
 import { hasRuleAnswer } from '@/lib/publicodes/mip-rules'
+import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import {
   formatMassKilograms,
   getCategoryClassSuffix,

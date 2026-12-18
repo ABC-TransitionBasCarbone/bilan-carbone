@@ -9,9 +9,9 @@ import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import { UserSession } from 'next-auth'
 import { useFormatter, useTranslations } from 'next-intl'
+import SelectStudySite from './site/SelectStudySite'
 import styles from './StudyDetailsHeader.module.css'
 import StudyManagementActions from './StudyManagementActions'
-import SelectStudySite from './site/SelectStudySite'
 
 interface Props {
   study: FullStudy

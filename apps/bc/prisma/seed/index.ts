@@ -1,9 +1,12 @@
 import { DefaultStudyTags } from '@/constants/tag.constants'
 import { reCreateBegesRules, reCreateGHGPRules } from '@/db/exports'
 import { getSectenVersion, updateSectenVersion } from '@/scripts/secten/secten'
+import type { BCEnvironment } from '@/types/environment'
+import { getValidSubPostsForEnvironment } from '@/utils/importEmissionSources.utils'
 import { getAllowedLevels } from '@/utils/study'
-import type { Account, User } from '@abc-transitionbascarbone/common/db'
 import { PrismaClient } from '@abc-transitionbascarbone/common/db'
+import type { Account, User } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   CourseSessionTraineeOrganizationStatus,
   CourseSessionType,
@@ -23,16 +26,11 @@ import { signPassword } from '@abc-transitionbascarbone/common/utils/auth'
 import { environmentsWithChecklist } from '@abc-transitionbascarbone/common/utils/environments'
 import { faker } from '@faker-js/faker'
 import { PrismaPg } from '@prisma/adapter-pg'
-
-import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Command } from 'commander'
 import { ACTUALITIES } from '../legacy_data/actualities'
 import { SECTEN_SEED_DATA } from './sectenSeedData'
 import { createRealStudy } from './study'
 import { getClicksonRoleFromBase, getEnvRoleFromBase, getRolesFromEnvironment } from './utils'
-
-import type { BCEnvironment } from '@/types/environment'
-import { getValidSubPostsForEnvironment } from '@/utils/importEmissionSources.utils'
 
 const program = new Command()
 

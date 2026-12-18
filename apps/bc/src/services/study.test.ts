@@ -1,7 +1,7 @@
 import { TiltSimplifiedPost } from '@/services/posts'
 import { getMockedFullStudyEmissionSource } from '@/tests/utils/models/emissionSource'
 import { mockedOrganizationVersion } from '@/tests/utils/models/organization'
-import { COMMON_DATES, getMockeFullStudy, getMockedDetailedFullStudySite } from '@/tests/utils/models/study'
+import { COMMON_DATES, getMockedDetailedFullStudySite, getMockeFullStudy } from '@/tests/utils/models/study'
 import { BCEnvironment } from '@/types/environment'
 import { BaseResultsBySite } from '@/types/study.types'
 import { hasSufficientLevel } from '@/utils/study'

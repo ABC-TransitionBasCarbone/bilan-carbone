@@ -1,10 +1,10 @@
+import fs from 'fs'
 import { createActualities } from '@/db/actuality'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { Command } from 'commander'
 import { parse } from 'csv-parse'
-import fs from 'fs'
 import { getEncoding } from '../../utils/csv'
 
 const addActualities = async (file: string) => {

@@ -1,6 +1,6 @@
 import { Translations } from '@abc-transitionbascarbone/common'
 import type { Post } from '@abc-transitionbascarbone/common/utils/charts'
-import { Box, Tabs as MuiTabs, Tab, styled } from '@mui/material'
+import { Box, Tabs as MuiTabs, styled, Tab } from '@mui/material'
 import { ReactNode, useMemo, useState } from 'react'
 
 const StyledTabs = styled(MuiTabs, { shouldForwardProp: (prop) => prop !== 'post' })<{ post: Post }>(

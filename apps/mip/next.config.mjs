@@ -1,6 +1,6 @@
-import createNextIntlPlugin from 'next-intl/plugin'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import createNextIntlPlugin from 'next-intl/plugin'
 
 const withNextIntl = createNextIntlPlugin()
 const monorepoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')

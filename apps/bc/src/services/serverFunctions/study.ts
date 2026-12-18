@@ -1,5 +1,6 @@
 'use server'
 
+import fs from 'fs/promises'
 import { StudyContributorDeleteParams } from '@/components/study/rights/StudyContributorsTable'
 import { DefaultStudyTags } from '@/constants/tag.constants'
 import {
@@ -111,11 +112,6 @@ import {
 import { mapStudyForReport } from '@/utils/studyReport.utils'
 import { isAdmin } from '@/utils/user'
 import { accountWithUserToUserSession } from '@/utils/userAccounts'
-import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
-import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
-import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
-import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'
-
 import type {
   Account,
   Document,
@@ -124,6 +120,7 @@ import type {
   Prisma,
   StudyEmissionSource,
 } from '@abc-transitionbascarbone/common/db'
+import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
   CommentStatus,
   ControlMode,
@@ -140,9 +137,11 @@ import {
   UserChecklist,
   UserStatus,
 } from '@abc-transitionbascarbone/common/db/enums'
+import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
+import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
+import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'
 import createReport from 'docx-templates'
-import fs from 'fs/promises'
 import { UserSession } from 'next-auth'
 import { getTranslations } from 'next-intl/server'
 import { v4 as uuidv4 } from 'uuid'

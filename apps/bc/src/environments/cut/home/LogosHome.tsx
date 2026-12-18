@@ -1,4 +1,5 @@
 'use client'
+
 import { UserSessionProps } from '@/components/hoc/withAuth'
 import Image from '@abc-transitionbascarbone/common/components/document/Image'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'

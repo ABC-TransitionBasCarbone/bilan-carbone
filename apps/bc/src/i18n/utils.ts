@@ -1,4 +1,7 @@
 'use server'
+
+import fs from 'fs'
+import path from 'path'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale, LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import {
@@ -6,8 +9,6 @@ import {
   isCourseEnvironment,
 } from '@abc-transitionbascarbone/common/utils/environments'
 import { mergeObjects } from '@abc-transitionbascarbone/common/utils/object'
-import fs from 'fs'
-import path from 'path'
 
 export const getMessages = async (locale: LocaleType, environment?: Environment) => {
   let commonMessages = {}

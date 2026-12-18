@@ -5,6 +5,7 @@ import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
 import GlossaryIconModal from '../modals/GlossaryIconModal'
 import styles from './ElectricityBaseDifference.module.css'
+
 interface Props {
   emissionSources: FullStudy['emissionSources']
   validatedOnly?: boolean

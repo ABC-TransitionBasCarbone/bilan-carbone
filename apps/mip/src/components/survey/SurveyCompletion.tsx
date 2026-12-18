@@ -8,12 +8,12 @@ import TopCategoriesSection from '@/components/survey/completion/TopCategoriesSe
 import TransitionEncart from '@/components/survey/completion/TransitionEncart'
 import { ActionResult, CategoryResult } from '@/components/survey/completion/types'
 import { clearSurveyState, loadSurveyState } from '@/components/survey/surveyStateStorage'
-import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import {
   createMipEngineWithoutDefaults,
   getSurveyCategoryKeysFromRawRules,
   type RawRules,
 } from '@/lib/publicodes/mip-engine'
+import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { getRuleCategoryKey } from '@abc-transitionbascarbone/common/publicodes/form'
 import { safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'

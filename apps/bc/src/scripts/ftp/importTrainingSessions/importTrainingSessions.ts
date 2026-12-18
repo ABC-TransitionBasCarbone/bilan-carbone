@@ -1,3 +1,6 @@
+import { randomInt, randomUUID } from 'crypto'
+import fs from 'fs'
+import path from 'path'
 import {
   courseSessionStudyFilter,
   createCourseParticipantAccounts,
@@ -13,9 +16,6 @@ import {
   type TrainingSessionUpdate,
 } from '@abc-transitionbascarbone/common/services/email/email'
 import { Client } from 'basic-ftp'
-import { randomInt, randomUUID } from 'crypto'
-import fs from 'fs'
-import path from 'path'
 import { downloadFileFromFTP, getFTPClient } from '../utils'
 import { parseCourseSessionWorkbook } from './importTrainingSessionsParsing'
 import { CourseSessionImport } from './importTrainingSessionsType'

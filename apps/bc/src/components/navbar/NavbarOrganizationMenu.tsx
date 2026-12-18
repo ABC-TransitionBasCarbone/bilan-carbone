@@ -1,4 +1,5 @@
 'use client'
+
 import { Menu, MenuProps, styled } from '@mui/material'
 
 const NavbarOrganizationMenu = styled((props: MenuProps) => (

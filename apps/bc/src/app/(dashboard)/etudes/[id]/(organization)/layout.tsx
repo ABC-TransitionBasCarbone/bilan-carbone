@@ -1,3 +1,4 @@
+import { UUID } from 'crypto'
 import withAuth, { UserSessionProps } from '@/components/hoc/withAuth'
 import StudyNavbar from '@/components/studyNavbar/StudyNavbar'
 import { getStudyForNavbar } from '@/db/study'
@@ -8,7 +9,6 @@ import { checkStudyHasObjectives } from '@/services/serverFunctions/trajectory.s
 import { getAccountRoleOnStudy } from '@/utils/study'
 import NotFound from '@abc-transitionbascarbone/common/components/pages/NotFound'
 import { DeactivatableFeature, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
-import { UUID } from 'crypto'
 import { redirect } from 'next/navigation'
 import styles from './layout.module.css'
 

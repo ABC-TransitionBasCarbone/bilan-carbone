@@ -7,6 +7,7 @@ import {
   isCourseEnvironment,
   isSimplified,
 } from '@abc-transitionbascarbone/common/utils/environments'
+
 const { BC, CUT, TILT, COURSE_TILT, CLICKSON } = Environment
 
 export const isBC = (environment: Environment) => environment === BC

@@ -1,7 +1,7 @@
+import { writeFileSync } from 'fs'
 import { PrismaClient } from '@abc-transitionbascarbone/common/db'
 import { EmissionFactorPartType } from '@abc-transitionbascarbone/common/db/enums'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { writeFileSync } from 'fs'
 
 // One shot script to get all FE with fabrication part
 

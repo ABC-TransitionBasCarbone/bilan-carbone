@@ -8,8 +8,8 @@ import { Box } from '@mui/material'
 import { UserSession } from 'next-auth'
 import { getTranslations } from 'next-intl/server'
 import dynamic from 'next/dynamic'
-import styles from './Studies.module.css'
 import StudyCard from './card/StudyCard'
+import styles from './Studies.module.css'
 
 const BetaBanner = dynamic(() => import('@/components/base/BetaBanner/BetaBanner'), {
   ssr: true,

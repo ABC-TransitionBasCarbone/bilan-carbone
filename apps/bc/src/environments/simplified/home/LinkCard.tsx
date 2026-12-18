@@ -1,4 +1,5 @@
 'use client'
+
 import { Box, Link as MUILink, Typography } from '@mui/material'
 import classNames from 'classnames'
 import { ReactNode } from 'react'

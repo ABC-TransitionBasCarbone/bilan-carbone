@@ -10,8 +10,8 @@ import { expect } from '@jest/globals'
 import { createGeneralSectenData, createSectenDataWithSectors } from './secten.test-utils'
 import {
   calculateCustomSNBCSectoralTrajectory,
-  calculateSNBCTrajectory,
   calculateSectoralSNBCReductionRates,
+  calculateSNBCTrajectory,
   getSNBCData,
 } from './snbc'
 import { calculateTrajectoryIntegral } from './trajectory-shared.utils'
