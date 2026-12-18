@@ -32,10 +32,6 @@ updates:
       - dependency-name: "prisma"
         update-types:
           - "version-update:semver-major"
-      # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/2956
-      - dependency-name: "typescript"
-        update-types:
-          - "version-update:semver-major"
       # https://github.com/ABC-TransitionBasCarbone/bilan-carbone/issues/3034
       - dependency-name: "yargs"
         update-types:

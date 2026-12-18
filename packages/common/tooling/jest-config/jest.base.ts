@@ -1,7 +1,6 @@
 import type { Config } from 'jest'
 
 export const nextJestBaseConfig: Config = {
-  preset: 'ts-jest',
   coverageProvider: 'v8',
   testEnvironment: 'jsdom',
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
