@@ -5,7 +5,11 @@ export const getSurveyCategoryColors = (): Record<string, string> => {
   return Object.fromEntries(
     Object.entries(CATEGORY_COLORS).map(([category, color]) => [
       category,
-      styles.getPropertyValue(color.slice(4, -1)).trim(),
+      styles
+        .getPropertyValue(
+          category === 'total' ? '--primary-600' : `--mip-category-${category.toLowerCase().replace('é', 'e')}`,
+        )
+        .trim() || color,
     ]),
   )
 }
