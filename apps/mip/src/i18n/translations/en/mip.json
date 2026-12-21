@@ -143,7 +143,7 @@
       "resultsTitle": "View results:",
       "resultsDescription": "click the chart icon to open the campaign dashboard (average footprint, response rate, category breakdown).",
       "xlsxTitle": "Export responses (Excel):",
-      "xlsxDescription": "click the download icon to export responses as an Excel file and analyze them in your reporting tools.",
+      "xlsxDescription": "click the download icon to retrieve the responses in Excel format and analyse them in your reporting tool.",
       "shareTitle": "Share the survey link:",
       "shareDescription": "click the copy icon in \"Link to share\", then send the link to your employees (email, intranet, internal messaging)."
     }
