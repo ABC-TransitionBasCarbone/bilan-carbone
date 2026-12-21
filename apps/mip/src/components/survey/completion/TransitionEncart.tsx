@@ -2,7 +2,7 @@
 
 import TrajectoryChart from '@/components/results/TrajectoryChart'
 import InformationDescription from '@/components/survey/completion/InformationDescription'
-import { formatFootprint } from '@/utils/footprint'
+import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import {
   calculateSimpleLinearTrajectory,
@@ -30,8 +30,10 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
   const rates = reductionRates ?? getSnbcDefaultReductionRates(currentYear)
   const trajectory = calculateSimpleLinearTrajectory(totalT, currentYear, rates, [2030, 2040, endYear])
   const endT = trajectory.find((point) => point.year === endYear)?.value ?? totalT
-  const startFootprint = formatFootprint(totalKg)
-  const endFootprint = formatFootprint(endT * STUDY_UNIT_VALUES['T'])
+  const startFootprint = formatMassKilograms(totalKg)
+  const startUnitKey = startFootprint.endsWith(' t') ? 'T' : 'K'
+  const endFootprint = formatMassKilograms(endT * STUDY_UNIT_VALUES['T'])
+  const endUnitKey = endFootprint.endsWith(' t') ? 'T' : 'K'
 
   return (
     <section className="mb2" data-testid="survey-completion-transition-encart">
@@ -51,14 +53,18 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
               {t('transition.startLabel', { year: currentYear })}
             </Typography>
             <Typography className={styles.transitionMetricValue}>
-              {`${startFootprint.value} ${tPaceUnit('paceUnit', { unit: tUnit(startFootprint.unitKey) })}`}
+              {`${startFootprint.slice(0, startFootprint.lastIndexOf(' '))} ${tPaceUnit('paceUnit', {
+                unit: tUnit(startUnitKey),
+              })}`}
             </Typography>
 
             <Typography className={styles.transitionMetricLabel}>
               {t('transition.endLabel', { year: endYear })}
             </Typography>
             <Typography className={styles.transitionMetricValue}>
-              {`${endFootprint.value} ${tPaceUnit('paceUnit', { unit: tUnit(endFootprint.unitKey) })}`}
+              {`${endFootprint.slice(0, endFootprint.lastIndexOf(' '))} ${tPaceUnit('paceUnit', {
+                unit: tUnit(endUnitKey),
+              })}`}
             </Typography>
           </div>
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />

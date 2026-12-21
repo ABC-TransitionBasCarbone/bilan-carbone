@@ -1,8 +1,7 @@
 'use client'
 
 import { CategoryWithSubPosts } from '@/components/survey/completion/types'
-import { formatFootprint } from '@/utils/footprint'
-import { getCategoryClassSuffix } from '@abc-transitionbascarbone/common/publicodes/form'
+import { formatMassKilograms, getCategoryClassSuffix } from '@abc-transitionbascarbone/common/publicodes/form'
 import { ExpandMore } from '@mui/icons-material'
 import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -15,7 +14,6 @@ interface Props {
 
 const SummarySection = ({ categories, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
-  const tUnit = useTranslations('study.results.units')
   const maxCategoryValue = Math.max(1, ...categories.map((category) => category.valueKg))
 
   return (
@@ -26,7 +24,7 @@ const SummarySection = ({ categories, totalKg }: Props) => {
 
       <div className="flex-col gapped1">
         {categories.map((category) => {
-          const categoryFootprint = formatFootprint(category.valueKg)
+          const categoryFootprint = formatMassKilograms(category.valueKg)
           const categoryClassSuffix = getCategoryClassSuffix(category.key)
           const toneClass = styles[`tone${categoryClassSuffix}`] ?? styles.toneDt
           const summaryToneClass = styles[`summaryAccordion${categoryClassSuffix}`] ?? styles.summaryAccordionDt
@@ -44,9 +42,7 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                     max={maxCategoryValue}
                     aria-hidden="true"
                   />
-                  <Typography className={styles.summaryValue}>
-                    {`${categoryFootprint.value} ${tUnit(categoryFootprint.unitKey)}`}
-                  </Typography>
+                  <Typography className={styles.summaryValue}>{categoryFootprint}</Typography>
                   <Typography className={styles.summaryPercent}>{categoryShare} %</Typography>
                 </div>
               </AccordionSummary>
@@ -55,15 +51,13 @@ const SummarySection = ({ categories, totalKg }: Props) => {
                 {category.subPosts.length > 0 ? (
                   <div className="flex-col">
                     {category.subPosts.map((subPost) => {
-                      const subPostFootprint = formatFootprint(subPost.valueKg)
+                      const subPostFootprint = formatMassKilograms(subPost.valueKg)
 
                       return (
                         <div key={subPost.key} className={styles.libraryActionRow}>
                           <Typography className={styles.actionIcon}>{subPost.icones}</Typography>
                           <Typography className={styles.actionTitle}>{subPost.titre}</Typography>
-                          <Typography className={styles.summaryValue}>
-                            {`${subPostFootprint.value} ${tUnit(subPostFootprint.unitKey)}`}
-                          </Typography>
+                          <Typography className={styles.summaryValue}>{subPostFootprint}</Typography>
                         </div>
                       )
                     })}

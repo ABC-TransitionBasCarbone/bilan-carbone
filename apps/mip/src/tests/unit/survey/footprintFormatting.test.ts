@@ -1,18 +1,15 @@
-import { formatFootprint } from '@/utils/footprint'
+import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 import { describe, expect, it } from '@jest/globals'
 
-describe('completion footprint formatting', () => {
+describe('MIP footprint formatting', () => {
   it.each([
-    [0, '0', 'K'],
-    [500, '500', 'K'],
-    [999, '999', 'K'],
-    [999.9, '1 000', 'K'],
-    [1000, '1', 'T'],
-    [1500, '1,5', 'T'],
-  ])('formats %s kg with the correct value and unit key', (valueKg, value, unitKey) => {
-    expect(formatFootprint(valueKg)).toEqual({
-      value,
-      unitKey,
-    })
+    [0, '0 kg'],
+    [500, '500 kg'],
+    [999, '999 kg'],
+    [999.9, '1 000 kg'],
+    [1000, '1 t'],
+    [1500, '1,5 t'],
+  ])('formats %s kg for display', (valueKg, formattedValue) => {
+    expect(formatMassKilograms(valueKg)).toBe(formattedValue)
   })
 })

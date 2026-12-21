@@ -2,7 +2,7 @@
 
 import InformationDescription from '@/components/survey/completion/InformationDescription'
 import { PedagogySectionResult } from '@/components/survey/completion/types'
-import { formatFootprint } from '@/utils/footprint'
+import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 import { Card, CardContent, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import styles from '../SurveyCompletion.module.css'
@@ -14,7 +14,6 @@ interface Props {
 
 const KeyActionsSection = ({ sections, totalKg }: Props) => {
   const t = useTranslations('survey.completion')
-  const tUnit = useTranslations('study.results.units')
 
   if (sections.length === 0) {
     return null
@@ -46,7 +45,7 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                     <Typography className={styles.informationDescription}>{t('actions.empty')}</Typography>
                   )}
                   {section.actions.map((action) => {
-                    const actionFootprint = formatFootprint(action.savingsKg)
+                    const actionFootprint = formatMassKilograms(action.savingsKg)
 
                     return (
                       <div key={action.key} className={styles.actionRow}>
@@ -59,9 +58,7 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                         ) : (
                           <Typography className={styles.actionTitle}>{action.titre}</Typography>
                         )}
-                        <Typography className={styles.actionImpact}>
-                          {`${actionFootprint.value} ${tUnit(actionFootprint.unitKey)}`}
-                        </Typography>
+                        <Typography className={styles.actionImpact}>{actionFootprint}</Typography>
                       </div>
                     )
                   })}
