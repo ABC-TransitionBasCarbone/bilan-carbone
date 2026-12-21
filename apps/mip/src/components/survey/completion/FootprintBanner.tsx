@@ -1,7 +1,7 @@
 'use client'
 
 import EquivalentSection from '@/components/results/EquivalentSection'
-import { formatFootprint } from '@/utils/footprint'
+import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import { Tab, Tabs, Typography } from '@mui/material'
 import { useTranslations } from 'next-intl'
@@ -20,8 +20,10 @@ const FootprintBanner = ({ totalKg }: Props) => {
   const tUnit = useTranslations('study.results.units')
   const [activeTab, setActiveTab] = useState<BannerTab>('footprint')
   const totalT = totalKg / STUDY_UNIT_VALUES['T']
-  const footprint = formatFootprint(totalKg)
-  const footprintLabel = `${footprint.value} ${tUnit(footprint.unitKey)}`
+  const footprint = formatMassKilograms(totalKg)
+  const unitSeparatorIndex = footprint.lastIndexOf(' ')
+  const footprintValue = footprint.slice(0, unitSeparatorIndex)
+  const footprintUnit = footprint.slice(unitSeparatorIndex + 1)
   const currentPercent = Math.max(0, Math.min(100, (totalT / RANGE_MAX_T) * 100))
   const markerPosition = Math.max(4, Math.min(96, currentPercent))
   const scoreColor =
@@ -77,7 +79,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
             aria-valuemin={0}
             aria-valuemax={RANGE_MAX_T}
             aria-valuenow={Math.max(0, Math.min(RANGE_MAX_T, totalT))}
-            aria-valuetext={footprintLabel}
+            aria-valuetext={footprint}
           >
             <div className={styles.rangeAxis}>
               <Typography className={styles.rangeAxisLabel}>
@@ -99,7 +101,7 @@ const FootprintBanner = ({ totalKg }: Props) => {
               style={{ left: `${labelLeft}px`, transform: 'none' }}
               aria-hidden="true"
             >
-              {footprint.value} <span>{tUnit(footprint.unitKey)}</span>
+              {footprintValue} <span>{footprintUnit}</span>
             </Typography>
           </div>
         </div>

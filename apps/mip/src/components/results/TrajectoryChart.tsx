@@ -1,6 +1,6 @@
 'use client'
 
-import { formatFootprint } from '@/utils/footprint'
+import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import {
@@ -78,8 +78,12 @@ const TrajectoryChart = ({ currentValue, reductionRates }: Props) => {
             return ''
           }
 
-          const footprint = formatFootprint(value * STUDY_UNIT_VALUES['T'])
-          return `${footprint.value} ${tPaceUnit('paceUnit', { unit: tUnit(footprint.unitKey) })}`
+          const footprint = formatMassKilograms(value * STUDY_UNIT_VALUES['T'])
+          const unitSeparatorIndex = footprint.lastIndexOf(' ')
+          const footprintUnitKey = footprint.endsWith(' t') ? 'T' : 'K'
+          return `${footprint.slice(0, unitSeparatorIndex)} ${tPaceUnit('paceUnit', {
+            unit: tUnit(footprintUnitKey),
+          })}`
         },
       },
     ],
