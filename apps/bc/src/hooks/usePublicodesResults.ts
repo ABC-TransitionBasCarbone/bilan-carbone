@@ -21,7 +21,7 @@ interface UsePublicodesResultsReturn extends BaseResultsBySite {
   refresh: () => void
 }
 
-const situationsBySiteId = (
+const getSituationsBySiteId = (
   situations: Pick<StoredSituation, 'studySiteId' | 'situation'>[],
 ): Record<string, Situation<string>> =>
   situations.reduce<Record<string, Situation<string>>>((acc, situation) => {
@@ -31,13 +31,13 @@ const situationsBySiteId = (
     return acc
   }, {})
 
-function computeResultsFromConfig(
+const computeResultsFromConfig = (
   engine: Engine,
   situation: Situation<string>,
   config: SimplifiedPublicodesConfig,
   tPost: (key: string) => string,
   environment: Environment,
-): BaseResultsByPost[] {
+): BaseResultsByPost[] => {
   const engineCopy = engine.shallowCopy()
   engineCopy.setSituation(situation)
   return computeBaseResultsByPostFromEngine(
@@ -72,17 +72,17 @@ const computeResultsForAllSitesFromSituations = (
   }
 }
 
-export function usePublicodesResults(
+export const usePublicodesResults = (
   study: FullStudy,
   studySite: string | 'all',
   environment: Environment,
   initialSituations?: Pick<StoredSituation, 'studySiteId' | 'situation'>[],
-): UsePublicodesResultsReturn {
+): UsePublicodesResultsReturn => {
   const tPost = useTranslations('emissionFactors.post')
-  const [loadedSituations, setSituationsBySiteId] = useState<Record<string, Situation<string>>>({})
-  const situationBySiteId = useMemo(
-    () => (initialSituations === undefined ? loadedSituations : situationsBySiteId(initialSituations)),
-    [initialSituations, loadedSituations],
+  const [loadedSituationsBySiteId, setLoadedSituationsBySiteId] = useState<Record<string, Situation<string>>>({})
+  const situationsBySiteId = useMemo(
+    () => (initialSituations === undefined ? loadedSituationsBySiteId : getSituationsBySiteId(initialSituations)),
+    [initialSituations, loadedSituationsBySiteId],
   )
   const [isLoading, setIsLoading] = useState(initialSituations === undefined)
   const [error, setError] = useState<string | null>(null)
@@ -124,7 +124,7 @@ export function usePublicodesResults(
           throw new Error(result.errorMessage || 'Failed to load situations')
         }
 
-        setSituationsBySiteId(situationsBySiteId(result.data ?? []))
+        setLoadedSituationsBySiteId(getSituationsBySiteId(result.data ?? []))
         setIsLoading(false)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load situations')
@@ -132,14 +132,14 @@ export function usePublicodesResults(
       }
     }
     load()
-  }, [study.id, studySiteIdsKey, config, refreshTrigger, initialSituations])
+  }, [study.id, studySiteIdsKey, config, refreshTrigger, initialSituations, studySiteIds])
 
   const results = useMemo(() => {
-    if (!config || Object.keys(situationBySiteId).length === 0) {
+    if (!config || Object.keys(situationsBySiteId).length === 0) {
       return { aggregated: [], bySite: {} }
     }
-    return computeResultsForAllSitesFromSituations(situationBySiteId, config, tPost, environment)
-  }, [config, situationBySiteId, tPost, environment])
+    return computeResultsForAllSitesFromSituations(situationsBySiteId, config, tPost, environment)
+  }, [config, situationsBySiteId, tPost, environment])
 
   return { ...results, isLoading, error, refresh }
 }
