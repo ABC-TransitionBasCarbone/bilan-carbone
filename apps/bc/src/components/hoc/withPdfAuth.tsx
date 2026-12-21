@@ -1,9 +1,11 @@
 import { FullStudy } from '@/db/study'
 import { getPdfPreviewData } from '@/services/pdfPreview'
+import { NOT_FOUND } from '@/services/permissions/check'
 import NotFound from '@abc-transitionbascarbone/common/components/pages/NotFound'
 import type { Situation } from '@abc-transitionbascarbone/common/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
+import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { headers } from 'next/headers'
 import React from 'react'
 
@@ -46,12 +48,19 @@ const withPdfAuth = (WrappedComponent: React.ComponentType<any & PdfAuthProps>) 
       }
     }
 
-    const data = pdfToken ? await getPdfPreviewData(pdfToken, studyId) : null
-    if (!data) {
+    if (!pdfToken) {
       return <NotFound />
     }
 
-    return <WrappedComponent {...props} {...data} />
+    const result = await getPdfPreviewData(pdfToken, studyId)
+    if (!result.success) {
+      if (result.errorMessage === NOT_AUTHORIZED || result.errorMessage === NOT_FOUND) {
+        return <NotFound />
+      }
+      throw new Error(result.errorMessage)
+    }
+
+    return <WrappedComponent {...props} {...result.data} />
   }
 
   Component.displayName = 'WithPdfAuth'
