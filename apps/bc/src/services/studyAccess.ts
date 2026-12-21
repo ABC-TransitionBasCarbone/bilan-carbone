@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { getOrgVersionWithOrgId } from '@/db/organization'
+import { getOrganizationVersionByIdWithOrganizationId } from '@/db/organization'
 import { getStudyById } from '@/db/study'
 
 export const getStudyParentOrganizationVersionId = async (
@@ -17,7 +17,7 @@ export const getStudyParentOrganizationVersionId = async (
 
 export const getStudyParentOrganizationId = async (studyId: string, userOrganizationVersionId: string | null) => {
   const organizationVersionId = await getStudyParentOrganizationVersionId(studyId, userOrganizationVersionId)
-  const organizationVersion = await getOrgVersionWithOrgId(organizationVersionId)
+  const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(organizationVersionId)
 
   if (!organizationVersion) {
     throw new Error('Organization version not found')

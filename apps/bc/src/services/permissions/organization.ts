@@ -2,9 +2,9 @@ import 'server-only'
 
 import { getAccountById } from '@/db/account'
 import {
+  getOrganizationVersionByIdWithOrganizationId,
   getOrganizationVersionForRightsCheck,
   getOrganizationVersionIsCR,
-  getOrgVersionWithOrgId,
   organizationVersionExists,
 } from '@/db/organization'
 import { countOrganizationStudiesFromOtherUsers } from '@/db/study'
@@ -37,7 +37,7 @@ export const isVersionInOrgaOrParent = async (
     return true
   }
 
-  const organizationVersion = await getOrgVersionWithOrgId(organizationVersionId.parentId)
+  const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(organizationVersionId.parentId)
   return organizationId === organizationVersion?.organizationId
 }
 

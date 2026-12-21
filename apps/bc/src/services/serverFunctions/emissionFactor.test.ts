@@ -5,7 +5,7 @@ import {
   getEmissionFactorById,
   updateEmissionFactor,
 } from '@/db/emissionFactors'
-import { getOrgVersionWithOrgId } from '@/db/organization'
+import { getOrganizationVersionByIdWithOrganizationId } from '@/db/organization'
 import { getLocale } from '@/i18n/locale'
 import { auth, dbActualizedAuth } from '@/services/auth'
 import { canCreateEmissionFactor } from '@/services/permissions/emissionFactorAccess'
@@ -29,7 +29,7 @@ jest.mock('@/db/emissionFactors', () => ({
   deleteEmissionFactorAndDependencies: jest.fn(),
   updateEmissionFactor: jest.fn(),
 }))
-jest.mock('@/db/organization', () => ({ getOrgVersionWithOrgId: jest.fn() }))
+jest.mock('@/db/organization', () => ({ getOrganizationVersionByIdWithOrganizationId: jest.fn() }))
 jest.mock('@/i18n/locale', () => ({ getLocale: jest.fn() }))
 jest.mock('@/services/auth', () => ({ auth: jest.fn(), dbActualizedAuth: jest.fn() }))
 jest.mock('@/services/permissions/emissionFactorAccess', () => ({ canCreateEmissionFactor: jest.fn() }))
@@ -93,9 +93,9 @@ describe.each([
     jest.mocked(auth).mockResolvedValue(session)
     jest.mocked(dbActualizedAuth).mockResolvedValue(session)
     mockGetAccountById.mockResolvedValue(account)
-    jest.mocked(getOrgVersionWithOrgId).mockResolvedValue({
+    jest.mocked(getOrganizationVersionByIdWithOrganizationId).mockResolvedValue({
       organizationId: session.user.organizationId,
-    } as Awaited<ReturnType<typeof getOrgVersionWithOrgId>>)
+    } as Awaited<ReturnType<typeof getOrganizationVersionByIdWithOrganizationId>>)
     mockGetEmissionFactorById.mockResolvedValue({
       id: command.id,
       organizationId: session.user.organizationId,
