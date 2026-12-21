@@ -1,4 +1,5 @@
 import { findEmissionFactorByIdForMatch } from '@/db/emissionFactors'
+import { buildWorkbook } from '@/tests/utils/buildWorkbook'
 import { SOURCE_IMPORT_COLUMNS } from '@/types/importEmissionSources.types'
 import {
   EmissionSourceCaracterisation,

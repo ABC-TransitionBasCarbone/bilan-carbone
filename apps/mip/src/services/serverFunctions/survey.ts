@@ -1,5 +1,6 @@
 'use server'
 
+import { CATEGORY_COLORS } from '@/constants/style'
 import { createResponse } from '@/db/campaign'
 import { getSurveyCampaignForExport, getSurveyCampaignForResults } from '@/db/survey'
 import {
@@ -112,7 +113,7 @@ export const getSurveyResults = async (campaignId: string): Promise<SurveyResult
   }
 }
 
-export const exportSurveyResponsesToXlsx = async (campaignId: string, colors: Record<string, string>) =>
+export const exportSurveyResponsesToXlsx = async (campaignId: string, colors?: unknown) =>
   withServerResponse('exportSurveyResponsesToXlsx', async () => {
     const session = await dbActualizedAuth()
     if (!session?.user) {
@@ -135,7 +136,7 @@ export const exportSurveyResponsesToXlsx = async (campaignId: string, colors: Re
 
     const model = (campaign.modelCampaign.organizationVersionMip?.modelCampaign?.model ??
       campaign.modelCampaign.model) as RawRules
-    const xlsxContent = await buildSurveyResponsesXlsx(model, campaign.responses, colors)
+    const xlsxContent = await buildSurveyResponsesXlsx(model, campaign.responses, colors ?? CATEGORY_COLORS)
 
     const safeCampaignName = sanitizeFileName(campaign.name.trim())
     return {

@@ -112,6 +112,7 @@
     "CLOSED": "Fermée",
     "responsesCount": "Nombre de réponses",
     "exportXlsx": "Exporter les réponses (Excel)",
+    "exportXlsxDisabledMinRespondents": "L'export Excel n'est pas disponible : il faut au moins 10 répondants pour protéger l'anonymat des répondants.",
     "shareLink": "Lien à partager",
     "delete": "Supprimer",
     "add": "Ajouter une nouvelle campagne",
@@ -213,8 +214,12 @@
       "description": "Comparez l'empreinte moyenne de la campagne avec des ordres de grandeur concrets pour mieux situer son impact."
     },
     "export": {
+      "comments": {
+        "title": "Commentaires des collaborateurs"
+      },
       "dataXlsx": "Exporter les données (Excel)",
       "disabledMinRespondents": "L'export Excel n'est pas disponible : il faut au moins 10 répondants pour protéger l'anonymat des répondants.",
+      "visual": "Exporter (visuel)",
       "print": "Imprimer"
     }
   }

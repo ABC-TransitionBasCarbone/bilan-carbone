@@ -31,7 +31,7 @@ import {
 import { formatDateFr } from '@abc-transitionbascarbone/common/utils'
 import { Post, STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import { buildCsv } from '@abc-transitionbascarbone/common/utils/csv'
-import type { Merge } from '@abc-transitionbascarbone/common/utils/xlsx'
+import type { XlsxMergeRange } from '@abc-transitionbascarbone/common/utils/xlsx'
 import dayjs from 'dayjs'
 import type { ResultType } from '../types/study.types'
 import { AdditionalResultTypes, BaseResultsBySite, ResultsByPost } from '../types/study.types'
@@ -379,11 +379,13 @@ const buildDisclaimerRows = (
   keys: readonly string[] = simplifiedDisclaimerExportKeys,
   startRowIndex = 0,
   colSpan = simplifiedDisclaimerColSpan,
-): { rows: (string | number)[][]; merges: Merge[] } => {
+): { rows: (string | number)[][]; merges: XlsxMergeRange[] } => {
   const rows = keys.map((key) => [tExport(key)])
   const merges = keys.map((_, index) => ({
-    s: { c: 0, r: startRowIndex + index },
-    e: { c: colSpan - 1, r: startRowIndex + index },
+    startRow: startRowIndex + index,
+    startColumn: 0,
+    endRow: startRowIndex + index,
+    endColumn: colSpan - 1,
   }))
 
   return { rows, merges }
@@ -399,7 +401,7 @@ const formatSimplifiedStudyResultsForExport = (
   fileName: string,
 ) => {
   const dataForExport: (string | number)[][] = []
-  const merges: Merge[] = []
+  const merges: XlsxMergeRange[] = []
 
   const disclaimer = buildDisclaimerRows(tExport)
   dataForExport.push(...disclaimer.rows)
@@ -534,16 +536,18 @@ const exportsData: Partial<Record<Export, IExportData>> = {
   },
 }
 
-const buildMerges = (rulesSpans: Record<number, number>, startRow: number, column = 0): Merge[] => {
-  const merges: Merge[] = []
+const buildMerges = (rulesSpans: Record<number, number>, startRow: number, column = 0): XlsxMergeRange[] => {
+  const merges: XlsxMergeRange[] = []
   let currentRow = startRow
 
   for (const key of Object.keys(rulesSpans).sort((a, b) => Number(a) - Number(b))) {
     const span = rulesSpans[Number(key)]
 
     merges.push({
-      s: { c: column, r: currentRow },
-      e: { c: column, r: currentRow + span - 1 },
+      startRow: currentRow,
+      startColumn: column,
+      endRow: currentRow + span - 1,
+      endColumn: column,
     })
 
     currentRow += span
@@ -552,9 +556,11 @@ const buildMerges = (rulesSpans: Record<number, number>, startRow: number, colum
   return merges
 }
 
-const buildRowMerge = (row: number, startCol: number, span: number): Merge => ({
-  s: { r: row, c: startCol },
-  e: { r: row, c: startCol + span - 1 },
+const buildRowMerge = (row: number, startColumn: number, span: number): XlsxMergeRange => ({
+  startRow: row,
+  startColumn,
+  endRow: row,
+  endColumn: startColumn + span - 1,
 })
 
 export const formatStudyExportResultsForExport = (
@@ -577,7 +583,7 @@ export const formatStudyExportResultsForExport = (
   const length = Object.values(rulesSpans).reduce((res, rule) => res + rule, 0) + 5
   const dataForExport = []
 
-  const sheetOptions: { '!merges': Merge[]; '!cols': { wch: number }[] } = {
+  const sheetOptions: { '!merges': XlsxMergeRange[]; '!cols': { wch: number }[] } = {
     '!merges': [],
     '!cols': [
       { wch: 50 },
@@ -688,7 +694,7 @@ const formatBaseResultsToBCExport = (
     data,
     options: {
       '!cols': [{ wch: 35 }, { wch: 20 }],
-      '!merges': [{ s: { c: 0, r: 0 }, e: { c: 20, r: 0 } }],
+      '!merges': [{ startRow: 0, startColumn: 0, endRow: 0, endColumn: 20 }],
     },
   }
 }

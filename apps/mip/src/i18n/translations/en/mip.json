@@ -112,6 +112,7 @@
     "CLOSED": "Close",
     "responsesCount": "Number of responses",
     "exportXlsx": "Export responses (Excel)",
+    "exportXlsxDisabledMinRespondents": "Excel export is not available: at least 10 respondents are required to protect respondent anonymity.",
     "shareLink": "Link to share",
     "delete": "Delete",
     "add": "Add new campaign",
@@ -213,8 +214,12 @@
       "description": "Compare the campaign's average footprint with concrete references to better understand its impact."
     },
     "export": {
+      "comments": {
+        "title": "Collaborator comments"
+      },
       "dataXlsx": "Export data (Excel)",
       "disabledMinRespondents": "Excel export is not available: at least 10 respondents are required to protect respondent anonymity.",
+      "visual": "Export (visual)",
       "print": "Print"
     }
   }

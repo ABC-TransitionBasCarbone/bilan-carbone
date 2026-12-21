@@ -157,14 +157,29 @@ const shouldUseBlackText = (color: string): boolean => {
   return luminance > Math.sqrt(0.05 * 1.05) - 0.05
 }
 
-export const buildSurveyResponsesXlsx = async (
-  model: RawRules,
-  responses: SurveyResponse[],
-  colors: unknown,
-): Promise<ArrayBuffer> => {
+const validateCategoryColors = (colors: unknown): Record<string, string> => {
   if (!isObject(colors)) {
     throw new Error('Invalid XLSX category colors')
   }
+
+  return Object.fromEntries(
+    Object.keys(CATEGORY_COLORS).map((category) => {
+      const color = colors[category]
+      if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
+        throw new Error(`Missing or invalid XLSX color for category "${category}"`)
+      }
+
+      return [category, color.slice(1).toUpperCase()]
+    }),
+  )
+}
+
+export const buildSurveyResponsesXlsx = async (
+  model: RawRules,
+  responses: SurveyResponse[],
+  categoryColors: unknown = CATEGORY_COLORS,
+): Promise<ArrayBuffer> => {
+  const colors = validateCategoryColors(categoryColors)
   const columns = getSurveyXlsxColumns(model)
   const engine = createMipEngineWithoutDefaults(model)
   const rows = responses.map((response, index) => {
@@ -211,13 +226,11 @@ export const buildSurveyResponsesXlsx = async (
         for (const [index, column] of columns.entries()) {
           const category = column.ruleName === 'bilan' ? 'total' : getRuleCategoryKey(column.ruleName)
           const key = Object.hasOwn(CATEGORY_COLORS, category) ? category : 'total'
-          const color = Object.hasOwn(colors, key) ? colors[key] : undefined
-          if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
-            throw new Error(`Missing or invalid XLSX color for category "${category}"`)
-          }
-
-          const categoryColor = color.slice(1).toUpperCase()
-          const fillColor = column.ruleName === 'bilan' ? adjustColor(categoryColor, 0.72, 255) : categoryColor
+          const categoryColor = colors[key]
+          const fillColor =
+            column.ruleName === 'bilan' || column.type === 'footprint'
+              ? adjustColor(categoryColor, 0.72, 255)
+              : categoryColor
           const excelColumn = worksheet.getColumn(index + 3)
           excelColumn.font = {
             name: 'Calibri',

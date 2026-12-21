@@ -1,4 +1,4 @@
-import { CATEGORY_COLORS } from '@/constants/style'
+import { getCategoryColor } from '@/constants/style'
 import { RawRules } from '@/lib/publicodes/mip-engine'
 import { EmissionCategory, EntityFilterResult, KeyStatGroup, SurveyResults } from '@/types/results.types'
 import { EntityFilterDef, groupSituationsByEntityFilter, keepOnlyExistingRules } from '@/utils/entityFilter'
@@ -386,7 +386,7 @@ export const createEmptyCategories = (categoryKeys: string[]): EmissionCategory[
     key,
     labelFr: '',
     value: 0,
-    color: CATEGORY_COLORS[key] ?? CATEGORY_COLORS.total,
+    color: getCategoryColor(key),
   }))
 
 export const computeAggregatesForSituations = (
@@ -429,7 +429,7 @@ export const computeAggregatesForSituations = (
       key,
       labelFr: '',
       value: Math.round(categoryTotals[key] / count),
-      color: CATEGORY_COLORS[key] ?? CATEGORY_COLORS.total,
+      color: getCategoryColor(key),
     })),
     keyStats: buildKeyStats(engine, filteredSituations, commuteEmissionsKg, travelEmissionsKg, keyStatsRules),
   }
