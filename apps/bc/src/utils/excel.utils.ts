@@ -59,6 +59,7 @@ export type Worksheet = {
   name: string
   data: unknown[][]
 }
+
 const getWorksheetRecords = (worksheet: Worksheet): Record<string, unknown>[] => {
   const [headers, ...rows] = worksheet.data
   if (!headers) {

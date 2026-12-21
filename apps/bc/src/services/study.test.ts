@@ -465,10 +465,22 @@ describe('Study Service', () => {
       const [exportedData] = prepareExcelMock.mock.calls[0]
       expect(exportedData).toHaveLength(1)
 
-      const sheet = (exportedData as { name: string; data: (string | number)[][]; options: object }[])[0]
+      const sheet = (
+        exportedData as {
+          name: string
+          data: (string | number)[][]
+          options: { '!merges': { startRow: number; startColumn: number; endRow: number; endColumn: number }[] }
+        }[]
+      )[0]
       expect(sheet.name).toBe('exportFilename.xlsx')
       expect(sheet.data[0][0]).toBe('simplified.disclaimerExcel1')
       expect(sheet.data[4][0]).toBe('simplified.disclaimerExcel5')
+      expect(sheet.options['!merges'][0]).toEqual({
+        startRow: 0,
+        startColumn: 0,
+        endRow: 0,
+        endColumn: 14,
+      })
       expect(sheet.data[5]).toEqual([])
       expect(sheet.data[6]).toEqual(['simplified.metadata.organization', 'Mocked Organization'])
       expect(sheet.data[7]).toEqual(['simplified.metadata.site', 'Site A'])
