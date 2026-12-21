@@ -1,4 +1,5 @@
 'use client'
+
 import { getQuestionNotifications } from '@/lib/publicodes/mip-rules'
 import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import { useMipForm } from '@/lib/publicodes/useMipForm'

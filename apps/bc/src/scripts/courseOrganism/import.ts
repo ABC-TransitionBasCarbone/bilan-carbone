@@ -1,9 +1,9 @@
+import fs from 'fs'
 import { createCourseOrganismList } from '@/db/courseOrganism'
 import { CourseOrganism } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Command } from 'commander'
 import { parse } from 'csv-parse'
-import fs from 'fs'
 import { getEncoding } from '../../utils/csv'
 
 const addCourseOrganism = async (file: string) => {

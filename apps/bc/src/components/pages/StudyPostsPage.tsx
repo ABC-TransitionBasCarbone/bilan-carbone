@@ -24,9 +24,9 @@ import { UserSession } from 'next-auth'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useCallback, useMemo, useState } from 'react'
-import SubPosts from '../study/SubPosts'
 import StudyPostsBlock from '../study/buttons/StudyPostsBlock'
 import StudyPostInfography from '../study/infography/StudyPostInfography'
+import SubPosts from '../study/SubPosts'
 
 interface Props {
   post: Post

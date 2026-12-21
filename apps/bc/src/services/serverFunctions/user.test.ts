@@ -1,6 +1,3 @@
-import { DeactivatableFeature, Environment, Level, Role, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
-import { expect } from '@jest/globals'
-
 import {
   addAccount,
   getAccountByEmailAndEnvironment,
@@ -37,6 +34,7 @@ import { mockedOrganizationVersionId } from '@/tests/utils/models/organization'
 import { mockedAccountId } from '@/tests/utils/models/user'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
+import { DeactivatableFeature, Environment, Level, Role, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
 import {
   sendAccountActivatedEmail,
   sendActivationEmail,
@@ -46,6 +44,7 @@ import { EMAIL_SENT, NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/ser
 import { mockedOrganizationId } from '@abc-transitionbascarbone/common/services/tests/models/organization'
 import { mockedUserId } from '@abc-transitionbascarbone/common/services/tests/models/user'
 import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
+import { expect } from '@jest/globals'
 import jwt from 'jsonwebtoken'
 import { getCompanyName, getValidAssociationNameBySiret } from '../associationApi'
 import { getDeactivableFeatureRestrictions } from './deactivableFeatures'

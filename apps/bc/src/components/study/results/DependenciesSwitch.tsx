@@ -1,5 +1,6 @@
 import { FormControlLabel, Switch } from '@mui/material'
 import { useTranslations } from 'next-intl'
+
 interface Props {
   withDependencies: boolean
   setWithDependencies: (value: boolean) => void

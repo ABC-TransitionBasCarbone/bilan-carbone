@@ -1,8 +1,8 @@
+import * as readline from 'readline'
 import { getOrganizationVersionById } from '@/db/organization'
 import { getStudyById } from '@/db/study'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Command } from 'commander'
-import * as readline from 'readline'
 
 const program = new Command()
 

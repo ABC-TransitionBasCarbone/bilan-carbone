@@ -1,6 +1,6 @@
-import { Command } from 'commander'
 import { stdin as input, stdout as output } from 'node:process'
 import * as readline from 'node:readline/promises'
+import { Command } from 'commander'
 import { uploadOldBCInformations } from './transition/oldBC'
 
 const program = new Command()

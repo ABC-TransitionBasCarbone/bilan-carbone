@@ -1,9 +1,9 @@
+import { UUID } from 'crypto'
 import withAuth, { UserSessionProps } from '@/components/hoc/withAuth'
 import OrganizationPage from '@/components/pages/Organization'
 import { getOrganizationVersionWithSitesById, OrganizationVersionWithOrganization } from '@/db/organization'
 import { isInOrgaOrParent } from '@/utils/organization'
 import NotFound from '@abc-transitionbascarbone/common/components/pages/NotFound'
-import { UUID } from 'crypto'
 
 interface Props {
   params: Promise<{ id: UUID }>

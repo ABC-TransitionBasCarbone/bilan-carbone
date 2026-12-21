@@ -1,4 +1,5 @@
 'use client'
+
 import type { FullStudy } from '@/db/study'
 import { EnvironmentWithSimplifiedStudies } from '@/services/permissions/environment'
 import type { BaseResultsByPost } from '@/services/posts'

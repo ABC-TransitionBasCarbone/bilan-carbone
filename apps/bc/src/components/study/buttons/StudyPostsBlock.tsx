@@ -1,4 +1,5 @@
 'use client'
+
 import DebouncedInput from '@/components/base/DebouncedInput'
 import type { FullStudy } from '@/db/study'
 import { hasAccessToPostTypeform } from '@/services/permissions/environment'

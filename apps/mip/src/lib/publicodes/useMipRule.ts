@@ -1,6 +1,6 @@
 import { getUpdatedSituationWithInputValue } from '@abc-transitionbascarbone/common/publicodes/form/utils'
-import { useMipPublicodes } from './MipPublicodesProvider'
 import { getFormQuestions, getMosaicResetSituation, getPlancherWarning, getQuestionType } from './mip-rules'
+import { useMipPublicodes } from './MipPublicodesProvider'
 
 export const useMipRule = (ruleName: string) => {
   const { engine, meta, simulation, currentQuestion, setCurrentQuestion, updateSimulation, safeEvaluate, safeGetRule } =

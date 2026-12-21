@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { FullStudy, getStudyById, getStudyTemplates } from '@/db/study'
 import type { Prisma, Site } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
@@ -8,7 +9,6 @@ import {
   isCourseEnvironment,
 } from '@abc-transitionbascarbone/common/utils/environments'
 import { normalizeString } from '@abc-transitionbascarbone/common/utils/parsing'
-import { isDeepStrictEqual } from 'node:util'
 import { v4 as uuidv4 } from 'uuid'
 import { duplicateTrainingStudy, duplicateTrainingTransitionPlan } from './studyDuplication'
 

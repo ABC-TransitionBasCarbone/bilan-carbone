@@ -7,10 +7,10 @@ import { Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enum
 import { UserSession } from 'next-auth'
 import { useTranslations } from 'next-intl'
 import Breadcrumbs from '../breadcrumbs/Breadcrumbs'
-import StudyManagementActions from '../study/StudyManagementActions'
 import AllPostsInfographyContainer from '../study/infography/AllPostsInfographyContainer'
 import SelectStudySite from '../study/site/SelectStudySite'
 import useStudySite from '../study/site/useStudySite'
+import StudyManagementActions from '../study/StudyManagementActions'
 
 interface Props {
   study: FullStudy
