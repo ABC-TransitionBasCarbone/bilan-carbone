@@ -1,6 +1,7 @@
 'use server'
 
 import { getAccountById } from '@/db/account'
+import { isCourseProfessor } from '@/db/courseSession'
 import {
   createEmissionFactorWithParts,
   deleteEmissionFactorAndDependencies,
@@ -11,6 +12,7 @@ import {
   getEmissionFactorById,
   getEmissionFactorDetailsById,
   getEmissionFactorImportVersionsBC,
+  getEmissionFactorImportVersionsByIds,
   getEmissionFactorImportVersionsClickson,
   getEmissionFactorImportVersionsCUT,
   getManualEmissionFactors,
@@ -19,6 +21,7 @@ import {
   type EmissionFactorList,
 } from '@/db/emissionFactors'
 import { getOrganizationVersionByOrganizationIdAndEnvironment, getOrgVersionWithOrgId } from '@/db/organization'
+import { getDefaultStudyEmissionFactorVersions } from '@/db/study'
 import { getLocale } from '@/i18n/locale'
 import { unitsMatrix } from '@/services/importEmissionFactor/historyUnits'
 import { FeFilters } from '@/types/filters'
@@ -291,11 +294,15 @@ export const getEmissionFactorImportVersions = async (withArchived: boolean = fa
       throw new Error(NOT_AUTHORIZED)
     }
 
-    if (!session.user) {
-      throw new Error(NOT_AUTHORIZED)
-    }
-
     switch (session.user.environment) {
+      case Environment.COURSE_BC:
+      case Environment.COURSE_TILT: {
+        if (await isCourseProfessor(session.user.organizationVersionId, session.user.environment)) {
+          return getEmissionFactorImportVersionsBC(withArchived)
+        }
+        const versions = await getDefaultStudyEmissionFactorVersions(session.user.environment, true)
+        return getEmissionFactorImportVersionsByIds(versions.map(({ importVersionId }) => importVersionId))
+      }
       case Environment.CUT:
         return getEmissionFactorImportVersionsCUT()
       case Environment.CLICKSON:
