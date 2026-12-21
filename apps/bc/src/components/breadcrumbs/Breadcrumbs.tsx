@@ -4,7 +4,7 @@ import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import { Box, BoxProps, Link, Breadcrumbs as MUIBreadcrumbs, styled, Typography } from '@mui/material'
 import { useMemo } from 'react'
-import { useMessageBanners } from './MessageBannerPlacement'
+import { useMessageBannerTarget } from './MessageBannerPlacement'
 
 interface Props {
   links: { label: string; link: string }[]
@@ -26,7 +26,7 @@ const StyledContainer = styled(Box)<BoxProps>(({ theme }) => {
 const Breadcrumbs = ({ links, current }: Props) => {
   const { environment } = useAppEnvironmentStore()
   const isCut = useMemo(() => environment === Environment.CUT, [environment])
-  const banners = useMessageBanners('breadcrumb')
+  const setBreadcrumbTarget = useMessageBannerTarget('breadcrumb')
 
   return (
     <>
@@ -42,7 +42,7 @@ const Breadcrumbs = ({ links, current }: Props) => {
           </MUIBreadcrumbs>
         </StyledContainer>
       </nav>
-      {banners}
+      <div ref={setBreadcrumbTarget} />
     </>
   )
 }

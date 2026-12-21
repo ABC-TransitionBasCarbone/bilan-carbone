@@ -1,33 +1,25 @@
 'use client'
 
 import { Box } from '@mui/material'
-import { createContext, useContext, useLayoutEffect, useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
+import { createContext, useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 type BannerPosition = 'breadcrumb' | 'study'
 
-interface BannerPlacement {
-  banners: React.ReactNode
-  position: BannerPosition | 'dashboard'
-  setPresent: Record<BannerPosition, (present: boolean) => void>
+interface BannerTargetContextValue {
+  breadcrumb: Dispatch<SetStateAction<HTMLDivElement | null>>
+  study: Dispatch<SetStateAction<HTMLDivElement | null>>
 }
 
-const BannerPlacementContext = createContext<BannerPlacement | null>(null)
+const BannerTargetContext = createContext<BannerTargetContextValue | null>(null)
 
-export const useMessageBanners = (position: BannerPosition) => {
-  const placement = useContext(BannerPlacementContext)
-  const setPresent = placement?.setPresent[position]
+export const useMessageBannerTarget = (position: BannerPosition) => useContext(BannerTargetContext)?.[position] ?? null
 
-  useLayoutEffect(() => {
-    if (setPresent) {
-      setPresent(true)
-      return () => setPresent(false)
-    }
-  }, [setPresent])
-
-  return placement?.position === position ? placement.banners : null
+export const StudyMessageBannerTarget = () => {
+  const setStudyTarget = useMessageBannerTarget('study')
+  return <div ref={setStudyTarget} />
 }
-
-export const StudyMessageBannerTarget = () => useMessageBanners('study')
 
 interface Props {
   banners: React.ReactNode
@@ -36,19 +28,19 @@ interface Props {
 }
 
 const MessageBannerPlacement = ({ banners, children, className }: Props) => {
-  const [hasBreadcrumb, setHasBreadcrumb] = useState(false)
-  const [hasStudy, setHasStudy] = useState(false)
-  const position = hasBreadcrumb ? 'breadcrumb' : hasStudy ? 'study' : 'dashboard'
+  const [breadcrumbTarget, setBreadcrumbTarget] = useState<HTMLDivElement | null>(null)
+  const [studyTarget, setStudyTarget] = useState<HTMLDivElement | null>(null)
+  const [fallbackTarget, setFallbackTarget] = useState<HTMLDivElement | null>(null)
+  const target = breadcrumbTarget ?? studyTarget ?? fallbackTarget
 
   return (
-    <BannerPlacementContext.Provider
-      value={{ banners, position, setPresent: { breadcrumb: setHasBreadcrumb, study: setHasStudy } }}
-    >
+    <BannerTargetContext.Provider value={{ breadcrumb: setBreadcrumbTarget, study: setStudyTarget }}>
       <Box component="main" className={className}>
-        {position === 'dashboard' && banners}
+        <div ref={setFallbackTarget} />
         {children}
       </Box>
-    </BannerPlacementContext.Provider>
+      {target && createPortal(banners, target)}
+    </BannerTargetContext.Provider>
   )
 }
 
