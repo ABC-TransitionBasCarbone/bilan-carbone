@@ -10,7 +10,6 @@ import {
   parseImportFile,
   parsePostsAndSubPostsCell,
 } from './importEmissionFactors.utils'
-import { buildWorkbook } from './xlsx.test-utils'
 
 // TODO: ESM module issue with Jest. Remove these mocks when moving to Vitest
 jest.mock('../services/auth', () => ({ auth: jest.fn() }))

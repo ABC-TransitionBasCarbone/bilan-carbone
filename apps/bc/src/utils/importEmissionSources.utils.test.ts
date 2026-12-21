@@ -12,7 +12,6 @@ import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { EmissionFactorMatchType, findEmissionFactorMatch } from './findEmissionFactor.utils'
 import { groupImportMessages, matchImportName } from './import.utils'
 import { parseEmissionSourcesFile, resolveEmissionFactorRows } from './importEmissionSources.utils'
-import { buildWorkbook } from './xlsx.test-utils'
 
 jest.mock('@/db/emissionFactors', () => ({
   findEmissionFactorByIdForMatch: jest.fn(),
