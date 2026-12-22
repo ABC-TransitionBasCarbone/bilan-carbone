@@ -5,12 +5,13 @@ import Profile from '../profile/Profile'
 
 interface Props {
   version: string
+  mfaEnabled: boolean
 }
 
-const ProfilePage = ({ version }: Props) => {
+const ProfilePage = ({ version, mfaEnabled }: Props) => {
   return (
     <SessionProvider>
-      <Profile version={version} />
+      <Profile version={version} mfaEnabled={mfaEnabled} />
     </SessionProvider>
   )
 }

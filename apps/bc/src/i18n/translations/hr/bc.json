@@ -115,6 +115,16 @@
     "feedbackTitle": "Vaše mišljenje",
     "feedbackLink": "Ispunite upitnik"
   },
+  "mfa": {
+    "title": "Dvofaktorska autentifikacija",
+    "description": "Dvofaktorska autentifikacija štiti vaš račun dodatnim kodom uz lozinku. Moći ćete je aktivirati u svojem profilu.",
+    "availability": "Aktivacija će uskoro biti dostupna.",
+    "activate": "Aktiviraj (uskoro)",
+    "later": "Kasnije",
+    "remind": "Podsjeti me za tjedan dana",
+    "close": "Zatvori",
+    "profileButton": "Dvofaktorska autentifikacija"
+  },
   "profile": {
     "feedbackLink": "Ispunite upitnik"
   },

@@ -115,6 +115,16 @@
     "feedbackTitle": "Az Ön véleménye",
     "feedbackLink": "Kérdőív kitöltése"
   },
+  "mfa": {
+    "title": "Kétlépcsős azonosítás",
+    "description": "A kétlépcsős azonosítás a jelszó mellett egy további kóddal védi a fiókját. A profiljában aktiválhatja majd.",
+    "availability": "Az aktiválás hamarosan elérhető lesz.",
+    "activate": "Aktiválás (hamarosan)",
+    "later": "Később",
+    "remind": "Emlékeztessen egy hét múlva",
+    "close": "Bezárás",
+    "profileButton": "Kétlépcsős azonosítás"
+  },
   "profile": {
     "feedbackLink": "Kérdőív kitöltése"
   },

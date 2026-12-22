@@ -337,6 +337,16 @@
     "formation": "Formation",
     "selectAccount": "Sélection du compte"
   },
+  "mfa": {
+    "title": "Double authentification",
+    "description": "La double authentification protège votre compte avec un code supplémentaire en plus de votre mot de passe. Vous pourrez l'activer depuis votre profil.",
+    "availability": "L'activation sera bientôt disponible.",
+    "activate": "Activer (bientôt disponible)",
+    "later": "Plus tard",
+    "remind": "Me le rappeler dans une semaine",
+    "close": "Fermer",
+    "profileButton": "Double authentification"
+  },
   "profile": {
     "title": "Mon profil",
     "legalNotices": "Mentions légales",

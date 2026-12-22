@@ -115,6 +115,16 @@
     "feedbackTitle": "Părerea dumneavoastră",
     "feedbackLink": "Răspundeți la chestionar"
   },
+  "mfa": {
+    "title": "Autentificare în doi pași",
+    "description": "Autentificarea în doi pași vă protejează contul cu un cod suplimentar, pe lângă parolă. O veți putea activa din profil.",
+    "availability": "Activarea va fi disponibilă în curând.",
+    "activate": "Activează (în curând)",
+    "later": "Mai târziu",
+    "remind": "Amintește-mi peste o săptămână",
+    "close": "Închide",
+    "profileButton": "Autentificare în doi pași"
+  },
   "profile": {
     "feedbackLink": "Răspundeți la chestionar"
   },
