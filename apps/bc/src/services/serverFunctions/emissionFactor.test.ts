@@ -13,7 +13,7 @@ import { getLocale } from '@/i18n/locale'
 import { auth, dbActualizedAuth } from '@/services/auth'
 import { canCreateEmissionFactor } from '@/services/permissions/emissionFactorAccess'
 import { getMockedAccount, getMockedDbActualizedAuth } from '@/tests/utils/models/user'
-import { Environment, Import, Unit } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, Import, Role, Unit } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import {
@@ -107,6 +107,24 @@ describe('emission factor catalogue for trainees', () => {
     expect(getEmissionFactorImportVersionsBC).toHaveBeenCalled()
     expect(getDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
   })
+
+  it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+    'gives super admins the full catalogue in %s, including archived versions when requested',
+    async (environment) => {
+      jest.mocked(auth).mockResolvedValue({
+        ...session,
+        user: { ...session.user, environment, role: Role.SUPER_ADMIN },
+      })
+      jest.mocked(getEmissionFactorImportVersionsBC).mockResolvedValue([])
+
+      expect(await getEmissionFactorImportVersions()).toEqual({ success: true, data: [] })
+      expect(await getEmissionFactorImportVersions(true)).toEqual({ success: true, data: [] })
+      expect(getEmissionFactorImportVersionsBC).toHaveBeenNthCalledWith(1, false)
+      expect(getEmissionFactorImportVersionsBC).toHaveBeenNthCalledWith(2, true)
+      expect(isCourseProfessor).not.toHaveBeenCalled()
+      expect(getDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
+    },
+  )
 
   it('reports an error when the configured defaults are missing', async () => {
     jest.mocked(auth).mockResolvedValue({

@@ -198,6 +198,10 @@ describe('emission factor version selection', () => {
   it('does not allow other users', async () => {
     expect(await canSelectEmissionFactorVersions(mockedOrganizationVersionId, Environment.BC, Role.DEFAULT)).toBe(false)
   })
+
+  it('requires an organization even for a super admin', async () => {
+    expect(await canSelectEmissionFactorVersions(null, Environment.COURSE_BC, Role.SUPER_ADMIN)).toBe(false)
+  })
 })
 
 describe('professor study access', () => {
@@ -403,7 +407,11 @@ describe('canUpgradeSourceVersion', () => {
 
       jest.mocked(dbCourseSessionModule.isCourseProfessor).mockResolvedValue(true)
       expect(await canUpgradeSourceVersion(user, study)).toBe(true)
-      expect(dbCourseSessionModule.isCourseProfessor).toHaveBeenCalledWith(user.organizationVersionId, environment)
+      expect(dbCourseSessionModule.isCourseProfessor).toHaveBeenCalledWith(
+        user.organizationVersionId,
+        environment,
+        undefined,
+      )
 
       mockHasActiveLicence.mockReturnValue(false)
       expect(await canUpgradeSourceVersion(user, study)).toBe(false)

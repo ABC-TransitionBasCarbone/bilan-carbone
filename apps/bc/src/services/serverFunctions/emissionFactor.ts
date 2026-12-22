@@ -1,7 +1,6 @@
 'use server'
 
 import { getAccountById } from '@/db/account'
-import { isCourseProfessor } from '@/db/courseSession'
 import {
   createEmissionFactorWithParts,
   deleteEmissionFactorAndDependencies,
@@ -35,6 +34,7 @@ import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permis
 import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'
 import { auth, dbActualizedAuth } from '../auth'
 import { canCreateEmissionFactor } from '../permissions/emissionFactorAccess'
+import { canAccessAllCourseEmissionFactorVersions } from '../permissions/emissionFactorVersions'
 import { canReadStudy } from '../permissions/study'
 import { getStudyParentOrganizationId, getStudyParentOrganizationVersionId } from '../studyAccess'
 import { sortAlphabetically } from '../utils'
@@ -297,7 +297,13 @@ export const getEmissionFactorImportVersions = async (withArchived: boolean = fa
     switch (session.user.environment) {
       case Environment.COURSE_BC:
       case Environment.COURSE_TILT: {
-        if (await isCourseProfessor(session.user.organizationVersionId, session.user.environment)) {
+        if (
+          await canAccessAllCourseEmissionFactorVersions(
+            session.user.organizationVersionId,
+            session.user.environment,
+            session.user.role,
+          )
+        ) {
           return getEmissionFactorImportVersionsBC(withArchived)
         }
         const versions = await getDefaultStudyEmissionFactorVersions(session.user.environment, true)
