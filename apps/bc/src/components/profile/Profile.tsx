@@ -1,3 +1,4 @@
+import MfaPrompt from '@/components/mfa/MfaPrompt'
 import { updateUserProfile } from '@/services/serverFunctions/user'
 import { EditProfileCommand, EditProfileCommandValidation } from '@/services/serverFunctions/user.command'
 import Form from '@abc-transitionbascarbone/common/components/base/Form'
@@ -20,13 +21,16 @@ import styles from './Profile.module.css'
 
 interface Props {
   version: string
+  mfaEnabled: boolean
 }
 
-const Profile = ({ version }: Props) => {
+const Profile = ({ version, mfaEnabled }: Props) => {
   const { data: session, update: updateSession } = useSession()
 
   const t = useTranslations('profile')
+  const tMfa = useTranslations('mfa')
   const [editing, setEditing] = useState(false)
+  const [mfaOpen, setMfaOpen] = useState(false)
   const [nameClick, setNameClick] = useState(0)
   const { callServerFunction } = useServerFunction()
 
@@ -116,6 +120,14 @@ const Profile = ({ version }: Props) => {
         </div>
         <div className="mb1">{session.user.email}</div>
         <LocaleSelector />
+        {mfaEnabled && (
+          <div className="mb1">
+            <Button data-testid="open-mfa-prompt" onClick={() => setMfaOpen(true)}>
+              {tMfa('profileButton')}
+            </Button>
+            {mfaOpen && <MfaPrompt onClose={() => setMfaOpen(false)} />}
+          </div>
+        )}
         <div className="mb1">
           <Link data-testid="legal-notices-link" href="/mentions-legales">
             {t('legalNotices')}

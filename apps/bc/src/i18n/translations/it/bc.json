@@ -266,6 +266,16 @@
     "formation": "Formazione",
     "selectAccount": "Selezione dell'account"
   },
+  "mfa": {
+    "title": "Autenticazione a due fattori",
+    "description": "L'autenticazione a due fattori protegge il tuo account con un codice aggiuntivo oltre alla password. Potrai attivarla dal tuo profilo.",
+    "availability": "L'attivazione sarà presto disponibile.",
+    "activate": "Attiva (prossimamente)",
+    "later": "Più tardi",
+    "remind": "Ricordamelo tra una settimana",
+    "close": "Chiudi",
+    "profileButton": "Autenticazione a due fattori"
+  },
   "profile": {
     "title": "Il mio profilo",
     "legalNotices": "Note legali",

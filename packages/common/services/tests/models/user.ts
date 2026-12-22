@@ -18,6 +18,7 @@ export const mockedDbUser = {
   importedFileDate: null,
   password: null,
   resetToken: null,
+  mfaReminderAt: null,
   formationFormStartTime: null,
   source: UserSource.CRON,
 }
