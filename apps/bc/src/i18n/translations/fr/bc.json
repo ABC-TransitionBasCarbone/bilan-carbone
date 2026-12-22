@@ -344,23 +344,24 @@
     "activate": "Activer (bientôt disponible)",
     "later": "Plus tard",
     "remind": "Me le rappeler dans une semaine",
-    "close": "Fermer",
-    "profileButton": "Double authentification"
+    "close": "Fermer"
   },
   "profile": {
     "title": "Mon profil",
+    "personalInformation": "Informations personnelles",
+    "security": "Sécurité",
+    "fullName": "Nom et prénom",
+    "email": "Adresse e-mail",
+    "edit": "Modifier",
+    "securityDescription": "Protégez votre compte avec un code supplémentaire en plus de votre mot de passe.",
+    "learnMore": "En savoir plus",
     "legalNotices": "Mentions légales",
-    "feedbackLink": "Répondre au questionnaire",
     "firstName": "Prénom",
     "lastName": "Nom",
     "cancelUpdate": "Annuler",
     "update": "Mettre à jour",
     "updating": "Mise à jour",
-    "version": "Version du BC+ : ",
-    "validation": {
-      "firstName": "1 caractère minimum",
-      "lastName": "1 caractère minimum"
-    }
+    "version": "Version du BC+ : "
   },
   "settings": {
     "title": "Mes paramètres d'application",

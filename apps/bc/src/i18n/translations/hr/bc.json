@@ -122,11 +122,16 @@
     "activate": "Aktiviraj (uskoro)",
     "later": "Kasnije",
     "remind": "Podsjeti me za tjedan dana",
-    "close": "Zatvori",
-    "profileButton": "Dvofaktorska autentifikacija"
+    "close": "Zatvori"
   },
   "profile": {
-    "feedbackLink": "Ispunite upitnik"
+    "personalInformation": "Osobni podaci",
+    "security": "Sigurnost",
+    "fullName": "Ime i prezime",
+    "email": "Adresa e-pošte",
+    "edit": "Uredi",
+    "securityDescription": "Zaštitite svoj račun dodatnim kodom uz lozinku.",
+    "learnMore": "Saznaj više"
   },
   "feedback": {
     "answer": "Podijelite s nama svoje povratne informacije! ✨"
