@@ -122,11 +122,16 @@
     "activate": "Aktiválás (hamarosan)",
     "later": "Később",
     "remind": "Emlékeztessen egy hét múlva",
-    "close": "Bezárás",
-    "profileButton": "Kétlépcsős azonosítás"
+    "close": "Bezárás"
   },
   "profile": {
-    "feedbackLink": "Kérdőív kitöltése"
+    "personalInformation": "Személyes adatok",
+    "security": "Biztonság",
+    "fullName": "Teljes név",
+    "email": "E-mail-cím",
+    "edit": "Szerkesztés",
+    "securityDescription": "Védje fiókját a jelszó mellett egy további kóddal.",
+    "learnMore": "További információ"
   },
   "feedback": {
     "answer": "Ossza meg velünk visszajelzését! ✨"
