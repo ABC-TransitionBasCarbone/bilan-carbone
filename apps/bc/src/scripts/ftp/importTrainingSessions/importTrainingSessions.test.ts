@@ -292,7 +292,7 @@ describe('getCourseSessionsFromFTP', () => {
   it.each([false, true])('groups new and updated assignments across environments (updated: %s)', async (updated) => {
     const professor = { email: 'onboarding@yopmail.com', firstName: 'Onboarding', lastName: 'Yopmail' }
     const [, , professors] = workbook
-    jest.mocked(xlsx.parse).mockReturnValue([
+    jest.mocked(parseWorkbook).mockReturnValue([
       workbook[0],
       workbook[1],
       {
