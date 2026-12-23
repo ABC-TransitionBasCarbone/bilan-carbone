@@ -2,7 +2,6 @@ import { createMipEngine, createMipEngineWithoutDefaults, RawRules } from '@/lib
 import mipModel from '@/lib/publicodes/mip-model-seed'
 import {
   getInformationContent,
-  getInformationLinks,
   getPedagogyRules,
   getSubcategories,
   getSubPostKeys,
@@ -14,25 +13,19 @@ import {
   calculateSimpleLinearTrajectory,
   getTrajectoryReductionRates,
 } from '@abc-transitionbascarbone/common/utils/trajectory'
-import { describe, expect, it, jest } from '@jest/globals'
+import { describe, expect, it } from '@jest/globals'
 
 const DT_VOITURE_PEDAGOGY_KEY = 'ui . pédagogie . sous catégories . DT . voiture'
 
-describe('getInformationLinks', () => {
-  it('rejects malformed links without changing their order', () => {
-    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
-    expect(getInformationLinks(['https://example.com', 42], 'test.rule')).toBeUndefined()
-    expect(error).toHaveBeenCalledWith('Invalid model links', { ruleKey: 'test.rule' })
-    error.mockRestore()
-  })
-
-  it('keeps the fuel question links in the parsed model', () => {
+describe('fuel question links', () => {
+  it('keeps inline fuel question links in the parsed model', () => {
     const rules = createMipEngineWithoutDefaults(mipModel).getParsedRules()
     for (const key of [
       'DT . voiture . thermique . carburant',
       'transport . voiture . thermique . carburant',
     ] as const) {
-      expect(rules[key].rawNode).toMatchObject({ liens: mipModel[key].liens })
+      expect(rules[key].rawNode?.description).toContain('<link href="https://www.francetvinfo.fr/')
+      expect(rules[key].rawNode).not.toHaveProperty('liens')
     }
   })
 })
@@ -102,23 +95,19 @@ describe('getInformationContent', () => {
     expect(information?.description.length).toBeGreaterThan(0)
   })
 
-  it('loads ordered links from seed information rules', () => {
+  it('loads inline links from seed information rules', () => {
     const information = getInformationContent(mipModel, 'informations regionales . transport . alternartives train')
 
-    expect(information).toMatchObject({
-      description: "C'est sur <link>SNCF Connect</link>",
-      liens: ['https://www.sncf-connect.com/'],
-    })
+    expect(information?.description).toBe('C\'est sur <link href="https://www.sncf-connect.com/">SNCF Connect</link>')
   })
 
   it('accepts a description without a title', () => {
     const model = {
-      information: { description: 'Voir <link>le rapport</link>', liens: ['https://example.com'] },
+      information: { description: 'Voir <link href="https://example.com">le rapport</link>' },
     } as RawRules
 
     expect(getInformationContent(model, 'information')).toMatchObject({
-      description: 'Voir <link>le rapport</link>',
-      liens: ['https://example.com'],
+      description: 'Voir <link href="https://example.com">le rapport</link>',
     })
   })
 

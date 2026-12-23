@@ -71,11 +71,7 @@ const TransitionEncart = ({ totalKg, information, reductionRates }: Props) => {
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />
           {information?.description && (
             <div className={`${styles.informationCard} ${styles.transitionInformation}`}>
-              <InformationDescription
-                description={information.description}
-                liens={information.liens}
-                ruleKey={information.key}
-              />
+              <InformationDescription description={information.description} ruleKey={information.key} />
             </div>
           )}
         </div>
