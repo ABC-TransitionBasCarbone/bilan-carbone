@@ -3,6 +3,7 @@ import { usePublicodesRuleTranslation } from '@abc-transitionbascarbone/common/p
 import Box from '@mui/material/Box'
 import { EvaluatedFormElement } from '@publicodes/forms'
 import Engine, { type Rule } from 'publicodes'
+import type { ReactNode } from 'react'
 import { InputField as PublicodesInputField } from './InputField'
 import { QuestionContainer } from './QuestionContainer'
 
@@ -12,6 +13,7 @@ interface InputQuestionProps<RuleName extends string> {
   engine?: Engine<RuleName>
   containerVariant?: 'default' | 'flat'
   defaultAsPlaceholder?: boolean
+  description?: ReactNode
 }
 
 export const InputQuestion = <RuleName extends string>({
@@ -20,11 +22,12 @@ export const InputQuestion = <RuleName extends string>({
   engine,
   containerVariant = 'default',
   defaultAsPlaceholder = false,
+  description: descriptionOverride,
 }: InputQuestionProps<RuleName>) => {
   const translation = usePublicodesRuleTranslation(formElement.id)
   const rawRule: Rule | undefined = engine?.getParsedRules()[formElement.id]?.rawNode
   const question = translation?.question
-  const description = translation?.description ?? rawRule?.description
+  const description = descriptionOverride ?? translation?.description ?? rawRule?.description
 
   const suggestions = rawRule?.suggestions
   const isFilteringQuestion = formElement.id === FILTER_RULE_KEY
