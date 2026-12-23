@@ -53,7 +53,11 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                         {action.description ? (
                           <details>
                             <summary className={`${styles.actionTitle} ${styles.actionToggle}`}>{action.titre}</summary>
-                            <InformationDescription description={action.description} />
+                            <InformationDescription
+                              description={action.description}
+                              liens={action.liens}
+                              ruleKey={action.key}
+                            />
                           </details>
                         ) : (
                           <Typography className={styles.actionTitle}>{action.titre}</Typography>
@@ -76,7 +80,11 @@ const KeyActionsSection = ({ sections, totalKg }: Props) => {
                           <Typography className={styles.actionIcon}>{information.icones}</Typography>
                           <Typography className={styles.informationTitle}>{information.titre}</Typography>
                         </div>
-                        <InformationDescription description={information.description} />
+                        <InformationDescription
+                          description={information.description}
+                          liens={information.liens}
+                          ruleKey={information.key}
+                        />
                       </div>
                     ))}
                   </div>

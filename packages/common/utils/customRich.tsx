@@ -8,17 +8,12 @@ type CustomRichParams = {
   [key: string]: ((children: ReactNode) => ReactNode) | ReactNode | string | number | undefined
 }
 
-export const customRich = (
-  t: Translations,
-  key: string,
-  params: CustomRichParams = {},
-  env: Environment = Environment.BC,
-) => {
+export const getCustomRichTags = (t: Translations, env: Environment = Environment.BC) => {
   const support = getEnvVarClient('SUPPORT_EMAIL', env)
   const getFaqUrl = () => (hasTranslatedLinks(env) && t.has('links.faqUrl') ? t('links.faqUrl') : '')
   const getAbcUrl = () => (hasTranslatedLinks(env) && t.has('links.abcSiteUrl') ? t('links.abcSiteUrl') : '')
 
-  return t.rich(key, {
+  const tags = {
     error: (children) => <span className="error">{children}</span>,
     b: (children) => <span className="bold">{children}</span>,
     i: (children) => <span className="italic">{children}</span>,
@@ -106,6 +101,13 @@ export const customRich = (
     white: (children) => <span style={{ color: 'white !important', fontSize: 'font-inherit' }}>{children}</span>,
     ul: (children) => <ul>{children}</ul>,
     li: (children) => <li>{children}</li>,
-    ...params,
-  })
+  } satisfies Record<string, (children: ReactNode) => ReactNode>
+  return tags
 }
+
+export const customRich = (
+  t: Translations,
+  key: string,
+  params: CustomRichParams = {},
+  env: Environment = Environment.BC,
+) => t.rich(key, { ...getCustomRichTags(t, env), ...params })

@@ -2,6 +2,7 @@
 
 import TrajectoryChart from '@/components/results/TrajectoryChart'
 import InformationDescription from '@/components/survey/completion/InformationDescription'
+import type { InformationContent } from '@/lib/publicodes/mip-rules'
 import { formatMassKilograms } from '@abc-transitionbascarbone/common/publicodes/form'
 import { STUDY_UNIT_VALUES } from '@abc-transitionbascarbone/common/utils/charts'
 import {
@@ -15,12 +16,12 @@ import styles from '../SurveyCompletion.module.css'
 
 interface Props {
   totalKg: number
-  informationDescription?: string
+  information: InformationContent | null
   /** Optional company-provided yearly reduction rates. Defaults to SNBC-inspired rates (~88% by 2050). */
   reductionRates?: ReductionRates
 }
 
-const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: Props) => {
+const TransitionEncart = ({ totalKg, information, reductionRates }: Props) => {
   const t = useTranslations('survey.completion')
   const tPaceUnit = useTranslations('results.objective')
   const tUnit = useTranslations('study.results.units')
@@ -68,9 +69,13 @@ const TransitionEncart = ({ totalKg, informationDescription, reductionRates }: P
             </Typography>
           </div>
           <TrajectoryChart currentValue={totalT} reductionRates={reductionRates} />
-          {informationDescription && (
+          {information?.description && (
             <div className={`${styles.informationCard} ${styles.transitionInformation}`}>
-              <InformationDescription description={informationDescription} />
+              <InformationDescription
+                description={information.description}
+                liens={information.liens}
+                ruleKey={information.key}
+              />
             </div>
           )}
         </div>

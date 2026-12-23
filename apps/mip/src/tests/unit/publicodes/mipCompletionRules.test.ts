@@ -82,11 +82,23 @@ describe('getInformationContent', () => {
     expect(information?.description.length).toBeGreaterThan(0)
   })
 
+  it('loads named links from seed information rules', () => {
+    const information = getInformationContent(mipModel, 'informations regionales . transport . alternartives train')
+
+    expect(information).toMatchObject({
+      description: "C'est sur <sncf>SNCF Connect</sncf>",
+      liens: { sncf: 'https://www.sncf-connect.com/' },
+    })
+  })
+
   it('accepts a description without a title', () => {
-    const model = { information: { description: 'Voir [le rapport](https://example.com)' } } as RawRules
+    const model = {
+      information: { description: 'Voir <source>le rapport</source>', liens: { source: 'https://example.com' } },
+    } as RawRules
 
     expect(getInformationContent(model, 'information')).toMatchObject({
-      description: 'Voir [le rapport](https://example.com)',
+      description: 'Voir <source>le rapport</source>',
+      liens: { source: 'https://example.com' },
     })
   })
 

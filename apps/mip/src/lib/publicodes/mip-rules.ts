@@ -25,8 +25,11 @@ export type InformationContent = {
   key: string
   titre: string
   description: string
+  liens?: InformationLinks
   icones: string
 }
+
+export type InformationLinks = Record<string, string>
 
 export enum MipQuestionType {
   NoRenderableQuestion = 'noRenderableQuestion',
@@ -152,7 +155,13 @@ export const getInformationContent = (model: RawRules, key: string): Information
     return null
   }
 
-  return { key, titre, description, icones: getRuleIcons(rule) }
+  const liens = isObject(rule.liens)
+    ? Object.fromEntries(
+        Object.entries(rule.liens).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+      )
+    : undefined
+
+  return { key, titre, description, liens, icones: getRuleIcons(rule) }
 }
 
 /**
