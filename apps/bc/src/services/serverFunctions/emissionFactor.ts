@@ -19,7 +19,7 @@ import {
   type EmissionFactorList,
 } from '@/db/emissionFactors'
 import {
-  getOrganizationVersionByIdWithOrganizationId,
+  getOrganizationIdFromOrganizationVersionId,
   getOrganizationVersionByOrganizationIdAndEnvironment,
 } from '@/db/organization'
 import { getLocale } from '@/i18n/locale'
@@ -84,15 +84,14 @@ export const getEmissionFactors = async (
         studyId,
         session.user.organizationVersionId,
       )
-      const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(organizationVersionId)
-      if (!organizationVersion) {
+      const emissionFactorOrganizationId = await getOrganizationIdFromOrganizationVersionId(organizationVersionId)
+      if (emissionFactorOrganizationId === null) {
         return { emissionFactors: [], count: 0 }
       }
-      const emissionFactorOrganizationId = organizationVersion.organizationId
       return getAllEmissionFactors(emissionFactorOrganizationId, skip, take, locale, filters, environment)
     } else {
-      const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(session.user.organizationVersionId)
-      return getAllEmissionFactors(organizationVersion?.organizationId, skip, take, locale, filters, environment)
+      const organizationId = await getOrganizationIdFromOrganizationVersionId(session.user.organizationVersionId)
+      return getAllEmissionFactors(organizationId ?? undefined, skip, take, locale, filters, environment)
     }
   })
 
@@ -136,8 +135,8 @@ export const getDetailedEmissionFactor = async (id: string) =>
       return null
     }
 
-    const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(session.user.organizationVersionId)
-    if (!emissionFactor.organizationId || emissionFactor.organizationId !== organizationVersion?.organizationId) {
+    const organizationId = await getOrganizationIdFromOrganizationVersionId(session.user.organizationVersionId)
+    if (!emissionFactor.organizationId || emissionFactor.organizationId !== organizationId) {
       return null
     }
 
@@ -159,12 +158,11 @@ export const isFromEmissionFactorOrganization = async (id: string) =>
   withServerResponse('isFromEmissionFactorOrganization', async () => {
     const [session, emissionFactor] = await Promise.all([dbActualizedAuth(), getEmissionFactorById(id)])
 
-    if (!emissionFactor || !session?.user.organizationVersionId) {
+    if (!emissionFactor?.organizationId || !session?.user.organizationId) {
       return false
     }
 
-    const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(session.user.organizationVersionId)
-    return !!organizationVersion && emissionFactor.organizationId === organizationVersion.organizationId
+    return emissionFactor.organizationId === session.user.organizationId
   })
 
 export const canEditEmissionFactor = async (id: string) => {

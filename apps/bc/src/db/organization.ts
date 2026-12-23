@@ -48,14 +48,15 @@ export const getOrgVersionWithNameById = async (id: string | null) => {
   })
 }
 
-export const getOrganizationVersionByIdWithOrganizationId = async (id: string | null) => {
+export const getOrganizationIdFromOrganizationVersionId = async (id: string | null) => {
   if (!id) {
     return null
   }
-  return prismaClient.organizationVersion.findUnique({
+  const organizationVersion = await prismaClient.organizationVersion.findUnique({
     where: { id },
     select: { organizationId: true },
   })
+  return organizationVersion?.organizationId ?? null
 }
 
 export const getOrganizationVersionForRightsCheck = (id: string | null) =>
@@ -205,8 +206,8 @@ export const updateOrganization = async (
   { organizationVersionId, sites, ...data }: UpdateOrganizationCommand,
   caUnit: number,
 ) => {
-  const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(organizationVersionId)
-  if (!organizationVersion) {
+  const organizationId = await getOrganizationIdFromOrganizationVersionId(organizationVersionId)
+  if (organizationId === null) {
     return
   }
 
@@ -216,7 +217,7 @@ export const updateOrganization = async (
         where: { id: site.id },
         create: {
           id: site.id,
-          organizationId: organizationVersion.organizationId,
+          organizationId,
           name: site.name,
           etp: site.etp,
           ca: (site?.ca || 0) * caUnit,
@@ -247,10 +248,10 @@ export const updateOrganization = async (
       }),
     ),
     prismaClient.site.deleteMany({
-      where: { organizationId: organizationVersion.organizationId, id: { notIn: sites.map((site) => site.id) } },
+      where: { organizationId, id: { notIn: sites.map((site) => site.id) } },
     }),
     prismaClient.organization.update({
-      where: { id: organizationVersion.organizationId },
+      where: { id: organizationId },
       data: data,
     }),
   ])
@@ -304,13 +305,13 @@ export const onboardOrganizationVersion = async (
   if (!dbUser) {
     return
   }
-  const organizationVersion = await getOrganizationVersionByIdWithOrganizationId(organizationVersionId)
-  if (!organizationVersion) {
+  const organizationId = await getOrganizationIdFromOrganizationVersionId(organizationVersionId)
+  if (organizationId === null) {
     return
   }
 
   await transaction.organization.update({
-    where: { id: organizationVersion.organizationId },
+    where: { id: organizationId },
     data: { name: companyName },
   })
 
