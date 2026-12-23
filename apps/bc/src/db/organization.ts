@@ -207,8 +207,8 @@ export const updateOrganization = async (
   caUnit: number,
 ) => {
   const organizationId = await getOrgIdByOrgVersionId(organizationVersionId)
-  if (organizationId === null) {
-    return
+  if (!organizationId) {
+    throw new Error(`updateOrganization: organization not found for version ${organizationVersionId}`)
   }
 
   return prismaClient.$transaction([
@@ -306,8 +306,8 @@ export const onboardOrganizationVersion = async (
     return
   }
   const organizationId = await getOrgIdByOrgVersionId(organizationVersionId)
-  if (organizationId === null) {
-    return
+  if (!organizationId) {
+    throw new Error(`onboardOrganizationVersion: organization not found for version ${organizationVersionId}`)
   }
 
   await transaction.organization.update({

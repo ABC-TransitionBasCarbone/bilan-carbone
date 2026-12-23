@@ -19,7 +19,7 @@ export const getStudyParentOrganizationId = async (studyId: string, userOrganiza
   const organizationVersionId = await getStudyParentOrganizationVersionId(studyId, userOrganizationVersionId)
   const organizationId = await getOrgIdByOrgVersionId(organizationVersionId)
 
-  if (organizationId === null) {
+  if (!organizationId) {
     throw new Error('Organization version not found')
   }
 

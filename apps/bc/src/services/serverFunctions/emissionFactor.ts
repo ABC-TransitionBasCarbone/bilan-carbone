@@ -85,8 +85,8 @@ export const getEmissionFactors = async (
         session.user.organizationVersionId,
       )
       const emissionFactorOrganizationId = await getOrgIdByOrgVersionId(organizationVersionId)
-      if (emissionFactorOrganizationId === null) {
-        return { emissionFactors: [], count: 0 }
+      if (!emissionFactorOrganizationId) {
+        throw new Error(`Organization not found for study ${studyId}`)
       }
       return getAllEmissionFactors(emissionFactorOrganizationId, skip, take, locale, filters, environment)
     } else {
@@ -122,7 +122,8 @@ export const getEmissionFactorsByIds = async (ids: string[], studyId: string) =>
         }))
         .filter((emissionFactor) => !!emissionFactor.metaData)
         .sort((a, b) => sortAlphabetically(a?.metaData?.title, b?.metaData?.title)) as unknown as EmissionFactorList[]
-    } catch {
+    } catch (error) {
+      console.error('getEmissionFactorsByIds: failed to load emission factors', { studyId, error })
       return []
     }
   })

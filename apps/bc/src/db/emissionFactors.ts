@@ -372,12 +372,15 @@ export const updateEmissionFactor = async (
   { id, name, unit, attribute, comment, parts, subPosts, ...command }: UpdateEmissionFactorCommand,
 ) => {
   const organizationId = await getOrgIdByOrgVersionId(session.user.organizationVersionId)
+  if (!organizationId) {
+    throw new Error(`Organization not found for emission factor ${id}`)
+  }
 
   const emissionFactor = {
     ...command,
     importedFrom: Import.Manual,
     status: EmissionFactorStatus.Valid,
-    organization: { connect: { id: organizationId ?? undefined } },
+    organization: { connect: { id: organizationId } },
     unit: unit as Unit,
     isMonetary: isMonetaryEmissionFactor(command),
     subPosts: flattenSubposts(subPosts),
