@@ -79,10 +79,10 @@ export const usePublicodesResults = (
   initialSituations?: Pick<StoredSituation, 'studySiteId' | 'situation'>[],
 ): UsePublicodesResultsReturn => {
   const tPost = useTranslations('emissionFactors.post')
-  const [loadedSituationsBySiteId, setLoadedSituationsBySiteId] = useState<Record<string, Situation<string>>>({})
-  const situationsBySiteId = useMemo(
-    () => (initialSituations === undefined ? loadedSituationsBySiteId : getSituationsBySiteId(initialSituations)),
-    [initialSituations, loadedSituationsBySiteId],
+  const [fetchedSituationsBySiteId, setFetchedSituationsBySiteId] = useState<Record<string, Situation<string>>>({})
+  const effectiveSituationsBySiteId = useMemo(
+    () => (initialSituations === undefined ? fetchedSituationsBySiteId : getSituationsBySiteId(initialSituations)),
+    [initialSituations, fetchedSituationsBySiteId],
   )
   const [isLoading, setIsLoading] = useState(initialSituations === undefined)
   const [error, setError] = useState<string | null>(null)
@@ -124,7 +124,7 @@ export const usePublicodesResults = (
           throw new Error(result.errorMessage || 'Failed to load situations')
         }
 
-        setLoadedSituationsBySiteId(getSituationsBySiteId(result.data ?? []))
+        setFetchedSituationsBySiteId(getSituationsBySiteId(result.data ?? []))
         setIsLoading(false)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load situations')
@@ -135,11 +135,11 @@ export const usePublicodesResults = (
   }, [study.id, studySiteIdsKey, config, refreshTrigger, initialSituations, studySiteIds])
 
   const results = useMemo(() => {
-    if (!config || Object.keys(situationsBySiteId).length === 0) {
+    if (!config || Object.keys(effectiveSituationsBySiteId).length === 0) {
       return { aggregated: [], bySite: {} }
     }
-    return computeResultsForAllSitesFromSituations(situationsBySiteId, config, tPost, environment)
-  }, [config, situationsBySiteId, tPost, environment])
+    return computeResultsForAllSitesFromSituations(effectiveSituationsBySiteId, config, tPost, environment)
+  }, [config, effectiveSituationsBySiteId, tPost, environment])
 
   return { ...results, isLoading, error, refresh }
 }
