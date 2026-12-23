@@ -25,6 +25,8 @@ const results = [
 ]
 
 const trainee = { firstName: 'Camille', lastName: 'Martin', email: 'trainee@example.test' }
+const professor = { firstName: 'Alex', lastName: 'Dupont', email: 'professor@example.test' }
+const accepted = { rejected: [], envelope: { from: '', to: [] }, messageId: '' }
 const session = {
   name: 'Formation',
   environment: Environment.COURSE_BC,
@@ -63,7 +65,7 @@ const renderSummary = async (data: Record<string, unknown>) =>
   )
 
 it('shows a warning first and attaches successes to the right trainee and environment', async () => {
-  jest.mocked(sendEmail).mockResolvedValue({ rejected: [] })
+  jest.mocked(sendEmail).mockResolvedValue(accepted)
   await sendCourseSessionsCreatedEmail(
     'of@example.test',
     'OF',
@@ -90,7 +92,7 @@ it('shows a warning first and attaches successes to the right trainee and enviro
 })
 
 it('shows successes beside added trainees without a warning', async () => {
-  jest.mocked(sendEmail).mockResolvedValue({ rejected: [] })
+  jest.mocked(sendEmail).mockResolvedValue(accepted)
   await sendCourseSessionsCreatedEmail(
     'of@example.test',
     'OF',
@@ -107,7 +109,7 @@ it('shows successes beside added trainees without a warning', async () => {
 })
 
 it('warns when the delivery status is unknown', async () => {
-  jest.mocked(sendEmail).mockResolvedValue({ rejected: [] })
+  jest.mocked(sendEmail).mockResolvedValue(accepted)
   await sendCourseSessionsCreatedEmail('of@example.test', 'OF', [session], [], [{ ...results[0], sent: null }])
   const html = await renderSummary(jest.mocked(sendEmail).mock.lastCall![4])
   expect(html).toContain('état inconnu')
@@ -115,8 +117,49 @@ it('warns when the delivery status is unknown', async () => {
 })
 
 it('reports partial recipient rejection as a failure', async () => {
-  jest.mocked(sendEmail).mockResolvedValue({ rejected: ['of@example.test'] })
+  jest.mocked(sendEmail).mockResolvedValue({ ...accepted, rejected: ['of@example.test'] })
   await expect(sendCourseSessionsCreatedEmail('of@example.test', 'OF', [], [], results)).rejects.toThrow(
     'Email rejected for one or more recipients',
   )
+})
+
+it.each([true, false])('shows professor delivery beside new and updated assignments (sent: %s)', async (sent) => {
+  jest.mocked(sendEmail).mockResolvedValue(accepted)
+  await sendCourseSessionsCreatedEmail(
+    'of@example.test',
+    'OF',
+    [{ ...session, professor }],
+    [{ ...updatedSession, professor: { before: null, after: professor } }],
+    [],
+    [
+      { sessionName: session.name, environment: session.environment, professor, sent },
+      { sessionName: updatedSession.name, environment: updatedSession.environment, professor, sent },
+    ],
+  )
+  const html = await renderSummary(jest.mocked(sendEmail).mock.lastCall![4])
+  if (sent) {
+    expect(html.match(/professor@example\.test — e-mail envoyé/g)).toHaveLength(2)
+    expect(html).not.toContain('Attention :')
+  } else {
+    expect(html).toContain("certains e-mails aux formateurs n'ont pas pu être envoyés")
+    expect(html.indexOf('Attention :')).toBeLessThan(html.indexOf('Bonjour,'))
+    expect(html).not.toContain('professor@example.test — e-mail envoyé')
+    expect(html.match(/professor@example\.test\) : échec de l’envoi/g)).toHaveLength(2)
+  }
+})
+
+it('reports an unknown professor email status without claiming a failed delivery', async () => {
+  jest.mocked(sendEmail).mockResolvedValue(accepted)
+  await sendCourseSessionsCreatedEmail(
+    'of@example.test',
+    'OF',
+    [{ ...session, professor }],
+    [],
+    [],
+    [{ sessionName: session.name, environment: session.environment, professor, sent: null }],
+  )
+  const html = await renderSummary(jest.mocked(sendEmail).mock.lastCall![4])
+  expect(html).toContain('professor@example.test) : état inconnu')
+  expect(html).not.toContain('professor@example.test) : échec de l’envoi')
+  expect(html).not.toContain('professor@example.test — e-mail envoyé')
 })

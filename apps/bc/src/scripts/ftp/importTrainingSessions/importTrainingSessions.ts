@@ -3,7 +3,7 @@ import {
   createCourseParticipantAccounts,
   prepareCourseSessionTraineeRegistrations,
 } from '@/db/courseSession'
-import { sendCourseProfessorEmail, sendCourseProfessorFailureReport } from '@/services/courseProfessorEmails'
+import { sendCourseProfessorEmail } from '@/services/courseProfessorEmails'
 import { sendCourseTraineeReport, sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { correctionShareSessionDates } from '@/services/studyCorrectionSharing'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
@@ -12,6 +12,7 @@ import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import {
   sendCourseSessionsCreatedEmail,
+  type CourseProfessorEmailResult,
   type TrainingSessionUpdate,
 } from '@abc-transitionbascarbone/common/services/email/email'
 import { getStartOfUtcDay } from '@abc-transitionbascarbone/common/utils'
@@ -417,25 +418,35 @@ export const importCourseSessionsFromFTP = async () => {
     ),
   ]
   const professorEmails = new Map<string, Parameters<typeof sendCourseProfessorEmail>[1]>()
+  const professorEmailStatus = new Map<string, boolean>()
   for (const { session, professor } of professorAssignments) {
     const account = accountsWithOrganizationVersions.find(
       ({ user, environment }) => user.email === professor.email && environment === session.environment,
     )
     if (!account) {
-      throw new Error(`Missing account for course professor ${professor.email} in ${session.environment}`)
+      console.error('Missing account for course professor email:', {
+        email: professor.email,
+        environment: session.environment,
+        courseSessionId: session.id,
+      })
+      professorEmailStatus.set(professor.email, false)
+      continue
     }
     const sessions = professorEmails.get(professor.email) ?? []
     const { name, environment, startDate, endDate, code } = session
     sessions.push({ name, environment, startDate, endDate, code, status: account.status })
     professorEmails.set(professor.email, sessions)
   }
-  const professorEmailFailures: { email: string; sessions: Parameters<typeof sendCourseProfessorEmail>[1] }[] = []
   for (const [email, sessions] of professorEmails) {
+    if (professorEmailStatus.get(email) === false) {
+      continue
+    }
     try {
       await sendCourseProfessorEmail(email, sessions)
+      professorEmailStatus.set(email, true)
     } catch (error) {
       console.error('Error sending course professor email:', { email }, error)
-      professorEmailFailures.push({ email, sessions })
+      professorEmailStatus.set(email, false)
     }
   }
 
@@ -449,6 +460,15 @@ export const importCourseSessionsFromFTP = async () => {
     const emailResults = await Promise.allSettled(
       organisms.map(async (organism) => {
         const traineeEmailResults = []
+        const professorEmailResults: CourseProfessorEmailResult[] = professorAssignments
+          .filter(({ session }) => session.courseOrganismId === organism.id)
+          .map(({ session, professor }) => {
+            const sent = professorEmailStatus.get(professor.email)
+            if (sent === undefined) {
+              console.error(`Missing email status for course professor ${professor.email}`)
+            }
+            return { sessionName: session.name, environment: session.environment, professor, sent: sent ?? null }
+          })
         for (const session of importedSessions.filter(
           ({ courseOrganismId, id }) => courseOrganismId === organism.id && !closedSessionIds.has(id),
         )) {
@@ -465,10 +485,16 @@ export const importCourseSessionsFromFTP = async () => {
             newSessions.filter(({ courseOrganismId }) => courseOrganismId === organism.id),
             updatedSessions.filter(({ courseOrganismId }) => courseOrganismId === organism.id),
             traineeEmailResults,
+            professorEmailResults,
           )
         } catch (error) {
           console.error('Error sending training sessions email:', { courseOrganismId: organism.id }, error)
-          await sendCourseTraineeReport(null, 'Échec du récapitulatif des inscriptions', traineeEmailResults)
+          await sendCourseTraineeReport(
+            null,
+            'Échec du récapitulatif des inscriptions',
+            traineeEmailResults,
+            professorEmailResults,
+          )
         }
       }),
     )
@@ -476,10 +502,6 @@ export const importCourseSessionsFromFTP = async () => {
     if (failedEmail?.status === 'rejected') {
       console.error(failedEmail.reason)
     }
-  }
-
-  if (professorEmailFailures.length) {
-    await sendCourseProfessorFailureReport(professorEmailFailures)
   }
 
   const addedTrainees =

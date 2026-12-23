@@ -1,6 +1,6 @@
 import { createUsersWithAccount } from '@/db/user'
-import { sendCourseProfessorEmail, sendCourseProfessorFailureReport } from '@/services/courseProfessorEmails'
-import { sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
+import { sendCourseProfessorEmail } from '@/services/courseProfessorEmails'
+import { sendCourseTraineeReport, sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import { parseWorkbook } from '@/utils/excel.utils'
 import type { CourseSession, CourseSessionTraineeOrganization, Prisma } from '@abc-transitionbascarbone/common/db'
@@ -49,7 +49,6 @@ jest.mock('@/db/user', () => ({ createUsersWithAccount: jest.fn() }))
 jest.mock('@/services/trainingCorrection', () => ({ ensureCourseProfessorCorrections: jest.fn() }))
 jest.mock('@/services/courseProfessorEmails', () => ({
   sendCourseProfessorEmail: jest.fn(),
-  sendCourseProfessorFailureReport: jest.fn(),
 }))
 jest.mock('@/services/courseTraineeEmails', () => ({
   sendCourseTraineeWelcome: jest.fn(async (session, trainee) => ({
@@ -352,7 +351,7 @@ describe('getCourseSessionsFromFTP', () => {
     expect(jest.mocked(sendCourseProfessorEmail).mock.calls[0][1]).toHaveLength(2)
   })
 
-  it('does not notify unchanged professors and reports email failures to support', async () => {
+  it('does not notify unchanged professors and reports email failures in the summary', async () => {
     mockFindCourseSessions.mockResolvedValueOnce([withParticipants(savedSessions[0])])
     jest.mocked(sendCourseProfessorEmail).mockRejectedValueOnce(new Error('SMTP unavailable'))
     const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -360,13 +359,90 @@ describe('getCourseSessionsFromFTP', () => {
       await importCourseSessionsFromFTP()
       expect(sendCourseProfessorEmail).toHaveBeenCalledTimes(1)
       expect(sendCourseProfessorEmail).toHaveBeenCalledWith('bc-cr-admin-0@yopmail.com', expect.any(Array))
-      expect(sendCourseProfessorFailureReport).toHaveBeenCalledWith([
-        expect.objectContaining({ email: 'bc-cr-admin-0@yopmail.com' }),
-      ])
+      expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledWith(
+        'contact@example.org',
+        'Partner A',
+        expect.any(Array),
+        expect.any(Array),
+        expect.any(Array),
+        [
+          expect.objectContaining({
+            sessionName: savedSessions[1].name,
+            professor: expect.objectContaining({ email: 'bc-cr-admin-0@yopmail.com' }),
+            sent: false,
+          }),
+        ],
+      )
     } finally {
       log.mockRestore()
     }
   })
+
+  it('continues notifying other professors when an account is missing', async () => {
+    const missingProfessor = { email: 'missing@example.org', firstName: 'Missing', lastName: 'Professor' }
+    const first = {
+      ...withParticipants(savedSessions[0]),
+      professorOrganization: { userAccounts: [{ user: missingProfessor }] },
+    }
+    mockUpsertCourseSession
+      .mockReset()
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(withParticipants(savedSessions[1]))
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      await expect(importCourseSessionsFromFTP()).resolves.toEqual(expect.objectContaining({ importedSessions: 2 }))
+      expect(sendCourseProfessorEmail).toHaveBeenCalledTimes(1)
+      expect(sendCourseProfessorEmail).toHaveBeenCalledWith('bc-cr-admin-0@yopmail.com', expect.any(Array))
+      expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledWith(
+        'contact@example.org',
+        'Partner A',
+        expect.any(Array),
+        expect.any(Array),
+        expect.any(Array),
+        expect.arrayContaining([
+          expect.objectContaining({ professor: missingProfessor, sent: false }),
+          expect.objectContaining({
+            professor: expect.objectContaining({ email: 'bc-cr-admin-0@yopmail.com' }),
+            sent: true,
+          }),
+        ]),
+      )
+      expect(log).toHaveBeenCalledWith(
+        'Missing account for course professor email:',
+        expect.objectContaining({ email: missingProfessor.email, courseSessionId: savedSessions[0].id }),
+      )
+    } finally {
+      log.mockRestore()
+    }
+  })
+
+  it.each([true, false])(
+    'does not send a partial grouped email when an account is missing (first: %s)',
+    async (missingFirst) => {
+      const first = withParticipants(savedSessions[0])
+      const second = withParticipants(savedSessions[1])
+      const professor = (missingFirst ? second : first).professorOrganization!.userAccounts[0].user
+      const firstWithProfessor = { ...first, professorOrganization: { userAccounts: [{ user: professor }] } }
+      const secondWithProfessor = { ...second, professorOrganization: { userAccounts: [{ user: professor }] } }
+      mockUpsertCourseSession
+        .mockReset()
+        .mockResolvedValueOnce(firstWithProfessor)
+        .mockResolvedValueOnce(secondWithProfessor)
+      const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+      try {
+        await importCourseSessionsFromFTP()
+        expect(sendCourseProfessorEmail).not.toHaveBeenCalled()
+        const results = mockSendCourseSessionsCreatedEmail.mock.calls[0][5]
+        expect(results).toHaveLength(2)
+        expect(results).toEqual([
+          expect.objectContaining({ professor, sent: false }),
+          expect.objectContaining({ professor, sent: false }),
+        ])
+      } finally {
+        log.mockRestore()
+      }
+    },
+  )
 
   it('still repairs linked professors when the FTP workbook is empty', async () => {
     jest.mocked(parseWorkbook).mockReturnValue(workbook.map((sheet) => ({ ...sheet, data: sheet.data.slice(0, 1) })))
@@ -678,6 +754,7 @@ describe('getCourseSessionsFromFTP', () => {
       [expect.objectContaining({ professor: null, trainees: expect.any(Array) })],
       [],
       expect.any(Array),
+      [],
     )
   })
 
@@ -914,6 +991,7 @@ describe('getCourseSessionsFromFTP', () => {
       ],
       [],
       expect.any(Array),
+      expect.any(Array),
     )
   })
 
@@ -929,6 +1007,7 @@ describe('getCourseSessionsFromFTP', () => {
       'Partner A',
       [expect.objectContaining({ id: 'session-2' })],
       [],
+      expect.any(Array),
       expect.any(Array),
     )
   })
@@ -949,6 +1028,7 @@ describe('getCourseSessionsFromFTP', () => {
       expect.any(Array),
       expect.any(Array),
       expect.arrayContaining([expect.objectContaining({ sent: false })]),
+      expect.any(Array),
     )
   })
 
@@ -983,6 +1063,7 @@ describe('getCourseSessionsFromFTP', () => {
       ],
       [],
       expect.any(Array),
+      expect.any(Array),
     )
     expect(mockSendCourseSessionsCreatedEmail).toHaveBeenNthCalledWith(
       2,
@@ -994,7 +1075,44 @@ describe('getCourseSessionsFromFTP', () => {
       ],
       [],
       expect.any(Array),
+      expect.any(Array),
     )
+  })
+
+  it('reports a grouped professor failure only in the relevant organism summaries', async () => {
+    const firstOrganism = (await mockFindCourseOrganisms())[0]
+    mockFindCourseOrganisms.mockResolvedValue([
+      firstOrganism,
+      { ...firstOrganism, id: 'organism-2', name: 'Partner B', contactEmail: 'partner-b@example.org' },
+    ])
+    mockUpsertCourseSession
+      .mockResolvedValueOnce({
+        ...withParticipants({ ...savedSessions[0], id: 'session-3', courseOrganismId: 'organism-2' }),
+        name: 'Autre session',
+      })
+      .mockResolvedValueOnce(withParticipants({ ...savedSessions[1], id: 'session-4', courseOrganismId: 'organism-2' }))
+    jest.mocked(sendCourseProfessorEmail).mockRejectedValueOnce(new Error('SMTP unavailable'))
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      await importCourseSessionsFromFTP()
+      expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledTimes(2)
+      const firstResults = mockSendCourseSessionsCreatedEmail.mock.calls[0][5]
+      const secondResults = mockSendCourseSessionsCreatedEmail.mock.calls[1][5]
+      expect(firstResults).toEqual(
+        expect.arrayContaining([expect.objectContaining({ sessionName: savedSessions[0].name, sent: false })]),
+      )
+      expect(firstResults).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ sessionName: 'Autre session' })]),
+      )
+      expect(secondResults).toEqual(
+        expect.arrayContaining([expect.objectContaining({ sessionName: 'Autre session', sent: false })]),
+      )
+      expect(secondResults).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ sessionName: savedSessions[0].name })]),
+      )
+    } finally {
+      log.mockRestore()
+    }
   })
 
   it('sends creations and date, professor and trainee changes in the same email', async () => {
@@ -1052,6 +1170,7 @@ describe('getCourseSessionsFromFTP', () => {
         },
       ],
       expect.any(Array),
+      expect.any(Array),
     )
   })
 
@@ -1076,6 +1195,7 @@ describe('getCourseSessionsFromFTP', () => {
         'Partner A',
         [],
         [expect.objectContaining({ name: savedSessions[0].name })],
+        expect.any(Array),
         expect.any(Array),
       )
     },
@@ -1105,6 +1225,7 @@ describe('getCourseSessionsFromFTP', () => {
     const error = new Error('SMTP unavailable')
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined)
     mockSendCourseSessionsCreatedEmail.mockRejectedValueOnce(error)
+    jest.mocked(sendCourseProfessorEmail).mockRejectedValueOnce(error)
 
     try {
       await expect(importCourseSessionsFromFTP()).resolves.toEqual({
@@ -1123,6 +1244,12 @@ describe('getCourseSessionsFromFTP', () => {
         'Error sending training sessions email:',
         { courseOrganismId: 'organism-1' },
         error,
+      )
+      expect(sendCourseTraineeReport).toHaveBeenCalledWith(
+        null,
+        'Échec du récapitulatif des inscriptions',
+        expect.any(Array),
+        expect.arrayContaining([expect.objectContaining({ sent: false })]),
       )
     } finally {
       consoleErrorSpy.mockRestore()
@@ -1402,6 +1529,7 @@ describe('getCourseSessionsFromFTP', () => {
           ),
         }),
       ],
+      expect.any(Array),
       expect.any(Array),
     )
   })
@@ -1860,6 +1988,7 @@ describe('getCourseSessionsFromFTP', () => {
         }),
       ],
       expect.any(Array),
+      [],
     )
   })
 

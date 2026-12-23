@@ -8,6 +8,7 @@ import ejs from 'ejs'
 import path from 'path'
 import {
   sendCourseTraineeEmails,
+  sendCourseTraineeReport,
   sendCourseTraineeWelcome,
   sendManualCourseTraineeWelcome,
 } from './courseTraineeEmails'
@@ -167,6 +168,7 @@ it('sends one reminder report per organization, including successes and failures
         { sessionName: session.name, environment: session.environment, trainee, sent: true },
         { sessionName: session.name, environment: session.environment, trainee: second, sent: false },
       ],
+      professorEmailResults: [],
     },
   )
   log.mockRestore()
@@ -181,9 +183,37 @@ it('notifies support when reminder preparation fails', async () => {
     ['support@example.test'],
     expect.any(String),
     'course-trainee-report',
-    { results: [] },
+    { results: [], professorEmailResults: [] },
   )
   log.mockRestore()
+})
+
+it.each([false, null])('includes professor delivery status in the support fallback report (%s)', async (sent) => {
+  const professor = { firstName: 'Alex', lastName: 'Dupont', email: 'professor@example.test' }
+  await sendCourseTraineeReport(
+    null,
+    'Échec',
+    [],
+    [{ sessionName: session.name, environment: session.environment, professor, sent }],
+  )
+  const html = await ejs.renderFile(
+    path.resolve(
+      process.cwd(),
+      '..',
+      '..',
+      'packages',
+      'common',
+      'services',
+      'email',
+      'views',
+      'common',
+      'course-trainee-report.ejs',
+    ),
+    { ...send.mock.lastCall![4], t_goodDay: '', t_regards: '', t_team: '' },
+  )
+  expect(html).toContain('professor@example.test')
+  expect(html).toContain(sent === null ? 'état inconnu' : 'échec de l’envoi')
+  expect(html).not.toContain("Une erreur s'est produite")
 })
 
 it('alerts support when the OF rejects the reminder report', async () => {
@@ -203,7 +233,10 @@ it('alerts support when the OF rejects the reminder report', async () => {
     ['support@example.test'],
     'Échec du récapitulatif des rappels de formation',
     'course-trainee-report',
-    { results: [{ sessionName: session.name, environment: session.environment, trainee, sent: true }] },
+    {
+      results: [{ sessionName: session.name, environment: session.environment, trainee, sent: true }],
+      professorEmailResults: [],
+    },
   )
   log.mockRestore()
 })

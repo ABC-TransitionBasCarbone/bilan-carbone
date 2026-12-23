@@ -38,6 +38,13 @@ export type CourseTraineeEmailResult = {
   sent: boolean | null
 }
 
+export type CourseProfessorEmailResult = {
+  sessionName: string
+  environment: Environment
+  professor: Pick<User, 'email' | 'firstName' | 'lastName'>
+  sent: boolean | null
+}
+
 const compareTrainingSessions = (
   a: Pick<TrainingSessionSummary, 'startDate' | 'name'>,
   b: Pick<TrainingSessionSummary, 'startDate' | 'name'>,
@@ -49,6 +56,7 @@ export const sendCourseSessionsCreatedEmail = async (
   sessions: TrainingSessionSummary[],
   updatedSessions: TrainingSessionUpdate[] = [],
   traineeEmailResults: CourseTraineeEmailResult[] = [],
+  professorEmailResults: CourseProfessorEmailResult[] = [],
 ) => {
   const support = await getEnvVar('SUPPORT_EMAIL', Environment.BC)
   if (!support) {
@@ -60,6 +68,10 @@ export const sendCourseSessionsCreatedEmail = async (
   const result = await sendEmail(Environment.BC, [...new Set([toEmail, support])], subject, 'course-sessions-created', {
     organismName,
     traineeEmailResults: traineeEmailResults.map((item) => ({
+      ...item,
+      environment: EnvironmentNames[item.environment],
+    })),
+    professorEmailResults: professorEmailResults.map((item) => ({
       ...item,
       environment: EnvironmentNames[item.environment],
     })),

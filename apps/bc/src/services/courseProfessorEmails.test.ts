@@ -4,12 +4,9 @@ import { Environment, UserStatus } from '@abc-transitionbascarbone/common/db/enu
 import { sendEmail } from '@abc-transitionbascarbone/common/services/email/send'
 import ejs from 'ejs'
 import path from 'path'
-import { sendCourseProfessorEmail, sendCourseProfessorFailureReport } from './courseProfessorEmails'
+import { sendCourseProfessorEmail } from './courseProfessorEmails'
 
 jest.mock('next-intl/server', () => ({ getTranslations: jest.fn() }))
-jest.mock('@abc-transitionbascarbone/common/utils/environment', () => ({
-  getEnvVar: jest.fn(async () => 'support@example.test'),
-}))
 jest.mock('@abc-transitionbascarbone/common/services/email/send', () => ({
   ...jest.requireActual('@abc-transitionbascarbone/common/services/email/send'),
   sendEmail: jest.fn(),
@@ -115,19 +112,11 @@ it('does not request activation when the account is already active', async () =>
   expect(html).not.toContain('123456')
 })
 
-it('surfaces rejected deliveries and sends failures to support', async () => {
+it('surfaces rejected deliveries', async () => {
   jest.mocked(sendEmail).mockResolvedValueOnce({
     rejected: ['professor@example.test'],
     envelope: { from: '', to: [] },
     messageId: '',
   })
   await expect(sendCourseProfessorEmail('professor@example.test', [session])).rejects.toThrow('Email rejected')
-  await sendCourseProfessorFailureReport([{ email: 'professor@example.test', sessions: [session] }])
-  expect(sendEmail).toHaveBeenLastCalledWith(
-    Environment.BC,
-    ['support@example.test'],
-    expect.any(String),
-    'course-professor-failures',
-    { failures: [{ email: 'professor@example.test', sessions: [session] }] },
-  )
 })

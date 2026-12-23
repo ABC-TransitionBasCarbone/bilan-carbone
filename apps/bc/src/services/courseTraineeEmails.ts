@@ -11,6 +11,7 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import {
   sendCourseSessionsCreatedEmail,
+  type CourseProfessorEmailResult,
   type CourseTraineeEmailResult,
 } from '@abc-transitionbascarbone/common/services/email/email'
 import { assertEmailAccepted, sendEmail } from '@abc-transitionbascarbone/common/services/email/send'
@@ -95,6 +96,7 @@ export const sendCourseTraineeReport = async (
   contactEmail: string | null,
   subject: string,
   results: CourseTraineeEmailResult[],
+  professorEmailResults: CourseProfessorEmailResult[] = [],
 ) => {
   const support = await getEnvVar('SUPPORT_EMAIL', Environment.BC)
   if (!support) {
@@ -107,6 +109,7 @@ export const sendCourseTraineeReport = async (
     'course-trainee-report',
     {
       results,
+      professorEmailResults,
     },
   )
   assertEmailAccepted(result)
