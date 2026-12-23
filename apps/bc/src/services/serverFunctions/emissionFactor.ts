@@ -11,6 +11,7 @@ import {
   getEmissionFactorById,
   getEmissionFactorDetailsById,
   getEmissionFactorImportVersionsBC,
+  getEmissionFactorImportVersionsByIds,
   getEmissionFactorImportVersionsClickson,
   getEmissionFactorImportVersionsCUT,
   getManualEmissionFactors,
@@ -19,6 +20,7 @@ import {
   type EmissionFactorList,
 } from '@/db/emissionFactors'
 import { getOrganizationVersionByOrganizationIdAndEnvironment, getOrgVersionWithOrgId } from '@/db/organization'
+import { getDefaultStudyEmissionFactorVersions } from '@/db/study'
 import { getLocale } from '@/i18n/locale'
 import { unitsMatrix } from '@/services/importEmissionFactor/historyUnits'
 import { FeFilters } from '@/types/filters'
@@ -32,6 +34,7 @@ import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permis
 import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'
 import { auth, dbActualizedAuth } from '../auth'
 import { canCreateEmissionFactor } from '../permissions/emissionFactorAccess'
+import { canAccessAllCourseEmissionFactorVersions } from '../permissions/emissionFactorVersions'
 import { canReadStudy } from '../permissions/study'
 import { getStudyParentOrganizationId, getStudyParentOrganizationVersionId } from '../studyAccess'
 import { sortAlphabetically } from '../utils'
@@ -291,11 +294,21 @@ export const getEmissionFactorImportVersions = async (withArchived: boolean = fa
       throw new Error(NOT_AUTHORIZED)
     }
 
-    if (!session.user) {
-      throw new Error(NOT_AUTHORIZED)
-    }
-
     switch (session.user.environment) {
+      case Environment.COURSE_BC:
+      case Environment.COURSE_TILT: {
+        if (
+          await canAccessAllCourseEmissionFactorVersions(
+            session.user.organizationVersionId,
+            session.user.environment,
+            session.user.role,
+          )
+        ) {
+          return getEmissionFactorImportVersionsBC(withArchived)
+        }
+        const versions = await getDefaultStudyEmissionFactorVersions(session.user.environment, true)
+        return getEmissionFactorImportVersionsByIds(versions.map(({ importVersionId }) => importVersionId))
+      }
       case Environment.CUT:
         return getEmissionFactorImportVersionsCUT()
       case Environment.CLICKSON:
