@@ -1,4 +1,4 @@
-import type { InformationContent } from '@/lib/publicodes/mip-rules'
+import type { InformationContent, InformationLinks } from '@/lib/publicodes/mip-rules'
 import type { CategoryResult } from '@/types/survey.types'
 
 export interface ActionResult {
@@ -6,6 +6,7 @@ export interface ActionResult {
   titre: string
   icones: string
   description: string
+  liens?: InformationLinks
   savingsKg: number
 }
 

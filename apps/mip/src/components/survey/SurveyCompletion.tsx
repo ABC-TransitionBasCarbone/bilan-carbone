@@ -14,7 +14,13 @@ import {
   getSurveyCategoryKeysFromRawRules,
   type RawRules,
 } from '@/lib/publicodes/mip-engine'
-import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
+import {
+  getInformationContent,
+  getPedagogyRules,
+  getSubPostKeys,
+  getSubPostLabel,
+  type InformationLinks,
+} from '@/lib/publicodes/mip-rules'
 import type { CategoryResult } from '@/types/survey.types'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
@@ -53,6 +59,7 @@ type ModelRule = {
   titre?: string
   icônes?: string
   description?: string
+  liens?: InformationLinks
   somme?: Array<string | number>
 }
 
@@ -135,6 +142,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
               titre: actionRule?.titre ?? actionKey,
               icones: actionRule?.icônes ?? '',
               description: typeof actionRule?.description === 'string' ? actionRule.description : '',
+              liens: actionRule?.liens,
               savingsKg: getPositiveNodeValue(evaluateRuleValue(actionEngine, actionKey)),
             }
           })
@@ -174,7 +182,7 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
         <FootprintBanner totalKg={totalKg} />
         <TransitionEncart
           totalKg={totalKg}
-          informationDescription={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)?.description}
+          information={getInformationContent(model, TRAJECTORY_INFORMATION_KEY)}
           reductionRates={trajectoryReductionRates}
         />
         <TopCategoriesSection topCategories={pedagogySections} />
