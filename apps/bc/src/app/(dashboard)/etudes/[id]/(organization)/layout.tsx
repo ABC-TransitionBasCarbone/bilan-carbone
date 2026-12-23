@@ -1,4 +1,3 @@
-import { StudyMessageBannerTarget } from '@/components/breadcrumbs/MessageBannerPlacement'
 import withAuth, { UserSessionProps } from '@/components/hoc/withAuth'
 import StudyNavbar from '@/components/studyNavbar/StudyNavbar'
 import { getStudyForNavbar } from '@/db/study'
@@ -58,10 +57,7 @@ const NavLayout = async ({ children, params, user }: Props & UserSessionProps) =
           canAccessPlanSections={!!canAccessPlanSections}
           userRole={showRoleInChip ? userRole : null}
         />
-        <div className={styles.children}>
-          <StudyMessageBannerTarget />
-          {children}
-        </div>
+        <div className={styles.children}>{children}</div>
       </div>
     </>
   )

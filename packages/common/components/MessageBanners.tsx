@@ -101,7 +101,7 @@ const MessageBannerItem = ({ id, message, severity, endDate, onVisibilityChange 
   }
 
   return (
-    <Alert severity={severityToAlertColor[severity]} variant="filled" onClose={dismiss} className={styles.banner}>
+    <Alert severity={severityToAlertColor[severity]} variant="standard" onClose={dismiss} className={styles.banner}>
       <span className={styles.message}>{message}</span>
     </Alert>
   )
@@ -147,7 +147,7 @@ const MessageBanners = ({ banners, fallback }: Props) => {
   const hasVisibleBanner = visibleBannerIds.size > 0
 
   return (
-    <div className={`flex-col gapped1 p1 ${styles.banners}`}>
+    <div className={`flex-col ${styles.banners}`}>
       {nonEmptyBanners.map((banner) => (
         <MessageBannerItem key={banner.id} {...banner} onVisibilityChange={handleVisibilityChange} />
       ))}

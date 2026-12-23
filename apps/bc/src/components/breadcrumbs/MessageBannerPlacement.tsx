@@ -1,25 +1,7 @@
 'use client'
 
 import { Box } from '@mui/material'
-import type { Dispatch, SetStateAction } from 'react'
-import { createContext, useContext, useState } from 'react'
-import { createPortal } from 'react-dom'
-
-type BannerPosition = 'breadcrumb' | 'study'
-
-interface BannerTargetContextValue {
-  breadcrumb: Dispatch<SetStateAction<HTMLDivElement | null>>
-  study: Dispatch<SetStateAction<HTMLDivElement | null>>
-}
-
-const BannerTargetContext = createContext<BannerTargetContextValue | null>(null)
-
-export const useMessageBannerTarget = (position: BannerPosition) => useContext(BannerTargetContext)?.[position] ?? null
-
-export const StudyMessageBannerTarget = () => {
-  const setStudyTarget = useMessageBannerTarget('study')
-  return <div ref={setStudyTarget} />
-}
+import { useLayoutEffect, useRef } from 'react'
 
 interface Props {
   banners: React.ReactNode
@@ -28,19 +10,33 @@ interface Props {
 }
 
 const MessageBannerPlacement = ({ banners, children, className }: Props) => {
-  const [breadcrumbTarget, setBreadcrumbTarget] = useState<HTMLDivElement | null>(null)
-  const [studyTarget, setStudyTarget] = useState<HTMLDivElement | null>(null)
-  const [fallbackTarget, setFallbackTarget] = useState<HTMLDivElement | null>(null)
-  const target = breadcrumbTarget ?? studyTarget ?? fallbackTarget
+  const bannerRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const banner = bannerRef.current
+    const container = banner?.parentElement
+    if (!banner || !container) {
+      return
+    }
+
+    const updateHeight = () => {
+      container.style.setProperty('--message-banner-height', `${banner.offsetHeight}px`)
+    }
+    updateHeight()
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(banner)
+
+    return () => {
+      observer.disconnect()
+      container.style.removeProperty('--message-banner-height')
+    }
+  }, [])
 
   return (
-    <BannerTargetContext.Provider value={{ breadcrumb: setBreadcrumbTarget, study: setStudyTarget }}>
-      <Box component="main" className={className}>
-        <div ref={setFallbackTarget} />
-        {children}
-      </Box>
-      {target && createPortal(banners, target)}
-    </BannerTargetContext.Provider>
+    <Box component="main" className={className}>
+      <div ref={bannerRef}>{banners}</div>
+      {children}
+    </Box>
   )
 }
 

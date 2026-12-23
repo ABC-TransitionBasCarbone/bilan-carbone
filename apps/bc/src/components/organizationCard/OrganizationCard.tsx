@@ -4,11 +4,12 @@ import { getStudyOrganizationVersion } from '@/services/serverFunctions/organiza
 import { ORGANIZATION, STUDY, useAppContextStore } from '@/store/AppContext'
 import { canEditOrganizationVersion, isInOrgaOrParent } from '@/utils/organization'
 import HomeIcon from '@mui/icons-material/Home'
-import { AppBar, Box, Button, styled, Toolbar, ToolbarProps, Typography } from '@mui/material'
+import { Alert, AppBar, Box, Button, styled, Toolbar, ToolbarProps, Typography } from '@mui/material'
 import { UserSession } from 'next-auth'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from '../base/Link'
+import styles from './OrganizationCard.module.css'
 
 interface OrganizationVersionForCard {
   id: string
@@ -125,17 +126,23 @@ export const MembershipBanner = ({ shouldRenewLicenseText }: { shouldRenewLicens
   const date = new Date()
 
   return (
-    <div className="align-center gapped grow justify-center p1">
-      <Typography>
-        {t(shouldRenewLicenseText, {
-          currentYear: date.getFullYear(),
-          nextYear: date.getFullYear() + 1,
-        })}
-      </Typography>
-      <Link color="secondary" href={tLinks('licenseRenewalLink')} target="_blank" rel="noreferrer noopener">
-        {t('renewLink')}
-      </Link>
-    </div>
+    <Alert
+      severity={shouldRenewLicenseText === 'renew' ? 'error' : 'warning'}
+      variant="standard"
+      className={styles.membershipBanner}
+    >
+      <div className="align-center gapped grow justify-center">
+        <Typography>
+          {t(shouldRenewLicenseText, {
+            currentYear: date.getFullYear(),
+            nextYear: date.getFullYear() + 1,
+          })}
+        </Typography>
+        <Link color="secondary" href={tLinks('licenseRenewalLink')} target="_blank" rel="noreferrer noopener">
+          {t('renewLink')}
+        </Link>
+      </div>
+    </Alert>
   )
 }
 

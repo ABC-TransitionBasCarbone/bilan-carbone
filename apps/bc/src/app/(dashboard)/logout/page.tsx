@@ -1,7 +1,7 @@
 'use client'
 
-import { signOutEnv } from '@/services/auth.utils'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { signOutEnv } from '@abc-transitionbascarbone/common/services/auth/auth.utils'
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 

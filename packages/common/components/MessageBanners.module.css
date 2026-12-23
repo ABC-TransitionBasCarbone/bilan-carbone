@@ -3,12 +3,18 @@
 }
 
 .banners {
-  background-color: var(--mui-palette-primary-light);
-  border-radius: 0 0 1rem 1rem;
+  width: 100%;
 }
 
-.banner {
+.banner:global(.MuiAlert-root) {
   width: 100%;
+  border-radius: 0;
+  background-color: var(--mui-palette-primary-light);
+  color: var(--mui-palette-text-primary);
+}
+
+.banner :global(.MuiAlert-action) {
+  color: var(--mui-palette-text-primary);
 }
 
 .message {
