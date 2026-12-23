@@ -20,7 +20,6 @@ interface Props {
   account: UserSession
   organizationVersions: OrganizationVersionForCard[]
   shouldDisplayOrgaData: boolean
-  shouldRenewLicenseText: string
 }
 
 const OrganizationToolbar = styled(Toolbar)<ToolbarProps>(({ theme }) => ({
@@ -32,10 +31,8 @@ const OrganizationToolbar = styled(Toolbar)<ToolbarProps>(({ theme }) => ({
   borderBottom: theme.custom.navbar.organizationToolbar?.border,
 }))
 
-const OrganizationCard = ({ account, organizationVersions, shouldDisplayOrgaData, shouldRenewLicenseText }: Props) => {
+const OrganizationCard = ({ account, organizationVersions, shouldDisplayOrgaData }: Props) => {
   const t = useTranslations('organization.card')
-  const tLinks = useTranslations('links')
-  const date = new Date()
 
   const defaultOrganizationVersion = organizationVersions.find(
     (organizationVersion) => organizationVersion.id === account.organizationVersionId,
@@ -116,22 +113,29 @@ const OrganizationCard = ({ account, organizationVersions, shouldDisplayOrgaData
               )}
             </div>
           )}
-          {!!shouldRenewLicenseText && (
-            <div className="align-center gapped grow justify-center">
-              <Typography>
-                {t(shouldRenewLicenseText, {
-                  currentYear: date.getFullYear(),
-                  nextYear: date.getFullYear() + 1,
-                })}
-              </Typography>
-              <Link color="secondary" href={tLinks('licenseRenewalLink')} target="_blank" rel="noreferrer noopener">
-                {t('renewLink')}
-              </Link>
-            </div>
-          )}
         </Box>
       </OrganizationToolbar>
     </AppBar>
+  )
+}
+
+export const MembershipBanner = ({ shouldRenewLicenseText }: { shouldRenewLicenseText: string }) => {
+  const t = useTranslations('organization.card')
+  const tLinks = useTranslations('links')
+  const date = new Date()
+
+  return (
+    <div className="align-center gapped grow justify-center p1">
+      <Typography>
+        {t(shouldRenewLicenseText, {
+          currentYear: date.getFullYear(),
+          nextYear: date.getFullYear() + 1,
+        })}
+      </Typography>
+      <Link color="secondary" href={tLinks('licenseRenewalLink')} target="_blank" rel="noreferrer noopener">
+        {t('renewLink')}
+      </Link>
+    </div>
   )
 }
 

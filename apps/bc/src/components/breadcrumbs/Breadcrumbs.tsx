@@ -30,6 +30,7 @@ const Breadcrumbs = ({ links, current }: Props) => {
 
   return (
     <>
+      <div ref={setBreadcrumbTarget} />
       <nav role="navigation" aria-label="Breadcrumb" className="main-container">
         <StyledContainer className="flex-cc">
           <MUIBreadcrumbs separator={<KeyboardArrowRightIcon />}>
@@ -42,7 +43,6 @@ const Breadcrumbs = ({ links, current }: Props) => {
           </MUIBreadcrumbs>
         </StyledContainer>
       </nav>
-      <div ref={setBreadcrumbTarget} />
     </>
   )
 }

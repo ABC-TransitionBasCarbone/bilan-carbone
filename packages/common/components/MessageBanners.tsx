@@ -4,7 +4,8 @@ import { MessageBannerSeverity } from '@abc-transitionbascarbone/common/db/enums
 import type { AlertProps } from '@mui/material/Alert'
 import Alert from '@mui/material/Alert'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   getMessageBannerDismissalTimeRemaining,
   getMessageBannerExpirationDelay,
@@ -29,7 +30,11 @@ interface MessageBanner {
   endDate: Date
 }
 
-const MessageBannerItem = ({ id, message, severity, endDate }: MessageBanner) => {
+interface MessageBannerItemProps extends MessageBanner {
+  onVisibilityChange: (id: string, visible: boolean) => void
+}
+
+const MessageBannerItem = ({ id, message, severity, endDate, onVisibilityChange }: MessageBannerItemProps) => {
   const storageKey = `${MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX}${id}`
   const [dismissedAt, setDismissedAt] = useState<number | null>(null)
   const [dismissalLoaded, setDismissalLoaded] = useState(false)
@@ -73,6 +78,14 @@ const MessageBannerItem = ({ id, message, severity, endDate }: MessageBanner) =>
     return () => window.clearTimeout(timeout)
   }, [dismissedAt, storageKey])
 
+  useEffect(() => {
+    const visible =
+      dismissalLoaded &&
+      now <= expiresAt &&
+      (dismissedAt === null || getMessageBannerDismissalTimeRemaining(dismissedAt) <= 0)
+    onVisibilityChange(id, visible)
+  }, [dismissalLoaded, dismissedAt, expiresAt, id, now, onVisibilityChange])
+
   const dismiss = () => {
     const now = Date.now()
     setDismissedAt(now)
@@ -96,24 +109,49 @@ const MessageBannerItem = ({ id, message, severity, endDate }: MessageBanner) =>
 
 interface Props {
   banners: MessageBanner[]
+  fallback?: ReactNode
 }
 
-const MessageBanners = ({ banners }: Props) => {
+const MessageBanners = ({ banners, fallback }: Props) => {
   const router = useRouter()
 
   useEffect(() => startMessageBannerRefresh(router.refresh), [router])
 
   const nonEmptyBanners = banners.filter((banner) => banner.message.trim().length > 0)
+  const [visibleBannerIds, setVisibleBannerIds] = useState<Set<string>>(
+    () => new Set(nonEmptyBanners.map((banner) => banner.id)),
+  )
 
-  if (!nonEmptyBanners.length) {
-    return null
-  }
+  useEffect(() => {
+    setVisibleBannerIds(
+      (currentIds) => new Set([...currentIds].filter((id) => nonEmptyBanners.some((banner) => banner.id === id))),
+    )
+  }, [banners])
+
+  const handleVisibilityChange = useCallback((id: string, visible: boolean) => {
+    setVisibleBannerIds((currentIds) => {
+      if (visible === currentIds.has(id)) {
+        return currentIds
+      }
+
+      const nextIds = new Set(currentIds)
+      if (visible) {
+        nextIds.add(id)
+      } else {
+        nextIds.delete(id)
+      }
+      return nextIds
+    })
+  }, [])
+
+  const hasVisibleBanner = visibleBannerIds.size > 0
 
   return (
     <div className={`flex-col gapped1 p1 ${styles.banners}`}>
       {nonEmptyBanners.map((banner) => (
-        <MessageBannerItem key={banner.id} {...banner} />
+        <MessageBannerItem key={banner.id} {...banner} onVisibilityChange={handleVisibilityChange} />
       ))}
+      {!hasVisibleBanner && fallback}
     </div>
   )
 }

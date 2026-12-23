@@ -2,6 +2,11 @@
   display: none;
 }
 
+.banners {
+  background-color: var(--mui-palette-primary-light);
+  border-radius: 0 0 1rem 1rem;
+}
+
 .banner {
   width: 100%;
 }
