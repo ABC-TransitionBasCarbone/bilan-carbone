@@ -1,13 +1,22 @@
-import { getMfaReminder, savePendingMfaSetup, updateMfaReminder } from '@/db/mfa'
+import {
+  enablePendingMfa,
+  getMfaReminder,
+  reserveMfaSetupAttempt,
+  savePendingMfaSetup,
+  updateMfaReminder,
+} from '@/db/mfa'
 import { auth } from '@/services/auth'
-import { decryptTotpSecret } from '@/services/mfa/secret'
+import { decryptTotpSecret, encryptTotpSecret } from '@/services/mfa/secret'
 import { getMockedDbActualizedAuth } from '@/tests/utils/models/user'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
+import { TOTP } from 'otpauth'
 import QRCode from 'qrcode'
-import { delayMfaPrompt, dismissMfaPrompt, shouldDisplayMfaPrompt, startMfaSetup } from './mfa'
+import { confirmMfaSetup, delayMfaPrompt, dismissMfaPrompt, shouldDisplayMfaPrompt, startMfaSetup } from './mfa'
 
 jest.mock('@/db/mfa', () => ({
+  enablePendingMfa: jest.fn(),
   getMfaReminder: jest.fn(),
+  reserveMfaSetupAttempt: jest.fn(),
   savePendingMfaSetup: jest.fn(),
   updateMfaReminder: jest.fn(),
 }))
@@ -29,6 +38,8 @@ const mockAuth = jest.mocked(auth)
 const mockGetMfaReminder = jest.mocked(getMfaReminder)
 const mockSavePendingMfaSetup = jest.mocked(savePendingMfaSetup)
 const mockUpdateMfaReminder = jest.mocked(updateMfaReminder)
+const mockReserveMfaSetupAttempt = jest.mocked(reserveMfaSetupAttempt)
+const mockEnablePendingMfa = jest.mocked(enablePendingMfa)
 
 describe('MFA reminder', () => {
   const now = new Date('2026-01-01T12:00:00Z')
@@ -94,6 +105,57 @@ describe('MFA reminder', () => {
     expect(userId).toBe('user-id')
     expect(setupExpiresAt).toEqual(new Date('2026-01-01T12:10:00.000Z'))
     expect(secretFromQr).toBe(decryptTotpSecret(encryptedSecret, userId))
+  })
+
+  it('confirms the current code for the encrypted pending secret', async () => {
+    const secret = 'JBSWY3DPEHPK3PXP'
+    const encrypted = encryptTotpSecret(secret, 'user-id')
+    mockReserveMfaSetupAttempt.mockResolvedValueOnce({
+      userId: 'user-id',
+      secretCiphertext: encrypted.ciphertext,
+      secretIv: encrypted.iv,
+      secretAuthTag: encrypted.authTag,
+      enabledAt: null,
+      setupExpiresAt: new Date('2026-01-01T12:10:00Z'),
+      setupAttempts: 0,
+      setupAttemptsUntil: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    const code = new TOTP({ secret }).generate()
+
+    await expect(confirmMfaSetup(code)).resolves.toEqual({ success: true, data: undefined })
+    expect(mockEnablePendingMfa).toHaveBeenCalledWith('user-id', encrypted.ciphertext)
+  })
+
+  it('does not activate MFA with an incorrect code', async () => {
+    const encrypted = encryptTotpSecret('JBSWY3DPEHPK3PXP', 'user-id')
+    mockReserveMfaSetupAttempt.mockResolvedValueOnce({
+      userId: 'user-id',
+      secretCiphertext: encrypted.ciphertext,
+      secretIv: encrypted.iv,
+      secretAuthTag: encrypted.authTag,
+      enabledAt: null,
+      setupExpiresAt: new Date('2026-01-01T12:10:00Z'),
+      setupAttempts: 0,
+      setupAttemptsUntil: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    await expect(confirmMfaSetup('000000')).resolves.toEqual({
+      success: false,
+      errorMessage: 'Invalid MFA code',
+    })
+    expect(mockEnablePendingMfa).not.toHaveBeenCalled()
+  })
+
+  it('rejects malformed or unauthorized confirmation before reserving an attempt', async () => {
+    await expect(confirmMfaSetup('12')).resolves.toEqual({ success: false, errorMessage: 'Invalid MFA code' })
+    jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    mockAuth.mockResolvedValue(null)
+    await expect(confirmMfaSetup('123456')).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
+    expect(mockReserveMfaSetupAttempt).not.toHaveBeenCalled()
+    jest.restoreAllMocks()
   })
 
   it('rejects reminders when MFA is disabled or the user is not authenticated', async () => {
