@@ -1,4 +1,5 @@
 import { getSurveyCategoryKeysFromParsedRules, RawRules } from '@/lib/publicodes/mip-engine'
+import type { SurveyItem } from '@/types/survey.types'
 import {
   getRelativeRuleName,
   getRuleCategoryKey,
@@ -13,19 +14,13 @@ import Engine, { reduceAST, Rule, Situation, utils, type ASTNode } from 'publico
 
 export const PEDAGOGY_RULES_PREFIX = ['ui', 'pédagogie', 'sous catégories'].join(RULE_NAME_SEPARATOR)
 
-export type PedagogyRule = {
-  key: string
-  titre: string
-  icones: string
+export type PedagogyRule = SurveyItem & {
   actionKeys: string[]
   informationKeys: string[]
 }
 
-export type InformationContent = {
-  key: string
-  titre: string
+export type InformationContent = SurveyItem & {
   description: string
-  icones: string
 }
 
 export enum MipQuestionType {
