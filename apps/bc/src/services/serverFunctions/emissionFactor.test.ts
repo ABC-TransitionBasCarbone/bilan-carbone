@@ -1,34 +1,43 @@
 import { getAccountById } from '@/db/account'
+import { isCourseProfessor } from '@/db/courseSession'
 import {
   createEmissionFactorWithParts,
   deleteEmissionFactorAndDependencies,
   getEmissionFactorById,
+  getEmissionFactorImportVersionsBC,
+  getEmissionFactorImportVersionsByIds,
   updateEmissionFactor,
 } from '@/db/emissionFactors'
+import { getDefaultStudyEmissionFactorVersions } from '@/db/study'
 import { getLocale } from '@/i18n/locale'
 import { auth, dbActualizedAuth } from '@/services/auth'
 import { canCreateEmissionFactor } from '@/services/permissions/emissionFactorAccess'
 import { getMockedAccount, getMockedDbActualizedAuth } from '@/tests/utils/models/user'
-import { Import, Unit } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, Import, Role, Unit } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import {
   canEditEmissionFactor,
   createEmissionFactorCommand,
   deleteEmissionFactor,
+  getEmissionFactorImportVersions,
   updateEmissionFactorCommand,
 } from './emissionFactor'
 import { UpdateEmissionFactorCommand } from './emissionFactor.command'
 
 jest.mock('@/db/account', () => ({ getAccountById: jest.fn() }))
+jest.mock('@/db/courseSession', () => ({ isCourseProfessor: jest.fn() }))
 jest.mock('@abc-transitionbascarbone/common/db/client', () => ({ prismaClient: {} }))
 jest.mock('@/db/emissionFactors', () => ({
   createEmissionFactorWithParts: jest.fn(),
   getEmissionFactorById: jest.fn(),
+  getEmissionFactorImportVersionsBC: jest.fn(),
+  getEmissionFactorImportVersionsByIds: jest.fn(),
   deleteEmissionFactorAndDependencies: jest.fn(),
   updateEmissionFactor: jest.fn(),
 }))
 jest.mock('@/db/organization', () => ({}))
+jest.mock('@/db/study', () => ({ getDefaultStudyEmissionFactorVersions: jest.fn() }))
 jest.mock('@/i18n/locale', () => ({ getLocale: jest.fn() }))
 jest.mock('@/services/auth', () => ({ auth: jest.fn(), dbActualizedAuth: jest.fn() }))
 jest.mock('@/services/permissions/emissionFactorAccess', () => ({ canCreateEmissionFactor: jest.fn() }))
@@ -62,6 +71,77 @@ const account = {
 }
 const mockGetAccountById = getAccountById as jest.Mock
 const mockGetEmissionFactorById = getEmissionFactorById as jest.Mock
+
+describe('emission factor catalogue for trainees', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.mocked(getLocale).mockResolvedValue(Locale.FR)
+    jest.mocked(isCourseProfessor).mockResolvedValue(false)
+    jest
+      .mocked(getDefaultStudyEmissionFactorVersions)
+      .mockResolvedValue([{ source: Import.BaseEmpreinte, importVersionId: 'allowed' }])
+    jest.mocked(getEmissionFactorImportVersionsByIds).mockResolvedValue([])
+  })
+
+  it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+    'limits the version filters to the configured versions in %s',
+    async (environment) => {
+      jest.mocked(auth).mockResolvedValue({ ...session, user: { ...session.user, environment } })
+
+      await getEmissionFactorImportVersions()
+      expect(getDefaultStudyEmissionFactorVersions).toHaveBeenCalledWith(environment, true)
+      expect(getEmissionFactorImportVersionsByIds).toHaveBeenCalledWith(['allowed'])
+    },
+  )
+
+  it.each([
+    [Environment.COURSE_BC, true],
+    [Environment.COURSE_TILT, true],
+    [Environment.BC, false],
+  ])('preserves catalogue access for environment %s and professor status %s', async (environment, professor) => {
+    jest.mocked(auth).mockResolvedValue({ ...session, user: { ...session.user, environment } })
+    jest.mocked(isCourseProfessor).mockResolvedValue(professor)
+    jest.mocked(getEmissionFactorImportVersionsBC).mockResolvedValue([])
+
+    await getEmissionFactorImportVersions()
+    expect(getEmissionFactorImportVersionsBC).toHaveBeenCalled()
+    expect(getDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
+  })
+
+  it.each([Environment.COURSE_BC, Environment.COURSE_TILT])(
+    'gives super admins the full catalogue in %s, including archived versions when requested',
+    async (environment) => {
+      jest.mocked(auth).mockResolvedValue({
+        ...session,
+        user: { ...session.user, environment, role: Role.SUPER_ADMIN },
+      })
+      jest.mocked(getEmissionFactorImportVersionsBC).mockResolvedValue([])
+
+      expect(await getEmissionFactorImportVersions()).toEqual({ success: true, data: [] })
+      expect(await getEmissionFactorImportVersions(true)).toEqual({ success: true, data: [] })
+      expect(getEmissionFactorImportVersionsBC).toHaveBeenNthCalledWith(1, false)
+      expect(getEmissionFactorImportVersionsBC).toHaveBeenNthCalledWith(2, true)
+      expect(isCourseProfessor).not.toHaveBeenCalled()
+      expect(getDefaultStudyEmissionFactorVersions).not.toHaveBeenCalled()
+    },
+  )
+
+  it('reports an error when the configured defaults are missing', async () => {
+    jest.mocked(auth).mockResolvedValue({
+      ...session,
+      user: { ...session.user, environment: Environment.COURSE_BC },
+    })
+    jest
+      .mocked(getDefaultStudyEmissionFactorVersions)
+      .mockRejectedValue(new Error('missingDefaultEmissionFactorVersions'))
+
+    expect(await getEmissionFactorImportVersions()).toEqual({
+      success: false,
+      errorMessage: 'missingDefaultEmissionFactorVersions',
+    })
+    expect(getEmissionFactorImportVersionsByIds).not.toHaveBeenCalled()
+  })
+})
 
 describe('create emission factor permissions', () => {
   beforeEach(() => {

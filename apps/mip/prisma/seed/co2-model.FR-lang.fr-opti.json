@@ -5747,7 +5747,7 @@
     "titre": "Mangent de la viande rouge au moins une fois par jour",
     "icônes": "🥩",
     "unité": "%",
-    "toutes ces conditions": ["alimentation . plats . viande rouge . nombre > 7"]
+    "toutes ces conditions": ["alimentation . plats . viande rouge . nombre >= 5"]
   },
   "ui . organisations . alimentation . local et de saison": {
     "titre": "Achètent local et de saison",

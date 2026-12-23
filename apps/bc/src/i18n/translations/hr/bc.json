@@ -131,5 +131,14 @@
     "form": {
       "siret": "SIRET"
     }
+  },
+  "units": {
+    "KG_PER_TON_KM": "kg / t.km",
+    "LITER_PER_TON_KM": "{count, plural, =0 {Litra / t.km} one {Litra / t.km} other {Litre / t.km}}",
+    "TON_KM_PRODUCED": "{count, plural, =0 {t.km} one {t.km} other {t.km}}",
+    "TON_KM_PER_PERSON_YEAR": "t.km / stanovnik.god",
+    "TON_KM_ROAD_PER_PERSON_YEAR": "(t.km cesta) / (stanovnik.god)",
+    "KG_GAZOLINE_PER_TON_KM": "kg loživog ulja / t.km",
+    "KWH_PER_TON_KM": "kWh / t.km"
   }
 }

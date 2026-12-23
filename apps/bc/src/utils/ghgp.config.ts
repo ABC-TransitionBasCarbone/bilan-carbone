@@ -233,6 +233,15 @@ export const ghgpRules = [
   },
   {
     subPost: SubPost.Electricite,
+    type: EmissionFactorPartType.AutresEmissionsLieesALaConsommationDElectriciteBarrage,
+    operated: '2.1',
+    notOperated: '3.other',
+    held: '2.1',
+    notHeldSimpleRent: '3.8',
+    notHeldOther: '3.other',
+  },
+  {
+    subPost: SubPost.Electricite,
     type: EmissionFactorPartType.EmissionsFugitives,
     operated: '2.1',
     notOperated: '3.other',
