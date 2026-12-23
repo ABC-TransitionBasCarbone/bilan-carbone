@@ -16,10 +16,10 @@ import {
 } from '@/lib/publicodes/mip-engine'
 import {
   getInformationContent,
+  getInformationLinks,
   getPedagogyRules,
   getSubPostKeys,
   getSubPostLabel,
-  type InformationLinks,
 } from '@/lib/publicodes/mip-rules'
 import type { CategoryResult } from '@/types/survey.types'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
@@ -59,7 +59,6 @@ type ModelRule = {
   titre?: string
   icônes?: string
   description?: string
-  liens?: InformationLinks
   somme?: Array<string | number>
 }
 
@@ -136,13 +135,13 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
         valueKg,
         actions: rule.actionKeys
           .map((actionKey) => {
-            const actionRule = model?.[actionKey] as ModelRule | undefined
+            const actionRule = model?.[actionKey] as (ModelRule & Record<string, unknown>) | undefined
             return {
               key: actionKey,
               titre: actionRule?.titre ?? actionKey,
               icones: actionRule?.icônes ?? '',
               description: typeof actionRule?.description === 'string' ? actionRule.description : '',
-              liens: actionRule?.liens,
+              liens: getInformationLinks(actionRule?.liens, actionKey),
               savingsKg: getPositiveNodeValue(evaluateRuleValue(actionEngine, actionKey)),
             }
           })

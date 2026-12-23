@@ -1,9 +1,11 @@
+import { formatInformationDescription } from '@/components/survey/completion/InformationDescription'
 import { GroupedElement } from '@/components/survey/surveyGrouping'
 import { createMipEngine } from '@/lib/publicodes/mip-engine'
-import { MipRulesMeta } from '@/lib/publicodes/mip-rules'
+import { getInformationLinks, MipRulesMeta } from '@/lib/publicodes/mip-rules'
 import { InputQuestion, MosaicQuestion } from '@abc-transitionbascarbone/common/components/publicodes/form'
+import { isObject } from '@abc-transitionbascarbone/common/utils/object'
 import { Alert, Button } from '@mui/material'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Fragment } from 'react'
 import styles from './Survey.module.css'
 
@@ -16,8 +18,17 @@ interface Props {
   setValue: (ruleName: string, value: string | number | boolean | undefined) => void
 }
 
+export const getQuestionDescription = (engine: MipEngine, ruleKey: string, locale: string) => {
+  const rule = engine.getParsedRules()[ruleKey]?.rawNode
+  if (!isObject(rule) || typeof rule.description !== 'string' || !Object.hasOwn(rule, 'liens')) {
+    return undefined
+  }
+  return formatInformationDescription(rule.description, getInformationLinks(rule.liens, ruleKey), ruleKey, locale)
+}
+
 const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }: Props) => {
   const t = useTranslations('survey')
+  const locale = useLocale()
 
   return (
     <div className="p0">
@@ -31,6 +42,7 @@ const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }
               parent={group.parent}
               elements={group.elements}
               engine={engine}
+              description={getQuestionDescription(engine, group.parent, locale)}
               containerVariant="flat"
               defaultAsPlaceholder
               onChange={(ruleName, value) => setValue(ruleName, value)}
@@ -44,6 +56,7 @@ const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }
             <InputQuestion
               formElement={group.el}
               engine={engine}
+              description={getQuestionDescription(engine, group.el.id, locale)}
               containerVariant="flat"
               defaultAsPlaceholder
               onChange={(ruleName, value) => setValue(ruleName, value)}

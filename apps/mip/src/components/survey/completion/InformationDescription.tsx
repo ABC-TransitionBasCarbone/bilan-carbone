@@ -1,11 +1,10 @@
-import type { InformationLinks } from '@/lib/publicodes/mip-rules'
-import { customRich, getCustomRichTags } from '@abc-transitionbascarbone/common/utils/customRich'
+import { customRich, getExternalLinkTag } from '@abc-transitionbascarbone/common/utils/customRich'
 import { Link, Typography } from '@mui/material'
 import { createTranslator, useLocale } from 'next-intl'
 import type { ReactNode } from 'react'
 import styles from '../SurveyCompletion.module.css'
 
-const TAG_NAME = /^[a-zA-Z][a-zA-Z0-9_-]*$/
+const LINK_TAG = /<link>([\s\S]*?)<\/link>/g
 
 const reportError = (ruleKey: string, reason: string) =>
   console.error('InformationDescription: invalid model content', { ruleKey, reason })
@@ -24,34 +23,18 @@ const isHttpUrl = (value: unknown): value is string => {
 
 export const formatInformationDescription = (
   description: string,
-  liens: InformationLinks | undefined,
+  liens: string[] | undefined,
   ruleKey: string,
   locale: string,
 ) => {
-  const translator = createTranslator({
-    locale,
-    messages: { description: '' },
-  })
-  const reservedTags = new Set([...Object.keys(getCustomRichTags(translator)), 'mipOpenBrace', 'mipCloseBrace'])
-  const linkTags: Record<string, (children: ReactNode) => ReactNode> = Object.create(null)
-
-  for (const [name, url] of Object.entries(liens ?? {})) {
-    if (!TAG_NAME.test(name) || reservedTags.has(name)) {
-      reportError(ruleKey, `invalid or reserved link tag: ${name}`)
-      return description
-    }
-    if (!isHttpUrl(url)) {
-      reportError(ruleKey, `invalid URL for link tag: ${name}`)
-      linkTags[name] = (children) => children
-      continue
-    }
-    linkTags[name] = (children) => (
-      <Link href={url} target="_blank" rel="noreferrer noopener">
-        {children}
-      </Link>
-    )
+  const links = liens ?? []
+  if (
+    (description.match(LINK_TAG)?.length ?? 0) !== links.length ||
+    (description.match(/<link>/g)?.length ?? 0) !== links.length
+  ) {
+    reportError(ruleKey, 'link count does not match the description')
+    return description
   }
-
   const message = description.replace(/['{}]/g, (character) =>
     character === "'" ? "''" : character === '{' ? '{mipOpenBrace}' : '{mipCloseBrace}',
   )
@@ -62,12 +45,24 @@ export const formatInformationDescription = (
     onError: (error) => reportError(ruleKey, error.message),
     getMessageFallback: () => description,
   })
-  return customRich(t, 'description', { ...linkTags, mipOpenBrace: '{', mipCloseBrace: '}' })
+  let index = 0
+  return customRich(t, 'description', {
+    link: (children: ReactNode) => {
+      const url = links[index++]
+      if (!isHttpUrl(url)) {
+        reportError(ruleKey, `invalid URL for link ${index}`)
+        return children
+      }
+      return getExternalLinkTag(url, Link)(children)
+    },
+    mipOpenBrace: '{',
+    mipCloseBrace: '}',
+  })
 }
 
 interface Props {
   description: string
-  liens?: InformationLinks
+  liens?: string[]
   ruleKey: string
 }
 

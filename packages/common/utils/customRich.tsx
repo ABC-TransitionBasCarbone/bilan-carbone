@@ -2,38 +2,50 @@ import { Translations } from '@abc-transitionbascarbone/common'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { getEnvVarClient, hasTranslatedLinks } from '@abc-transitionbascarbone/common/utils/environmentClient'
 import Link from 'next/link'
-import { ReactNode } from 'react'
+import { ElementType, ReactNode } from 'react'
 
 type CustomRichParams = {
   [key: string]: ((children: ReactNode) => ReactNode) | ReactNode | string | number | undefined
 }
 
+type RichLinkComponent = ElementType<{
+  href: string
+  target: string
+  rel: string
+  className?: string
+  children?: ReactNode
+}>
+
+const renderExternalLink = (
+  href: string,
+  Component: RichLinkComponent,
+  className: string | undefined,
+  children: ReactNode,
+) =>
+  href ? (
+    <Component href={href} target="_blank" rel="noreferrer noopener" className={className}>
+      {children}
+    </Component>
+  ) : (
+    children
+  )
+
+export const getExternalLinkTag = (href: string, Component: RichLinkComponent = 'a', className?: string) =>
+  renderExternalLink.bind(null, href, Component, className)
+
 export const getCustomRichTags = (t: Translations, env: Environment = Environment.BC) => {
   const support = getEnvVarClient('SUPPORT_EMAIL', env)
   const getFaqUrl = () => (hasTranslatedLinks(env) && t.has('links.faqUrl') ? t('links.faqUrl') : '')
   const getAbcUrl = () => (hasTranslatedLinks(env) && t.has('links.abcSiteUrl') ? t('links.abcSiteUrl') : '')
+  const faq = (children: ReactNode) => getExternalLinkTag(getFaqUrl(), 'a', 'font-inherit')(children)
 
   const tags = {
     error: (children) => <span className="error">{children}</span>,
     b: (children) => <span className="bold">{children}</span>,
     i: (children) => <span className="italic">{children}</span>,
     br: () => <br />,
-    link: (children) =>
-      getFaqUrl() ? (
-        <a href={getFaqUrl()} target="_blank" rel="noreferrer noopener" className="font-inherit">
-          {children}
-        </a>
-      ) : (
-        children
-      ),
-    faq: (children) =>
-      getFaqUrl() ? (
-        <a href={getFaqUrl()} target="_blank" rel="noreferrer noopener" className="font-inherit">
-          {children}
-        </a>
-      ) : (
-        children
-      ),
+    link: faq,
+    faq,
     support: (children) => (
       <Link href={`mailto:${support}`} className="font-inherit">
         {children}

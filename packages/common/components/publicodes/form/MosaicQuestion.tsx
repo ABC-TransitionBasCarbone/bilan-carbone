@@ -8,6 +8,7 @@ import MosaicBooleanInput from '@abc-transitionbascarbone/common/ui/Form/MosaicB
 import MosaicNumberInput from '@abc-transitionbascarbone/common/ui/Form/MosaicNumberInput'
 import classNames from 'classnames'
 import Engine from 'publicodes'
+import type { ReactNode } from 'react'
 import styles from './MosaicQuestion.module.css'
 import { QuestionContainer } from './QuestionContainer'
 import { SuggestionChips } from './SuggestionChips'
@@ -25,6 +26,7 @@ type Props<RuleName extends string> = {
   onChange: (ruleName: RuleName, value: string | number | boolean | undefined) => void
   containerVariant?: 'default' | 'flat'
   defaultAsPlaceholder?: boolean
+  description?: ReactNode
 }
 
 export const MosaicQuestion = <RuleName extends string>({
@@ -33,6 +35,7 @@ export const MosaicQuestion = <RuleName extends string>({
   engine,
   onChange,
   defaultAsPlaceholder = false,
+  description: descriptionOverride,
 }: Props<RuleName>) => {
   const rules = engine.getParsedRules()
   const parentRaw = rules[parent]?.rawNode as any
@@ -42,7 +45,7 @@ export const MosaicQuestion = <RuleName extends string>({
   const suggestionEntries = getMosaicSuggestionEntries(parent, elements, rawSuggestions)
 
   const label = translation?.question ?? translation?.titre ?? parentRaw?.question ?? parentRaw?.titre ?? parent
-  const description = translation?.description ?? parentRaw?.description
+  const description = descriptionOverride ?? translation?.description ?? parentRaw?.description
 
   return (
     <QuestionContainer label={label} description={description}>
