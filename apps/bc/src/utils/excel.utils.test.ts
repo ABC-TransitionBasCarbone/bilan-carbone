@@ -23,6 +23,15 @@ describe('parseWorkbook', () => {
     expect(sheets[1].data).toEqual([['Header'], ['Other']])
   })
 
+  it('preserves the order of worksheets with numeric names', () => {
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Newest']]), '2026')
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Previous']]), '2025')
+    const content: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
+
+    expect(parseWorkbook(content).map(({ name }) => name)).toEqual(['2026', '2025'])
+  })
+
   it('keeps CSV values as text, including decimal commas and leading zeros', () => {
     const content = Buffer.from('Nom;Valeur\n0001;128,5\n', 'utf8')
 

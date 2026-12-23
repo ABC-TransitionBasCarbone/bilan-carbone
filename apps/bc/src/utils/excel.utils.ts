@@ -9,7 +9,7 @@ export const parseWorkbook = <Row extends unknown[] = unknown[]>(source: Buffer 
   const workbook =
     typeof source === 'string' ? XLSX.readFile(source, { raw: true }) : XLSX.read(source, { type: 'buffer', raw: true })
 
-  return Object.keys(workbook.Sheets).map((name) => ({
+  return workbook.SheetNames.map((name) => ({
     name,
     data: XLSX.utils.sheet_to_json<Row>(workbook.Sheets[name], { header: 1, raw: true }),
   }))

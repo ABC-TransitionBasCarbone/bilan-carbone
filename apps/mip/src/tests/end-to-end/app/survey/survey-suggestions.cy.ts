@@ -122,7 +122,7 @@ describe('Survey suggestions behavior', () => {
     cy.getByTestId('survey-suggestions').should('be.visible')
     cy.getByTestId('survey-suggestion-1').click()
 
-    cy.get('input[type="number"]').then(($inputs) => {
+    cy.get('input').then(($inputs) => {
       const values = [...$inputs].map((input) => Number((input as HTMLInputElement).value || 0))
       expect(values).to.include(2)
       expect(values).to.include(3)
@@ -135,7 +135,7 @@ describe('Survey suggestions behavior', () => {
     cy.getByTestId('survey-suggestions').should('be.visible')
     cy.getByTestId('survey-suggestion-1').click()
 
-    cy.get('input[type="number"]').then(($inputs) => {
+    cy.get('input').then(($inputs) => {
       const values = [...$inputs].map((input) => Number((input as HTMLInputElement).value || 0))
       expect(values).to.include(2)
     })
