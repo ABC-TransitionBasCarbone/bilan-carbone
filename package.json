@@ -49,9 +49,9 @@
     "publicodes:compile-windows": "yarn workspace @abc-transitionbascarbone/publicodes-packages compile"
   },
   "dependencies": {
-    "next": "16.5.1"
+    "next": "16.5.2"
   },
   "devDependencies": {
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.17"
   }
 }

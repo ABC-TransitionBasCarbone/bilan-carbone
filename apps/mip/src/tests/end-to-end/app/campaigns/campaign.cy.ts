@@ -72,12 +72,12 @@ describe('Campaign creation', () => {
   it('Admin can export campaign responses from campaigns page', () => {
     cy.login('mip-admin-0@yopmail.com', 'password-0')
     cy.visit('/campaigns')
-    cy.getByTestId('export-campaign-csv-campaign-admin-seed-id').should('exist')
+    cy.getByTestId('export-campaign-xlsx-campaign-admin-seed-id').should('exist')
   })
 
   it('Admin can export campaign responses from results dashboard', () => {
     cy.login('mip-admin-0@yopmail.com', 'password-0')
     cy.visit('/campaigns/campaign-admin-seed-id')
-    cy.getByTestId('export-data-csv-button').should('exist')
+    cy.getByTestId('export-data-xlsx-button').should('exist')
   })
 })

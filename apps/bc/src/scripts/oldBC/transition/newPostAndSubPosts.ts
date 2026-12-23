@@ -1,4 +1,4 @@
-import xlsx from 'node-xlsx'
+import { parseWorkbook } from '@/utils/excel.utils'
 
 export interface OldPostAndSubPostKey {
   domain: string
@@ -18,7 +18,7 @@ export class OldNewPostAndSubPostsMapping {
 
   constructor() {
     const postAndSubPostFilename = 'Lien postes et sous postes.csv'
-    const workSheets = xlsx.parse(postAndSubPostFilename)
+    const workSheets = parseWorkbook<string[]>(postAndSubPostFilename)
     const data = workSheets[0].data.slice(1)
     data.forEach((row) => {
       this.oldNewPostAndSubPostMap.set(
