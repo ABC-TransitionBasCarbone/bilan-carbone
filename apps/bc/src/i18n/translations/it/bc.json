@@ -266,20 +266,31 @@
     "formation": "Formazione",
     "selectAccount": "Selezione dell'account"
   },
+  "mfa": {
+    "title": "Autenticazione a due fattori",
+    "description": "L'autenticazione a due fattori protegge il tuo account con un codice aggiuntivo oltre alla password. Potrai attivarla dal tuo profilo.",
+    "availability": "L'attivazione sarà presto disponibile.",
+    "activate": "Attiva (prossimamente)",
+    "later": "Più tardi",
+    "remind": "Ricordamelo tra una settimana",
+    "close": "Chiudi"
+  },
   "profile": {
     "title": "Il mio profilo",
+    "personalInformation": "Informazioni personali",
+    "security": "Sicurezza",
+    "fullName": "Nome e cognome",
+    "email": "Indirizzo e-mail",
+    "edit": "Modifica",
+    "securityDescription": "Proteggi il tuo account con un codice aggiuntivo oltre alla password.",
+    "learnMore": "Scopri di più",
     "legalNotices": "Note legali",
     "firstName": "Nome",
     "lastName": "Cognome",
     "cancelUpdate": "Annulla",
     "update": "Aggiorna",
     "updating": "Aggiornamento",
-    "version": "Versione di BC+: ",
-    "validation": {
-      "firstName": "Almeno 1 carattere",
-      "lastName": "Almeno 1 carattere"
-    },
-    "feedbackLink": "Rispondi al questionario"
+    "version": "Versione di BC+: "
   },
   "settings": {
     "title": "Le mie impostazioni dell'applicazione",

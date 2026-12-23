@@ -2428,20 +2428,31 @@
     "formation": "Formación",
     "selectAccount": "Selección de la cuenta"
   },
+  "mfa": {
+    "title": "Autenticación de dos factores",
+    "description": "La autenticación de dos factores protege tu cuenta con un código adicional además de tu contraseña. Podrás activarla desde tu perfil.",
+    "availability": "La activación estará disponible pronto.",
+    "activate": "Activar (próximamente)",
+    "later": "Más tarde",
+    "remind": "Recordármelo en una semana",
+    "close": "Cerrar"
+  },
   "profile": {
     "title": "Mi perfil",
+    "personalInformation": "Información personal",
+    "security": "Seguridad",
+    "fullName": "Nombre y apellidos",
+    "email": "Correo electrónico",
+    "edit": "Modificar",
+    "securityDescription": "Protege tu cuenta con un código adicional además de tu contraseña.",
+    "learnMore": "Más información",
     "legalNotices": "Aviso legal",
     "firstName": "Nombre",
     "lastName": "Apellidos",
     "cancelUpdate": "Cancelar",
     "update": "Actualizar",
     "updating": "Actualizando",
-    "version": "Versión de BC+: ",
-    "validation": {
-      "firstName": "1 carácter como mínimo",
-      "lastName": "1 carácter como mínimo"
-    },
-    "feedbackLink": "Responder al cuestionario"
+    "version": "Versión de BC+: "
   },
   "settings": {
     "title": "Mi configuración de la aplicación",

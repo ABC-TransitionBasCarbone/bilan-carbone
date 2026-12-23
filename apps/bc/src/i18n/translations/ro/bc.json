@@ -115,8 +115,23 @@
     "feedbackTitle": "Părerea dumneavoastră",
     "feedbackLink": "Răspundeți la chestionar"
   },
+  "mfa": {
+    "title": "Autentificare în doi pași",
+    "description": "Autentificarea în doi pași vă protejează contul cu un cod suplimentar, pe lângă parolă. O veți putea activa din profil.",
+    "availability": "Activarea va fi disponibilă în curând.",
+    "activate": "Activează (în curând)",
+    "later": "Mai târziu",
+    "remind": "Amintește-mi peste o săptămână",
+    "close": "Închide"
+  },
   "profile": {
-    "feedbackLink": "Răspundeți la chestionar"
+    "personalInformation": "Informații personale",
+    "security": "Securitate",
+    "fullName": "Nume și prenume",
+    "email": "Adresă de e-mail",
+    "edit": "Modifică",
+    "securityDescription": "Protejați-vă contul cu un cod suplimentar, pe lângă parolă.",
+    "learnMore": "Află mai multe"
   },
   "feedback": {
     "answer": "Trimiteți-ne feedbackul dumneavoastră! ✨"

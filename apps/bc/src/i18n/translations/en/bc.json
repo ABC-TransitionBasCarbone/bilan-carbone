@@ -337,20 +337,31 @@
     "formation": "Training",
     "selectAccount": "Select account"
   },
+  "mfa": {
+    "title": "Two-factor authentication",
+    "description": "Two-factor authentication protects your account with an additional code alongside your password. You will be able to enable it from your profile.",
+    "availability": "Activation will be available soon.",
+    "activate": "Enable (coming soon)",
+    "later": "Later",
+    "remind": "Remind me in one week",
+    "close": "Close"
+  },
   "profile": {
     "title": "My profile",
+    "personalInformation": "Personal information",
+    "security": "Security",
+    "fullName": "Full name",
+    "email": "Email address",
+    "edit": "Edit",
+    "securityDescription": "Protect your account with an additional code alongside your password.",
+    "learnMore": "Learn more",
     "legalNotices": "Legal notices",
-    "feedbackLink": "Answer the questionnaire",
     "firstName": "First Name",
     "lastName": "Last Name",
     "cancelUpdate": "Cancel",
     "update": "Update",
     "updating": "Updating",
-    "version": "BC+ version: ",
-    "validation": {
-      "firstName": "1 character minimum",
-      "lastName": "1 character minimum"
-    }
+    "version": "BC+ version: "
   },
   "settings": {
     "title": "My application settings",
