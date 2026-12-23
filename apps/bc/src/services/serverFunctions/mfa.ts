@@ -1,8 +1,14 @@
 'use server'
 
-import { getMfaReminder, savePendingMfaSetup, updateMfaReminder } from '@/db/mfa'
+import {
+  enablePendingMfa,
+  getMfaReminder,
+  reserveMfaSetupAttempt,
+  savePendingMfaSetup,
+  updateMfaReminder,
+} from '@/db/mfa'
 import { auth } from '@/services/auth'
-import { encryptTotpSecret } from '@/services/mfa/secret'
+import { decryptTotpSecret, encryptTotpSecret } from '@/services/mfa/secret'
 import { isMfaEnabled } from '@/services/permissions/mfa'
 import { withServerResponse } from '@/utils/serverResponse'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
@@ -60,4 +66,23 @@ export const startMfaSetup = async () =>
     await savePendingMfaSetup(user.id, encryptedSecret, setupExpiresAt)
 
     return { qrCodeDataUrl, setupExpiresAt: setupExpiresAt.toISOString() }
+  })
+
+export const confirmMfaSetup = async (code: string) =>
+  withServerResponse('confirmMfaSetup', async () => {
+    const user = await getAuthenticatedUser()
+    if (typeof code !== 'string' || !/^\d{6}$/.test(code)) {
+      throw new Error('Invalid MFA code')
+    }
+
+    const pending = await reserveMfaSetupAttempt(user.id)
+    const secret = decryptTotpSecret(
+      { ciphertext: pending.secretCiphertext, iv: pending.secretIv, authTag: pending.secretAuthTag },
+      user.id,
+    )
+    const totp = new TOTP({ secret, algorithm: 'SHA1', digits: 6, period: 30 })
+    if (totp.validate({ token: code, window: 1 }) === null) {
+      throw new Error('Invalid MFA code')
+    }
+    await enablePendingMfa(user.id, pending.secretCiphertext)
   })

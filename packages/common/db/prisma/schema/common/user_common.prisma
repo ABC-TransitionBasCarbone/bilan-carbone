@@ -39,15 +39,17 @@ model User {
 }
 
 model UserMfa {
-  userId           String    @id @map("user_id")
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  secretCiphertext String    @map("secret_ciphertext")
-  secretIv         String    @map("secret_iv")
-  secretAuthTag    String    @map("secret_auth_tag")
-  enabledAt        DateTime? @map("enabled_at")
-  setupExpiresAt   DateTime? @map("setup_expires_at")
-  createdAt        DateTime  @default(now()) @map("created_at")
-  updatedAt        DateTime  @updatedAt @map("updated_at")
+  userId             String    @id @map("user_id")
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secretCiphertext   String    @map("secret_ciphertext")
+  secretIv           String    @map("secret_iv")
+  secretAuthTag      String    @map("secret_auth_tag")
+  enabledAt          DateTime? @map("enabled_at")
+  setupExpiresAt     DateTime? @map("setup_expires_at")
+  setupAttempts      Int       @default(0) @map("setup_attempts")
+  setupAttemptsUntil DateTime? @map("setup_attempts_until")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
   @@map("user_mfa")
   @@schema("common")
