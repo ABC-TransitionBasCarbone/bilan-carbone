@@ -12,10 +12,10 @@ describe('prepareExcel', () => {
       {
         name: sheetName,
         data: [
-          ['Name', 'Value'],
+          ['Name', ''],
           ['Énergie', 2.5],
         ],
-        options: { '!merges': [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }] },
+        options: { '!merges': [{ startRow: 0, startColumn: 0, endRow: 0, endColumn: 1 }] },
       },
       { name: 'Other', data: [['Header'], ['Value']], options: {} },
     ])
@@ -23,7 +23,7 @@ describe('prepareExcel', () => {
 
     expect(workbook.SheetNames).toEqual([sheetName.slice(0, 31), 'Other'])
     expect(XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 })).toEqual([
-      ['Name', 'Value'],
+      ['Name'],
       ['Énergie', 2.5],
     ])
     expect(workbook.Sheets[workbook.SheetNames[0]]['!merges']).toEqual([{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }])
