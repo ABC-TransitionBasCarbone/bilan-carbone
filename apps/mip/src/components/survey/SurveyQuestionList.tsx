@@ -1,7 +1,7 @@
 import { formatInformationDescription } from '@/components/survey/completion/InformationDescription'
 import { GroupedElement } from '@/components/survey/surveyGrouping'
 import { createMipEngine } from '@/lib/publicodes/mip-engine'
-import { getInformationLinks, MipRulesMeta } from '@/lib/publicodes/mip-rules'
+import type { MipRulesMeta } from '@/lib/publicodes/mip-rules'
 import { InputQuestion, MosaicQuestion } from '@abc-transitionbascarbone/common/components/publicodes/form'
 import { isObject } from '@abc-transitionbascarbone/common/utils/object'
 import { Alert, Button } from '@mui/material'
@@ -20,10 +20,10 @@ interface Props {
 
 export const getQuestionDescription = (engine: MipEngine, ruleKey: string, locale: string) => {
   const rule = engine.getParsedRules()[ruleKey]?.rawNode
-  if (!isObject(rule) || typeof rule.description !== 'string' || !Object.hasOwn(rule, 'liens')) {
+  if (!isObject(rule) || typeof rule.description !== 'string' || !/<link\b/.test(rule.description)) {
     return undefined
   }
-  return formatInformationDescription(rule.description, getInformationLinks(rule.liens, ruleKey), ruleKey, locale)
+  return formatInformationDescription(rule.description, ruleKey, locale)
 }
 
 const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }: Props) => {

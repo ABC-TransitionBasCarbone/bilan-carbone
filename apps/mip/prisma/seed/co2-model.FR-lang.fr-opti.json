@@ -67,8 +67,7 @@
     },
     "titre": "Privilégier la volaille ou le porc à la viande rouge",
     "icônes": "➡️🍗",
-    "description": "Toutes les viandes n’ont pas le même impact sur le climat. Pour réduire son empreinte carbone, il est plus intéressant de manger de la volaille que du porc, du bœuf, du veau, du mouton ou de l’agneau.\n\nLa volaille demande moins de nourriture que les autres animaux pour grossir. On consomme donc moins d’énergie et d’eau pour produire des céréales qui nourriront les animaux. Surtout, les poules n'émettent pas de méthane, qui est un puissant gaz à effet de serre.\n\nDe plus, manger moins de viande et de charcuterie est bon pour la santé car consommées en excès, la viande et la charcuterie augmentent le risque de cancer colorectal. Mieux vaut éviter de manger de la viande tous les jours (pour les adultes, limiter à 500 g de viande, soit 2 à 3 steaks, et 15 g de charcuterie, l'équivalent de 3 tranches de saucisson par semaine)\n\n> Pour en savoir plus sur les impacts de notre alimentation sur notre santé et la planète, consultez <link>le guide « Préserver sa santé et la planète »</link>\n",
-    "liens": ["https://librairie.ademe.fr/consommer-autrement/6260-preserver-sa-sante-et-la-planete.html"],
+    "description": "Toutes les viandes n’ont pas le même impact sur le climat. Pour réduire son empreinte carbone, il est plus intéressant de manger de la volaille que du porc, du bœuf, du veau, du mouton ou de l’agneau.\n\nLa volaille demande moins de nourriture que les autres animaux pour grossir. On consomme donc moins d’énergie et d’eau pour produire des céréales qui nourriront les animaux. Surtout, les poules n'émettent pas de méthane, qui est un puissant gaz à effet de serre.\n\nDe plus, manger moins de viande et de charcuterie est bon pour la santé car consommées en excès, la viande et la charcuterie augmentent le risque de cancer colorectal. Mieux vaut éviter de manger de la viande tous les jours (pour les adultes, limiter à 500 g de viande, soit 2 à 3 steaks, et 15 g de charcuterie, l'équivalent de 3 tranches de saucisson par semaine)\n\n> Pour en savoir plus sur les impacts de notre alimentation sur notre santé et la planète, consultez <link href=\"https://librairie.ademe.fr/consommer-autrement/6260-preserver-sa-sante-et-la-planete.html\">le guide « Préserver sa santé et la planète »</link>\n",
     "valeur": "différence viande"
   },
   "alimentation . repas . viande faible empreinte . différence viande": {
@@ -258,8 +257,7 @@
     "non applicable si": "de saison . consommation = 'oui toujours'",
     "titre": "Manger en respectant les saisons",
     "icônes": "🍅🌞",
-    "description": "Manger des fruits et des légumes quand c’est la bonne saison permet d’éviter de transporter les produits de pays éloignés ou de faire pousser des aliments sous serre chauffée.\nC’est un bon moyen pour économiser l’énergie et éviter des émissions de gaz à effet de serre.\n\nEt les fruits et légumes de saison sont souvent bien meilleurs au goût !\n\n> Pour découvrir en un clic les émissions de gaz à effet de serre générées par la culture des fruits et légumes et vérifier leur saisonnalité, <link>consultez notre simulateur</link>\n",
-    "liens": ["https://impactco2.fr/fruitsetlegumes"],
+    "description": "Manger des fruits et des légumes quand c’est la bonne saison permet d’éviter de transporter les produits de pays éloignés ou de faire pousser des aliments sous serre chauffée.\nC’est un bon moyen pour économiser l’énergie et éviter des émissions de gaz à effet de serre.\n\nEt les fruits et légumes de saison sont souvent bien meilleurs au goût !\n\n> Pour découvrir en un clic les émissions de gaz à effet de serre générées par la culture des fruits et légumes et vérifier leur saisonnalité, <link href=\"https://impactco2.fr/fruitsetlegumes\">consultez notre simulateur</link>\n",
     "valeur": "alimentation . de saison . empreinte - recalcul"
   },
   "alimentation . bonus . manger de saison . recalcul": {
@@ -318,10 +316,7 @@
     },
     "icônes": "🚗☮",
     "unité": "kgCO2e",
-    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes <link>dans cet article</link>.\n",
-    "liens": [
-      "https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2"
-    ],
+    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes <link href=\"https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2\">dans cet article</link>.\n",
     "variations": [
       {
         "si": {
@@ -520,8 +515,7 @@
   "DT . voiture . sans voiture": {
     "titre": "Aller au travail autrement qu'en voiture",
     "icônes": "🚌🚲",
-    "description": "Les trajets domicile-travail et professionnels sont le premier poste d’émission de gaz à effet de serre des activités de bureau ! Et pour cause : les ¾ de ces déplacements se font seul en voiture, avec de gros impacts environnementaux. Repenser ses trajets, on a peut-être à y gagner plus que ce que l’on croit.\n\n> Découvrez toutes les solutions, les aides disponibles et des témoignages de salariés qui ont changé leur mobilité <link>en consultant notre article</link>.\n",
-    "liens": ["https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/boulot-auto-perso"],
+    "description": "Les trajets domicile-travail et professionnels sont le premier poste d’émission de gaz à effet de serre des activités de bureau ! Et pour cause : les ¾ de ces déplacements se font seul en voiture, avec de gros impacts environnementaux. Repenser ses trajets, on a peut-être à y gagner plus que ce que l’on croit.\n\n> Découvrez toutes les solutions, les aides disponibles et des témoignages de salariés qui ont changé leur mobilité <link href=\"https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/boulot-auto-perso\">en consultant notre article</link>.\n",
     "unité": "kgCO2e",
     "variations": [
       {
@@ -611,10 +605,7 @@
     },
     "icônes": "🚗👥",
     "unité": "kgCO2e",
-    "description": "3 % seulement des déplacements quotidiens en France sont réalisés en covoiturage. C’est peu, surtout quand on sait que 70 % des déplacements domicile-travail sont réalisés au moyen de véhicules individuels.\n\n5 bonnes raisons de tenter le covoiturage\n  - C’est économique : à deux, à trois voire à quatre, entre voisins ou entre collègues, c’est une opportunité de diviser ses frais de carburant par le nombre de passagers ;\n  - C’est écologique : la voiture individuelle représente à elle seule plus de 15 % des émissions de gaz à effet de serre en France. Or, le covoiturage permet de diviser le nombre des émissions de CO2 par le nombre de voyageurs. Il réduit aussi les émissions de polluants et donc les impacts sur la qualité de l’air ;\n  - C’est solidaire : le covoiturage est une solution pleine de potentiel, en particulier dans les zones aujourd’hui peu desservies par les transports en commun ;\n  - C’est convivial : entre collègues, entre amis, entre voisins, et même entre inconnus (grâce aux plateformes de covoiturage existantes), la route est moins longue…\n  - Dernier atout : le covoiturage constitue une solution pour réduire le trafic (et votre stress).\n\n> Pour en savoir plus sur les aides disponibles pour vous lancer, <link>consultez notre article</link>\n",
-    "liens": [
-      "https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/covoiturage-bonnes-raisons-de-se-lancer"
-    ],
+    "description": "3 % seulement des déplacements quotidiens en France sont réalisés en covoiturage. C’est peu, surtout quand on sait que 70 % des déplacements domicile-travail sont réalisés au moyen de véhicules individuels.\n\n5 bonnes raisons de tenter le covoiturage\n  - C’est économique : à deux, à trois voire à quatre, entre voisins ou entre collègues, c’est une opportunité de diviser ses frais de carburant par le nombre de passagers ;\n  - C’est écologique : la voiture individuelle représente à elle seule plus de 15 % des émissions de gaz à effet de serre en France. Or, le covoiturage permet de diviser le nombre des émissions de CO2 par le nombre de voyageurs. Il réduit aussi les émissions de polluants et donc les impacts sur la qualité de l’air ;\n  - C’est solidaire : le covoiturage est une solution pleine de potentiel, en particulier dans les zones aujourd’hui peu desservies par les transports en commun ;\n  - C’est convivial : entre collègues, entre amis, entre voisins, et même entre inconnus (grâce aux plateformes de covoiturage existantes), la route est moins longue…\n  - Dernier atout : le covoiturage constitue une solution pour réduire le trafic (et votre stress).\n\n> Pour en savoir plus sur les aides disponibles pour vous lancer, <link href=\"https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/covoiturage-bonnes-raisons-de-se-lancer\">consultez notre article</link>\n",
     "valeur": "empreinte calculée - (empreinte calculée / (voyageurs + nombre de covoitureurs))"
   },
   "DT . voiture . faire du covoiturage . empreinte": {
@@ -991,10 +982,7 @@
     },
     "icônes": "🚗☮",
     "unité": "kgCO2e",
-    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes <link>dans cet article</link>.\n",
-    "liens": [
-      "https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2"
-    ],
+    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes <link href=\"https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2\">dans cet article</link>.\n",
     "valeur": "transport . voiture - recalcul"
   },
   "transport . voiture . éco-conduite . recalcul": {
@@ -1019,10 +1007,7 @@
         }
       ]
     },
-    "description": "Diminuer sa vitesse de 20 km/h sur l’autoroute permet de réduire sa consommation de carburant de l’ordre de 25 %. En ville, il est conseillé de rouler à 30 km/h pour moins consommer, fluidifier le trafic et mieux partager la route avec les vélos, les trottinettes et les piétons.\n\n> Pour découvrir tous les conseils pour économiser du carburant, <link>consultez la fiche</link>.\n",
-    "liens": [
-      "https://librairie.ademe.fr/mobilite-et-transport/5886-10-gestes-pour-economiser-de-l-energie-lors-de-ses-deplacements.html"
-    ],
+    "description": "Diminuer sa vitesse de 20 km/h sur l’autoroute permet de réduire sa consommation de carburant de l’ordre de 25 %. En ville, il est conseillé de rouler à 30 km/h pour moins consommer, fluidifier le trafic et mieux partager la route avec les vélos, les trottinettes et les piétons.\n\n> Pour découvrir tous les conseils pour économiser du carburant, <link href=\"https://librairie.ademe.fr/mobilite-et-transport/5886-10-gestes-pour-economiser-de-l-energie-lors-de-ses-deplacements.html\">consultez la fiche</link>.\n",
     "valeur": "transport . voiture - recalcul"
   },
   "transport . voiture . limitation autoroute . recalcul": {
@@ -1121,8 +1106,7 @@
   "transport . voiture . prendre le train": {
     "titre": "Privilégier pour les déplacements professionnels",
     "icônes": "🚆",
-    "description": "Le train est vraiment LE mode de transport écologique ! Mais nous le savons, il est parfois plus cher et tous les trajets n'ont pas forcément de connexions simples par rail.\nConsultez ce <link>calculateur d'itinéraire</link> pour trouver les alternatives à la voiture possibles.\n",
-    "liens": ["https://www.rome2rio.com"],
+    "description": "Le train est vraiment LE mode de transport écologique ! Mais nous le savons, il est parfois plus cher et tous les trajets n'ont pas forcément de connexions simples par rail.\nConsultez ce <link href=\"https://www.rome2rio.com\">calculateur d'itinéraire</link> pour trouver les alternatives à la voiture possibles.\n",
     "non applicable si": {
       "une de ces conditions": ["transport . train . présent"]
     },
@@ -2791,11 +2775,7 @@
         "km > 0"
       ]
     },
-    "description": "Pour comprendre les différents types de carburants, <link>cet article pédagogique</link> est très utile.\n\n<link>Cet article</link> du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
-    "liens": [
-      "https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html",
-      "https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france"
-    ],
+    "description": "Pour comprendre les différents types de carburants, <link href=\"https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html\">cet article pédagogique</link> est très utile.\n\n<link href=\"https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france\">Cet article</link> du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
     "par défaut": "'essence E5 ou E10'",
     "une possibilité": {
       "choix obligatoire": "oui",
@@ -3606,8 +3586,7 @@
     "titre": "Le train qu'il vous faut !",
     "icônes": "🚗❌",
     "intensiteCouleur": 100,
-    "description": "C'est sur <link>SNCF Connect</link>\n",
-    "liens": ["https://www.sncf-connect.com/"]
+    "description": "C'est sur <link href=\"https://www.sncf-connect.com/\">SNCF Connect</link>\n"
   },
   "informations regionales . DT . voiture . covoiturage": {
     "titre": "(A personnaliser) Connaissez-vous notre application de covoiturage entre collègue !",
@@ -5341,11 +5320,7 @@
         "km > 0"
       ]
     },
-    "description": "Pour comprendre les différents types de carburants, <link>cet article pédagogique</link> est très utile.\n\n<link>Cet article</link> du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
-    "liens": [
-      "https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html",
-      "https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france"
-    ],
+    "description": "Pour comprendre les différents types de carburants, <link href=\"https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html\">cet article pédagogique</link> est très utile.\n\n<link href=\"https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france\">Cet article</link> du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
     "par défaut": "'essence E5 ou E10'",
     "une possibilité": {
       "choix obligatoire": "oui",

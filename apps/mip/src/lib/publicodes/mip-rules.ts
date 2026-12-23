@@ -25,19 +25,7 @@ export type InformationContent = {
   key: string
   titre: string
   description: string
-  liens?: string[]
   icones: string
-}
-
-export const getInformationLinks = (value: unknown, ruleKey: string): string[] | undefined => {
-  if (value === undefined) {
-    return undefined
-  }
-  if (isStringArray(value)) {
-    return value
-  }
-  console.error('Invalid model links', { ruleKey })
-  return undefined
 }
 
 export enum MipQuestionType {
@@ -164,7 +152,7 @@ export const getInformationContent = (model: RawRules, key: string): Information
     return null
   }
 
-  return { key, titre, description, liens: getInformationLinks(rule.liens, key), icones: getRuleIcons(rule) }
+  return { key, titre, description, icones: getRuleIcons(rule) }
 }
 
 /**

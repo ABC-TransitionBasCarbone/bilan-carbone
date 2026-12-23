@@ -6,7 +6,6 @@ export interface ActionResult {
   titre: string
   icones: string
   description: string
-  liens?: string[]
   savingsKg: number
 }
 

@@ -4,7 +4,7 @@ import { createTranslator, useLocale } from 'next-intl'
 import type { ReactNode } from 'react'
 import styles from '../SurveyCompletion.module.css'
 
-const LINK_TAG = /<link>([\s\S]*?)<\/link>/g
+const INLINE_LINK_TAG = /<link href="([^"]+)">([\s\S]*?)<\/link>/g
 
 const reportError = (ruleKey: string, reason: string) =>
   console.error('InformationDescription: invalid model content', { ruleKey, reason })
@@ -21,21 +21,29 @@ const isHttpUrl = (value: unknown): value is string => {
   }
 }
 
-export const formatInformationDescription = (
-  description: string,
-  liens: string[] | undefined,
-  ruleKey: string,
-  locale: string,
-) => {
-  const links = liens ?? []
-  if (
-    (description.match(LINK_TAG)?.length ?? 0) !== links.length ||
-    (description.match(/<link>/g)?.length ?? 0) !== links.length
-  ) {
+export const formatInformationDescription = (description: string, ruleKey: string, locale: string) => {
+  const inlineLinks = [...description.matchAll(INLINE_LINK_TAG)]
+  const linkCount = description.match(/<link\b/g)?.length ?? 0
+  const closingLinkCount = description.match(/<\/link>/g)?.length ?? 0
+  if (inlineLinks.length !== linkCount || closingLinkCount !== linkCount) {
     reportError(ruleKey, 'link count does not match the description')
     return description
   }
-  const message = description.replace(/['{}]/g, (character) =>
+
+  const inlineLinkTags: Record<string, (children: ReactNode) => ReactNode> = {}
+  let inlineLinkIndex = 0
+  const descriptionWithInlineLinks = description.replace(INLINE_LINK_TAG, (_match, href: string, label: string) => {
+    const tag = `mipLink${inlineLinkIndex++}`
+    inlineLinkTags[tag] = (children) => {
+      if (!isHttpUrl(href)) {
+        reportError(ruleKey, `invalid URL for ${tag}`)
+        return children
+      }
+      return getExternalLinkTag(href, Link)(children)
+    }
+    return `<${tag}>${label}</${tag}>`
+  })
+  const message = descriptionWithInlineLinks.replace(/['{}]/g, (character) =>
     character === "'" ? "''" : character === '{' ? '{mipOpenBrace}' : '{mipCloseBrace}',
   )
 
@@ -45,16 +53,8 @@ export const formatInformationDescription = (
     onError: (error) => reportError(ruleKey, error.message),
     getMessageFallback: () => description,
   })
-  let index = 0
   return customRich(t, 'description', {
-    link: (children: ReactNode) => {
-      const url = links[index++]
-      if (!isHttpUrl(url)) {
-        reportError(ruleKey, `invalid URL for link ${index}`)
-        return children
-      }
-      return getExternalLinkTag(url, Link)(children)
-    },
+    ...inlineLinkTags,
     mipOpenBrace: '{',
     mipCloseBrace: '}',
   })
@@ -62,11 +62,10 @@ export const formatInformationDescription = (
 
 interface Props {
   description: string
-  liens?: string[]
   ruleKey: string
 }
 
-const InformationDescription = ({ description, liens, ruleKey }: Props) => {
+const InformationDescription = ({ description, ruleKey }: Props) => {
   const locale = useLocale()
   if (!description) {
     return null
@@ -74,7 +73,7 @@ const InformationDescription = ({ description, liens, ruleKey }: Props) => {
 
   return (
     <Typography component="div" className={styles.informationDescription}>
-      {formatInformationDescription(description, liens, ruleKey, locale)}
+      {formatInformationDescription(description, ruleKey, locale)}
     </Typography>
   )
 }

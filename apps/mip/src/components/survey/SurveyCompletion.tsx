@@ -14,13 +14,7 @@ import {
   getSurveyCategoryKeysFromRawRules,
   type RawRules,
 } from '@/lib/publicodes/mip-engine'
-import {
-  getInformationContent,
-  getInformationLinks,
-  getPedagogyRules,
-  getSubPostKeys,
-  getSubPostLabel,
-} from '@/lib/publicodes/mip-rules'
+import { getInformationContent, getPedagogyRules, getSubPostKeys, getSubPostLabel } from '@/lib/publicodes/mip-rules'
 import type { CategoryResult } from '@/types/survey.types'
 import { normalizeSituation, type MipSimulationState } from '@/utils/survey'
 import { evaluateRuleValue, safeEvaluate } from '@abc-transitionbascarbone/common/publicodes/utils'
@@ -141,7 +135,6 @@ const SurveyCompletion = ({ model, restoreFromStorage = false }: Props) => {
               titre: actionRule?.titre ?? actionKey,
               icones: actionRule?.icônes ?? '',
               description: typeof actionRule?.description === 'string' ? actionRule.description : '',
-              liens: getInformationLinks(actionRule?.liens, actionKey),
               savingsKg: getPositiveNodeValue(evaluateRuleValue(actionEngine, actionKey)),
             }
           })
