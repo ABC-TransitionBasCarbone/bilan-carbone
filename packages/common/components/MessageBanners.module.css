@@ -13,6 +13,10 @@
   color: var(--mui-palette-text-primary);
 }
 
+.banner:global(.MuiAlert-colorInfo) :global(.MuiAlert-icon) {
+  color: var(--mui-palette-primary-main);
+}
+
 .banner :global(.MuiAlert-action) {
   color: var(--mui-palette-text-primary);
 }
