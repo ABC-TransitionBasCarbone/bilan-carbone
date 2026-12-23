@@ -11,3 +11,39 @@ export const updateMfaReminder = (userId: string, mfaReminderAt: Date | null) =>
     where: { id: userId },
     data: { mfaReminderAt },
   })
+
+export const savePendingMfaSetup = (
+  userId: string,
+  encrypted: { ciphertext: string; iv: string; authTag: string },
+  setupExpiresAt: Date,
+) =>
+  prismaClient.$transaction(
+    async (transaction) => {
+      const currentMfa = await transaction.userMfa.findUnique({
+        where: { userId },
+        select: { enabledAt: true },
+      })
+      if (currentMfa?.enabledAt) {
+        throw new Error('MFA is already enabled')
+      }
+
+      await transaction.userMfa.upsert({
+        where: { userId },
+        update: {
+          secretCiphertext: encrypted.ciphertext,
+          secretIv: encrypted.iv,
+          secretAuthTag: encrypted.authTag,
+          enabledAt: null,
+          setupExpiresAt,
+        },
+        create: {
+          userId,
+          secretCiphertext: encrypted.ciphertext,
+          secretIv: encrypted.iv,
+          secretAuthTag: encrypted.authTag,
+          setupExpiresAt,
+        },
+      })
+    },
+    { isolationLevel: 'Serializable' },
+  )
