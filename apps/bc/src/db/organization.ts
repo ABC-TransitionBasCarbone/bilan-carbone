@@ -48,14 +48,15 @@ export const getOrgVersionWithNameById = async (id: string | null) => {
   })
 }
 
-export const getOrgVersionWithOrgId = async (id: string | null) => {
+export const getOrgIdByOrgVersionId = async (id: string | null) => {
   if (!id) {
     return null
   }
-  return prismaClient.organizationVersion.findUnique({
+  const organizationVersion = await prismaClient.organizationVersion.findUnique({
     where: { id },
     select: { organizationId: true },
   })
+  return organizationVersion?.organizationId ?? null
 }
 
 export const getOrganizationVersionForRightsCheck = (id: string | null) =>
@@ -205,9 +206,9 @@ export const updateOrganization = async (
   { organizationVersionId, sites, ...data }: UpdateOrganizationCommand,
   caUnit: number,
 ) => {
-  const organizationVersion = await getOrgVersionWithOrgId(organizationVersionId)
-  if (!organizationVersion) {
-    return
+  const organizationId = await getOrgIdByOrgVersionId(organizationVersionId)
+  if (!organizationId) {
+    throw new Error(`updateOrganization: organization not found for version ${organizationVersionId}`)
   }
 
   return prismaClient.$transaction([
@@ -216,7 +217,7 @@ export const updateOrganization = async (
         where: { id: site.id },
         create: {
           id: site.id,
-          organizationId: organizationVersion.organizationId,
+          organizationId,
           name: site.name,
           etp: site.etp,
           ca: (site?.ca || 0) * caUnit,
@@ -247,10 +248,10 @@ export const updateOrganization = async (
       }),
     ),
     prismaClient.site.deleteMany({
-      where: { organizationId: organizationVersion.organizationId, id: { notIn: sites.map((site) => site.id) } },
+      where: { organizationId, id: { notIn: sites.map((site) => site.id) } },
     }),
     prismaClient.organization.update({
-      where: { id: organizationVersion.organizationId },
+      where: { id: organizationId },
       data: data,
     }),
   ])
@@ -304,13 +305,13 @@ export const onboardOrganizationVersion = async (
   if (!dbUser) {
     return
   }
-  const organizationVersion = await getOrgVersionWithOrgId(organizationVersionId)
-  if (!organizationVersion) {
-    return
+  const organizationId = await getOrgIdByOrgVersionId(organizationVersionId)
+  if (!organizationId) {
+    throw new Error(`onboardOrganizationVersion: organization not found for version ${organizationVersionId}`)
   }
 
   await transaction.organization.update({
-    where: { id: organizationVersion.organizationId },
+    where: { id: organizationId },
     data: { name: companyName },
   })
 

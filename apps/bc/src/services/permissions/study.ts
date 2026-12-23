@@ -1,5 +1,4 @@
 import { getAccountById } from '@/db/account'
-import { isCourseProfessor } from '@/db/courseSession'
 import { getDocumentById } from '@/db/document'
 import { getOrganizationVersionForRightsCheck, getOrganizationVersionsByOrganizationId } from '@/db/organization'
 import { FullStudy, getStudyById, MinimalStudyForRights } from '@/db/study'
@@ -28,6 +27,7 @@ import { UserSession } from 'next-auth'
 import { dbActualizedAuth } from '../auth'
 import { isDeactivableFeatureActiveForEnvironment } from '../serverFunctions/deactivableFeatures'
 import { getUserActiveAccounts } from '../serverFunctions/user'
+import { canAccessAllCourseEmissionFactorVersions } from './emissionFactorVersions'
 import {
   canCreateStudyOnlyAsAdministrator,
   canCreateStudyWithoutSpecificRights,
@@ -248,8 +248,7 @@ export const canChangePublicStatus = async (user: UserSession, study: FullStudy)
 export const canUpgradeSourceVersion = async (user: UserSession, study: FullStudy) => {
   if (
     isCourseEnvironment(user.environment) &&
-    user.role !== Role.SUPER_ADMIN &&
-    !(await isCourseProfessor(user.organizationVersionId, user.environment))
+    !(await canAccessAllCourseEmissionFactorVersions(user.organizationVersionId, user.environment, user.role))
   ) {
     return false
   }
@@ -601,7 +600,8 @@ export const canSelectEmissionFactorVersions = async (
   return !!(
     organizationVersionId &&
     hasAccessToEmissionFactorVersionSelection(environment) &&
-    (role === Role.SUPER_ADMIN ||
-      (isCourseEnvironment(environment) && (await isCourseProfessor(organizationVersionId, environment, tx))))
+    (isCourseEnvironment(environment)
+      ? await canAccessAllCourseEmissionFactorVersions(organizationVersionId, environment, role, tx)
+      : role === Role.SUPER_ADMIN)
   )
 }
