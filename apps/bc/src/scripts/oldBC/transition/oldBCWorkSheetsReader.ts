@@ -1,4 +1,4 @@
-import xlsx from 'node-xlsx'
+import { parseWorkbook } from '@/utils/excel.utils'
 
 export class OldBCWorkSheetsReader {
   organizationsWorksheet: OrganizationsWorkSheet
@@ -11,7 +11,7 @@ export class OldBCWorkSheetsReader {
   sitesCAsWorksheet: SitesCAsWorkSheet
 
   constructor(file: string) {
-    const worksheets = xlsx.parse<(string | number)[]>(file)
+    const worksheets = parseWorkbook<(string | number)[]>(file)
     this.organizationsWorksheet = new OrganizationsWorkSheet(worksheets)
     this.emissionFactorsWorksheet = new EmissionFactorsWorkSheet(worksheets)
     this.studiesWorksheet = new StudiesWorkSheet(worksheets)

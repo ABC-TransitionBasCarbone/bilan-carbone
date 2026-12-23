@@ -6,6 +6,7 @@ import { describe, expect, it } from '@jest/globals'
 import ExcelJS from 'exceljs'
 
 type CellValue = string | number | boolean
+type TestCategory = [string, string, string]
 
 const getWorksheet = async (content: ArrayBuffer): Promise<ExcelJS.Worksheet> => {
   const workbook = new ExcelJS.Workbook()
@@ -48,6 +49,8 @@ const getContrastRatio = (background: string, foreground: string): number => {
   return (values[1] + 0.05) / (values[0] + 0.05)
 }
 
+const colors = { ...CATEGORY_COLORS }
+
 const getFootprintColor = (color: string): string => {
   const channels = color.slice(1).match(/.{2}/g)
   if (!channels) {
@@ -62,6 +65,25 @@ const getFootprintColor = (color: string): string => {
 }
 
 describe('survey XLSX export', () => {
+  it('rejects missing or invalid category colors', async () => {
+    const model = { bilan: { valeur: 1 } }
+    const categoryModel = { bilan: { somme: ['transport'] }, transport: { valeur: 1 } }
+    await expect(buildSurveyResponsesXlsx(model, [], null)).rejects.toThrow('Invalid XLSX category colors')
+    await expect(buildSurveyResponsesXlsx(model, [], {})).rejects.toThrow('Missing or invalid XLSX color')
+    await expect(buildSurveyResponsesXlsx(model, [], { total: '#fff' })).rejects.toThrow(
+      'Missing or invalid XLSX color',
+    )
+    const colorsWithoutTransport = Object.fromEntries(
+      Object.entries(colors).filter(([category]) => category !== 'transport'),
+    )
+    await expect(buildSurveyResponsesXlsx(categoryModel, [], colorsWithoutTransport)).rejects.toThrow(
+      'Missing or invalid XLSX color for category "transport"',
+    )
+    await expect(buildSurveyResponsesXlsx(categoryModel, [], { ...colors, transport: '#12zz56' })).rejects.toThrow(
+      'Missing or invalid XLSX color for category "transport"',
+    )
+  })
+
   it('validates the server-owned color palette before evaluating responses', async () => {
     const previousColor = CATEGORY_COLORS.transport
     CATEGORY_COLORS.transport = 'invalid'
@@ -84,6 +106,7 @@ describe('survey XLSX export', () => {
         answers: JSON.stringify(answer),
         createdAt: new Date('2026-01-01T00:00:00Z'),
       })),
+      colors,
     )
     const worksheet = await getWorksheet(xlsx)
     const [header, firstRow, secondRow, ...otherRows] = getRows(worksheet)
@@ -138,14 +161,16 @@ describe('survey XLSX export', () => {
     expect(header.slice(0, 3)).toEqual(['Index reponse', 'Date reponse', 'bilan'])
     expect(new Set(header).size).toBe(header.length)
     expect(firstRow.slice(0, 2)).toEqual([1, '2026-01-01T00:00:00.000Z'])
-    for (const row of [firstRow, secondRow, ...otherRows]) {
+    for (const [index, row] of [firstRow, secondRow, ...otherRows].entries()) {
+      engine.setSituation(mipSeedResponses[index].situation)
       expect(row).toHaveLength(header.length)
-      for (const name of footprintRules) {
+      for (const name of ['bilan', ...footprintRules]) {
         expect(header).toContain(name)
-        expect(getValue(header, row, name)).not.toBe('')
-        expect(Number.isFinite(Number(getValue(header, row, name)))).toBe(true)
+        const value = engine.evaluate(name).nodeValue
+        expect(getValue(header, row, name)).toBe(value === undefined ? '' : Math.ceil(Number(value)))
       }
     }
+    engine.setSituation(response.situation)
     expect(Number(getValue(header, firstRow, 'bilan'))).toBe(Math.ceil(Number(engine.evaluate('bilan').nodeValue)))
     expect(Number(getValue(header, firstRow, 'numérique'))).toBe(
       Math.ceil(Number(engine.evaluate('numérique').nodeValue)),
@@ -178,7 +203,10 @@ describe('survey XLSX export', () => {
   })
 
   it.each([true, false])('uses readable category colors on headers only (responses: %s)', async (hasResponses) => {
-    const categories = [...Object.keys(CATEGORY_COLORS), 'autre'].map((category) => {
+    const categories: TestCategory[] = [
+      ...Object.keys(CATEGORY_COLORS).filter((category) => category !== 'total'),
+      'autre',
+    ].map((category) => {
       const color = CATEGORY_COLORS[category] ?? CATEGORY_COLORS.total
       return [category, color.slice(1).toUpperCase(), getFootprintColor(color)]
     })
@@ -326,5 +354,34 @@ describe('survey XLSX export', () => {
     await expect(
       buildSurveyResponsesXlsx(model, [{ createdAt: new Date(), answers: { situation: {} } }]),
     ).rejects.toThrow('Invalid footprint value for "bilan" in response 1')
+  })
+
+  it('leaves unavailable footprints blank without blocking other responses', async () => {
+    const model = {
+      bilan: { somme: ['empreinte'] },
+      empreinte: { valeur: 'quantité * 2' },
+      'empreinte . quantité': { question: 'Quantité ?' },
+    }
+    const warning = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const [header, incomplete, complete] = getRows(
+        await getWorksheet(
+          await buildSurveyResponsesXlsx(model, [
+            { createdAt: new Date(), answers: { situation: {} } },
+            { createdAt: new Date(), answers: { situation: { 'empreinte . quantité': 3 } } },
+          ]),
+        ),
+      )
+      expect(getValue(header, incomplete, 'bilan')).toBe('')
+      expect(getValue(header, incomplete, 'empreinte')).toBe('')
+      expect(getValue(header, complete, 'bilan')).toBe(6)
+      expect(getValue(header, complete, 'empreinte')).toBe(6)
+      expect(warning).toHaveBeenCalledWith(
+        'buildSurveyResponsesXlsx: unavailable footprint',
+        expect.objectContaining({ response: 1, ruleName: 'bilan' }),
+      )
+    } finally {
+      warning.mockRestore()
+    }
   })
 })

@@ -157,8 +157,12 @@ const shouldUseBlackText = (color: string): boolean => {
   return luminance > Math.sqrt(0.05 * 1.05) - 0.05
 }
 
-const validateCategoryColors = (colors: Record<string, string>): Record<string, string> =>
-  Object.fromEntries(
+const validateCategoryColors = (colors: unknown): Record<string, string> => {
+  if (!isObject(colors)) {
+    throw new Error('Invalid XLSX category colors')
+  }
+
+  return Object.fromEntries(
     Object.keys(CATEGORY_COLORS).map((category) => {
       const color = colors[category]
       if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
@@ -168,9 +172,14 @@ const validateCategoryColors = (colors: Record<string, string>): Record<string, 
       return [category, color.slice(1).toUpperCase()]
     }),
   )
+}
 
-export const buildSurveyResponsesXlsx = async (model: RawRules, responses: SurveyResponse[]): Promise<ArrayBuffer> => {
-  const colors = validateCategoryColors(CATEGORY_COLORS)
+export const buildSurveyResponsesXlsx = async (
+  model: RawRules,
+  responses: SurveyResponse[],
+  categoryColors: unknown = CATEGORY_COLORS,
+): Promise<ArrayBuffer> => {
+  const colors = validateCategoryColors(categoryColors)
   const columns = getSurveyXlsxColumns(model)
   const engine = createMipEngineWithoutDefaults(model)
   const rows = responses.map((response, index) => {
@@ -191,7 +200,16 @@ export const buildSurveyResponsesXlsx = async (model: RawRules, responses: Surve
             : serializeCsvValue(value)
         }
 
-        const value = engine.evaluate(ruleName).nodeValue
+        const evaluation = engine.evaluate(ruleName)
+        const value = evaluation.nodeValue
+        if (value === undefined) {
+          console.warn('buildSurveyResponsesXlsx: unavailable footprint', {
+            response: index + 1,
+            ruleName,
+            missingVariables: Object.keys(evaluation.missingVariables),
+          })
+          return ''
+        }
         if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
           throw new Error(`Invalid footprint value for "${ruleName}" in response ${index + 1}`)
         }

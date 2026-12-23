@@ -26,6 +26,7 @@ interface Props<T> {
   skipAnimation?: boolean
   showSubLevel?: boolean
   type?: 'post' | 'tag'
+  tooltipValueFormatter?: (value: number | null) => string
 }
 
 const BarChart = <T extends BasicTypeCharts>({
@@ -39,6 +40,7 @@ const BarChart = <T extends BasicTypeCharts>({
   skipAnimation = false,
   showSubLevel = false,
   type = 'post',
+  tooltipValueFormatter,
 }: Props<T>) => {
   const tResults = useTranslations('study.results')
   const tUnits = useTranslations('study.results.units')
@@ -87,7 +89,8 @@ const BarChart = <T extends BasicTypeCharts>({
           seriesData.length > 0
             ? seriesData.map((series, index) => ({
                 data: series.data,
-                valueFormatter: (value) => (value && value > 0 ? formatNumber(value, 0) : null),
+                valueFormatter:
+                  tooltipValueFormatter ?? ((value) => (value && value > 0 ? formatNumber(value, 0) : null)),
                 label: series.label,
                 stack: series.stack,
                 color: series.color,
@@ -97,7 +100,7 @@ const BarChart = <T extends BasicTypeCharts>({
             : [
                 {
                   data: barData.values,
-                  valueFormatter: (value) => formatNumber(value ?? 0, 0),
+                  valueFormatter: tooltipValueFormatter ?? ((value) => formatNumber(value ?? 0, 0)),
                   label: showLegend ? tResults('emissions') : undefined,
                 },
               ]

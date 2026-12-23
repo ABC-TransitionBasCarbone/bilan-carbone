@@ -34,6 +34,9 @@ const StatsSection = ({ results, resultsUnit }: Props) => {
           <Typography variant="body2">{t('stats.respondents')}</Typography>
         </CardContent>
       </Card>
+      <Typography variant="body2" className={styles.unitLegend}>
+        {t('stats.unitLegend')}
+      </Typography>
     </div>
   )
 }

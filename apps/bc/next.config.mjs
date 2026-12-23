@@ -11,6 +11,10 @@ const scalewayUrl = `${bucketName}.s3.${region}.scw.cloud`
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   reactCompiler: {
     compilationMode: 'annotation',
   },

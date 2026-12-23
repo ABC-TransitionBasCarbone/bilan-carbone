@@ -3,6 +3,7 @@
 import { isExportDisabled } from '@/constants/survey'
 import { exportSurveyResponsesToXlsx } from '@/services/serverFunctions/survey'
 import { SurveyResults } from '@/types/results.types'
+import { getSurveyCategoryColors } from '@/utils/downloadXlsx'
 import { getResultsForEntity } from '@/utils/survey'
 import { StudyResultUnit } from '@abc-transitionbascarbone/common/db/enums'
 import { useToast } from '@abc-transitionbascarbone/common/ui'
@@ -48,7 +49,7 @@ const ResultsDashboard = ({ results }: Props) => {
   const isXlsxExportDisabled = isExportDisabled(results.totalRespondents)
 
   const handleExportXlsx = async () => {
-    const result = await exportSurveyResponsesToXlsx(results.surveyId)
+    const result = await exportSurveyResponsesToXlsx(results.surveyId, getSurveyCategoryColors())
     if (!result.success) {
       showErrorToast(result.errorMessage)
       return
