@@ -1,8 +1,6 @@
-export const CATEGORY_COLORS: Record<string, string> = {
-  total: 'var(--primary-600)',
-  DT: 'var(--mip-category-dt)',
-  transport: 'var(--mip-category-transport)',
-  alimentation: 'var(--mip-category-alimentation)',
-  divers: 'var(--mip-category-divers)',
-  logement: 'var(--mip-category-logement)',
-}
+import categoryColors from './category-colors.json'
+
+export const CATEGORY_COLORS: Record<string, string> = categoryColors
+
+export const getCategoryColor = (category: string): string =>
+  CATEGORY_COLORS[Object.hasOwn(CATEGORY_COLORS, category) ? category : 'total']

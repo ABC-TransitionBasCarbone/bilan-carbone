@@ -2130,7 +2130,7 @@
     "LITER_PER_KM": "{count, plural, =0 {litro / km} one {litro / km} other {litri / km}}",
     "LITER_PER_M3_KM": "{count, plural, =0 {litro / m³.km} one {litro / m³.km} other {litri / m³.km}}",
     "LITER_PER_PASSENGER_KM": "{count, plural, =0 {litro / passeggero.km} one {litro / passeggero.km} other {litri / passeggero.km}}",
-    "LITER_PER_TON_KM": "{count, plural, =0 {litro / t.km} one {litro / t.km} other {litri / t.km}}",
+    "LITER_PER_TON_KM": "{count, plural, =0 {Litro / t.km} one {Litro / t.km} other {Litri / t.km}}",
     "POUND": "{count, plural, =0 {libbra} one {libbra} other {libbre}}",
     "METER": "m",
     "M2_SHON": "m² SHON",

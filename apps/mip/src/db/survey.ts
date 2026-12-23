@@ -45,7 +45,7 @@ export const getSurveyCampaignForResults = (access: SurveyCampaignAccess) =>
     },
   })
 
-export const getSurveyCampaignForCsvExport = (access: SurveyCampaignAccess) =>
+export const getSurveyCampaignForExport = (access: SurveyCampaignAccess) =>
   prismaClient.campaign.findFirst({
     where: getAccessibleCampaignWhereClause(access),
     select: {

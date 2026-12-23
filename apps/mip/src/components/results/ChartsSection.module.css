@@ -2,3 +2,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 }
+
+.chartsGrid :global(.MuiPieArcLabel-root[data-sector-color]) {
+  fill: var(--neutral-950) !important;
+}
+
+.chartsGrid :global(.MuiPieArcLabel-root[data-dark-sector='true']) {
+  fill: var(--white) !important;
+}

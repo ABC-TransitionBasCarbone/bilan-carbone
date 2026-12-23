@@ -83,7 +83,7 @@ describe('Survey suggestions behavior', () => {
   beforeEach(() => {
     cy.clearLocalStorage(`mip-publicodes-state-${surveyId}`)
     cy.visit(`/${surveyId}/survey`)
-    cy.getByTestId('survey-start-button').should('be.visible')
+    cy.getByTestId('survey-start-button').should('be.visible').click()
   })
 
   it('shows ordered telework suggestions and category-specific suggestion color', () => {
