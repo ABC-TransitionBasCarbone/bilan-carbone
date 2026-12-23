@@ -1,0 +1,14 @@
+<html>
+  <%- include('../partials/style'); %>
+  <body>
+    <div>
+      <p>Les e-mails suivants n'ont pas pu être envoyés aux formateurs :</p>
+      <ul>
+        <% for (const failure of failures) { %>
+        <li><%= failure.email %> : <%= failure.sessions.map((session) => session.name).join(', ') %></li>
+        <% } %>
+      </ul>
+      <%- include('./partials/signature'); %>
+    </div>
+  </body>
+</html>

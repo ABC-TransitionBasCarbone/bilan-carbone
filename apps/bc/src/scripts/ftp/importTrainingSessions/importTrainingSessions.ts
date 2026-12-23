@@ -3,6 +3,7 @@ import {
   createCourseParticipantAccounts,
   prepareCourseSessionTraineeRegistrations,
 } from '@/db/courseSession'
+import { sendCourseProfessorEmail, sendCourseProfessorFailureReport } from '@/services/courseProfessorEmails'
 import { sendCourseTraineeReport, sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { correctionShareSessionDates } from '@/services/studyCorrectionSharing'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
@@ -391,14 +392,15 @@ export const importCourseSessionsFromFTP = async () => {
 
   const existingSessionIds = new Set(existingSessions.map(({ id }) => id))
   const previousSessionsById = new Map(existingSessions.map((session) => [session.id, session]))
-  const updatedSessions = importedSessions.flatMap((session) => {
+  const sessionUpdates = importedSessions.flatMap((session) => {
     if (closedSessionIds.has(session.id)) {
       return []
     }
     const previous = previousSessionsById.get(session.id)
     const update = previous ? getSessionUpdate(previous, session) : null
-    return update ? [update] : []
+    return update ? [{ session, update }] : []
   })
+  const updatedSessions = sessionUpdates.map(({ update }) => update)
 
   const newSessions = importedSessions
     .filter(({ id }) => !existingSessionIds.has(id))
@@ -407,6 +409,35 @@ export const importCourseSessionsFromFTP = async () => {
       trainees: getTrainees(session),
       professor: getProfessor(session),
     }))
+
+  const professorAssignments = [
+    ...newSessions.flatMap((session) => (session.professor ? [{ session, professor: session.professor }] : [])),
+    ...sessionUpdates.flatMap(({ session, update }) =>
+      update.professor?.after ? [{ session, professor: update.professor.after }] : [],
+    ),
+  ]
+  const professorEmails = new Map<string, Parameters<typeof sendCourseProfessorEmail>[1]>()
+  for (const { session, professor } of professorAssignments) {
+    const account = accountsWithOrganizationVersions.find(
+      ({ user, environment }) => user.email === professor.email && environment === session.environment,
+    )
+    if (!account) {
+      throw new Error(`Missing account for course professor ${professor.email} in ${session.environment}`)
+    }
+    const sessions = professorEmails.get(professor.email) ?? []
+    const { name, environment, startDate, endDate, code } = session
+    sessions.push({ name, environment, startDate, endDate, code, status: account.status })
+    professorEmails.set(professor.email, sessions)
+  }
+  const professorEmailFailures: { email: string; sessions: Parameters<typeof sendCourseProfessorEmail>[1] }[] = []
+  for (const [email, sessions] of professorEmails) {
+    try {
+      await sendCourseProfessorEmail(email, sessions)
+    } catch (error) {
+      console.error('Error sending course professor email:', { email }, error)
+      professorEmailFailures.push({ email, sessions })
+    }
+  }
 
   if (newSessions.length > 0 || updatedSessions.length > 0) {
     const organisms = await prismaClient.courseOrganism.findMany({
@@ -447,12 +478,14 @@ export const importCourseSessionsFromFTP = async () => {
     }
   }
 
+  if (professorEmailFailures.length) {
+    await sendCourseProfessorFailureReport(professorEmailFailures)
+  }
+
   const addedTrainees =
     newSessions.reduce((count, { trainees }) => count + trainees.length, 0) +
     updatedSessions.reduce((count, { addedTrainees }) => count + addedTrainees.length, 0)
-  const addedProfessors =
-    newSessions.filter(({ professor }) => professor !== null).length +
-    updatedSessions.filter(({ professor }) => professor?.after !== null && professor?.after !== undefined).length
+  const addedProfessors = professorAssignments.length
 
   const modifiedSessions = updatedSessions.filter(({ dates }) => dates.length > 0).length
 

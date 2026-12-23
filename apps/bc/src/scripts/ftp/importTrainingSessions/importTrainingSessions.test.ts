@@ -1,4 +1,5 @@
 import { createUsersWithAccount } from '@/db/user'
+import { sendCourseProfessorEmail, sendCourseProfessorFailureReport } from '@/services/courseProfessorEmails'
 import { sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import { parseWorkbook } from '@/utils/excel.utils'
@@ -8,6 +9,7 @@ import {
   CourseSessionTraineeOrganizationStatus,
   CourseSessionType,
   Environment,
+  UserStatus,
 } from '@abc-transitionbascarbone/common/db/enums'
 import { sendCourseSessionsCreatedEmail } from '@abc-transitionbascarbone/common/services/email/email'
 import { Client } from 'basic-ftp'
@@ -45,6 +47,10 @@ jest.mock('@abc-transitionbascarbone/common/db/client', () => {
 
 jest.mock('@/db/user', () => ({ createUsersWithAccount: jest.fn() }))
 jest.mock('@/services/trainingCorrection', () => ({ ensureCourseProfessorCorrections: jest.fn() }))
+jest.mock('@/services/courseProfessorEmails', () => ({
+  sendCourseProfessorEmail: jest.fn(),
+  sendCourseProfessorFailureReport: jest.fn(),
+}))
 jest.mock('@/services/courseTraineeEmails', () => ({
   sendCourseTraineeWelcome: jest.fn(async (session, trainee) => ({
     sessionName: session.name,
@@ -251,6 +257,7 @@ describe('getCourseSessionsFromFTP', () => {
       ].map(([email, firstName, lastName, environment], index) => ({
         id: `account-${index}`,
         environment: environment as Environment,
+        status: UserStatus.IMPORTED,
         organizationVersionId: `organization-${index}`,
         user: { email, firstName, lastName },
       })) as never,
@@ -283,6 +290,84 @@ describe('getCourseSessionsFromFTP', () => {
     )
   })
 
+  it.each([false, true])('groups new and updated assignments across environments (updated: %s)', async (updated) => {
+    const professor = { email: 'onboarding@yopmail.com', firstName: 'Onboarding', lastName: 'Yopmail' }
+    const [, , professors] = workbook
+    jest.mocked(xlsx.parse).mockReturnValue([
+      workbook[0],
+      workbook[1],
+      {
+        ...professors,
+        data: [professors.data[0], professors.data[1], ['Session Numéro 2', ...Object.values(professor)]],
+      },
+    ])
+    mockFindAccounts.mockResolvedValue(
+      [
+        ['test.abc2@abc-transitionbascarbone.fr', Environment.COURSE_BC],
+        ['test.abc@abc-transitionbascarbone.fr', Environment.COURSE_BC],
+        [professor.email, Environment.COURSE_BC],
+        ['bc-admin-0@yopmail.com', Environment.COURSE_TILT],
+        ['test-formation@yopmail.com', Environment.COURSE_TILT],
+        [professor.email, Environment.COURSE_TILT],
+      ].map(([email, environment], index) => ({
+        id: `account-${index}`,
+        environment,
+        status: index === 2 ? UserStatus.ACTIVE : UserStatus.IMPORTED,
+        organizationVersionId: `organization-${index}`,
+        user: { email, firstName: 'First', lastName: 'Last' },
+      })) as never,
+    )
+    mockUpsertCourseSession
+      .mockReset()
+      .mockResolvedValueOnce(withParticipants(savedSessions[0]))
+      .mockResolvedValueOnce(withParticipants(savedSessions[1]))
+    if (updated) {
+      const previousSession = {
+        ...withParticipants(savedSessions[0]),
+        professorOrganization: {
+          userAccounts: [{ user: { email: 'previous@example.org', firstName: 'Previous', lastName: 'Professor' } }],
+        },
+      }
+      mockFindCourseSessions.mockResolvedValueOnce([previousSession])
+    }
+
+    await importCourseSessionsFromFTP()
+
+    expect(sendCourseProfessorEmail).toHaveBeenCalledTimes(1)
+    expect(sendCourseProfessorEmail).toHaveBeenCalledWith(
+      professor.email,
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: savedSessions[0].name,
+          code: savedSessions[0].code,
+          status: UserStatus.ACTIVE,
+        }),
+        expect.objectContaining({
+          name: savedSessions[1].name,
+          code: savedSessions[1].code,
+          status: UserStatus.IMPORTED,
+        }),
+      ]),
+    )
+    expect(jest.mocked(sendCourseProfessorEmail).mock.calls[0][1]).toHaveLength(2)
+  })
+
+  it('does not notify unchanged professors and reports email failures to support', async () => {
+    mockFindCourseSessions.mockResolvedValueOnce([withParticipants(savedSessions[0])])
+    jest.mocked(sendCourseProfessorEmail).mockRejectedValueOnce(new Error('SMTP unavailable'))
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      await importCourseSessionsFromFTP()
+      expect(sendCourseProfessorEmail).toHaveBeenCalledTimes(1)
+      expect(sendCourseProfessorEmail).toHaveBeenCalledWith('bc-cr-admin-0@yopmail.com', expect.any(Array))
+      expect(sendCourseProfessorFailureReport).toHaveBeenCalledWith([
+        expect.objectContaining({ email: 'bc-cr-admin-0@yopmail.com' }),
+      ])
+    } finally {
+      log.mockRestore()
+    }
+  })
+
   it('still repairs linked professors when the FTP workbook is empty', async () => {
     jest.mocked(parseWorkbook).mockReturnValue(workbook.map((sheet) => ({ ...sheet, data: sheet.data.slice(0, 1) })))
     await importCourseSessionsFromFTP()
@@ -300,6 +385,9 @@ describe('getCourseSessionsFromFTP', () => {
     mockFindCourseSessions.mockResolvedValueOnce([previousSession])
     await importCourseSessionsFromFTP()
     expect(mockUpsertCourseSession.mock.calls[0][0].update.professorOrganizationVersionId).toBe('organization-2')
+    expect(sendCourseProfessorEmail).toHaveBeenCalledWith('onboarding@yopmail.com', [
+      expect.objectContaining({ name: savedSessions[0].name, code: savedSessions[0].code }),
+    ])
     expect(mockEnsureProfessorCorrections).toHaveBeenCalledTimes(1)
     expect(mockEnsureProfessorCorrections.mock.invocationCallOrder[0]).toBeGreaterThan(
       mockUpsertCourseSession.mock.invocationCallOrder[0],
