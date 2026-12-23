@@ -1,5 +1,6 @@
 # Local workspace files
 CLAUDE.md
+.mcp.json
 /.claude/
 /.vscode/
 /notes/

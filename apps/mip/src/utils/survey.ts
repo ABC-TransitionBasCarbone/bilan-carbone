@@ -1,4 +1,4 @@
-import { CATEGORY_COLORS } from '@/constants/style'
+import { getCategoryColor } from '@/constants/style'
 import { RawRules } from '@/lib/publicodes/mip-engine'
 import { EmissionCategory, EntityFilterResult, KeyStatGroup, SurveyResults } from '@/types/results.types'
 import { EntityFilterDef, groupSituationsByEntityFilter, keepOnlyExistingRules } from '@/utils/entityFilter'
@@ -27,11 +27,11 @@ export type KeyStatsRules = {
   travelKmRules: string[]
   travelNightsRules: string[]
   dtCarPresent: string | null
-  dtPublicTransportPresent: string | null
+  dtPublicTransportPresenceRules: string[]
+  dtPublicTransportModes: { presence: string; hours: string; speed: string }[]
   dtActiveModePresent: string | null
   dtTwoWheelsPresent: string | null
   dtCarKm: string | null
-  dtPublicTransportKm: string | null
   veganMeals: string | null
   vegetarianMeals: string | null
   whiteMeatMeals: string | null
@@ -45,6 +45,24 @@ export type KeyStatsRules = {
   carTravelPresent: string | null
   planePresent: string | null
 }
+
+const commutePublicTransportModeCandidates = [
+  {
+    presence: 'DT . train . présent',
+    hours: 'DT . train . heure',
+    speed: 'DT . train . vitesse TER',
+  },
+  {
+    presence: 'DT . transports commun . type . bus . présent',
+    hours: 'DT . transports commun . type . bus . heures',
+    speed: 'DT . transports commun . type . bus . vitesse',
+  },
+  {
+    presence: 'DT . transports commun . type . métro ou tram . présent',
+    hours: 'DT . transports commun . type . métro ou tram . heures',
+    speed: 'DT . transports commun . type . métro ou tram . vitesse',
+  },
+]
 
 export const parseMipSimulationState = (answers: unknown): MipSimulationState => {
   let parsed: unknown = answers
@@ -100,11 +118,18 @@ export const resolveKeyStatsRules = (rules: RawRules): KeyStatsRules => ({
     'transport . hébergement . nuitées . locations . nombre de nuitées',
   ]),
   dtCarPresent: keepOnlyExistingRules(rules, ['DT . voiture . présent'])[0] ?? null,
-  dtPublicTransportPresent: keepOnlyExistingRules(rules, ['DT . transports commun . présent'])[0] ?? null,
+  dtPublicTransportPresenceRules: keepOnlyExistingRules(rules, [
+    'DT . train . présent',
+    'DT . transports commun . présent',
+    'DT . transports commun . type . bus . présent',
+    'DT . transports commun . type . métro ou tram . présent',
+  ]),
+  dtPublicTransportModes: commutePublicTransportModeCandidates.filter(
+    ({ presence, hours, speed }) => keepOnlyExistingRules(rules, [presence, hours, speed]).length === 3,
+  ),
   dtActiveModePresent: keepOnlyExistingRules(rules, ['DT . mobilité douce . présent'])[0] ?? null,
   dtTwoWheelsPresent: keepOnlyExistingRules(rules, ['DT . deux roues . présent'])[0] ?? null,
   dtCarKm: keepOnlyExistingRules(rules, ['DT . voiture . km'])[0] ?? null,
-  dtPublicTransportKm: keepOnlyExistingRules(rules, ['DT . transports commun . km'])[0] ?? null,
   veganMeals: keepOnlyExistingRules(rules, ['alimentation . plats . végétalien . nombre'])[0] ?? null,
   vegetarianMeals: keepOnlyExistingRules(rules, ['alimentation . plats . végétarien . nombre'])[0] ?? null,
   whiteMeatMeals: keepOnlyExistingRules(rules, ['alimentation . plats . viande blanche . nombre'])[0] ?? null,
@@ -165,6 +190,16 @@ const buildKeyStats = (
   const rows = situations.map((situation) => {
     engine.setSituation(situation)
     const ev = (key: string | null): unknown => getRuleValue(engine, key)
+    const publicTransportModes = keyStatsRules.dtPublicTransportModes.filter(({ presence }) => isYesValue(ev(presence)))
+    const publicTransportDistances = publicTransportModes.map(({ hours, speed }) => {
+      const duration = getNumericRuleValue(engine, hours)
+      const averageSpeed = getNumericRuleValue(engine, speed)
+      return duration === null || averageSpeed === null ? null : duration * averageSpeed
+    })
+    const dtPublicTransportKm =
+      publicTransportDistances.length === 0 || publicTransportDistances.some((distance) => distance === null)
+        ? null
+        : publicTransportDistances.reduce<number>((total, distance) => total + (distance ?? 0), 0)
 
     const vegan = getNumericRuleValue(engine, keyStatsRules.veganMeals) ?? 0
     const vegetarian = getNumericRuleValue(engine, keyStatsRules.vegetarianMeals) ?? 0
@@ -178,11 +213,11 @@ const buildKeyStats = (
 
     return {
       dtCarPresent: isYesValue(ev(keyStatsRules.dtCarPresent)),
-      dtPublicTransportPresent: isYesValue(ev(keyStatsRules.dtPublicTransportPresent)),
+      dtPublicTransportPresent: keyStatsRules.dtPublicTransportPresenceRules.some((key) => isYesValue(ev(key))),
       dtActiveModePresent:
         isYesValue(ev(keyStatsRules.dtActiveModePresent)) || isYesValue(ev(keyStatsRules.dtTwoWheelsPresent)),
       dtCarKm: getNumericRuleValue(engine, keyStatsRules.dtCarKm),
-      dtPublicTransportKm: getNumericRuleValue(engine, keyStatsRules.dtPublicTransportKm),
+      dtPublicTransportKm,
       travelKm: travelKm > 0 ? travelKm : null,
       veganMeals: getNumericRuleValue(engine, keyStatsRules.veganMeals),
       vegetarianMeals: getNumericRuleValue(engine, keyStatsRules.vegetarianMeals),
@@ -351,7 +386,7 @@ export const createEmptyCategories = (categoryKeys: string[]): EmissionCategory[
     key,
     labelFr: '',
     value: 0,
-    color: CATEGORY_COLORS[key] ?? CATEGORY_COLORS.total,
+    color: getCategoryColor(key),
   }))
 
 export const computeAggregatesForSituations = (
@@ -394,7 +429,7 @@ export const computeAggregatesForSituations = (
       key,
       labelFr: '',
       value: Math.round(categoryTotals[key] / count),
-      color: CATEGORY_COLORS[key] ?? CATEGORY_COLORS.total,
+      color: getCategoryColor(key),
     })),
     keyStats: buildKeyStats(engine, filteredSituations, commuteEmissionsKg, travelEmissionsKg, keyStatsRules),
   }

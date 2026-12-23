@@ -2,9 +2,18 @@
 
 import { withServerResponse } from '@/utils/serverResponse'
 import { Document } from '@abc-transitionbascarbone/common/db'
-import * as XLSX from 'xlsx'
+import { buildXlsx, type XlsxMergeRange } from '@abc-transitionbascarbone/common/utils/xlsx'
 import { canAccessFlowFromStudy } from '../permissions/study'
 import { getFileUrlFromBucket } from '../serverFunctions/scaleway'
+
+type ExportSheet = {
+  name: string
+  data: (string | number)[][]
+  options: {
+    '!cols'?: { wch?: number }[]
+    '!merges'?: XlsxMergeRange[]
+  }
+}
 
 export const getDocumentUrl = async (document: Document, studyId: string) =>
   withServerResponse('getDocumentUrl', async () => {
@@ -15,27 +24,12 @@ export const getDocumentUrl = async (document: Document, studyId: string) =>
     return res.success ? res.data : ''
   })
 
-export const prepareExcel = async (
-  data: {
-    name: string
-    data: (string | number)[][]
-    options: object
-  }[],
-) => {
-  const formattedData = data.map((d) => ({
-    ...d,
-    name: d.name.slice(0, 31),
-  }))
-  const workbook = XLSX.utils.book_new()
-  for (const { name, data, options } of formattedData) {
-    XLSX.utils.book_append_sheet(workbook, Object.assign(XLSX.utils.aoa_to_sheet(data), options), name)
-  }
-  const buffer: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
-
-  const arrayBuffer = new ArrayBuffer(buffer.length)
-  const view = new Uint8Array(arrayBuffer)
-  for (let i = 0; i < buffer.length; ++i) {
-    view[i] = buffer[i]
-  }
-  return arrayBuffer
-}
+export const prepareExcel = async (sheets: ExportSheet[]) =>
+  buildXlsx(
+    sheets.map(({ name, data, options }) => ({
+      name,
+      rows: data,
+      columnWidths: options['!cols']?.map(({ wch }) => wch),
+      merges: options['!merges'],
+    })),
+  )

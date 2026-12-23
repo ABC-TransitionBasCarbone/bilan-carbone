@@ -1,13 +1,5 @@
 {
   "survey": {
-    "loading": "Loading survey...",
-    "completed": {
-      "title": "Survey Completed!",
-      "description": "Thank you for completing the survey.",
-      "responseId": "Response ID: {id}",
-      "viewResults": "View campaign results"
-    },
-    "notFound": "No question found",
     "progress": {
       "question": "Question {current} of {total}",
       "complete": "{percent}% Complete"
@@ -40,13 +32,9 @@
         "title": "About the development of this tool",
         "description": "This tool was developed by the Association pour la Transition Bas Carbone with committed partner organisations. This version is freely based on the official Nos Gestes Climat version developed by ADEME (French Agency for Ecological Transition) in partnership with ABC (Association pour la Transition Bas Carbone)."
       },
-      "partners": {
-        "title": "Partner organisations"
-      },
       "note": {
         "title": "Note",
-        "description": "This tool is currently a prototype: it may contain bugs, incomplete features, or some missing information and messages. These will be progressively fixed and improved.",
-        "summary": "This tool is currently a prototype: it may contain bugs, incomplete features, or some missing information and messages. These will be progressively fixed and improved."
+        "description": "This tool is currently a prototype: it may contain bugs, incomplete features, or some missing information and messages. These will be progressively fixed and improved."
       }
     },
     "resume": "Resume survey",
@@ -56,17 +44,10 @@
     "characterCount": "{current} / {max} characters",
     "completion": {
       "title": "My work-related footprint",
-      "unit": "kg CO₂e",
-      "loadingState": "Loading your results...",
-      "headlineDescription": "Your highest emission categories and the most effective actions to reduce them.",
-      "kgUnit": "kg",
-      "target": "2050 Target",
-      "ofFootprint": "of your footprint",
       "actions": {
         "title": "Take action",
         "keyTab": "Key actions",
-        "equivalentTab": "What does it correspond to?",
-        "available": "actions"
+        "equivalentTab": "What does it correspond to?"
       },
       "transition": {
         "title": "Your reduction trajectory",
@@ -130,8 +111,8 @@
     "OPEN": "Open",
     "CLOSED": "Close",
     "responsesCount": "Number of responses",
-    "exportCsv": "Export responses (CSV)",
-    "exportCsvDisabledMinRespondents": "CSV export is not available: at least 10 respondents are required to protect respondent anonymity.",
+    "exportXlsx": "Export responses (Excel)",
+    "exportXlsxDisabledMinRespondents": "Excel export is not available: at least 10 respondents are required to protect respondent anonymity.",
     "shareLink": "Link to share",
     "delete": "Delete",
     "add": "Add new campaign",
@@ -142,8 +123,8 @@
       "description": "Each row corresponds to a survey campaign sent to your employees.",
       "resultsTitle": "View results:",
       "resultsDescription": "click the chart icon to open the campaign dashboard (average footprint, response rate, category breakdown).",
-      "csvTitle": "Export responses (CSV):",
-      "csvDescription": "click the download icon to export responses as a CSV file and analyze them in your reporting tools.",
+      "xlsxTitle": "Export responses (Excel):",
+      "xlsxDescription": "click the download icon to retrieve the responses in Excel format and analyse them in your reporting tool.",
       "shareTitle": "Share the survey link:",
       "shareDescription": "click the copy icon in \"Link to share\", then send the link to your employees (email, intranet, internal messaging)."
     }
@@ -164,18 +145,8 @@
     "subtitle": "Anonymised results from the awareness campaign",
     "stats": {
       "averageFootprint": "Average footprint per collaborator",
-      "respondents": "Respondents"
-    },
-    "objective": {
-      "nationalTarget": "National target: {value} t CO₂e per person by 2050",
-      "nationalTargetDescription": "France's goal to reach carbon neutrality by 2050 and help limit global warming to +2 °C.",
-      "you": "You",
-      "unit": "tonnes CO₂e / year",
-      "aboveTarget": "Today you are above {target} tonnes, the intermediate target we propose for 2030.",
-      "paceTitle": "Your indicative pace to reach {target} T by {year}",
-      "paceUnit": "kg per year",
-      "responseRate": "Response rate",
-      "respondentsDetail": "{count} out of {total} recipients ({rate}%)"
+      "respondents": "Respondents",
+      "unitLegend": "tCO₂e: tonnes of carbon dioxide (CO₂) equivalent."
     },
     "filter": {
       "title": "Filter by entity"
@@ -194,11 +165,8 @@
       "title": "Carbon footprint distribution",
       "pieTitle": "Breakdown by emission category (averages)",
       "barTitle": "Average carbon footprint by category",
-      "totalLimitColumn": "Total",
       "postDetail": "{tco2e} tCO₂e",
-      "postDetailHover": "{tco2e} tCO₂e, around {people} people equivalent",
-      "postDetailHoverPercent": "{percent}%",
-      "target2050": "2050 Target"
+      "postDetailHoverPercent": "{percent}%"
     },
     "keyStats": {
       "title": "Key figures",
@@ -241,25 +209,6 @@
         "internetHoursPerDay": "Average internet hours per employee per day"
       }
     },
-    "comments": {
-      "title": "Collaborator comments",
-      "noComments": "No comments yet"
-    },
-    "collectiveEffort": {
-      "title": "Important: it is also a collective effort",
-      "state": {
-        "label": "The French State",
-        "description": "It can accelerate the <strong>decarbonisation</strong> of society by <strong>passing laws</strong> and <strong>targeted financial support</strong>, as well as through its investments."
-      },
-      "collectivities": {
-        "label": "Local authorities",
-        "description": "Through their land-use planning choices, they contribute to <strong>the adoption of more sustainable practices</strong> at a local level."
-      },
-      "companies": {
-        "label": "Companies",
-        "description": "Under the impetus of the State and citizens, companies are working towards the <strong>progressive reduction of the footprint of goods and services</strong>."
-      }
-    },
     "equivalent": {
       "title": "What does it correspond to?",
       "description": "Compare the campaign's average footprint with concrete references to better understand its impact."
@@ -268,8 +217,8 @@
       "comments": {
         "title": "Collaborator comments"
       },
-      "dataCsv": "Export data (CSV)",
-      "disabledMinRespondents": "CSV export is not available: at least 10 respondents are required to protect respondent anonymity.",
+      "dataXlsx": "Export data (Excel)",
+      "disabledMinRespondents": "Excel export is not available: at least 10 respondents are required to protect respondent anonymity.",
       "visual": "Export (visual)",
       "print": "Print"
     }

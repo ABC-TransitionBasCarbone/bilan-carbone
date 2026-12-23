@@ -6,8 +6,9 @@ import { BasicTypeCharts } from '@abc-transitionbascarbone/common/utils/charts'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import { Typography } from '@mui/material'
 import classNames from 'classnames'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import styles from './ChartsSection.module.css'
+import MipPieArcLabel from './MipPieArcLabel'
 
 interface Props {
   chartItems: BasicTypeCharts[]
@@ -15,6 +16,7 @@ interface Props {
 
 const ChartsSection = ({ chartItems }: Props) => {
   const t = useTranslations('results')
+  const format = useFormatter()
 
   return (
     <section className="mb2">
@@ -28,6 +30,11 @@ const ChartsSection = ({ chartItems }: Props) => {
           title={t('charts.barTitle')}
           showLegend={false}
           type="post"
+          tooltipValueFormatter={(value) =>
+            t('charts.postDetail', {
+              tco2e: format.number(value ?? 0, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+            })
+          }
         />
         <PieChart
           resultsUnit={StudyResultUnit.T}
@@ -36,6 +43,7 @@ const ChartsSection = ({ chartItems }: Props) => {
           showLabelsOnPie
           displayAsPercentage
           skipAnimation
+          slots={{ pieArcLabel: MipPieArcLabel }}
           results={chartItems}
           type="post"
           tooltipValueFormatter={({ percentage }) =>

@@ -154,6 +154,10 @@
   },
   "study": {
     "results": {
+      "units": {
+        "K": "kgCO₂e",
+        "T": "tCO₂e"
+      },
       "chartTypes": {
         "table": "Tablica",
         "bar": "Stupčasti grafikon",

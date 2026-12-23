@@ -24,7 +24,7 @@ import {
 import { getPost } from '@/utils/post'
 import { withServerResponse } from '@/utils/serverResponse'
 import { formatEmissionValueForExport, isCASSubPost } from '@/utils/study'
-import { getBcTranslations, getSingularForm } from '@/utils/translation.utils'
+import { getBcTranslations, getCommonTranslations, getSingularForm } from '@/utils/translation.utils'
 import { accountWithUserToUserSession } from '@/utils/userAccounts'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import {
@@ -39,7 +39,8 @@ import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permis
 import { yearToDate } from '@abc-transitionbascarbone/common/utils'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { buildCsv } from '@abc-transitionbascarbone/common/utils/csv'
-import * as XLSX from 'xlsx'
+import type { XlsxMergeRange } from '@abc-transitionbascarbone/common/utils/xlsx'
+import { buildXlsx } from '@abc-transitionbascarbone/common/utils/xlsx'
 import { getAuthenticatedAccountWithOrga } from '../auth'
 import { canBeValidated, getCaracterisationsBySubPost, getEmissionSourceEmission } from '../emissionSource'
 import { hasStudyBasicRights } from '../permissions/emissionSource'
@@ -393,7 +394,11 @@ export async function importEmissionSourcesFromFile(
   return { success: true, errors: [], warnings: [] }
 }
 
-function buildEmissionSourcesSheet(study: FullStudy, locale: LocaleType, dataRows: (string | number)[][]): ArrayBuffer {
+async function buildEmissionSourcesSheet(
+  study: FullStudy,
+  locale: LocaleType,
+  dataRows: (string | number)[][],
+): Promise<ArrayBuffer> {
   const tranlations = getImportEmissionSourcesTranslations(locale)
   const t = (key: string) => tranlations[key] ?? key
 
@@ -436,14 +441,14 @@ function buildEmissionSourcesSheet(study: FullStudy, locale: LocaleType, dataRow
   const INFO_ROW4_INDEX = 6
   const GROUP_ROW_INDEX = 8
 
-  const merges = [
-    { s: { r: INFO_ROW1_INDEX, c: 0 }, e: { r: INFO_ROW1_INDEX, c: INFO_COLS_END } },
-    { s: { r: INFO_ROW2_INDEX, c: 0 }, e: { r: INFO_ROW2_INDEX, c: INFO_COLS_END } },
-    { s: { r: INFO_ROW3_INDEX, c: 0 }, e: { r: INFO_ROW3_INDEX, c: INFO_COLS_END } },
-    { s: { r: INFO_ROW4_INDEX, c: 0 }, e: { r: INFO_ROW4_INDEX, c: INFO_COLS_END } },
-    { s: { r: GROUP_ROW_INDEX, c: DA_START }, e: { r: GROUP_ROW_INDEX, c: DA_END } },
-    { s: { r: GROUP_ROW_INDEX, c: FE_START }, e: { r: GROUP_ROW_INDEX, c: FE_END } },
-    { s: { r: GROUP_ROW_INDEX, c: BC_START }, e: { r: GROUP_ROW_INDEX, c: BC_END } },
+  const merges: XlsxMergeRange[] = [
+    { startRow: INFO_ROW1_INDEX, startColumn: 0, endRow: INFO_ROW1_INDEX, endColumn: INFO_COLS_END },
+    { startRow: INFO_ROW2_INDEX, startColumn: 0, endRow: INFO_ROW2_INDEX, endColumn: INFO_COLS_END },
+    { startRow: INFO_ROW3_INDEX, startColumn: 0, endRow: INFO_ROW3_INDEX, endColumn: INFO_COLS_END },
+    { startRow: INFO_ROW4_INDEX, startColumn: 0, endRow: INFO_ROW4_INDEX, endColumn: INFO_COLS_END },
+    { startRow: GROUP_ROW_INDEX, startColumn: DA_START, endRow: GROUP_ROW_INDEX, endColumn: DA_END },
+    { startRow: GROUP_ROW_INDEX, startColumn: FE_START, endRow: GROUP_ROW_INDEX, endColumn: FE_END },
+    { startRow: GROUP_ROW_INDEX, startColumn: BC_START, endRow: GROUP_ROW_INDEX, endColumn: BC_END },
   ]
 
   const sheetName = t('sheetName')
@@ -460,16 +465,7 @@ function buildEmissionSourcesSheet(study: FullStudy, locale: LocaleType, dataRow
     headerRow,
     ...dataRows,
   ]
-  const workbook = XLSX.utils.book_new()
-  const worksheet = Object.assign(XLSX.utils.aoa_to_sheet(sheetData), { '!merges': merges })
-  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName)
-  const buffer: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
-  const arrayBuffer = new ArrayBuffer(buffer.length)
-  const view = new Uint8Array(arrayBuffer)
-  for (let i = 0; i < buffer.length; ++i) {
-    view[i] = buffer[i]
-  }
-  return arrayBuffer
+  return buildXlsx([{ name: sheetName, rows: sheetData, merges }])
 }
 
 export async function getImportEmissionSourcesTemplate(
@@ -683,7 +679,7 @@ async function buildAllEmissionSourcesRows(
   const categorisationsTranslations = bc.categorisations as Record<string, string>
   const unitTranslations = bc.units
   const efImportSourceTranslations = bc.emissionFactors.table as unknown as Record<string, string>
-  const studyResultsUnits = bc.study.results.units as Record<string, string>
+  const studyResultsUnits: Record<string, string> = getCommonTranslations(locale).study.results.units
   const resultsUnitLabel = studyResultsUnits?.[study.resultsUnit] ?? study.resultsUnit
   const exportTranslations = bc.study.export as Record<string, string>
 

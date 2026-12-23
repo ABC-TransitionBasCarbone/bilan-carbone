@@ -622,10 +622,6 @@
       "ofWhich": "de los cuales",
       "coming": "próximamente",
       "confidenceIntervalTitle": "Intervalo de confianza del 95 %",
-      "units": {
-        "K": "kgCO₂e",
-        "T": "tCO₂e"
-      },
       "tagGlossary": "Doble contabilización en los gráficos por etiquetas",
       "tagGlossaryDescription": "Las fuentes de emisión pueden tener varias etiquetas, por lo que en este gráfico se contabilizan en cada una de las etiquetas. Por tanto, es normal que aquí obtenga un total mayor que en su estudio",
       "info": "Esta huella de carbono simplificada tiene como objetivo estimar las emisiones de gases de efecto invernadero de su actividad y, por consiguiente, su contribución al cambio climático, así como sus posibles dependencias de las energías fósiles, que son vulnerabilidades. \n\nAl ratificar el Acuerdo de París, la Unión Europea se ha comprometido a alcanzar la neutralidad de carbono de aquí a 2050. Para contribuir a este objetivo, su cine debería reducir su impacto un 5 % al año. \n\nPor tanto, le invitamos a repetir esta huella de carbono simplificada el año que viene para comprobar que va por buen camino.",
@@ -2078,7 +2074,7 @@
     "LITER_PER_KM": "{count, plural, =0 {litro / km} one {litro / km} other {litros / km}}",
     "LITER_PER_M3_KM": "{count, plural, =0 {litro / m³.km} one {litro / m³.km} other {litros / m³.km}}",
     "LITER_PER_PASSENGER_KM": "{count, plural, =0 {litro / pasajero.km} one {litro / pasajero.km} other {litros / pasajero.km}}",
-    "LITER_PER_TON_KM": "{count, plural, =0 {litro / t.km} one {litro / t.km} other {litros / t.km}}",
+    "LITER_PER_TON_KM": "{count, plural, =0 {Litro / t.km} one {Litro / t.km} other {Litros / t.km}}",
     "POUND": "{count, plural, =0 {libra} one {libra} other {libras}}",
     "METER": "m",
     "M2_SHON": "m² SHON",
@@ -2134,7 +2130,7 @@
     "TON_KM_PER_PERSON_YEAR": "t.km / habitante.año",
     "TON_KM_ROAD_PER_PERSON_YEAR": "(t.km carretera) / (habitante.año)",
     "KG_GAZOLINE_PER_KM": "kg fuelóleo / km",
-    "KG_GAZOLINE_PER_TON_KM": "kg fuelóleo / t.km",
+    "KG_GAZOLINE_PER_TON_KM": "kg fueloil / t.km",
     "KG_FLUID": "kg de fluido",
     "KWH_PER_HOME_YEAR": "kWh / hogar.año",
     "KM_PER_PERSON_YEAR": "km / persona.año",

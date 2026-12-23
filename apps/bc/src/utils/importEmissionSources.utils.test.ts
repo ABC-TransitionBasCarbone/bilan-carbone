@@ -1,4 +1,5 @@
 import { findEmissionFactorByIdForMatch } from '@/db/emissionFactors'
+import { buildWorkbook } from '@/tests/utils/buildWorkbook'
 import { SOURCE_IMPORT_COLUMNS } from '@/types/importEmissionSources.types'
 import {
   EmissionSourceCaracterisation,
@@ -8,7 +9,6 @@ import {
   Unit,
 } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
-import * as XLSX from 'xlsx'
 import { EmissionFactorMatchType, findEmissionFactorMatch } from './findEmissionFactor.utils'
 import { groupImportMessages, matchImportName } from './import.utils'
 import { parseEmissionSourcesFile, resolveEmissionFactorRows } from './importEmissionSources.utils'
@@ -94,9 +94,7 @@ function makeBuffer(rows: RowInput[]): Buffer {
     row[SOURCE_IMPORT_COLUMNS.validation] = r.validation ?? ''
     return row
   })
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows]), 'Sheet1')
-  return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
+  return buildWorkbook([...headerRows, ...dataRows])
 }
 
 const VALID_ROW: RowInput = {
@@ -117,10 +115,8 @@ describe('parseEmissionSourcesFile', () => {
   })
 
   it('returns emptyHeader error if no header row', () => {
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([new Array(35).fill('test')]), 'Sheet1')
-    const buffer: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
-    const result = parseEmissionSourcesFile(Buffer.from(buffer), Locale.FR, [], Environment.BC)
+    const buffer = buildWorkbook([new Array(35).fill('test')])
+    const result = parseEmissionSourcesFile(buffer, Locale.FR, [], Environment.BC)
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(result.errors[0].key).toBe('emptyHeader')

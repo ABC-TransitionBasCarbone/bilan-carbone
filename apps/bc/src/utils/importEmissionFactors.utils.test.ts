@@ -1,9 +1,9 @@
+import { buildWorkbook } from '@/tests/utils/buildWorkbook'
 import { COLUMNS } from '@/types/importEmissionFactors.types'
 import { EmissionFactorBase, Environment, SubPost, Unit } from '@abc-transitionbascarbone/common/db/enums'
 import { Locale } from '@abc-transitionbascarbone/common/i18n/config'
 import { Post } from '@abc-transitionbascarbone/common/utils/charts'
 import { expect } from '@jest/globals'
-import * as XLSX from 'xlsx'
 import {
   buildPostsAndSubPostsCell,
   getAllPostsLabel,
@@ -72,9 +72,7 @@ function makeBuffer(rows: RowInput[]): Buffer {
     row[COLUMNS.base] = r.base ?? ''
     return row
   })
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([header, ...dataRows]), 'Sheet1')
-  return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
+  return buildWorkbook([header, ...dataRows])
 }
 
 const QUALITY = 'Bonne'
@@ -237,10 +235,8 @@ describe('buildPostsAndSubPostsCell', () => {
 describe('parseImportFile', () => {
   describe('sheet-level errors', () => {
     it('returns emptyFile error for an empty sheet', () => {
-      const workbook = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([new Array(24).fill('')]), 'Sheet1')
-      const buffer: Buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })
-      const result = parseImportFile(buffer, Locale.FR, Environment.BC)
+      const buffer = buildWorkbook([new Array(24).fill('')])
+      const result = parseImportFile(Buffer.from(buffer), Locale.FR, Environment.BC)
       expect(result.success).toBe(false)
       if (!result.success) {
         expect(result.errors[0].key).toBe('emptyFile')
@@ -248,6 +244,7 @@ describe('parseImportFile', () => {
     })
 
     it('returns emptyFile error for a buffer that is not a valid xlsx', () => {
+      // SheetJS can interpret arbitrary text as a single-row worksheet.
       const result = parseImportFile(Buffer.from('not a xlsx file'), Locale.FR, Environment.BC)
       expect(result.success).toBe(false)
       if (!result.success) {
