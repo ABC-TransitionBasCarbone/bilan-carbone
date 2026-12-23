@@ -146,7 +146,7 @@
     "stats": {
       "averageFootprint": "Average footprint per collaborator",
       "respondents": "Respondents",
-      "unitLegend": "tCO₂e: tonnes of carbon dioxide equivalent (CO₂)."
+      "unitLegend": "tCO₂e: tonnes of carbon dioxide (CO₂) equivalent."
     },
     "filter": {
       "title": "Filter by entity"
