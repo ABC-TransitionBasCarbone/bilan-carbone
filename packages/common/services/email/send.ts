@@ -6,6 +6,18 @@ import { getTranslations } from 'next-intl/server'
 import path from 'path'
 import { getTransporter } from './transposter'
 
+export const assertEmailAccepted = (result: unknown) => {
+  if (
+    typeof result === 'object' &&
+    result !== null &&
+    'rejected' in result &&
+    Array.isArray(result.rejected) &&
+    result.rejected.length > 0
+  ) {
+    throw new Error('Email rejected for one or more recipients')
+  }
+}
+
 /**
  * Renders EJS email template to an HTML string,
  * This method load template by environment folder (BC/, CUT/, …), if not find env folder search in common/

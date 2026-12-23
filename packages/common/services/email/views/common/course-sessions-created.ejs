@@ -2,6 +2,15 @@
   <%- include('../partials/style'); %>
   <body>
     <div>
+      <% const failedEmails = traineeEmailResults.filter((result) => result.sent !== true); %>
+      <% if (failedEmails.length) { %>
+      <p><strong>Attention : certains e-mails aux stagiaires n'ont pas pu être envoyés ou leur état est inconnu.</strong></p>
+      <ul>
+        <% for (const result of failedEmails) { %>
+        <li><%= result.sessionName %> (<%= result.environment %>) — <%= result.trainee.firstName %> <%= result.trainee.lastName %> (<%= result.trainee.email %>) : <%= result.sent === null ? 'état inconnu' : 'échec de l’envoi' %></li>
+        <% } %>
+      </ul>
+      <% } %>
       <p>Bonjour,</p>
       <br />
       <% if (sessions.length) { %>
@@ -21,7 +30,8 @@
       <% if (session.trainees.length) { %>
       <ul>
         <% for (const trainee of session.trainees) { %>
-        <li><%= trainee.firstName %> <%= trainee.lastName %> — <%= trainee.email %></li>
+        <% const emailResult = traineeEmailResults.find((result) => result.sessionName === session.name && result.environment === session.environment && result.trainee.email === trainee.email); %>
+        <li><%= trainee.firstName %> <%= trainee.lastName %> — <%= trainee.email %><% if (emailResult?.sent === true) { %> — e-mail envoyé<% } %></li>
         <% } %>
       </ul>
       <% } else { %>
@@ -56,7 +66,8 @@
       <h4>Stagiaires ajoutés (<%= session.addedTrainees.length %>)</h4>
       <ul>
         <% for (const trainee of session.addedTrainees) { %>
-        <li><%= trainee.firstName %> <%= trainee.lastName %> — <%= trainee.email %></li>
+        <% const emailResult = traineeEmailResults.find((result) => result.sessionName === session.name && result.environment === session.environment && result.trainee.email === trainee.email); %>
+        <li><%= trainee.firstName %> <%= trainee.lastName %> — <%= trainee.email %><% if (emailResult?.sent === true) { %> — e-mail envoyé<% } %></li>
         <% } %>
       </ul>
       <% } %>

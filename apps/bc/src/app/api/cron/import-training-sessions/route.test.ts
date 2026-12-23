@@ -1,5 +1,6 @@
 import { checkCronRequest } from '@/app/api/cron/utils'
 import { importCourseSessionsFromFTP } from '@/scripts/ftp/importTrainingSessions/importTrainingSessions'
+import { sendCourseTraineeReport } from '@/services/courseTraineeEmails'
 import { NextResponse, type NextRequest } from 'next/server'
 import { POST } from './route'
 
@@ -27,6 +28,8 @@ jest.mock('@/app/api/cron/utils', () => ({
 jest.mock('@/scripts/ftp/importTrainingSessions/importTrainingSessions', () => ({
   importCourseSessionsFromFTP: jest.fn(),
 }))
+
+jest.mock('@/services/courseTraineeEmails', () => ({ sendCourseTraineeReport: jest.fn() }))
 
 describe('POST /api/cron/import-training-sessions', () => {
   const req = {} as NextRequest
@@ -81,6 +84,7 @@ describe('POST /api/cron/import-training-sessions', () => {
 
     expect(response.status).toBe(500)
     await expect(response.text()).resolves.toBe('Import training sessions failed')
+    expect(sendCourseTraineeReport).toHaveBeenCalledWith(null, expect.any(String), [])
     expect(consoleErrorSpy).toHaveBeenCalledWith('Error in import-training-sessions cron:', error)
   })
 })

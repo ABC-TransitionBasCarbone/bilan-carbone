@@ -1,5 +1,6 @@
 import { Prisma } from '@abc-transitionbascarbone/common/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { getStartOfUtcDay } from '@abc-transitionbascarbone/common/utils'
 import { getJsDateFromExcel } from 'excel-date-to-js'
 import { CourseParticipant, CourseSession } from './importTrainingSessionsType'
 
@@ -72,11 +73,8 @@ const getRecordDate = (record: Record<string, unknown>, field: string) => {
   return date
 }
 
-export const getDateAtMidnight = (record: Record<string, unknown>, field: string) => {
-  const date = getRecordDate(record, field)
-  date.setUTCHours(0, 0, 0, 0)
-  return date
-}
+export const getDateAtMidnight = (record: Record<string, unknown>, field: string) =>
+  getStartOfUtcDay(getRecordDate(record, field))
 
 export const getRecordTimestamp = (record: Record<string, unknown>) => {
   const field = "Date d'ajout/modification de cette ligne"
@@ -96,9 +94,9 @@ export const shouldImportCourseSessionTrainee = (
     return false
   }
 
-  const importedDay = new Date(importedAt).setUTCHours(0, 0, 0, 0)
-  const removedDay = new Date(removedAt).setUTCHours(0, 0, 0, 0)
-  const endDay = new Date(endDate).setUTCHours(0, 0, 0, 0)
+  const importedDay = getStartOfUtcDay(importedAt).getTime()
+  const removedDay = getStartOfUtcDay(removedAt).getTime()
+  const endDay = getStartOfUtcDay(endDate).getTime()
 
   return importedDay > removedDay || (importedDay === removedDay && importedDay !== endDay)
 }

@@ -1,4 +1,5 @@
 import { createUsersWithAccount } from '@/db/user'
+import { sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import { parseWorkbook } from '@/utils/excel.utils'
 import type { CourseSession, CourseSessionTraineeOrganization, Prisma } from '@abc-transitionbascarbone/common/db'
@@ -44,6 +45,15 @@ jest.mock('@abc-transitionbascarbone/common/db/client', () => {
 
 jest.mock('@/db/user', () => ({ createUsersWithAccount: jest.fn() }))
 jest.mock('@/services/trainingCorrection', () => ({ ensureCourseProfessorCorrections: jest.fn() }))
+jest.mock('@/services/courseTraineeEmails', () => ({
+  sendCourseTraineeWelcome: jest.fn(async (session, trainee) => ({
+    sessionName: session.name,
+    environment: session.environment,
+    trainee,
+    sent: true,
+  })),
+  sendCourseTraineeReport: jest.fn(),
+}))
 
 jest.mock('@abc-transitionbascarbone/common/services/email/email', () => ({
   sendCourseSessionsCreatedEmail: jest.fn(),
@@ -579,6 +589,7 @@ describe('getCourseSessionsFromFTP', () => {
       'Partner A',
       [expect.objectContaining({ professor: null, trainees: expect.any(Array) })],
       [],
+      expect.any(Array),
     )
   })
 
@@ -792,6 +803,7 @@ describe('getCourseSessionsFromFTP', () => {
     })
 
     expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledTimes(1)
+    expect(sendCourseTraineeWelcome).toHaveBeenCalledTimes(4)
     expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledWith(
       'contact@example.org',
       'Partner A',
@@ -813,6 +825,7 @@ describe('getCourseSessionsFromFTP', () => {
         }),
       ],
       [],
+      expect.any(Array),
     )
   })
 
@@ -822,11 +835,32 @@ describe('getCourseSessionsFromFTP', () => {
     await importCourseSessionsFromFTP()
 
     expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledTimes(1)
+    expect(sendCourseTraineeWelcome).toHaveBeenCalledTimes(2)
     expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledWith(
       'contact@example.org',
       'Partner A',
       [expect.objectContaining({ id: 'session-2' })],
       [],
+      expect.any(Array),
+    )
+  })
+
+  it('includes failed trainee emails in the organism summary', async () => {
+    jest.mocked(sendCourseTraineeWelcome).mockResolvedValueOnce({
+      sessionName: savedSessions[0].name,
+      environment: savedSessions[0].environment,
+      trainee: { email: 'test.abc2@abc-transitionbascarbone.fr', firstName: 'Test', lastName: 'ABC' },
+      sent: false,
+    })
+
+    await importCourseSessionsFromFTP()
+
+    expect(mockSendCourseSessionsCreatedEmail).toHaveBeenCalledWith(
+      'contact@example.org',
+      'Partner A',
+      expect.any(Array),
+      expect.any(Array),
+      expect.arrayContaining([expect.objectContaining({ sent: false })]),
     )
   })
 
@@ -860,6 +894,7 @@ describe('getCourseSessionsFromFTP', () => {
         expect.objectContaining({ id: 'session-2', courseOrganismId: 'organism-1' }),
       ],
       [],
+      expect.any(Array),
     )
     expect(mockSendCourseSessionsCreatedEmail).toHaveBeenNthCalledWith(
       2,
@@ -870,6 +905,7 @@ describe('getCourseSessionsFromFTP', () => {
         expect.objectContaining({ id: 'session-4', courseOrganismId: 'organism-2' }),
       ],
       [],
+      expect.any(Array),
     )
   })
 
@@ -927,6 +963,7 @@ describe('getCourseSessionsFromFTP', () => {
           removedTrainees: [],
         },
       ],
+      expect.any(Array),
     )
   })
 
@@ -951,6 +988,7 @@ describe('getCourseSessionsFromFTP', () => {
         'Partner A',
         [],
         [expect.objectContaining({ name: savedSessions[0].name })],
+        expect.any(Array),
       )
     },
   )
@@ -1276,6 +1314,7 @@ describe('getCourseSessionsFromFTP', () => {
           ),
         }),
       ],
+      expect.any(Array),
     )
   })
 
@@ -1732,6 +1771,7 @@ describe('getCourseSessionsFromFTP', () => {
           removedTrainees: [{ email: 'test.abc2@abc-transitionbascarbone.fr', firstName: 'Test', lastName: 'ABC' }],
         }),
       ],
+      expect.any(Array),
     )
   })
 

@@ -10,7 +10,7 @@
     },
     {
       "command": "0 3 * * * curl --silent --show-error --fail --output /dev/null -X POST $NEXT_API_URL/cron/update-course-session-trainee-organizations -H \"Authorization: Bearer $CRON_SECRET\"",
-      "description": "Update active status for course session trainee organizations"
+      "description": "Update course trainee organization statuses and send trainee emails"
     }
   ]
 }

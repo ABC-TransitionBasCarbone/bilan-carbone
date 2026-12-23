@@ -3,6 +3,7 @@ import {
   createCourseParticipantAccounts,
   prepareCourseSessionTraineeRegistrations,
 } from '@/db/courseSession'
+import { sendCourseTraineeReport, sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { correctionShareSessionDates } from '@/services/studyCorrectionSharing'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
@@ -12,6 +13,7 @@ import {
   sendCourseSessionsCreatedEmail,
   type TrainingSessionUpdate,
 } from '@abc-transitionbascarbone/common/services/email/email'
+import { getStartOfUtcDay } from '@abc-transitionbascarbone/common/utils'
 import { Client } from 'basic-ftp'
 import { randomInt, randomUUID } from 'crypto'
 import fs from 'fs'
@@ -128,8 +130,7 @@ const getOrganizationVersionId = (
 export const importCourseSessionsFromFTP = async () => {
   const { sessions, deletions } = await getCourseSessionsFromFTP()
 
-  const today = new Date()
-  today.setUTCHours(0, 0, 0, 0)
+  const today = getStartOfUtcDay()
   const closedEndDate = correctionShareSessionDates().endDate.gt
   const closedStartDate = new Date(closedEndDate)
   closedStartDate.setUTCDate(closedStartDate.getUTCDate() - 1)
@@ -416,15 +417,27 @@ export const importCourseSessionsFromFTP = async () => {
 
     const emailResults = await Promise.allSettled(
       organisms.map(async (organism) => {
+        const traineeEmailResults = []
+        for (const session of importedSessions.filter(
+          ({ courseOrganismId, id }) => courseOrganismId === organism.id && !closedSessionIds.has(id),
+        )) {
+          const previous = previousSessionsById.get(session.id)
+          const trainees = previous ? (getSessionUpdate(previous, session)?.addedTrainees ?? []) : getTrainees(session)
+          for (const trainee of trainees) {
+            traineeEmailResults.push(await sendCourseTraineeWelcome(session, trainee))
+          }
+        }
         try {
           await sendCourseSessionsCreatedEmail(
             organism.contactEmail,
             organism.name,
             newSessions.filter(({ courseOrganismId }) => courseOrganismId === organism.id),
             updatedSessions.filter(({ courseOrganismId }) => courseOrganismId === organism.id),
+            traineeEmailResults,
           )
         } catch (error) {
           console.error('Error sending training sessions email:', { courseOrganismId: organism.id }, error)
+          await sendCourseTraineeReport(null, 'Échec du récapitulatif des inscriptions', traineeEmailResults)
         }
       }),
     )

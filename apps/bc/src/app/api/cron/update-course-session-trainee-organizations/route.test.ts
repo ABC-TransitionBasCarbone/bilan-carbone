@@ -1,5 +1,6 @@
 import { checkCronRequest } from '@/app/api/cron/utils'
 import { updateCourseSessionTraineeOrganizationStatuses } from '@/services/courseSessionTraineeOrganization'
+import { sendCourseTraineeEmails, sendCourseTraineeReport } from '@/services/courseTraineeEmails'
 import { NextResponse, type NextRequest } from 'next/server'
 import { POST } from './route'
 
@@ -28,6 +29,11 @@ jest.mock('@/services/courseSessionTraineeOrganization', () => ({
   updateCourseSessionTraineeOrganizationStatuses: jest.fn(),
 }))
 
+jest.mock('@/services/courseTraineeEmails', () => ({
+  sendCourseTraineeEmails: jest.fn(),
+  sendCourseTraineeReport: jest.fn(),
+}))
+
 describe('POST /api/cron/update-course-session-trainee-organizations', () => {
   const req = {} as NextRequest
   const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -48,6 +54,7 @@ describe('POST /api/cron/update-course-session-trainee-organizations', () => {
 
     expect(response).toBe(errorResponse)
     expect(updateCourseSessionTraineeOrganizationStatuses).not.toHaveBeenCalled()
+    expect(sendCourseTraineeEmails).not.toHaveBeenCalled()
   })
 
   it('returns update counts when synchronization succeeds', async () => {
@@ -60,6 +67,10 @@ describe('POST /api/cron/update-course-session-trainee-organizations', () => {
     const response = await POST(req)
 
     expect(response.status).toBe(200)
+    expect(sendCourseTraineeEmails).toHaveBeenCalledTimes(1)
+    expect(jest.mocked(updateCourseSessionTraineeOrganizationStatuses).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(sendCourseTraineeEmails).mock.invocationCallOrder[0],
+    )
     await expect(response.text()).resolves.toBe(JSON.stringify({ activated: 3, deactivated: 1 }))
   })
 
@@ -71,7 +82,23 @@ describe('POST /api/cron/update-course-session-trainee-organizations', () => {
     const response = await POST(req)
 
     expect(response.status).toBe(500)
-    await expect(response.text()).resolves.toBe('Updating course session trainee organizations failed')
+    expect(sendCourseTraineeEmails).not.toHaveBeenCalled()
+    expect(sendCourseTraineeReport).toHaveBeenCalledWith(null, expect.any(String), [])
+    await expect(response.text()).resolves.toBe('Updating course trainee statuses or sending emails failed')
+    expect(consoleErrorSpy).toHaveBeenCalledWith('Error in update-course-session-trainee-organizations cron:', error)
+  })
+
+  it('returns 500 and logs when sending emails fails', async () => {
+    const error = new Error('SMTP unavailable')
+    jest.mocked(checkCronRequest).mockReturnValue(null)
+    jest.mocked(updateCourseSessionTraineeOrganizationStatuses).mockResolvedValue({ activated: 0, deactivated: 0 })
+    jest.mocked(sendCourseTraineeEmails).mockRejectedValue(error)
+
+    const response = await POST(req)
+
+    expect(response.status).toBe(500)
+    expect(sendCourseTraineeReport).not.toHaveBeenCalled()
+    await expect(response.text()).resolves.toBe('Updating course trainee statuses or sending emails failed')
     expect(consoleErrorSpy).toHaveBeenCalledWith('Error in update-course-session-trainee-organizations cron:', error)
   })
 })

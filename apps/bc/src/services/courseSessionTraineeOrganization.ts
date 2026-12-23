@@ -1,13 +1,13 @@
 import type { CourseSession } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { CourseSessionTraineeOrganizationStatus } from '@abc-transitionbascarbone/common/db/enums'
+import { getStartOfUtcDay } from '@abc-transitionbascarbone/common/utils'
 
 export const getCourseSessionTraineeOrganizationData = (
   session: Pick<CourseSession, 'startDate' | 'endDate'>,
   organizationVersionId: string,
 ) => {
-  const today = new Date()
-  today.setUTCHours(0, 0, 0, 0)
+  const today = getStartOfUtcDay()
 
   const endAccessDate = new Date(session.endDate)
   endAccessDate.setUTCDate(endAccessDate.getUTCDate() + getCourseSessionAccessDays())
@@ -32,8 +32,7 @@ const getCourseSessionAccessDays = () => {
 export const updateCourseSessionTraineeOrganizationStatuses = async () => {
   const accessDays = getCourseSessionAccessDays()
 
-  const today = new Date()
-  today.setUTCHours(0, 0, 0, 0)
+  const today = getStartOfUtcDay()
   const tomorrow = new Date(today)
   tomorrow.setUTCDate(today.getUTCDate() + 1)
   const endAccessDate = new Date(today)

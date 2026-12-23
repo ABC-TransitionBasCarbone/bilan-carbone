@@ -9,6 +9,7 @@ import {
   removeCourseSessionTrainee,
   saveCourseSessionAttendance,
 } from '@/db/courseSession'
+import { sendCourseTraineeReport, sendManualCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { canAddCourseSessionTrainee, canManageCourseSession } from '@/services/permissions/courseSession'
 import { isCorrectionShareSessionEligible } from '@/services/studyCorrectionSharing'
 import { withServerResponse } from '@/utils/serverResponse'
@@ -142,6 +143,20 @@ export const addCourseSessionTrainee = async (courseSessionId: string, input: Ad
       for (const id of [courseSessionId, ...result.previousSessionIds]) {
         revalidatePath(`/sessions/${id}`)
         revalidatePath(`/sessions/${id}/formees`)
+      }
+    }
+    if (result.status === 'added' || result.status === 'transferred') {
+      try {
+        await sendManualCourseTraineeWelcome(courseSessionId, trainee)
+      } catch (error) {
+        console.error('Error sending manual course trainee emails:', { courseSessionId }, error)
+        try {
+          await sendCourseTraineeReport(null, 'Échec de l’envoi des e-mails de formation', [
+            { sessionName: courseSessionId, environment: account.environment, trainee, sent: null },
+          ])
+        } catch (reportError) {
+          console.error('Error notifying support about course trainee emails:', reportError)
+        }
       }
     }
     return result
