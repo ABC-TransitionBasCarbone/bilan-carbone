@@ -19,10 +19,7 @@ import {
   updateEmissionFactor,
   type EmissionFactorList,
 } from '@/db/emissionFactors'
-import {
-  getOrganizationIdFromOrganizationVersionId,
-  getOrganizationVersionByOrganizationIdAndEnvironment,
-} from '@/db/organization'
+import { getOrganizationVersionByOrganizationIdAndEnvironment, getOrgIdByOrgVersionId } from '@/db/organization'
 import { getDefaultStudyEmissionFactorVersions } from '@/db/study'
 import { getLocale } from '@/i18n/locale'
 import { unitsMatrix } from '@/services/importEmissionFactor/historyUnits'
@@ -87,13 +84,13 @@ export const getEmissionFactors = async (
         studyId,
         session.user.organizationVersionId,
       )
-      const emissionFactorOrganizationId = await getOrganizationIdFromOrganizationVersionId(organizationVersionId)
+      const emissionFactorOrganizationId = await getOrgIdByOrgVersionId(organizationVersionId)
       if (emissionFactorOrganizationId === null) {
         return { emissionFactors: [], count: 0 }
       }
       return getAllEmissionFactors(emissionFactorOrganizationId, skip, take, locale, filters, environment)
     } else {
-      const organizationId = await getOrganizationIdFromOrganizationVersionId(session.user.organizationVersionId)
+      const organizationId = await getOrgIdByOrgVersionId(session.user.organizationVersionId)
       return getAllEmissionFactors(organizationId ?? undefined, skip, take, locale, filters, environment)
     }
   })
@@ -138,7 +135,7 @@ export const getDetailedEmissionFactor = async (id: string) =>
       return null
     }
 
-    const organizationId = await getOrganizationIdFromOrganizationVersionId(session.user.organizationVersionId)
+    const organizationId = await getOrgIdByOrgVersionId(session.user.organizationVersionId)
     if (!emissionFactor.organizationId || emissionFactor.organizationId !== organizationId) {
       return null
     }

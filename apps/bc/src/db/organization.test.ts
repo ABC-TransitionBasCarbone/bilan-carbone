@@ -1,5 +1,5 @@
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
-import { getOrganizationIdFromOrganizationVersionId } from './organization'
+import { getOrgIdByOrgVersionId } from './organization'
 
 jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
   prismaClient: { organizationVersion: { findUnique: jest.fn() } },
@@ -8,7 +8,7 @@ jest.mock('./study', () => ({ deleteStudy: jest.fn() }))
 
 const mockFindUnique = prismaClient.organizationVersion.findUnique as jest.Mock
 
-describe('getOrganizationIdFromOrganizationVersionId', () => {
+describe('getOrgIdByOrgVersionId', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
@@ -16,7 +16,7 @@ describe('getOrganizationIdFromOrganizationVersionId', () => {
   it('returns the organization ID for an existing version', async () => {
     mockFindUnique.mockResolvedValue({ organizationId: 'organization-id' })
 
-    await expect(getOrganizationIdFromOrganizationVersionId('version-id')).resolves.toBe('organization-id')
+    await expect(getOrgIdByOrgVersionId('version-id')).resolves.toBe('organization-id')
     expect(mockFindUnique).toHaveBeenCalledWith({
       where: { id: 'version-id' },
       select: { organizationId: true },
@@ -26,11 +26,11 @@ describe('getOrganizationIdFromOrganizationVersionId', () => {
   it('returns null for a missing version', async () => {
     mockFindUnique.mockResolvedValue(null)
 
-    await expect(getOrganizationIdFromOrganizationVersionId('missing')).resolves.toBeNull()
+    await expect(getOrgIdByOrgVersionId('missing')).resolves.toBeNull()
   })
 
   it.each([null, ''])('returns null without querying for an absent version ID: %s', async (id) => {
-    await expect(getOrganizationIdFromOrganizationVersionId(id)).resolves.toBeNull()
+    await expect(getOrgIdByOrgVersionId(id)).resolves.toBeNull()
     expect(mockFindUnique).not.toHaveBeenCalled()
   })
 })

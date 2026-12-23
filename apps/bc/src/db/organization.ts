@@ -48,7 +48,7 @@ export const getOrgVersionWithNameById = async (id: string | null) => {
   })
 }
 
-export const getOrganizationIdFromOrganizationVersionId = async (id: string | null) => {
+export const getOrgIdByOrgVersionId = async (id: string | null) => {
   if (!id) {
     return null
   }
@@ -206,7 +206,7 @@ export const updateOrganization = async (
   { organizationVersionId, sites, ...data }: UpdateOrganizationCommand,
   caUnit: number,
 ) => {
-  const organizationId = await getOrganizationIdFromOrganizationVersionId(organizationVersionId)
+  const organizationId = await getOrgIdByOrgVersionId(organizationVersionId)
   if (organizationId === null) {
     return
   }
@@ -305,7 +305,7 @@ export const onboardOrganizationVersion = async (
   if (!dbUser) {
     return
   }
-  const organizationId = await getOrganizationIdFromOrganizationVersionId(organizationVersionId)
+  const organizationId = await getOrgIdByOrgVersionId(organizationVersionId)
   if (organizationId === null) {
     return
   }

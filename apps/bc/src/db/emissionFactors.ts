@@ -16,7 +16,7 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { Session } from 'next-auth'
-import { getOrganizationIdFromOrganizationVersionId } from './organization'
+import { getOrgIdByOrgVersionId } from './organization'
 
 const versionsSelect = {
   select: {
@@ -371,7 +371,7 @@ export const updateEmissionFactor = async (
   local: string,
   { id, name, unit, attribute, comment, parts, subPosts, ...command }: UpdateEmissionFactorCommand,
 ) => {
-  const organizationId = await getOrganizationIdFromOrganizationVersionId(session.user.organizationVersionId)
+  const organizationId = await getOrgIdByOrgVersionId(session.user.organizationVersionId)
 
   const emissionFactor = {
     ...command,

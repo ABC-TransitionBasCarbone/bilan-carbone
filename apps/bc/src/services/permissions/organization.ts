@@ -2,7 +2,7 @@ import 'server-only'
 
 import { getAccountById } from '@/db/account'
 import {
-  getOrganizationIdFromOrganizationVersionId,
+  getOrgIdByOrgVersionId,
   getOrganizationVersionForRightsCheck,
   getOrganizationVersionIsCR,
   organizationVersionExists,
@@ -37,7 +37,7 @@ export const isVersionInOrgaOrParent = async (
     return true
   }
 
-  const parentOrganizationId = await getOrganizationIdFromOrganizationVersionId(organizationVersionId.parentId)
+  const parentOrganizationId = await getOrgIdByOrgVersionId(organizationVersionId.parentId)
   return organizationId === parentOrganizationId
 }
 
