@@ -78,9 +78,9 @@ const NavLayout = async ({ children, user: account }: Props & UserSessionProps) 
         )}
         <MessageBannerPlacement
           banners={
-            messageBanners.success ? (
+            messageBanners.success || shouldRenewLicenseText ? (
               <MessageBanners
-                banners={messageBanners.data}
+                banners={messageBanners.success ? messageBanners.data : []}
                 fallback={
                   shouldRenewLicenseText ? <MembershipBanner shouldRenewLicenseText={shouldRenewLicenseText} /> : null
                 }
