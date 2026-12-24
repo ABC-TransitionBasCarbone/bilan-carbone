@@ -1,0 +1,32 @@
+<html>
+  <%- include('../partials/style'); %>
+  <body>
+    <div>
+      <p>Bonjour,</p>
+      <p>Vous avez été ajouté(e) en tant que formateur ou formatrice aux sessions de formation ci-dessous.</p>
+      <% if (sessions.some((session) => session.active)) { %>
+      <p>Pour accéder à un espace dont votre compte est déjà activé, connectez-vous à l'aide du lien correspondant ci-dessous.</p>
+      <% } %>
+      <% if (sessions.some((session) => !session.active && !session.suspended)) { %>
+      <p>Pour activer votre compte, rendez-vous sur le lien de l'espace concerné, cliquez sur « Activer le compte », puis renseignez votre adresse e-mail et un code de session avant de choisir votre mot de passe.</p>
+      <p><strong>Un seul code parmi ceux des sessions d'un même espace suffit</strong> pour activer votre compte et accéder à toutes vos sessions dans cet espace. Si vous avez plusieurs espaces à activer, utilisez un code correspondant à chacun d'eux.</p>
+      <% } %>
+      <% if (sessions.some((session) => session.suspended)) { %>
+      <p>Pour accéder à un espace dont votre compte est suspendu, contactez le support.</p>
+      <% } %>
+      <% const spaces = [...new Map(sessions.map((session) => [session.environment, session])).values()]; %>
+      <% for (const space of spaces) { %>
+      <h2><a href="<%= space.link %>"><%= space.environmentName %></a> — compte <%= space.suspended ? 'suspendu' : space.active ? 'activé' : 'à activer' %></h2>
+      <ul>
+        <% for (const session of sessions.filter((session) => session.environment === space.environment)) { %>
+        <li>
+          <strong><%= session.name %></strong> — du <%= session.startDate %> au <%= session.endDate %>.
+          <% if (!space.active && !space.suspended) { %>Code de session : <strong><%= session.code %></strong>.<% } %>
+        </li>
+        <% } %>
+      </ul>
+      <% } %>
+      <%- include('./partials/signature'); %>
+    </div>
+  </body>
+</html>

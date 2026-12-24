@@ -10,6 +10,7 @@ jest.mock('@/scripts/formationStudies/assignTrainingStudies', () => ({ assignTra
 jest.mock('@/scripts/ftp/importTrainingSessions/importTrainingSessions', () => ({
   importCourseSessionsFromFTP: jest.fn(),
 }))
+jest.mock('@/services/courseTraineeEmails', () => ({ sendCourseTraineeReport: jest.fn() }))
 
 describe.each([
   ['assign-training-studies', assignStudies],
