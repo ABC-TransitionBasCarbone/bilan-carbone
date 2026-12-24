@@ -389,10 +389,16 @@
       "description": "Une nouvelle étude sera créée à partir du corrigé officiel actuel. Votre étude et ses modifications seront conservées. Les corrigés déjà envoyés aux stagiaires ne seront pas modifiés.",
       "sharingWarning": "La nouvelle copie pourra être envoyée à nouveau aux mêmes stagiaires.",
       "success": "Le corrigé officiel a été récupéré.",
+      "archiveError": "Le corrigé a été récupéré, mais l'archivage de l'ancienne étude n'a pas pu être confirmé.",
       "withoutArchiving": "Récupérer sans archiver",
       "withArchiving": "Récupérer et archiver"
     },
-    "archiveUnavailable": "Archiver (bientôt disponible)",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver",
+    "archivedStudies": "Études archivées",
+    "archiveDescription": "L'archivage classe cette étude pour les formateurs de cette organisation. Les droits et les actions disponibles restent inchangés.",
+    "archivedSuccess": "L'étude a été archivée.",
+    "unarchivedSuccess": "L'étude a été désarchivée.",
     "correctionSession": "Sélectionner une session",
     "noCorrectionSessions": "Vous n’avez aucune session en cours ou terminée depuis moins de 14 jours.",
     "correctionSharing": {

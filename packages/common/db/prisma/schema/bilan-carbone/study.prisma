@@ -181,6 +181,7 @@ model Study {
   realizationEndDate    DateTime?          @map("realization_end_date") @db.Date
   level                 Level
   simplified            Boolean            @default(false)
+  archived              Boolean            @default(false)
   subPostsConfigVersion String?            @map("sub_posts_config_version")
   courseSessionType     CourseSessionType? @map("course_session_type")
   resultsUnit           StudyResultUnit    @default(T) @map("results_unit")

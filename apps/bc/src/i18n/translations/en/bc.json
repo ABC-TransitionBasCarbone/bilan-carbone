@@ -389,10 +389,16 @@
       "description": "A new study will be created from the current official correction. Your study and its changes will be preserved. Corrections already sent to trainees will not be modified.",
       "sharingWarning": "The new copy can be sent again to the same trainees.",
       "success": "The official correction has been retrieved.",
+      "archiveError": "The correction was retrieved, but archiving the previous study could not be confirmed.",
       "withoutArchiving": "Get without archiving",
       "withArchiving": "Get and archive"
     },
-    "archiveUnavailable": "Archive (coming soon)",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "archivedStudies": "Archived studies",
+    "archiveDescription": "Archiving sorts this study for the trainers of this organization. Access rights and available actions remain unchanged.",
+    "archivedSuccess": "The study has been archived.",
+    "unarchivedSuccess": "The study has been unarchived.",
     "correctionSession": "Select a session",
     "noCorrectionSessions": "You have no ongoing or completed sessions in the last 14 days.",
     "correctionSharing": {

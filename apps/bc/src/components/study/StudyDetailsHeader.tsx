@@ -23,6 +23,7 @@ interface Props {
   studySite: string
   user: UserSession
   setSite: (site: string) => void
+  canArchive: boolean
 }
 
 const StudyDetailsHeader = ({
@@ -34,6 +35,7 @@ const StudyDetailsHeader = ({
   studySite,
   user,
   setSite,
+  canArchive,
 }: Props) => {
   const format = useFormatter()
   const tExport = useTranslations('exports')
@@ -76,7 +78,12 @@ const StudyDetailsHeader = ({
             <div className="flex align-center gapped1">
               <SelectStudySite sites={study.sites} defaultValue={studySite} setSite={setSite} />
               {canTriggerSpecialActionsOnStudy(user, study) && (
-                <StudyCorrectionActions studyId={study.id} isCorrection={!!study.sourceTemplateStudyId} />
+                <StudyCorrectionActions
+                  studyId={study.id}
+                  isCorrection={!!study.sourceTemplateStudyId}
+                  archived={study.archived}
+                  canArchive={canArchive}
+                />
               )}
             </div>
           }

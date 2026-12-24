@@ -21,6 +21,7 @@ interface Props {
   canDuplicateStudy?: boolean
   duplicableEnvironments: Environment[]
   organizationVersionId: string | null
+  canArchive: boolean
 }
 
 const StudyDataEntryInfographyPage = ({
@@ -31,6 +32,7 @@ const StudyDataEntryInfographyPage = ({
   canDuplicateStudy,
   duplicableEnvironments,
   organizationVersionId,
+  canArchive,
 }: Props) => {
   const tNav = useTranslations('nav')
   const tStudyNav = useTranslations('study.navigation')
@@ -70,7 +72,12 @@ const StudyDataEntryInfographyPage = ({
               <div className="flex align-center gapped1">
                 <SelectStudySite sites={study.sites} defaultValue={siteId} setSite={setSite} showAllOption={false} />
                 {canTriggerSpecialActionsOnStudy(user, study) && (
-                  <StudyCorrectionActions studyId={study.id} isCorrection={!!study.sourceTemplateStudyId} />
+                  <StudyCorrectionActions
+                    studyId={study.id}
+                    isCorrection={!!study.sourceTemplateStudyId}
+                    archived={study.archived}
+                    canArchive={canArchive}
+                  />
                 )}
               </div>
             }

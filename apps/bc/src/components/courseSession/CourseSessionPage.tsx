@@ -29,7 +29,7 @@ const CourseSessionPage = async ({ sessionId, user }: Props) => {
     <>
       <Breadcrumbs current={session.name} links={[{ label: tNav('home'), link: '/' }]} />
       <CourseSessionHeader session={session} />
-      <Studies studies={studies} canAddStudy={false} user={user} courseSession />
+      <Studies studies={studies} canAddStudy={false} user={user} />
     </>
   )
 }

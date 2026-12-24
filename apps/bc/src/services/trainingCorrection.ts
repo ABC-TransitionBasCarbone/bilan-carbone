@@ -1,3 +1,4 @@
+import { getProfessorCorrectionClient } from '@/db/organizationVersions'
 import { FullStudy, getStudyById, getStudyTemplates } from '@/db/study'
 import { Prisma, type Site } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
@@ -283,11 +284,7 @@ export const ensureProfessorCorrectionClient = async (
     console.error(`Cannot create professor corrections outside training environments: ${environment}`)
     return
   }
-  const existingClient = await transaction.organizationVersion.findFirst({
-    where: { parentId: professorOrganizationVersionId, environment },
-    select: { id: true, organizationId: true },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-  })
+  const existingClient = await getProfessorCorrectionClient(professorOrganizationVersionId, environment, transaction)
   const sourceEnvironment = getEnvironmentHandlingGenericEnvs(environment)
   const templates = await getStudyTemplates(DuplicableStudy.TrainingCorrectionExercise, sourceEnvironment, transaction)
   if (templates.length === 0) {

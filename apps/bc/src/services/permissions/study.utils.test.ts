@@ -3,8 +3,12 @@ import {
   getCorrectionTargetSnapshot,
   type CorrectionRecipient,
 } from '@/services/studyCorrectionSharing'
-import { Environment } from '@abc-transitionbascarbone/common/db/enums'
-import { canTriggerSpecialActionsOnStudy } from './study.utils'
+import { Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
+import {
+  canArchiveCorrectionStudy,
+  canTriggerSpecialActionsOnStudy,
+  partitionCorrectionStudiesByArchive,
+} from './study.utils'
 
 const professor = { environment: Environment.COURSE_BC, organizationVersionId: 'professor-org' }
 const correction = {
@@ -32,6 +36,81 @@ describe('canTriggerSpecialActionsOnStudy', () => {
     expect(withPlan.map(({ id }) => id)).toEqual(['notSent', 'withoutPlan'])
     expect(getCorrectionTargetSnapshot(withPlan)).toBe(getCorrectionTargetSnapshot([...withPlan].reverse()))
     expect(getCorrectionTargetSnapshot(withPlan)).not.toBe(getCorrectionTargetSnapshot(withoutPlan))
+  })
+
+  describe('correction archives', () => {
+    const correctionSpace = {
+      ...correction,
+      organizationVersion: { ...correction.organizationVersion, id: 'correction-space' },
+    }
+
+    it('allows a validator to archive a study in their correction space', () => {
+      expect(canArchiveCorrectionStudy(professor, correctionSpace, 'correction-space', StudyRole.Validator)).toBe(true)
+      expect(canArchiveCorrectionStudy(professor, correctionSpace, 'other-space', StudyRole.Validator)).toBe(false)
+      expect(canArchiveCorrectionStudy(professor, correctionSpace, null, StudyRole.Validator)).toBe(false)
+      expect(
+        canArchiveCorrectionStudy(
+          { ...professor, organizationVersionId: 'other' },
+          correctionSpace,
+          'correction-space',
+          StudyRole.Validator,
+        ),
+      ).toBe(false)
+      expect(
+        canArchiveCorrectionStudy(
+          { ...professor, environment: Environment.BC },
+          correctionSpace,
+          'correction-space',
+          StudyRole.Validator,
+        ),
+      ).toBe(false)
+    })
+
+    it.each([StudyRole.Editor, StudyRole.Reader, null])('does not allow role %s to archive', (role) => {
+      expect(canArchiveCorrectionStudy(professor, correctionSpace, 'correction-space', role)).toBe(false)
+    })
+
+    it('keeps archives visible to a trainer who cannot modify them', () => {
+      const archived = { ...correctionSpace, archived: true }
+      expect(canArchiveCorrectionStudy(professor, archived, 'correction-space', StudyRole.Reader)).toBe(false)
+      expect(partitionCorrectionStudiesByArchive(professor, [archived], 'correction-space')).toEqual({
+        archived: [archived],
+        active: [],
+      })
+    })
+
+    it('returns empty active and archived lists when there are no studies', () => {
+      expect(partitionCorrectionStudiesByArchive(professor, [], 'correction-space')).toEqual({
+        archived: [],
+        active: [],
+      })
+    })
+
+    it('separates archived studies only for the trainer of the correction space', () => {
+      const active = { ...correctionSpace, id: 'active', archived: false }
+      const archived = { ...correctionSpace, id: 'archived', archived: true }
+      const other = {
+        ...archived,
+        id: 'other',
+        organizationVersion: { ...correctionSpace.organizationVersion, parentId: 'other' },
+      }
+
+      expect(partitionCorrectionStudiesByArchive(professor, [active, archived, other], 'correction-space')).toEqual({
+        archived: [archived],
+        active: [active, other],
+      })
+      expect(
+        partitionCorrectionStudiesByArchive(
+          { ...professor, environment: Environment.BC },
+          [archived],
+          'correction-space',
+        ),
+      ).toEqual({ archived: [], active: [archived] })
+      expect(partitionCorrectionStudiesByArchive(professor, [archived], 'correction-space')).toEqual({
+        archived: [archived],
+        active: [],
+      })
+    })
   })
 
   it('does not allow another organization or training environment to share it', () => {

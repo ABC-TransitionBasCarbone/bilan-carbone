@@ -1,8 +1,11 @@
 import ProgressBar from '@/components/base/ProgressBar'
 import { StudyCardItem } from '@/db/study'
 import { hasAccessToEmissionSourceValidation, hasRoleOnStudy } from '@/services/permissions/environment'
-import { canTriggerSpecialActionsOnStudy as userCanTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
-import { getDisplayedRoleOnStudy } from '@/utils/study'
+import {
+  canArchiveCorrectionStudy,
+  canTriggerSpecialActionsOnStudy as userCanTriggerSpecialActionsOnStudy,
+} from '@/services/permissions/study.utils'
+import { getAccountRoleOnStudy, getDisplayedRoleOnStudy } from '@/utils/study'
 import Box from '@abc-transitionbascarbone/common/components/base/Box'
 import { Button } from '@abc-transitionbascarbone/common/ui'
 import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
@@ -19,9 +22,10 @@ interface Props {
   study: StudyCardItem
   user: UserSession
   simplified?: boolean
+  correctionOrganizationId?: string | null
 }
 
-const StudyCard = async ({ study, user, simplified }: Props) => {
+const StudyCard = async ({ study, user, simplified, correctionOrganizationId = null }: Props) => {
   const t = await getTranslations('study')
   const { id, name, validatedSources } = study
 
@@ -43,7 +47,17 @@ const StudyCard = async ({ study, user, simplified }: Props) => {
         <div className={canTriggerSpecialActionsOnStudy ? styles.actionsHeader : 'justify-center'}>
           <StudyName studyId={id} name={name} role={showRoleInChip ? accountRoleOnStudy : null} clickable />
           {canTriggerSpecialActionsOnStudy && (
-            <StudyCorrectionActions studyId={id} isCorrection={!!study.sourceTemplateStudyId} />
+            <StudyCorrectionActions
+              studyId={id}
+              isCorrection={!!study.sourceTemplateStudyId}
+              archived={study.archived}
+              canArchive={canArchiveCorrectionStudy(
+                user,
+                study,
+                correctionOrganizationId,
+                getAccountRoleOnStudy(user, study),
+              )}
+            />
           )}
         </div>
         <p className={classNames(styles.student, 'align-center')} data-testid="study-student">

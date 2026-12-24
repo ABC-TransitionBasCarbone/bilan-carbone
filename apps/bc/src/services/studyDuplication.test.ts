@@ -871,7 +871,7 @@ describe('shared training study duplication', () => {
 
   it('builds a copy with new relationships rather than existing users or sources', () => {
     const command = buildStudyForDuplication(
-      { ...sourceStudy, sourceTemplateStudyId: 'original-template' },
+      { ...sourceStudy, archived: true, sourceTemplateStudyId: 'original-template' },
       'creator',
       'destination',
       [],
@@ -879,6 +879,7 @@ describe('shared training study duplication', () => {
       [],
     )
     expect(command).not.toHaveProperty('sourceTemplateStudyId')
+    expect(command).not.toHaveProperty('archived')
     expect(command.emissionSources).toEqual({ createMany: { data: [] } })
     expect(command.contributors).toEqual({ createMany: { data: [] } })
     expect(command.emissionFactorVersions.createMany.data).toEqual(

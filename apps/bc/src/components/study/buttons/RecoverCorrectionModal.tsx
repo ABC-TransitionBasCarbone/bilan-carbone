@@ -1,4 +1,4 @@
-import { recoverCorrection } from '@/services/serverFunctions/recoverCorrection'
+import { recoverCorrectionWithOptionalArchive } from '@/services/correctionRecovery'
 import Modal from '@abc-transitionbascarbone/common/components/modals/Modal'
 import { useToast } from '@abc-transitionbascarbone/common/ui'
 import { Alert } from '@mui/material'
@@ -11,15 +11,16 @@ interface Props {
   studyId: string
   label: string
   open: boolean
+  canArchive: boolean
   onClose: () => void
 }
 
-const RecoverCorrectionModal = ({ studyId, label, open, onClose }: Props) => {
+const RecoverCorrectionModal = ({ studyId, label, open, canArchive, onClose }: Props) => {
   const t = useTranslations('study.recoverCorrection')
   const tCommon = useTranslations('common')
   const tSpinner = useTranslations('spinner')
   const router = useRouter()
-  const { showSuccessToast } = useToast()
+  const { showErrorToast, showSuccessToast } = useToast()
   const [loading, startTransition] = useTransition()
   const [error, setError] = useState(false)
 
@@ -28,17 +29,21 @@ const RecoverCorrectionModal = ({ studyId, label, open, onClose }: Props) => {
     onClose()
   }
 
-  const recover = () => {
+  const recover = (archiveCurrent: boolean) => {
     setError(false)
     startTransition(async () => {
       try {
-        const result = await recoverCorrection(studyId)
+        const result = await recoverCorrectionWithOptionalArchive(studyId, archiveCurrent)
         if (!result.success) {
           setError(true)
           return
         }
         close()
-        showSuccessToast(t('success'))
+        if (result.archiveFailed) {
+          showErrorToast(t('archiveError'))
+        } else {
+          showSuccessToast(t('success'))
+        }
         router.push(`/etudes/${result.data.id}`)
         router.refresh()
       } catch (error) {
@@ -68,12 +73,13 @@ const RecoverCorrectionModal = ({ studyId, label, open, onClose }: Props) => {
           children: t('withoutArchiving'),
           variant: 'outlined',
           disabled: loading,
-          onClick: recover,
+          onClick: () => recover(false),
         },
         {
           children: t('withArchiving'),
           variant: 'contained',
-          disabled: true,
+          disabled: loading || !canArchive,
+          onClick: () => recover(true),
         },
       ]}
     >
