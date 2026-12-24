@@ -6,8 +6,12 @@
   }
 }
 
+.closed {
+  width: 4.5rem;
+}
+
 .toggleButtonContainer {
-  top: calc(var(--total-header-height) + 1.75rem);
+  top: calc(var(--total-header-height) + var(--message-banner-height, 0px) + 1.75rem);
   left: 1.5rem;
   position: fixed;
   z-index: 100;
@@ -23,8 +27,8 @@
 .drawerContainer {
   z-index: 99;
   position: fixed;
-  top: calc(var(--total-header-height) + 1rem) !important;
-  max-height: calc(100vh - var(--total-header-height) - 2rem);
+  top: calc(var(--total-header-height) + var(--message-banner-height, 0px) + 1rem) !important;
+  max-height: calc(100vh - var(--total-header-height) - var(--message-banner-height, 0px) - 2rem);
   box-sizing: border-box;
   border-radius: 1.5rem;
   border: 1px solid var(--mui-palette-primary-main);

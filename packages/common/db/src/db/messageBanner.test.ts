@@ -6,7 +6,7 @@ import {
   getMessageBannerManagementWhereCondition,
   saveManagedMessageBanner,
 } from '@abc-transitionbascarbone/common/db/db'
-import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, MessageBannerSeverity } from '@abc-transitionbascarbone/common/db/enums'
 import { messageBannerEnvironments } from '@abc-transitionbascarbone/common/utils/messageBanner.command'
 
 jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
@@ -15,6 +15,7 @@ jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
 
 const command = {
   message: 'Maintenance',
+  severity: MessageBannerSeverity.INFO,
   environments: [Environment.BC],
   startDate: new Date('2026-11-17T10:00:00Z'),
   endDate: new Date('2026-11-18T10:00:00Z'),

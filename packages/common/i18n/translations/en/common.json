@@ -1,7 +1,14 @@
 {
   "messageBanners": {
-    "title": "Message banners",
+    "title": "User messages (banner)",
     "message": "Message",
+    "severity": "Severity",
+    "severityOptions": {
+      "INFO": "Information",
+      "SUCCESS": "Success",
+      "WARNING": "Warning",
+      "ERROR": "Error"
+    },
     "environments": "Environments",
     "startAt": "Start date",
     "endAt": "End date",

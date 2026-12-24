@@ -25,6 +25,7 @@ const StyledContainer = styled(Box)<BoxProps>(({ theme }) => {
 const Breadcrumbs = ({ links, current }: Props) => {
   const { environment } = useAppEnvironmentStore()
   const isCut = useMemo(() => environment === Environment.CUT, [environment])
+
   return (
     <nav role="navigation" aria-label="Breadcrumb" className="main-container">
       <StyledContainer className="flex-cc">

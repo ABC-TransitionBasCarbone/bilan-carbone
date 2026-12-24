@@ -1,7 +1,14 @@
 {
   "messageBanners": {
-    "title": "Bandeaux de message",
+    "title": "Messages à destination des utilisateurs (bandeau)",
     "message": "Message",
+    "severity": "Sévérité",
+    "severityOptions": {
+      "INFO": "Information",
+      "SUCCESS": "Succès",
+      "WARNING": "Avertissement",
+      "ERROR": "Erreur"
+    },
     "environments": "Environnements",
     "startAt": "Date de début",
     "endAt": "Date de fin",
