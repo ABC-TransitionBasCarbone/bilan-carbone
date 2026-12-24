@@ -7,7 +7,7 @@ import {
   getCorrectionEmissionFactorVersions,
   recordCorrectionDelivery,
 } from '@/db/studyCorrectionDelivery'
-import { canShareStudyCorrection } from '@/services/permissions/study.utils'
+import { canTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
 import {
   areCorrectionEmissionFactorVersionsCompatible,
   getCorrectionTargets,
@@ -36,7 +36,7 @@ const getCorrectionSharingPreview = async (
   { studyId, courseSessionId }: CorrectionSharingSelection,
 ) => {
   const study = await getStudyForNavbar(studyId, tx)
-  if (!study || !canShareStudyCorrection(account, study) || !getAccountRoleOnStudy(account, study)) {
+  if (!study || !canTriggerSpecialActionsOnStudy(account, study) || !getAccountRoleOnStudy(account, study)) {
     console.error('getCorrectionSharingPreview: study not authorized', { studyId, accountId: account.accountId })
     throw new Error(NOT_AUTHORIZED)
   }
@@ -102,7 +102,7 @@ export const getCorrectionStudiesForSession = async (input: string) =>
     const user = accountWithUserToUserSession(account)
     const studies = await getStudiesForCorrectionSharing(user)
     return studies
-      .filter((study) => canShareStudyCorrection(user, study) && getAccountRoleOnStudy(user, study))
+      .filter((study) => canTriggerSpecialActionsOnStudy(user, study) && getAccountRoleOnStudy(user, study))
       .map(({ id, name }) => ({ id, name }))
   })
 

@@ -1,5 +1,6 @@
+import { getProfessorCorrectionClient } from '@/db/organizationVersions'
 import { FullStudy, getStudyById, getStudyTemplates } from '@/db/study'
-import type { Prisma, Site } from '@abc-transitionbascarbone/common/db'
+import { Prisma, type Site } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { DuplicableStudy, Environment, Import, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
 import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
@@ -43,6 +44,33 @@ const prepareCorrectionSites = (sources: Site[], existingSites: MatchableSite[],
   return { siteIds, copiedSites }
 }
 
+const prepareProfessorCorrectionSites = async (
+  sourceSites: Site[],
+  targetOrganizationId: string,
+  professorAccountId: string,
+  tx: Prisma.TransactionClient,
+) => {
+  const sourceNames = new Set(sourceSites.map((site) => normalizeString(site.name)))
+  const existingSites = (
+    await tx.site.findMany({
+      where: { organizationId: targetOrganizationId },
+      select: { id: true, name: true },
+    })
+  ).filter((site) => sourceNames.has(normalizeString(site.name)))
+  if (
+    sourceNames.size !== sourceSites.length ||
+    new Set(existingSites.map((site) => normalizeString(site.name))).size !== existingSites.length
+  ) {
+    console.error('prepareProfessorCorrectionSites: ambiguous site names', {
+      targetOrganizationId,
+      professorAccountId,
+      sourceSiteIds: sourceSites.map(({ id }) => id),
+    })
+    throw new Error('Ambiguous correction site names')
+  }
+  return prepareCorrectionSites(sourceSites, existingSites)
+}
+
 const correctionFactorFields = {
   omit: { createdAt: true, updatedAt: true, oldBCId: true, importedId: true },
   include: {
@@ -65,7 +93,6 @@ const translationsByLanguage = <T extends { language: string }>(translations: T[
   Object.fromEntries(translations.map((translation) => [translation.language, translation]))
 
 const sameFactorContent = (left: CorrectionFactor, right: CorrectionFactor) => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { subPosts, metaData, emissionFactorParts, ...fields } = factorData(left)
   const {
     subPosts: rightSubPosts,
@@ -156,6 +183,98 @@ const copyCorrectionManualEmissionFactors = async (
   return copies
 }
 
+export const copyProfessorCorrections = async (
+  tx: Prisma.TransactionClient,
+  studies: FullStudy[],
+  target: { organizationVersionId: string; organizationId: string },
+  professor: { accountId: string; organizationId: string; environment: Environment },
+) => {
+  const sourceSiteIds = [...new Set(studies.flatMap((study) => study.sites.map(({ site }) => site.id)))]
+  const sourceSites = await tx.site.findMany({ where: { id: { in: sourceSiteIds } } })
+  if (sourceSites.length !== sourceSiteIds.length) {
+    throw new Error(`Missing sites for correction templates ${studies.map(({ id }) => id).join(', ')}`)
+  }
+  const { siteIds, copiedSites } = await prepareProfessorCorrectionSites(
+    sourceSites,
+    target.organizationId,
+    professor.accountId,
+    tx,
+  )
+  if (copiedSites.length > 0) {
+    await tx.site.createMany({
+      data: copiedSites.map((site) => ({ ...site, organizationId: target.organizationId })),
+    })
+  }
+  const emissionFactorIds = await copyCorrectionManualEmissionFactors(studies, professor.organizationId, tx)
+  const situations = await tx.situation.findMany({
+    where: { studySiteId: { in: studies.flatMap(({ sites }) => sites.map(({ id }) => id)) } },
+  })
+  const copies = []
+  for (const study of studies) {
+    const copy = await duplicateTrainingStudy(
+      study,
+      [{ id: professor.accountId, environment: professor.environment }],
+      StudyRole.Validator,
+      tx,
+      undefined,
+      { organizationVersionId: target.organizationVersionId, siteIds, emissionFactorIds },
+    )
+    const copiedStudySites = await tx.studySite.findMany({
+      where: { studyId: copy.id },
+      select: { id: true, siteId: true },
+    })
+    for (const sourceSite of study.sites) {
+      const copiedSiteId = siteIds.get(sourceSite.site.id)
+      const copiedStudySite = copiedStudySites.find(({ siteId }) => siteId === copiedSiteId)
+      if (!copiedStudySite) {
+        throw new Error(`Missing copied study site ${sourceSite.id} for correction ${copy.id}`)
+      }
+      await tx.studySite.update({
+        where: { id: copiedStudySite.id },
+        data: {
+          etp: sourceSite.etp,
+          ca: sourceSite.ca,
+          volunteerNumber: sourceSite.volunteerNumber,
+          beneficiaryNumber: sourceSite.beneficiaryNumber,
+          numberOfSessions: sourceSite.numberOfSessions,
+          numberOfTickets: sourceSite.numberOfTickets,
+          numberOfOpenDays: sourceSite.numberOfOpenDays,
+          distanceToParis: sourceSite.distanceToParis,
+          superficy: sourceSite.superficy,
+          studentNumber: sourceSite.studentNumber,
+          country: sourceSite.country,
+          cncVersionId: sourceSite.cncVersion?.id ?? null,
+          openingHours: {
+            createMany: {
+              data: sourceSite.openingHours.map(({ isHoliday, day, openHour, closeHour }) => ({
+                isHoliday,
+                day,
+                openHour,
+                closeHour,
+              })),
+            },
+          },
+        },
+      })
+      const situation = situations.find(({ studySiteId }) => studySiteId === sourceSite.id)
+      if (situation) {
+        await tx.situation.create({
+          data: {
+            studySiteId: copiedStudySite.id,
+            situation: situation.situation === null ? Prisma.JsonNull : situation.situation,
+            listLayoutSituations:
+              situation.listLayoutSituations === null ? Prisma.JsonNull : situation.listLayoutSituations,
+            publicodesVersion: situation.publicodesVersion,
+            modelVersion: situation.modelVersion,
+          },
+        })
+      }
+    }
+    copies.push(copy)
+  }
+  return copies
+}
+
 export const ensureProfessorCorrectionClient = async (
   professorOrganizationVersionId: string,
   environment: Environment,
@@ -165,11 +284,7 @@ export const ensureProfessorCorrectionClient = async (
     console.error(`Cannot create professor corrections outside training environments: ${environment}`)
     return
   }
-  const existingClient = await transaction.organizationVersion.findFirst({
-    where: { parentId: professorOrganizationVersionId, environment },
-    select: { id: true, organizationId: true },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-  })
+  const existingClient = await getProfessorCorrectionClient(professorOrganizationVersionId, environment, transaction)
   const sourceEnvironment = getEnvironmentHandlingGenericEnvs(environment)
   const templates = await getStudyTemplates(DuplicableStudy.TrainingCorrectionExercise, sourceEnvironment, transaction)
   if (templates.length === 0) {
@@ -200,7 +315,6 @@ export const ensureProfessorCorrectionClient = async (
     return
   }
   const studies: FullStudy[] = []
-  const sites = new Map<string, Site>()
   for (const template of missingTemplates) {
     const study = await getStudyById(template.studyId, null, transaction)
     if (!study || study.organizationVersion.environment !== sourceEnvironment) {
@@ -208,36 +322,7 @@ export const ensureProfessorCorrectionClient = async (
       return
     }
     studies.push(study)
-    const organization = await transaction.organization.findUnique({
-      where: { id: study.organizationVersion.organization.id },
-      select: { sites: { orderBy: { createdAt: 'asc' } } },
-    })
-    if (!organization) {
-      console.error(`Template organization not found for study ${study.id}`)
-      return
-    }
-    for (const site of organization.sites) {
-      sites.set(site.id, site)
-    }
   }
-  const sourceSites = [...sites.values()]
-  const sourceNames = new Set(sourceSites.map((site) => normalizeString(site.name)))
-  const existingSites = existingClient
-    ? (
-        await transaction.site.findMany({
-          where: { organizationId: existingClient.organizationId },
-          select: { id: true, name: true },
-        })
-      ).filter((site) => sourceNames.has(normalizeString(site.name)))
-    : []
-  if (
-    sourceNames.size !== sourceSites.length ||
-    new Set(existingSites.map((site) => normalizeString(site.name))).size !== existingSites.length
-  ) {
-    console.error('ensureProfessorCorrectionClient: ambiguous site names', { professorOrganizationVersionId })
-    throw new Error('Ambiguous correction site names')
-  }
-  const { siteIds, copiedSites } = prepareCorrectionSites(sourceSites, existingSites)
   const client =
     existingClient ??
     (await transaction.organizationVersion.create({
@@ -247,40 +332,17 @@ export const ensureProfessorCorrectionClient = async (
         organization: {
           create: {
             name: 'Etudes corrigées',
-            sites: {
-              createMany: {
-                data: copiedSites,
-              },
-            },
           },
         },
       },
-      select: { id: true },
+      select: { id: true, organizationId: true },
     }))
-  if (existingClient && copiedSites.length > 0) {
-    await transaction.site.createMany({
-      data: copiedSites.map((site) => ({ ...site, organizationId: existingClient.organizationId })),
-    })
-  }
-  const emissionFactorIds = await copyCorrectionManualEmissionFactors(
-    studies,
-    account.organizationVersion.organizationId,
+  await copyProfessorCorrections(
     transaction,
+    studies,
+    { organizationVersionId: client.id, organizationId: client.organizationId },
+    { accountId: account.id, organizationId: account.organizationVersion.organizationId, environment },
   )
-  for (const study of studies) {
-    await duplicateTrainingStudy(
-      study,
-      [{ id: account.id, environment }],
-      StudyRole.Validator,
-      transaction,
-      undefined,
-      {
-        organizationVersionId: client.id,
-        siteIds,
-        emissionFactorIds,
-      },
-    )
-  }
   return { id: client.id }
 }
 

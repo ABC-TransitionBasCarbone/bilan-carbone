@@ -26,7 +26,9 @@ jest.mock('@/db/studyCorrectionDelivery', () => ({
   getCorrectionEmissionFactorVersions: jest.fn(),
   recordCorrectionDelivery: jest.fn(),
 }))
-jest.mock('@/services/permissions/study.utils', () => ({ canShareStudyCorrection: jest.fn().mockReturnValue(true) }))
+jest.mock('@/services/permissions/study.utils', () => ({
+  canTriggerSpecialActionsOnStudy: jest.fn().mockReturnValue(true),
+}))
 jest.mock('@/services/trainingCorrection', () => ({
   copyStudyCorrection: jest.fn().mockResolvedValue({ id: 'copied' }),
   addPlanToStudyCorrection: jest.fn(),
