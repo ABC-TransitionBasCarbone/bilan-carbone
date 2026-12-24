@@ -1,13 +1,20 @@
 import { customRich, parseInlineRichLinks } from '@abc-transitionbascarbone/common/utils/customRich'
 import { Link, Typography } from '@mui/material'
 import { createTranslator, useLocale } from 'next-intl'
+import { ReactNode } from 'react'
 import styles from '../SurveyCompletion.module.css'
 
 const reportError = (ruleKey: string, reason: string) =>
   console.error('InformationDescription: invalid model content', { ruleKey, reason })
 
-export const formatInformationDescription = (description: string, ruleKey: string, locale: string) => {
-  const parsedLinks = parseInlineRichLinks(description, Link, undefined, (reason) => reportError(ruleKey, reason))
+export const formatInformationDescription = (
+  description: string,
+  ruleKey: string,
+  locale: string,
+  onSkip?: () => void,
+) => {
+  const richDescription = description.replace(/<br\s*\/>|<br\s*>(?!<\/br>)|\r?\n/gi, '<br></br>')
+  const parsedLinks = parseInlineRichLinks(richDescription, Link, undefined, (reason) => reportError(ruleKey, reason))
   if (!parsedLinks.isValid) {
     return description
   }
@@ -27,6 +34,14 @@ export const formatInformationDescription = (description: string, ruleKey: strin
       ...parsedLinks.tags,
       mipOpenBrace: '{',
       mipCloseBrace: '}',
+      skip: (children: ReactNode) =>
+        onSkip ? (
+          <button type="button" className={styles.skipQuestion} onClick={onSkip} data-testid="survey-skip-question">
+            {children}
+          </button>
+        ) : (
+          <span className="italic">{children}</span>
+        ),
     },
   })
 }

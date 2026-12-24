@@ -56,18 +56,32 @@ const Survey = () => {
     setIsFinalInterstitial(false)
   }
 
-  const handleNext = () => {
+  const handleNext = (skip = false) => {
     if (!form.currentQuestion) {
       return
     }
 
     const nextQuestion = form.relevantQuestions[form.relevantQuestions.indexOf(form.currentQuestion) + 1]
+
+    if (skip && !nextQuestion) {
+      form.foldCurrentQuestion()
+      void handleCompleteButton()
+      return
+    }
+
     if (nextQuestion && form.currentCategory && getRuleCategoryKey(nextQuestion) !== form.currentCategory) {
+      if (skip) {
+        form.foldCurrentQuestion()
+      }
       openInterstitial(form.currentCategory, false, 'next')
       return
     }
 
-    form.goToNextQuestion()
+    if (skip) {
+      form.skipCurrentQuestion()
+    } else {
+      form.goToNextQuestion()
+    }
   }
 
   const handlePrevious = () => {
@@ -185,6 +199,7 @@ const Survey = () => {
                   notifications={getQuestionNotifications(engine, form.currentQuestion, meta)}
                   engine={engine}
                   setValue={setValue}
+                  onSkip={() => handleNext(true)}
                 />
                 <SurveyNavigation
                   hasPreviousPage={hasPreviousPage}
@@ -197,7 +212,7 @@ const Survey = () => {
                   completeLabel={t('navigation.complete')}
                   onBackToExplanation={() => setIsExplanationVisible(true)}
                   onPrevious={handlePrevious}
-                  onNext={handleNext}
+                  onNext={() => handleNext()}
                   onComplete={handleCompleteButton}
                 />
               </>

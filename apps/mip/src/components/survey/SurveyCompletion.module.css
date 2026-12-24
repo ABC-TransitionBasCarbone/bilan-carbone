@@ -211,6 +211,17 @@
   white-space: pre-line;
 }
 
+.skipQuestion {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-style: italic;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .sectionTitle {
   margin-bottom: 1rem !important;
   font-weight: 600 !important;
