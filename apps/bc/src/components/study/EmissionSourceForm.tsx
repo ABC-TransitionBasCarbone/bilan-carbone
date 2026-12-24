@@ -50,7 +50,6 @@ import { DatePicker } from '@mui/x-date-pickers'
 import classNames from 'classnames'
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { Path } from 'react-hook-form'
@@ -613,11 +612,7 @@ const EmissionSourceForm = ({
         <GlossaryModal glossary={glossary} onClose={() => setGlossary('')} label="emission-source" t={tGlossary}>
           <p className="mb-2">
             {customRich(tGlossary, `${glossary}Description`, {
-              link: (children) => (
-                <Link href={tDocumentation(glossaryLink)} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
+              glossaryDocumentationUrl: tDocumentation(glossaryLink),
               bcVersion: currentBEVersion,
             })}
           </p>

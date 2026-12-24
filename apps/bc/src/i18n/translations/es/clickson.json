@@ -36,7 +36,7 @@
     "title": "¡Bienvenido al calculador PEBC / Clicks On Act!",
     "subtitle": "Calcular su huella de carbono simplificada le permitirá:",
     "alert": {
-      "info": "La calculadora Clickson le permite estimar el impacto climático de su actividad. Es ante todo una herramienta de concienciación. No es un enfoque de transición baja en carbono sino una huella de carbono simplificada — en el sentido de la <link>Guía de comunicación sobre contabilidad de carbono</link> — enfocada en las principales fuentes de emisión relacionadas con la actividad del establecimiento."
+      "info": "La calculadora Clickson le permite estimar el impacto climático de su actividad. Es ante todo una herramienta de concienciación. No es un enfoque de transición baja en carbono sino una huella de carbono simplificada — en el sentido de la [Guía de comunicación sobre contabilidad de carbono](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — enfocada en las principales fuentes de emisión relacionadas con la actividad del establecimiento."
     },
     "info": {
       "0": "Comprender la medición del impacto de su establecimiento",
@@ -56,7 +56,7 @@
   "newMember": {
     "title": "Invitar a un administrador / colaborador",
     "create": "Invitar al administrador / colaborador",
-    "Not authorized": "No se puede invitar a este administrador / colaborador. Por favor, póngase en contacto con el <link>soporte</link> para obtener más información.",
+    "Not authorized": "No se puede invitar a este administrador / colaborador. Por favor, póngase en contacto con el [soporte](<{supportUrl}>) para obtener más información.",
     "validation": {},
     "addedMember": "El administrador / colaborador ha sido añadido con éxito a su organización"
   },
@@ -119,7 +119,7 @@
           "confirmation": "¿Está seguro de que desea eliminar {email} de los estudiantes de este estudio?"
         },
         "role": {
-          "description": "Aquí puede gestionar los estudiantes de su estudio. Tendrán acceso a ciertos puestos y subpuestos (que puede definir) y podrán completar cierta información para fuentes de emisión que ya ha creado en el estudio. Para más información sobre la interfaz del colaborador, consulte nuestras <link>Preguntas Frecuentes</link>."
+          "description": "Aquí puede gestionar los estudiantes de su estudio. Tendrán acceso a ciertos puestos y subpuestos (que puede definir) y podrán completar cierta información para fuentes de emisión que ya ha creado en el estudio. Para más información sobre la interfaz del colaborador, consulte nuestras <faq>Preguntas Frecuentes</faq>."
         }
       },
       "versions": {
@@ -270,7 +270,7 @@
     "schoolPostalCodeOrNameRequired": "Por favor ingrese el código postal o nombre de la escuela",
     "validate": "Validar",
     "clear": "Limpiar valor",
-    "Not authorized": "Este correo ya se utiliza para Clickson o hay un problema con la creación de cuenta. Consulte <link>las Preguntas Frecuentes</link> o <support>póngase en contacto con soporte</support> si cree que esto es un error.",
+    "Not authorized": "Este correo ya se utiliza para Clickson o hay un problema con la creación de cuenta. Consulte <faq>las Preguntas Frecuentes</faq> o <support>póngase en contacto con soporte</support> si cree que esto es un error.",
     "Not known school": "Por favor, busque y seleccione su establecimiento.",
     "country": "Tu país",
     "schoolName": "Nombre del centro educativo",

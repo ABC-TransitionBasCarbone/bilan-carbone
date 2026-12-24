@@ -32,7 +32,7 @@
     },
     "title": "Izračunavanje vašeg pojednostavljenog ugljičnog otiska omogućit će vam da:",
     "alert": {
-      "info": "Clickson kalkulator omogućuje vam procjenu klimatskog utjecaja vaše aktivnosti. Prije svega je alat za podizanje svijesti. Nije pristup niskougljičnoj tranziciji već pojednostavljeni ugljični otisak — u smislu <link>Vodiča za komunikaciju oko obračuna ugljika</link> — fokusiran na glavne izvore emisija povezane s aktivnošću ustanova."
+      "info": "Clickson kalkulator omogućuje vam procjenu klimatskog utjecaja vaše aktivnosti. Prije svega je alat za podizanje svijesti. Nije pristup niskougljičnoj tranziciji već pojednostavljeni ugljični otisak — u smislu [Vodiča za komunikaciju oko obračuna ugljika](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — fokusiran na glavne izvore emisija povezane s aktivnošću ustanova."
     },
     "info": {
       "0": "Razumijete mjerenje utjecaja vaše ustanove",
@@ -108,7 +108,7 @@
           "confirmation": "Jeste li sigurni da želite ukloniti {email} iz učenika ovog studija?"
         },
         "role": {
-          "description": "Ovdje možete upravljati učenicima u svom studiju. Imat će pristup određenim mjestima i podmjestima (koje možete definirati) te će moći popuniti određene informacije za izvore emisija koje ste već kreirali u studiju. Za više informacija o sučelju suradnika pogledajte <link>FAQ</link>."
+          "description": "Ovdje možete upravljati učenicima u svom studiju. Imat će pristup određenim mjestima i podmjestima (koje možete definirati) te će moći popuniti određene informacije za izvore emisija koje ste već kreirali u studiju. Za više informacija o sučelju suradnika pogledajte <faq>FAQ</faq>."
         }
       },
       "versions": {
@@ -255,7 +255,7 @@
     "schoolPostalCodeOrNameRequired": "Molimo unesite poštanski broj ili ime škole",
     "validate": "Potvrdi",
     "clear": "Očisti vrijednost",
-    "Not authorized": "Ovaj e-mail je već korišten za Clickson ili postoji problem s kreiranjem računa. Pogledajte <link>FAQ</link> ili <support>kontaktirajte podršku</support> ako mislite da je greška.",
+    "Not authorized": "Ovaj e-mail je već korišten za Clickson ili postoji problem s kreiranjem računa. Pogledajte <faq>FAQ</faq> ili <support>kontaktirajte podršku</support> ako mislite da je greška.",
     "Not known school": "Pronađite i odaberite svoju ustanovu.",
     "validation": {
       "schoolPostalCodeOrName": "Molimo unesite poštanski broj ili ime škole"
@@ -297,7 +297,7 @@
   "newMember": {
     "title": "Pozovi administratora / suradnika",
     "create": "Pozovi administratora / suradnika",
-    "Not authorized": "Nije moguće pozvati ovog administratora / suradnika. Molimo kontaktirajte <link>podršku</link> za više informacija.",
+    "Not authorized": "Nije moguće pozvati ovog administratora / suradnika. Molimo kontaktirajte [podršku](<{supportUrl}>) za više informacija.",
     "addedMember": "Administrator / suradnik uspješno je dodan u vašu organizaciju"
   },
   "role": {

@@ -36,7 +36,7 @@
     "title": "Bienvenue dans le calculateur PEBC / Clicks On Act !",
     "subtitle": "Calculer l'empreinte carbone de votre établissement, c'est :",
     "alert": {
-      "info": "La calculateur PEBC / Clicks On Act est un outil de sensibilisation et vous permet d'estimer les impacts carbone de votre établissement. Il ne s'agit pas d'une démarche de transition bas carbone répondant à la réglementation française mais du calcul d'une empreinte carbone simplifiée — au sens <link>du Guide de communication autour de la comptabilité carbone</link> — centrée sur les principaux postes d'émissions liés à l'activité de l'établissement."
+      "info": "La calculateur PEBC / Clicks On Act est un outil de sensibilisation et vous permet d'estimer les impacts carbone de votre établissement. Il ne s'agit pas d'une démarche de transition bas carbone répondant à la réglementation française mais du calcul d'une empreinte carbone simplifiée — au sens [du Guide de communication autour de la comptabilité carbone](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — centrée sur les principaux postes d'émissions liés à l'activité de l'établissement."
     },
     "info": {
       "0": "Comprendre les impacts de vos émissions de gaz à effet de serre",
@@ -56,7 +56,7 @@
   "newMember": {
     "title": "Inviter un·e administrateur·rice / collaborateur·rice",
     "create": "Inviter l'administrateur·rice / collaborateur·rice",
-    "Not authorized": "Impossible d'inviter cette administrateur·rice / collaborateur·rice. Veuillez contacter le <link>support</link> pour plus d'informations.",
+    "Not authorized": "Impossible d'inviter cette administrateur·rice / collaborateur·rice. Veuillez contacter le [support](<{supportUrl}>) pour plus d'informations.",
     "validation": {},
     "addedMember": "L'administrateur·rice / collaborateur·rice a bien été ajouté à votre organisation"
   },
@@ -119,7 +119,7 @@
           "confirmation": "Êtes vous sûr de vouloir supprimer {email} des élèves de cette étude ?"
         },
         "role": {
-          "description": "Vous pouvez gérer ici l'accès de vos élèves à certains postes ou sous-postes d'émissions. Ils pourront ensuite y saisir des données d'activité qu'ils auront collectées. Pour plus d'information sur l'interface des élèves, n'hésitez pas à aller voir notre <link>FAQ</link>"
+          "description": "Vous pouvez gérer ici l'accès de vos élèves à certains postes ou sous-postes d'émissions. Ils pourront ensuite y saisir des données d'activité qu'ils auront collectées. Pour plus d'information sur l'interface des élèves, n'hésitez pas à aller voir notre <faq>FAQ</faq>"
         }
       },
       "versions": {
@@ -271,7 +271,7 @@
     "schoolPostalCodeOrNameRequired": "Veuillez entrer le code postal ou le nom de l'établissement scolaire",
     "validate": "Valider",
     "clear": "Supprimer la valeur",
-    "Not authorized": "Cet email est déjà inscrit avec un compte Clickson ou il y a eu un soucis lors de sa création. N'hésitez pas à consulter <link>la FAQ</link> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
+    "Not authorized": "Cet email est déjà inscrit avec un compte Clickson ou il y a eu un soucis lors de sa création. N'hésitez pas à consulter <faq>la FAQ</faq> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
     "Not known school": "Veuillez chercher et sélectionner votre établissement.",
     "country": "Votre pays",
     "schoolName": "Nom de l'établissement scolaire",

@@ -13,7 +13,7 @@
     "clear": "Cancella il valore",
     "Unknown CNC": "Questo codice CNC non è riconosciuto. Verifica i dati inseriti o contatta l'assistenza se ritieni che si tratti di un errore.",
     "Unknown SIRET or CNC": "Questo Siret o codice CNC non è riconosciuto. Verifica i dati inseriti o contatta l'assistenza se ritieni che si tratti di un errore.",
-    "Not authorized": "Questa email è già registrata con un account CUT oppure si è verificato un problema durante la sua creazione. Non esitare a consultare <link>le FAQ</link> o a contattare <support>l'assistenza</support> se ritieni che si tratti di un errore.",
+    "Not authorized": "Questa email è già registrata con un account CUT oppure si è verificato un problema durante la sua creazione. Non esitare a consultare <faq>le FAQ</faq> o a contattare <support>l'assistenza</support> se ritieni che si tratti di un errore.",
     "validation": {
       "siretOrCNC": "Inserisci un numero CNC (consigliato) o Siret"
     }
@@ -35,7 +35,7 @@
     },
     "title": "Calcolare la tua impronta di carbonio semplificata ti permetterà di:",
     "alert": {
-      "info": "Il calcolatore Count ti permette di stimare l'impatto sul clima della tua attività. È prima di tutto uno strumento di sensibilizzazione. Non si tratta di un percorso di transizione a basse emissioni di carbonio, ma di un'impronta di carbonio semplificata — ai sensi della <link>Guida alla comunicazione sulla contabilità del carbonio</link> — incentrata sulle principali categorie di emissioni legate all'attività delle sale cinematografiche."
+      "info": "Il calcolatore Count ti permette di stimare l'impatto sul clima della tua attività. È prima di tutto uno strumento di sensibilizzazione. Non si tratta di un percorso di transizione a basse emissioni di carbonio, ma di un'impronta di carbonio semplificata — ai sensi della [Guida alla comunicazione sulla contabilità del carbonio](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — incentrata sulle principali categorie di emissioni legate all'attività delle sale cinematografiche."
     },
     "info": {
       "0": "Comprendere la misurazione dell'impatto della tua sede",

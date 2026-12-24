@@ -16,7 +16,7 @@
     "clear": "Supprimer la valeur",
     "Unknown CNC": "Ce code CNC n'est pas reconnu. Veuillez vérifier votre saisie ou contacter le support si vous pensez qu'il s'agit d'une erreur.",
     "Unknown SIRET or CNC": "Ce Siret ou code CNC n'est pas reconnu. Veuillez vérifier votre saisie ou contacter le support si vous pensez qu'il s'agit d'une erreur.",
-    "Not authorized": "Cet email est déjà inscrit avec un compte CUT ou il y a eu un soucis lors de sa création. N'hésitez pas à consulter <link>la FAQ</link> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
+    "Not authorized": "Cet email est déjà inscrit avec un compte CUT ou il y a eu un soucis lors de sa création. N'hésitez pas à consulter <faq>la FAQ</faq> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
     "validation": {
       "siretOrCNC": "Veuillez entrer un numéro CNC (recommandé) ou Siret"
     }
@@ -38,7 +38,7 @@
     },
     "title": "Calculer votre empreinte carbone simplifiée vous permettra de :",
     "alert": {
-      "info": "Le calculateur Count vous permet d’estimer l’impact sur le climat de votre activité. Il s’agit avant tout d’un outil de sensibilisation. Il ne s'agit pas d'une démarche de transition bas carbone mais d'une empreinte carbone simplifiée — au sens du <link>Guide de communication autour de la comptabilité carbone</link> — centrée sur les principaux postes d’émissions liés à l’activité des salles de cinéma."
+      "info": "Le calculateur Count vous permet d’estimer l’impact sur le climat de votre activité. Il s’agit avant tout d’un outil de sensibilisation. Il ne s'agit pas d'une démarche de transition bas carbone mais d'une empreinte carbone simplifiée — au sens du [Guide de communication autour de la comptabilité carbone](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — centrée sur les principaux postes d’émissions liés à l’activité des salles de cinéma."
     },
     "info": {
       "0": "Comprendre la mesure d’impact de votre établissement",

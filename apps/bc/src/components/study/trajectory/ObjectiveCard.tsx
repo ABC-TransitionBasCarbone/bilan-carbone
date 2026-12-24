@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography'
 import classNames from 'classnames'
 import dayjs from 'dayjs'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { Control, FieldPath } from 'react-hook-form'
 import styles from './ObjectiveCard.module.css'
@@ -148,11 +147,7 @@ const ObjectiveCard = <T extends TrajectoryFormData | ObjectiveModalFormData>({
         >
           <p>
             {customRich(tGlossary, 'correctedRateDescription', {
-              link: (children) => (
-                <Link href={tDocumentation('carbonBudget')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
+              carbonBudgetUrl: tDocumentation('carbonBudget'),
             })}
           </p>
         </GlossaryModal>

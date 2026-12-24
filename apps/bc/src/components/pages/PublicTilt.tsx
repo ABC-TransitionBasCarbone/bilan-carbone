@@ -9,7 +9,6 @@ import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import CloseIcon from '@mui/icons-material/Close'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { ReactNode, useEffect, useState } from 'react'
 import styles from './Public.module.css'
 
@@ -42,16 +41,8 @@ const PublicTiltPage = ({ children, question, environment = Environment.TILT }: 
             t,
             'login.explanation',
             {
-              link: (children) => (
-                <Link
-                  href={tDocumentation('tiltABCPage')}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className={styles.info}
-                >
-                  {children}
-                </Link>
-              ),
+              tiltABCPageUrl: tDocumentation('tiltABCPage'),
+              linkClassName: styles.info,
             },
             environment,
           )}

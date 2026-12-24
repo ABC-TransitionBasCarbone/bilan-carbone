@@ -250,7 +250,7 @@
     "Server error": "Szerverhiba történt, kérjük, forduljon az ügyfélszolgálathoz",
     "default": "Hiba történt, kérjük, próbálja újra. Ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz.",
     "error": "Hiba történt...",
-    "contactSupport": "Hiba történt. Próbáljon visszatérni a <link>kezdőlapra</link>. <p>Ha ez nem működik, forduljon ügyfélszolgálatunkhoz a <m></m> címen, vagy próbáljon meg újra <logout>bejelentkezni</logout>.</p>",
+    "contactSupport": "Hiba történt. Próbáljon visszatérni a [kezdőlapra](<{homePageUrl}>). <p>Ha ez nem működik, forduljon ügyfélszolgálatunkhoz a <m></m> címen, vagy próbáljon meg újra <logout>bejelentkezni</logout>.</p>",
     "duplicateScopeCombination": "Ehhez a pályához már létezik egy azonos hatókörű (telephelyek, címkék, alkategóriák) és azonos célévű célkitűzés"
   },
   "email": {
@@ -320,7 +320,7 @@
     "role": "Szerepkör",
     "level": "Képzés",
     "create": "Felhasználó meghívása",
-    "Not authorized": "Nem lehet meghívni ezt a felhasználót. További információért forduljon a <link>ügyfélszolgálathoz</link>.",
+    "Not authorized": "Nem lehet meghívni ezt a felhasználót. További információért forduljon a [ügyfélszolgálathoz](<{supportUrl}>).",
     "validation": {
       "email": "Adjon meg egy érvényes e-mail-címet",
       "firstName": "Adjon meg egy keresztnevet",

@@ -36,7 +36,7 @@
     "title": "Welcome to the PEBC / Clicks On Act calculator!",
     "subtitle": "Calculating your simplified carbon footprint will allow you to:",
     "alert": {
-      "info": "The Clickson calculator allows you to estimate the climate impact of your activity. It is above all an awareness tool. It is not a low-carbon transition approach but a simplified carbon footprint — in the sense of the <link>Guide to communication around carbon accounting</link> — focused on the main emission sources related to the activity of the establishment."
+      "info": "The Clickson calculator allows you to estimate the climate impact of your activity. It is above all an awareness tool. It is not a low-carbon transition approach but a simplified carbon footprint — in the sense of the [Guide to communication around carbon accounting](<https://www.bilancarbone-methode.com/english/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — focused on the main emission sources related to the activity of the establishment."
     },
     "info": {
       "0": "Understand the measurement of your establishment's impact",
@@ -56,7 +56,7 @@
   "newMember": {
     "title": "Invite an administrator / collaborator",
     "create": "Invite the administrator / collaborator",
-    "Not authorized": "Impossible to invite this administrator / collaborator. Please contact the <link>support</link> for more information.",
+    "Not authorized": "Impossible to invite this administrator / collaborator. Please contact the [support](<{supportUrl}>) for more information.",
     "validation": {},
     "addedMember": "The administrator / collaborator has been successfully added to your organization"
   },
@@ -119,7 +119,7 @@
           "confirmation": "Are you sure you want to remove {email} from this study's students?"
         },
         "role": {
-          "description": "Here you can manage the students to your study. They will have access to certain posts and sub-posts (which you can define) and will be able to fill in certain information for emission sources that you have already created in the study. For more information on the contributor interface, please see our <link>FAQ</link>."
+          "description": "Here you can manage the students to your study. They will have access to certain posts and sub-posts (which you can define) and will be able to fill in certain information for emission sources that you have already created in the study. For more information on the contributor interface, please see our <faq>FAQ</faq>."
         }
       },
       "versions": {
@@ -271,7 +271,7 @@
     "schoolPostalCodeOrNameRequired": "Please enter the school postal code or name",
     "validate": "Validate",
     "clear": "Clear value",
-    "Not authorized": "This email is already used for Clickson or there's an issue with the account creation. Please see <link>the FAQ</link> or <support>contact support</support> if you think this is an error.",
+    "Not authorized": "This email is already used for Clickson or there's an issue with the account creation. Please see <faq>the FAQ</faq> or <support>contact support</support> if you think this is an error.",
     "Not known school": "Please find and select your establishment.",
     "country": "Your country",
     "schoolName": "School name",

@@ -6,7 +6,7 @@ const goToQuestion = (questionSnippet: string, remainingSteps = 250): Cypress.Ch
   }
 
   return cy.get('body').then(($body): Cypress.Chainable<null> => {
-    const pageText = $body.text()
+    const pageText = $body.find('.MuiTypography-root:visible').text()
     if (pageText.includes(questionSnippet)) {
       return cy.wrap(null)
     }
@@ -20,7 +20,7 @@ const goToQuestion = (questionSnippet: string, remainingSteps = 250): Cypress.Ch
 
     if ($body.find('[data-testid="survey-category-interstitial"]').length > 0) {
       return cy
-        .getByTestId('survey-interstitial-continue')
+        .getByTestId('survey-next-button')
         .click()
         .then(() => goToQuestion(questionSnippet, remainingSteps - 1))
     }
@@ -42,7 +42,7 @@ const getFirstVisibleQuestion = (questionSnippets: string[], remainingSteps = 25
   }
 
   return cy.get('body').then(($body): Cypress.Chainable<string> => {
-    const pageText = $body.text()
+    const pageText = $body.find('.MuiTypography-root:visible').text()
 
     for (const questionSnippet of questionSnippets) {
       if (pageText.includes(questionSnippet)) {
@@ -59,7 +59,7 @@ const getFirstVisibleQuestion = (questionSnippets: string[], remainingSteps = 25
 
     if ($body.find('[data-testid="survey-category-interstitial"]').length > 0) {
       return cy
-        .getByTestId('survey-interstitial-continue')
+        .getByTestId('survey-next-button')
         .click()
         .then(() => getFirstVisibleQuestion(questionSnippets, remainingSteps - 1))
     }
@@ -95,7 +95,7 @@ describe('Survey suggestions behavior', () => {
       expect(labels).to.deep.equal(['aucun', 'un jour', 'deux jours', 'trois jours', 'quatre jours', 'cinq jours'])
     })
 
-    cy.getByTestId('survey-suggestion-1').invoke('css', 'background-color').as('ttSuggestionColor')
+    cy.getByTestId('survey-suggestion-1').invoke('css', 'background-color').as('ttSuggestionColor', { type: 'static' })
 
     goToQuestion('Quelle est votre consommation de boissons chaudes par jour')
 
@@ -120,7 +120,7 @@ describe('Survey suggestions behavior', () => {
     goToQuestion('Comment se composent vos repas du midi sur une semaine type de travail')
 
     cy.getByTestId('survey-suggestions').should('be.visible')
-    cy.getByTestId('survey-suggestion-1').click()
+    cy.contains('[data-testid^="survey-suggestion-"]', 'végétarien').click()
 
     cy.get('input').then(($inputs) => {
       const values = [...$inputs].map((input) => Number((input as HTMLInputElement).value || 0))
@@ -133,7 +133,7 @@ describe('Survey suggestions behavior', () => {
     goToQuestion('Quelle est votre consommation de boissons chaudes par jour')
 
     cy.getByTestId('survey-suggestions').should('be.visible')
-    cy.getByTestId('survey-suggestion-1').click()
+    cy.contains('[data-testid^="survey-suggestion-"]', 'un café matin et midi').click()
 
     cy.get('input').then(($inputs) => {
       const values = [...$inputs].map((input) => Number((input as HTMLInputElement).value || 0))

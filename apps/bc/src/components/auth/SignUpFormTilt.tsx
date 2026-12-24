@@ -23,6 +23,7 @@ const SignUpFormTilt = () => {
   const contactMail = getEnvVarClient('SUPPORT_EMAIL', Environment.TILT)
   const t = useTranslations('signup')
   const tForm = useTranslations('login.form')
+  const tLinks = useTranslations('links')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [success, setSuccess] = useState(false)
@@ -91,7 +92,8 @@ const SignUpFormTilt = () => {
               {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
-              Environment.TILT,
+              undefined,
+              tLinks,
             )}
           </p>
         )}

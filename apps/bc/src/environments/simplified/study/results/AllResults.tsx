@@ -211,11 +211,8 @@ const AllResults = ({
                 ),
               }),
               ...(isTilt(environment) && {
-                link: (children) => (
-                  <Link href={process.env.NEXT_PUBLIC_ABC_TILT_LINK ?? ''} target="_blank">
-                    <strong>{children}</strong>
-                  </Link>
-                ),
+                tiltProgramUrl: process.env.NEXT_PUBLIC_ABC_TILT_LINK ?? '',
+                linkClassName: 'font-inherit bold',
               }),
             })}
           </Typography>

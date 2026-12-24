@@ -103,6 +103,7 @@ const SuperAdminPage = ({ modelCampaigns }: Props) => {
 
   const onSubmit = async (command: UpdateModelCampaignCommand) => {
     await callServerFunction(() => updateModelCampaignCommand(command), {
+      getErrorMessage: (errorMessage) => t(errorMessage),
       onSuccess: () => {
         showSuccessToast(t('success'))
         router.refresh()

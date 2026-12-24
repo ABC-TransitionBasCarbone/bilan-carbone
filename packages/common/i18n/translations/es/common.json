@@ -250,7 +250,7 @@
     "Server error": "Se ha producido un error del servidor, póngase en contacto con el soporte",
     "default": "Se ha producido un error, inténtelo de nuevo. Si el problema persiste, póngase en contacto con el soporte.",
     "error": "Se ha producido un error...",
-    "contactSupport": "Se ha producido un problema. Intente volver a <link>la página de inicio</link>. <p>Si no funciona, póngase en contacto con nuestro soporte en <m></m> o intente <logout>volver a iniciar sesión</logout>.</p>",
+    "contactSupport": "Se ha producido un problema. Intente volver a [la página de inicio](<{homePageUrl}>). <p>Si no funciona, póngase en contacto con nuestro soporte en <m></m> o intente <logout>volver a iniciar sesión</logout>.</p>",
     "duplicateScopeCombination": "Ya existe un objetivo con el mismo perímetro (sitios, etiquetas, subcategorías) y el mismo año objetivo para esta trayectoria"
   },
   "email": {
@@ -320,7 +320,7 @@
     "role": "Rol",
     "level": "Formación",
     "create": "Invitar al usuario/a",
-    "Not authorized": "No es posible invitar a este usuario/a. Póngase en contacto con el <link>soporte</link> para más información.",
+    "Not authorized": "No es posible invitar a este usuario/a. Póngase en contacto con el [soporte](<{supportUrl}>) para más información.",
     "validation": {
       "email": "Introduzca un correo electrónico válido",
       "firstName": "Introduzca un nombre",

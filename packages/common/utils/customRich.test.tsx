@@ -1,0 +1,215 @@
+import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { afterEach, describe, expect, it, jest } from '@jest/globals'
+import { createTranslator, NextIntlClientProvider } from 'next-intl'
+import { createElement, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { customRich } from './customRich'
+
+const renderRich = (
+  message: string,
+  locale?: string,
+  params: Record<string, string | ((children: ReactNode) => ReactNode)> = {},
+) => {
+  const t = createTranslator({
+    locale: 'en',
+    messages: { description: message, links: { faqUrl: 'https://example.com/faq' } },
+  })
+  return renderToStaticMarkup(
+    createElement('div', null, customRich(t, 'description', params, Environment.BC, undefined, locale)),
+  )
+}
+
+afterEach(() => {
+  jest.restoreAllMocks()
+})
+
+describe('customRich inline links', () => {
+  it('uses the URL as the visible label when the link has no text', () => {
+    const markup = renderRich('[](https://example.com/method)', 'en')
+    const link = document.createElement('div')
+    link.innerHTML = markup
+
+    expect(link.querySelector('a')).toMatchObject({
+      href: 'https://example.com/method',
+      textContent: 'https://example.com/method',
+      target: '_blank',
+      rel: 'noreferrer noopener',
+    })
+  })
+
+  it('resolves an interpolated URL and uses it as the label when empty', () => {
+    const markup = renderRich('[]({documentationUrl})', 'en', {
+      documentationUrl: 'https://example.com/method',
+    })
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/method')
+    expect(container.querySelector('a')?.textContent).toBe('https://example.com/method')
+  })
+
+  it('renders internal routes without opening a new tab', () => {
+    const markup = renderRich('[My objectives]({objectivesUrl})', 'en', {
+      objectivesUrl: '/etudes/123/trajectoires',
+    })
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/etudes/123/trajectoires')
+    expect(container.querySelector('a')?.getAttribute('target')).toBeNull()
+  })
+
+  it('keeps the translated label and nested rich formatting', () => {
+    const markup = renderRich('Read [<b>the method</b>](https://example.com/method).', 'en')
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/method')
+    expect(container.querySelector('.bold')?.textContent).toBe('the method')
+  })
+
+  it('keeps unsafe link labels readable without rendering anchors', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    const markup = renderRich('[the method](javascript:alert(1))', 'en')
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.textContent).toBe('the method')
+    expect(container.querySelector('a')).toBeNull()
+    expect(console.error).toHaveBeenCalledWith(
+      'customRich: invalid translated link',
+      expect.objectContaining({ key: 'description', reason: 'invalid URL for inlineLink0' }),
+    )
+  })
+
+  it('leaves incomplete Markdown links as text', () => {
+    const message = '[unclosed](https://example.com'
+    const container = document.createElement('div')
+    container.innerHTML = renderRich(message, 'en')
+
+    expect(container.textContent).toBe(message)
+    expect(container.querySelector('a')).toBeNull()
+  })
+
+  it('renders escaped brackets in Markdown link labels', () => {
+    const container = document.createElement('div')
+    container.innerHTML = renderRich('[the \\[method\\]](https://example.com/method)', 'en')
+
+    expect(container.querySelector('a')?.textContent).toBe('the [method]')
+  })
+
+  it('keeps legacy links mapped to the FAQ URL', () => {
+    const markup = renderRich('<link>FAQ</link>')
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/faq')
+  })
+
+  it('uses the FAQ URL as the label for an empty legacy link', () => {
+    const markup = renderRich('<link></link>')
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/faq')
+    expect(container.querySelector('a')?.textContent).toBe('https://example.com/faq')
+  })
+
+  it('renders mailto links without opening a new tab', () => {
+    const markup = renderRich('[Contact support]({supportUrl})', 'en', {
+      supportUrl: 'mailto:support@example.com',
+    })
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('mailto:support@example.com')
+    expect(container.querySelector('a')?.getAttribute('target')).toBeNull()
+    expect(container.querySelector('a')?.textContent).toBe('Contact support')
+  })
+
+  it('uses the current locale when an inline link has no explicit locale', () => {
+    const t = createTranslator({
+      locale: 'en',
+      messages: { description: '[My team]({teamUrl})' },
+    })
+    const markup = renderToStaticMarkup(
+      createElement(
+        NextIntlClientProvider,
+        { locale: 'en', messages: {} },
+        createElement('div', null, customRich(t, 'description', { teamUrl: '/equipe' })),
+      ),
+    )
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/equipe')
+  })
+
+  it.each<[Environment, string | undefined]>([
+    [Environment.BC, 'https://example.com/faq'],
+    [Environment.CUT, undefined],
+  ])('uses the positional environment for legacy links in %s', (env, expectedHref) => {
+    const t = createTranslator({
+      locale: 'fr',
+      messages: { description: '<faq>FAQ</faq>', links: { faqUrl: 'https://example.com/faq' } },
+    })
+    const container = document.createElement('div')
+    container.innerHTML = renderToStaticMarkup(createElement('div', null, customRich(t, 'description', {}, env)))
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe(expectedHref)
+    expect(container.textContent).toBe('FAQ')
+  })
+
+  it('accepts positional params, environment, and locale', () => {
+    const t = createTranslator({
+      locale: 'en',
+      messages: { description: '[My team]({teamUrl})' },
+    })
+    const markup = renderToStaticMarkup(
+      createElement('div', null, customRich(t, 'description', { teamUrl: '/equipe' }, Environment.BC, undefined, 'en')),
+    )
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/equipe')
+  })
+
+  it('resolves semantic FAQ tags for a namespaced message translator', () => {
+    const t = createTranslator({
+      locale: 'en',
+      messages: { checklist: { finished: 'Read the <faq>FAQ</faq>.' } },
+      namespace: 'checklist',
+    })
+    const linkTranslations = createTranslator({
+      locale: 'en',
+      messages: { faqUrl: 'https://example.com/faq' },
+    })
+    const markup = renderToStaticMarkup(
+      createElement('div', null, customRich(t, 'finished', {}, Environment.CUT, linkTranslations)),
+    )
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/faq')
+    expect(container.querySelector('a')?.textContent).toBe('FAQ')
+  })
+
+  it.each([Environment.BC, Environment.CUT])('resolves namespaced ABC links for the %s public page', (env) => {
+    const t = createTranslator({
+      locale: 'fr',
+      messages: { login: { explanation: 'Développé par <abcAssociation>ABC</abcAssociation>.' } },
+      namespace: 'login',
+    })
+    const linkTranslations = createTranslator({
+      locale: 'fr',
+      messages: { abcSiteUrl: 'https://example.com/abc' },
+    })
+    const markup = renderToStaticMarkup(
+      createElement('div', null, customRich(t, 'explanation', {}, env, linkTranslations)),
+    )
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/abc')
+  })
+})

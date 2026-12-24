@@ -1,6 +1,7 @@
 import { SEC, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
 import { Snackbar, SnackbarOrigin } from '@mui/material'
 import Alert from '@mui/material/Alert'
+import type { ReactNode } from 'react'
 
 export type ToastColors = 'success' | 'error' | 'info' | 'warning'
 
@@ -8,7 +9,7 @@ interface Props {
   position: SnackbarOrigin
   open: boolean
   onClose: () => void
-  message: string
+  message: ReactNode
   color: ToastColors
   toastKey: string
   duration?: number

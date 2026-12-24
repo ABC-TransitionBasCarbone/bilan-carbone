@@ -13,7 +13,7 @@
     "clear": "Borrar el valor",
     "Unknown CNC": "Este código CNC no se reconoce. Verifique su entrada o póngase en contacto con el soporte si cree que se trata de un error.",
     "Unknown SIRET or CNC": "Este Siret o código CNC no se reconoce. Verifique su entrada o póngase en contacto con el soporte si cree que se trata de un error.",
-    "Not authorized": "Este correo electrónico ya está registrado con una cuenta CUT o ha habido un problema al crearla. No dude en consultar <link>las preguntas frecuentes</link> o en contactar con <support>el soporte</support> si cree que se trata de un error.",
+    "Not authorized": "Este correo electrónico ya está registrado con una cuenta CUT o ha habido un problema al crearla. No dude en consultar <faq>las preguntas frecuentes</faq> o en contactar con <support>el soporte</support> si cree que se trata de un error.",
     "validation": {
       "siretOrCNC": "Introduzca un número CNC (recomendado) o Siret"
     }
@@ -35,7 +35,7 @@
     },
     "title": "Calcular su huella de carbono simplificada le permitirá:",
     "alert": {
-      "info": "La calculadora Count le permite estimar el impacto climático de su actividad. Es ante todo una herramienta de sensibilización. No se trata de un enfoque de transición baja en carbono, sino de una huella de carbono simplificada —en el sentido de la <link>Guía de comunicación sobre la contabilidad de carbono</link>—, centrada en las principales categorías de emisiones vinculadas a la actividad de las salas de cine."
+      "info": "La calculadora Count le permite estimar el impacto climático de su actividad. Es ante todo una herramienta de sensibilización. No se trata de un enfoque de transición baja en carbono, sino de una huella de carbono simplificada —en el sentido de la [Guía de comunicación sobre la contabilidad de carbono](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>)—, centrada en las principales categorías de emisiones vinculadas a la actividad de las salas de cine."
     },
     "info": {
       "0": "Comprender la medición del impacto de su establecimiento",

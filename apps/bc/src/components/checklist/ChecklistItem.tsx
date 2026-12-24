@@ -91,7 +91,7 @@ const ChecklistItem = ({
                 </Link>
               ),
               client: (children) => (
-                <Link href={`/organisations/${clientId ? clientId : organizationVersionId}/modifier`} onClick={onClose}>
+                <Link href={`/organisations/${clientId || organizationVersionId}/modifier`} onClick={onClose}>
                   {children}
                 </Link>
               ),

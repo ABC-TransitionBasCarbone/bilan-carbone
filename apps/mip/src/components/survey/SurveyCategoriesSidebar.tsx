@@ -3,6 +3,7 @@
 import { useMipPublicodes } from '@/lib/publicodes/MipPublicodesProvider'
 import { getSurveyCategoryKeysFromParsedRules } from '@/lib/publicodes/mip-engine'
 import { hasRuleAnswer } from '@/lib/publicodes/mip-rules'
+import type { CategoryResult } from '@/types/survey.types'
 import {
   formatMassKilograms,
   getCategoryClassSuffix,
@@ -20,11 +21,7 @@ interface Props {
   relevantQuestions: string[]
 }
 
-interface CategoryItem {
-  key: string
-  titre: string
-  icones: string
-  valueKg: number
+interface CategoryItem extends CategoryResult {
   isActive: boolean
   toneClassName: string
   completedQuestions: number

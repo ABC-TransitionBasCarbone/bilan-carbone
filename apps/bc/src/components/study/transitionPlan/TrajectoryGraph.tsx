@@ -450,7 +450,11 @@ const TrajectoryGraph = ({
       {validatedOnly && unvalidatedSourcesInfo.totalCount > 0 && (
         <Alert severity="warning">
           {unvalidatedSourcesInfo.currentStudyCount > 0 && (
-            <div>{customRich(t, 'unvalidatedSourcesWarning', { count: unvalidatedSourcesInfo.currentStudyCount })}</div>
+            <div>
+              {customRich(t, 'unvalidatedSourcesWarning', {
+                count: unvalidatedSourcesInfo.currentStudyCount,
+              })}
+            </div>
           )}
           {unvalidatedSourcesInfo.linkedStudies.length > 0 && (
             <div className="mt1">
@@ -460,7 +464,9 @@ const TrajectoryGraph = ({
               {unvalidatedSourcesInfo.linkedStudies.map((study, index) => (
                 <span key={study.id}>
                   <Link href={`/etudes/${study.id}`}>{study.name}</Link>
-                  {customRich(t, 'unvalidatedSourcesLinkedStudyCount', { count: study.unvalidatedCount })}
+                  {customRich(t, 'unvalidatedSourcesLinkedStudyCount', {
+                    count: study.unvalidatedCount,
+                  })}
                   {index < unvalidatedSourcesInfo.linkedStudies.length - 1 && ', '}
                 </span>
               ))}
@@ -502,11 +508,7 @@ const TrajectoryGraph = ({
                     >
                       <p>
                         {customRich(t, 'overshootTrajectoryGlossary.description', {
-                          link: (children) => (
-                            <Link href={tDocumentation('carbonBudget')} target="_blank" rel="noreferrer noopener">
-                              {children}
-                            </Link>
-                          ),
+                          carbonBudgetUrl: tDocumentation('carbonBudget'),
                         })}
                       </p>
                     </GlossaryIconModal>

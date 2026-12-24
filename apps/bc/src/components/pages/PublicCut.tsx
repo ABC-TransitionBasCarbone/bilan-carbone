@@ -34,6 +34,7 @@ interface Props {
 }
 const PublicCutPage = ({ children, question }: Props) => {
   const t = useTranslations('login')
+  const tLinks = useTranslations('links')
   const tLocale = useTranslations('locale')
   const [locale, setLocale] = useState<LocaleType>(defaultLocale)
 
@@ -62,7 +63,7 @@ const PublicCutPage = ({ children, question }: Props) => {
               <Divider sx={{ borderColor: 'primary.contrastText' }} className={styles.divider} />
             </div>
             <Typography className={classNames(styles.explanation, styles.richLinksCut)}>
-              {customRich(t, 'explanation', {}, Environment.CUT)}
+              {customRich(t, 'explanation', {}, Environment.CUT, tLinks)}
             </Typography>
           </Box>
         </Box>

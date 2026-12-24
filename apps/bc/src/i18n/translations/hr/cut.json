@@ -13,7 +13,7 @@
     "clear": "Izbriši vrijednost",
     "Unknown CNC": "Ovaj CNC kod nije prepoznat. Provjerite unos ili se obratite podršci ako mislite da je riječ o pogrešci.",
     "Unknown SIRET or CNC": "Ovaj Siret ili CNC kod nije prepoznat. Provjerite unos ili se obratite podršci ako mislite da je riječ o pogrešci.",
-    "Not authorized": "Ovaj email već je registriran s CUT računom ili je došlo do problema pri njegovoj izradi. Slobodno pogledajte <link>česta pitanja</link> ili se obratite <support>podršci</support> ako mislite da je riječ o pogrešci.",
+    "Not authorized": "Ovaj email već je registriran s CUT računom ili je došlo do problema pri njegovoj izradi. Slobodno pogledajte <faq>česta pitanja</faq> ili se obratite <support>podršci</support> ako mislite da je riječ o pogrešci.",
     "validation": {
       "siretOrCNC": "Unesite broj CNC (preporučeno) ili Siret"
     }
@@ -35,7 +35,7 @@
     },
     "title": "Izračun vašeg pojednostavljenog ugljičnog otiska omogućit će vam da:",
     "alert": {
-      "info": "Kalkulator Count omogućuje vam procjenu utjecaja vaše djelatnosti na klimu. To je prije svega alat za podizanje svijesti. Nije riječ o postupku niskougljične tranzicije, već o pojednostavljenom ugljičnom otisku — u smislu <link>Vodiča za komunikaciju o ugljičnom računovodstvu</link> — usmjerenom na glavne kategorije emisija povezane s djelatnošću kino dvorana."
+      "info": "Kalkulator Count omogućuje vam procjenu utjecaja vaše djelatnosti na klimu. To je prije svega alat za podizanje svijesti. Nije riječ o postupku niskougljične tranzicije, već o pojednostavljenom ugljičnom otisku — u smislu [Vodiča za komunikaciju o ugljičnom računovodstvu](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — usmjerenom na glavne kategorije emisija povezane s djelatnošću kino dvorana."
     },
     "info": {
       "0": "Razumjeti mjerenje utjecaja vaše ustanove",

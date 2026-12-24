@@ -1,5 +1,14 @@
 import nextJest from 'next/jest.js'
 import { nextJestBaseConfig } from '../../packages/common/tooling/jest-config/jest.base.ts'
 
-// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-export default nextJest({ dir: './' })(nextJestBaseConfig)
+const createJestConfig = nextJest({ dir: './' })(nextJestBaseConfig)
+
+const jestConfig = async () => ({
+  ...(await createJestConfig()),
+  transformIgnorePatterns: [
+    '/node_modules/(?!(marked|next-intl|use-intl|intl-messageformat|@formatjs|geist|next/(dist|src)/(client|shared/lib))/)',
+    '^.+\\.module\\.(css|sass|scss)$',
+  ],
+})
+
+export default jestConfig

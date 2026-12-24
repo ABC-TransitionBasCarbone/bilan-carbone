@@ -11,7 +11,7 @@
   "login": {
     "welcome": "<b>Welcome on Cap Carbone & Bilan Carbone®+ for associations !</b>",
     "subtext": "",
-    "explanation": "Because low-carbon transition methods have long been designed for companies, we have co-constructed specific versions of our tools, <b>with and for the non-profit world</b>. <br></br><br></br> The <b>ABC</b> and the <b>Tilt Movement</b> are two associations that here combine their expertise to present you with two tools: <b>Cap Carbone</b>, which allows you, <b>without any conditions</b>, to carry out a simplified and accessible carbon footprint to take the first step without prior training, and the <b>Bilan Carbone®+ associatif</b>, which allows you to apply the Bilan Carbone® method and its sector-specific version for the non-profit sphere. This second part of the tool is <b>freely accessible to all French associations trained in the method</b>. <br></br><br></br> For more information, <link><white><underline>click here</underline></white></link>!",
+    "explanation": "Because low-carbon transition methods have long been designed for companies, we have co-constructed specific versions of our tools, <b>with and for the non-profit world</b>. <br></br><br></br> The <b>ABC</b> and the <b>Tilt Movement</b> are two associations that here combine their expertise to present you with two tools: <b>Cap Carbone</b>, which allows you, <b>without any conditions</b>, to carry out a simplified and accessible carbon footprint to take the first step without prior training, and the <b>Bilan Carbone®+ associatif</b>, which allows you to apply the Bilan Carbone® method and its sector-specific version for the non-profit sphere. This second part of the tool is <b>freely accessible to all French associations trained in the method</b>. <br></br><br></br> For more information, [<white><underline>click here</underline></white>](<{tiltABCPageUrl}>)!",
     "form": {
       "activate": "Create my account"
     }
@@ -22,7 +22,7 @@
     "siretPlaceholder": "Your Siret",
     "emailPlaceholder": "Your email",
     "siretRequired": "Please enter a Siret",
-    "Not authorized": "This email is already used for Tilt or there's an issue with the account creation. Please see <link>the FAQ</link> or <support>contact support</support> if you think this is an error.",
+    "Not authorized": "This email is already used for Tilt or there's an issue with the account creation. Please see <faq>the FAQ</faq> or <support>contact support</support> if you think this is an error.",
     "Not association SIRET": "This tool is reserved for non-profit organisations. Please use the classic version of Bilan Carbone®+",
     "validation": {
       "siret": "Please enter a Siret"
@@ -124,8 +124,8 @@
     "mySimplifiedStudies": "Cap Carbone - My Footprints",
     "createSimplified": "Create a footprint",
     "seeSimplified": "See my footprint",
-    "cannotCreateStudy": "To create a Carbon Footprint® you must be trained in the method! <link>Learn more</link>",
-    "canCreateFootPrint": "You can however create a <link>carbon footprint</link> allowing you to estimate your impact",
+    "cannotCreateStudy": "To create a Carbon Footprint® you must be trained in the method! [Learn more](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
+    "canCreateFootPrint": "You can however create a [carbon footprint](<{footprintsPageUrl}>) allowing you to estimate your impact",
     "navigation": {
       "generalData": "General data",
       "title": "My Footprint"
@@ -139,7 +139,7 @@
         "button": "Give us your feedback ! ✨",
         "title": "Give us your feedback ! ✨"
       },
-      "simplifiedFeedback": "Congratulations! You have just completed the simplified carbon footprint of your association. This is an excellent introduction to carbon accounting! You must now <b>take action based on these results</b>, because the primary goal of any carbon accounting approach must be the <b>reduction of GHG emissions</b>. Keep in mind that reducing emissions does not necessarily require scaling back your activity, particularly if that activity helps avoid emissions among other actors or provides significant social value. This is especially important in the case of associations.<br></br><br></br> We encourage you to repeat this simplified carbon footprint next year to check that you are on the right track, or, even better, <b>to carry out a genuine Bilan Carbone®</b> in order to gain greater accuracy in estimating your emissions and to establish a real transition plan! To get started, nothing could be simpler: just get trained in the method, or sign up for the Tilt Envol programme of the Tilt Movement. More information <link>here</link>! <br></br><br></br> If you have any feedback about the tool, please feel free to share it with us via the feedback questionnaire available at the top of this page, or by email at <support>support</support>.",
+      "simplifiedFeedback": "Congratulations! You have just completed the simplified carbon footprint of your association. This is an excellent introduction to carbon accounting! You must now <b>take action based on these results</b>, because the primary goal of any carbon accounting approach must be the <b>reduction of GHG emissions</b>. Keep in mind that reducing emissions does not necessarily require scaling back your activity, particularly if that activity helps avoid emissions among other actors or provides significant social value. This is especially important in the case of associations.<br></br><br></br> We encourage you to repeat this simplified carbon footprint next year to check that you are on the right track, or, even better, <b>to carry out a genuine Bilan Carbone®</b> in order to gain greater accuracy in estimating your emissions and to establish a real transition plan! To get started, nothing could be simpler: just get trained in the method, or sign up for the Tilt Envol programme of the Tilt Movement. More information [here](<{tiltProgramUrl}>)! <br></br><br></br> If you have any feedback about the tool, please feel free to share it with us via the feedback questionnaire available at the top of this page, or by email at <support>support</support>.",
       "resultsWord": "Bilan Carbone® report - Associative Sphere"
     },
     "structure": {
@@ -168,57 +168,61 @@
         "postInfo": "Infos on this post",
         "close": "Close",
         "informations": "Infos",
-        "IntrantsBiensEtMatieresTilt": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "IntrantsBiensEtMatieresTilt": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "IntrantsBiensEtMatieresTiltLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/intrants-biens-et-services#intrants-biens-et-matieres",
-        "Alimentation": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "Alimentation": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "AlimentationLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/alimentation",
-        "IntrantsServices": "To obtain more info on how to handle this post, please see the  <link>associative method</link>.",
+        "IntrantsServices": "To obtain more info on how to handle this post, please see the  [associative method](<{postGuidanceUrl}>).",
         "IntrantsServicesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/intrants-biens-et-services#intrants-services",
-        "EquipementsEtImmobilisations": "To obtain more info on how to handle this post, please see the  <link>associative method</link>.",
+        "EquipementsEtImmobilisations": "To obtain more info on how to handle this post, please see the  [associative method](<{postGuidanceUrl}>).",
         "EquipementsEtImmobilisationsLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/intrants-biens-et-services#equipements-et-immobilisations",
-        "ConstructionDesLocaux": "To obtain more info on how to handle this post, please see the  <link>associative method</link>.",
+        "ConstructionDesLocaux": "To obtain more info on how to handle this post, please see the  [associative method](<{postGuidanceUrl}>).",
         "ConstructionDesLocauxLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/locaux-et-infrastructures#construction-des-locaux",
-        "Energies": "To obtain more info on how to handle this post, please see the <link>Plan Carbone Général</link>.",
+        "Energies": "To obtain more info on how to handle this post, please see the [Plan Carbone Général](<{postGuidanceUrl}>).",
         "EnergiesLink": "https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation",
-        "DechetsDirectstilt": "To obtain more info on how to handle this post, please see the  <link>Plan Carbone Général</link>.",
+        "DechetsDirectstilt": "To obtain more info on how to handle this post, please see the  [Plan Carbone Général](<{postGuidanceUrl}>).",
         "DechetsDirectstiltLink": "https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation",
-        "FroidEtClim": "To obtain more info on how to handle this post, please see the <link>Plan Carbone Général</link>.",
+        "FroidEtClim": "To obtain more info on how to handle this post, please see the [Plan Carbone Général](<{postGuidanceUrl}>).",
         "FroidEtClimLink": "https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation",
-        "Utilisation": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "Utilisation": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "UtilisationLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/utilisation-et-fin-de-vie",
-        "FinDeVietilt": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "FinDeVietilt": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "FinDeVietiltLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/utilisation-et-fin-de-vie",
-        "Teletravail": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "Teletravail": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "TeletravailLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/teletravail",
-        "DeplacementsFabricationDesVehicules": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "DeplacementsFabricationDesVehicules": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "DeplacementsFabricationDesVehiculesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#fabrication-des-vehicules",
-        "DeplacementsDomicileTravailSalaries": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "DeplacementsDomicileTravailSalaries": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "DeplacementsDomicileTravailSalariesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-entre-le-domicile-et-lassociation",
-        "DeplacementsDomicileTravailBenevoles": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "DeplacementsDomicileTravailBenevoles": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "DeplacementsDomicileTravailBenevolesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-entre-le-domicile-et-lassociation",
-        "DeplacementsDansLeCadreDUneMissionAssociativeSalaries": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "DeplacementsDansLeCadreDUneMissionAssociativeSalaries": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "DeplacementsDansLeCadreDUneMissionAssociativeSalariesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-dans-le-cadre-dune-mission-associative",
-        "DeplacementsDansLeCadreDUneMissionAssociativeBenevoles": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "DeplacementsDansLeCadreDUneMissionAssociativeBenevoles": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "DeplacementsDansLeCadreDUneMissionAssociativeBenevolesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-dans-le-cadre-dune-mission-associative",
-        "DeplacementsDesBeneficiaires": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "DeplacementsDesBeneficiaires": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "DeplacementsDesBeneficiairesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-des-beneficiaires",
-        "TransportDeMarchandises": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "TransportDeMarchandises": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "TransportDeMarchandisesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#transport-de-marchandises",
-        "TransportFabricationDesVehicules": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "TransportFabricationDesVehicules": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "TransportFabricationDesVehiculesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#fabrication-des-vehicules",
-        "Agriculturetilt": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "Agriculturetilt": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "AgriculturetiltLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/locaux-et-infrastructures#exploitation-des-locaux",
-        "ActivitesIndustrielles": "To obtain more info on how to handle this post, please see the <link>associative method</link>.",
+        "ActivitesIndustrielles": "To obtain more info on how to handle this post, please see the [associative method](<{postGuidanceUrl}>).",
         "ActivitesIndustriellesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/locaux-et-infrastructures#exploitation-des-locaux",
-        "DeplacementsDePersonneSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is <exemplequestionnairetorefacto>an example</exemplequestionnairetorefacto>, to be implemented in the survey tool of your choice.",
-        "AlimentationSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is <exemplequestionnairetorefacto>an example</exemplequestionnairetorefacto>, to be implemented in the survey tool of your choice.",
-        "ServiceEtNumeriqueSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is <exemplequestionnairetorefacto>an example</exemplequestionnairetorefacto>, to be implemented in the survey tool of your choice.",
-        "EquipementsEtImmobilisationsSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is <exemplequestionnairetorefacto>an example</exemplequestionnairetorefacto>, to be implemented in the survey tool of your choice."
+        "DeplacementsDePersonneSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is [an example](<https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey>), to be implemented in the survey tool of your choice.",
+        "AlimentationSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is [an example](<https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey>), to be implemented in the survey tool of your choice.",
+        "ServiceEtNumeriqueSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is [an example](<https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey>), to be implemented in the survey tool of your choice.",
+        "EquipementsEtImmobilisationsSimplified": "To collect the data required to complete this category, we encourage you to circulate a questionnaire within your association. Here is [an example](<https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey>), to be implemented in the survey tool of your choice."
       }
     }
   },
   "ressources": {
-    "supportTools": "This tool has been developed by the <abcAssociation>Association for the Low Carbon Transition</abcAssociation> in partnership with :"
+    "supportTools": "This tool has been developed by the <abcAssociation>Association for the Low Carbon Transition</abcAssociation> in partnership with :",
+    "partners": {
+      "mouvementTilt": "[Mouvement Tilt](<https://mouvement-tilt.com/>)",
+      "udes": "[UDES](<https://www.udes.fr/>)"
+    }
   },
   "navigation": {
     "footprints": "My Footprints",

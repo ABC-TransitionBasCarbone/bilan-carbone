@@ -24,7 +24,6 @@ import { isAdvanced } from '@abc-transitionbascarbone/common/utils/environments'
 import type { IsSuccess } from '@abc-transitionbascarbone/common/utils/serverResponse'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -168,7 +167,8 @@ const EditOrganizationForm = ({ organizationVersion, caUnit, isCut = false, disa
                   {customRich(tStudySites, 'existingSite', {
                     name: () =>
                       `${studySite.site.name}${studySite.study.organizationVersion.isCR ? ` (${studySite.site.organization.name})` : ''}`,
-                    link: () => <Link href={`/etudes/${studySite.studyId}/perimetre`}>{studySite.study.name}</Link>,
+                    studyPerimeterUrl: `/etudes/${studySite.studyId}/perimetre`,
+                    studyName: studySite.study.name,
                   })}
                 </li>
               ))}

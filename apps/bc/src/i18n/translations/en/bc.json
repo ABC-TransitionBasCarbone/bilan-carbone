@@ -19,7 +19,7 @@
     "faqUrl": "https://association-pour-la-transition-1.gitbook.io/bc+"
   },
   "home": {
-    "userToValidate": "A user has been added to your organisation because they have just been trained in the carbon assessment method. Go to <link>your team page</link> to validate their account",
+    "userToValidate": "A user has been added to your organisation because they have just been trained in the carbon assessment method. Go to [your team page](<{teamPageUrl}>) to validate their account",
     "title": "Completing your impact assessment will allow you to:",
     "info": {
       "0": "Understand the impact assessment of your establishment",
@@ -302,7 +302,7 @@
     "consent": "I understand that I am creating an account as part of my training, and that the training organization supporting me will be able to see what I do on my account.",
     "emailRequired": "Please enter an email",
     "validate": "Validate",
-    "Not authorized": "You are not authorized. Please see <link>the FAQ</link> or <support>contact support</support> if you think this is an error.",
+    "Not authorized": "You are not authorized. Please see <faq>the FAQ</faq> or <support>contact support</support> if you think this is an error.",
     "Request sent": "A request has been sent to your colleagues",
     "Email sent": "You will receive an email to finish your account validation.",
     "Organization activation in progress": "A colleague is already activating this organisation. Please allow them up to 24 hours to complete the activation before trying again.",
@@ -428,14 +428,14 @@
     "createFirstStudy": "Create my first Bilan Carbone®",
     "seeResults": "See results",
     "firstStudyMessage": "It's time to get started! We invite you to create your first bilan.",
-    "cannotCreateStudy": "To be able to carry out Bilan Carbone® assessments, you must be trained in the method! <link>Learn more</link>",
+    "cannotCreateStudy": "To be able to carry out Bilan Carbone® assessments, you must be trained in the method! [Learn more](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
     "canCreateFootPrint": "If your training does not appear on your account, send your certificate to <support>support</support>. If it is properly recognised and you wish to create Bilan Carbone® assessments, ask an administrator of your organisation to change your role to collaborator or administrator. More information is available in <faq>the FAQ</faq>.",
     "validatedSources": "<data>{validated} / {total}</data> Validated emission sources",
     "information": "Information",
     "validatedOnly": "Validated emission sources",
     "validatedOnlyDescription": "For each Bilan Carbone®, one or more validators can be defined. These validators are responsible for validating the sources of emissions once they have been entered by the study's contributors and editors. By default, only validated emissions appear in your results, but you can change this behaviour via the \"Settings\" menu.",
-    "withDependenciesDescription": "The new Bilan Carbone® method introduces the concept of responsibility and dependency. It is strongly recommended that the results of the Bilan Carbone® are presented with and without the \"Use in dependence\" subcategory, as the organisation is generally not in a position to act easily on this subcategory. On the other hand, this subcategory remains crucial for understanding the risks to which the organisation is exposed, particularly if it is dependent on high-carbon sectors or activities. The final result should include dependency. For more information on these new concepts, please consult <link>this page</link>.",
-    "monetaryRatioDescription": "It is strongly discouraged to use spend-based emission factors when an alternative is possible. You can find more information on the <monetaryLink>methodology</monetaryLink>.",
+    "withDependenciesDescription": "The new Bilan Carbone® method introduces the concept of responsibility and dependency. It is strongly recommended that the results of the Bilan Carbone® are presented with and without the \"Use in dependence\" subcategory, as the organisation is generally not in a position to act easily on this subcategory. On the other hand, this subcategory remains crucial for understanding the risks to which the organisation is exposed, particularly if it is dependent on high-carbon sectors or activities. The final result should include dependency. For more information on these new concepts, please consult [this page](<{dependencyResponsibilityUrl}>).",
+    "monetaryRatioDescription": "It is strongly discouraged to use spend-based emission factors when an alternative is possible. You can find more information on the [methodology](<{monetaryRatioUrl}>).",
     "selectSite": "Before filling in the details, choose a site",
     "see": "See my Bilan Carbone®",
     "navigation": {
@@ -527,7 +527,7 @@
         "realizationDates": "Study completion date",
         "realizationDatesDescription": "This is the period during which you will be working on the study: filling in emission sources, exporting, etc. These dates are not compulsory and you can always access the study outside the indicated period.",
         "type": "Bilan Carbone® maturity",
-        "typeDescription": "The new version of the Bilan Carbone® method introduces three levels of maturity for the organisations. For more details, please consult <link>this page</link>.",
+        "typeDescription": "The new version of the Bilan Carbone® method introduces three levels of maturity for the organisations. For more details, please consult [this page](<{dataMaturityUrl}>).",
         "visibility": "Visibility of the Bilan Carbone®",
         "visibilityDescription": "Choose whether your Bilan Carbone® should be shared with the team, i.e. accessible to all your colleagues that are registered in your team, or confidential, i.e. only accessible to the people you specifically add in this study (from the framework page). The administrators of your organisation have access to all Bilan Carbone®, regardless of their visibility.",
         "exports": "Exports",
@@ -665,7 +665,7 @@
         },
         "role": {
           "information": "Information",
-          "description": "Here you can manage the contributors to your study. They will have access to certain categories and subcategories (which you can define) and will be able to fill in some information for emission sources that you have already created in the study. For more information on the contributor interface, please see our <link>FAQ</link>."
+          "description": "Here you can manage the contributors to your study. They will have access to certain categories and subcategories (which you can define) and will be able to fill in some information for emission sources that you have already created in the study. For more information on the contributor interface, please see our <faq>FAQ</faq>."
         }
       },
       "table": {
@@ -798,7 +798,7 @@
           "replicate": "Change the overall organisation"
         }
       },
-      "information": "For more information on this section, you can refer to the Bilan Carbone® methodology: <link></link>"
+      "information": "For more information on this section, you can refer to the Bilan Carbone® methodology: [](<{documentationUrl}>)"
     },
     "results": {
       "type": "Type",
@@ -1115,7 +1115,7 @@
         "onboarding": {
           "title": "Prepare your transition plan",
           "description": "Developing a transition plan involves the following steps: <br></br><br></br> 1 - Visualise the <b>reference pathways</b> that align with the global ambitions of the Paris Agreement. <br></br> 2 - Select a <b>top-down decarbonization pathway</b>, i.e., the theoretical pathway your organisation should follow. <br></br> 3 - Build your <b>action plan</b>. <br></br> 4 - Estimate the projected impact of your action plan by calculating its <b>reduction potential</b> to develop your <b>bottom-up decarbonization pathway</b>. <br></br> 5 - Check for consistency: the <b>bottom-up pathway derived from your action plan shows the credibility of your top-down pathway</b> in the short to long term, depending on your level of maturity. <br></br><br></br> This page allows you to view the reference pathways derived from the <b>French National Low-Carbon Strategy</b> (SNBC) and the <b>Science-Based Targets Initiative</b> (SBTi). To do this, you can start by adding past emissions inventories and allocating your emissions by SNBC activity sector if you wish to use this pathway.",
-          "detailedInfo": "Two reference pathways—the SNBC and SBTi—are provided at the bottom of this page. You can view the decarbonization pathway your organisation should follow according to each of these. These pathways are based on <b>robust scientific logic</b>, but they also result from <b>socio-economic choices</b> (definition of needs, changes in supply and demand, policy directions, profitability, etc.). <br></br><br></br> Since the SNBC is broken down by major sectors of the French economy, you can select the sector that best fits your organisation, or allocate your emissions across the different sectors. The tool then applies the sector-specific pathways to the selected emissions and <b>combines them into a single SNBC pathway for your organisation</b>. If these sectors do not apply to your organisation, you should use the general pathway. If you break down your emissions across different sectors, you can of course keep a portion of your emissions assigned to the general pathway. More information on the SNBC is available <link1>here</link1>. <br></br><br></br> SBTi provides a pathway aimed at limiting global warming to <b>1.5°C</b>, and a second one aimed at limiting it to <b>well below 2°C</b>. You must also choose which of these two pathways you wish to view. "
+          "detailedInfo": "Two reference pathways—the SNBC and SBTi—are provided at the bottom of this page. You can view the decarbonization pathway your organisation should follow according to each of these. These pathways are based on <b>robust scientific logic</b>, but they also result from <b>socio-economic choices</b> (definition of needs, changes in supply and demand, policy directions, profitability, etc.). <br></br><br></br> Since the SNBC is broken down by major sectors of the French economy, you can select the sector that best fits your organisation, or allocate your emissions across the different sectors. The tool then applies the sector-specific pathways to the selected emissions and <b>combines them into a single SNBC pathway for your organisation</b>. If these sectors do not apply to your organisation, you should use the general pathway. If you break down your emissions across different sectors, you can of course keep a portion of your emissions assigned to the general pathway. More information on the SNBC is available [here](<{snbcUrl}>). <br></br><br></br> SBTi provides a pathway aimed at limiting global warming to <b>1.5°C</b>, and a second one aimed at limiting it to <b>well below 2°C</b>. You must also choose which of these two pathways you wish to view. "
         },
         "createButton": "Create my first custom pathway",
         "skipOnboarding": "Skip onboarding",
@@ -1221,7 +1221,7 @@
           },
           "overshootTrajectoryGlossary": {
             "title": "Adjusted pathway",
-            "description": "Your organisation has not decarbonized at the pace initially required by this pathway. As a result, the pathway has been <b>adjusted to comply with the <link>carbon budget</link> that you were initially allocated</b>. You will therefore see two displays: <br></br> - <b>The pathway in its original form</b>, with the baseline annual reduction rate <br></br> - <b>The adjusted pathway</b> for the current year, with the adjusted annual reduction rate <br></br><br></br> The pathway resulting from this adjustment is <b>more ambitious</b>. It is up to you to decide whether to comply with it or to create a new one. Note that if you decide today to follow a pathway with an older base year, it is entirely normal for you to fall short of its expectations. Pathway adjustments are triggered only when a difference <b> of more than 5% between the expectations and the Bilan Carbone® is observed</b>."
+            "description": "Your organisation has not decarbonized at the pace initially required by this pathway. As a result, the pathway has been <b>adjusted to comply with the [carbon budget](<{carbonBudgetUrl}>) that you were initially allocated</b>. You will therefore see two displays: <br></br> - <b>The pathway in its original form</b>, with the baseline annual reduction rate <br></br> - <b>The adjusted pathway</b> for the current year, with the adjusted annual reduction rate <br></br><br></br> The pathway resulting from this adjustment is <b>more ambitious</b>. It is up to you to decide whether to comply with it or to create a new one. Note that if you decide today to follow a pathway with an older base year, it is entirely normal for you to fall short of its expectations. Pathway adjustments are triggered only when a difference <b> of more than 5% between the expectations and the Bilan Carbone® is observed</b>."
           }
         },
         "linkedStudies": {
@@ -1278,7 +1278,7 @@
         "save": "Save",
         "cancel": "Cancel",
         "success": "You have created your first pathway!",
-        "successSubtitle": "To modify your pathway and associated objectives, you can go to the <link>My reduction objectives</link> section.",
+        "successSubtitle": "To modify your pathway and associated objectives, you can go to the [My reduction objectives](<{objectivesUrl}>) section.",
         "steps": {
           "chooseTrajectory": "Choosing my pathway",
           "defineObjectives": "Defining my reduction objectives"
@@ -1373,7 +1373,7 @@
           "referenceYearMethodDescription": "You cannot modify the reference date for a {method} pathway as it is dictated by the method.",
           "referenceYearMethodLink": "For more information, click here.",
           "correctedRate": "Adjusted rate calculation",
-          "correctedRateDescription": "If you choose a pathway with an older base year, your organisation may not have stayed on track so far. This results in an <b>overshoot of the <link>carbon budget</link> that you were initially allocated</b>. <br></br><br></br> If that happens, the pathway is <b>adjusted to maintain the carbon budget that you were initially allocated</b>, and an adjusted annual reduction rate is calculated. You will then see two displays: <br></br> - <b>The pathway in its initial state</b>, with the base annual reduction rate <br></br> - <b>The adjusted pathway</b> for the current year, with the adjusted annual reduction rate"
+          "correctedRateDescription": "If you choose a pathway with an older base year, your organisation may not have stayed on track so far. This results in an <b>overshoot of the [carbon budget](<{carbonBudgetUrl}>) that you were initially allocated</b>. <br></br><br></br> If that happens, the pathway is <b>adjusted to maintain the carbon budget that you were initially allocated</b>, and an adjusted annual reduction rate is calculated. You will then see two displays: <br></br> - <b>The pathway in its initial state</b>, with the base annual reduction rate <br></br> - <b>The adjusted pathway</b> for the current year, with the adjusted annual reduction rate"
         }
       },
       "scope": {
@@ -1419,7 +1419,7 @@
           "ratesWithFilters": "(with filters)",
           "ratesGlossary": {
             "title": "Baseline reduction rate and adjusted reduction rate",
-            "description": "The rates shown here are always calculated between the base year and the target year. The first rate is set when the pathway is created (or calculated based on the various rates defined at that time), while the second corresponds to the annual reduction you must achieve today to stay on track while <b>maintaining the <link>carbon budget</link> initially allocated to you</b>. <br></br> If only one rate is shown, this means that you are currently aligned with the corresponding pathway and that you are in line with the carbon budget that you were initially allocated."
+            "description": "The rates shown here are always calculated between the base year and the target year. The first rate is set when the pathway is created (or calculated based on the various rates defined at that time), while the second corresponds to the annual reduction you must achieve today to stay on track while <b>maintaining the [carbon budget](<{carbonBudgetUrl}>) initially allocated to you</b>. <br></br> If only one rate is shown, this means that you are currently aligned with the corresponding pathway and that you are in line with the carbon budget that you were initially allocated."
           },
           "referenceYear": "Base year",
           "actions": "Actions",
@@ -1556,7 +1556,7 @@
           "ReductionWithinOrganisationCoreBusiness": "Reduction within the organisation's core activities (Priority 1/6)",
           "glossaryTitle": "Action relevance levels",
           "information": "Information about relevance levels",
-          "learnMore": "For more information, please visit <link>this page</link>."
+          "learnMore": "For more information, please visit [this page](<{actionRelevanceUrl}>)."
         },
         "onboarding": {
           "title": "Create your action plan to achieve your objectives",
@@ -2044,7 +2044,7 @@
       "comment": "Other informations:",
       "GESDecomposition": "Breakdown of GHGs:",
       "factorParts": "Emission Factor Parts:",
-      "wasteModalContent": "The EFs dedicated to waste recycling (or to average end-of-life when it includes recycling) use a value of 41 kgCO₂e/t instead of the value assigned to them by the Base Empreinte®. This value corresponds to the collection, transportation and operation of metal storage on the Base Empreinte®, and <b>therefore excludes material regeneration</b>, which constitutes the majority of emissions related to recycling. This approach is chosen so as not to penalise recycling, which is nevertheless taken into account in the inputs within the Bilan Carbone® (an input made from recycled material generally emitting less than a new input). In the context of the Regulatory GHG Assessment, it is indeed the Base Empreinte® value that will be used in your export. A modal explaining the possible differences between the Bilan Carbone® and the Regulatory GHG Assessment will be available in the top left of this export. For more details, we invite you to consult <link1>annex 1</link1> of the Bilan Carbone® method or <link2>the pages concerning waste</link2> of the General Carbon Plan.",
+      "wasteModalContent": "The EFs dedicated to waste recycling (or to average end-of-life when it includes recycling) use a value of 41 kgCO₂e/t instead of the value assigned to them by the Base Empreinte®. This value corresponds to the collection, transportation and operation of metal storage on the Base Empreinte®, and <b>therefore excludes material regeneration</b>, which constitutes the majority of emissions related to recycling. This approach is chosen so as not to penalise recycling, which is nevertheless taken into account in the inputs within the Bilan Carbone® (an input made from recycled material generally emitting less than a new input). In the context of the Regulatory GHG Assessment, it is indeed the Base Empreinte® value that will be used in your export. A modal explaining the possible differences between the Bilan Carbone® and the Regulatory GHG Assessment will be available in the top left of this export. For more details, we invite you to consult [annex 1](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-1-grands-principes-de-comptabilisation-du-bilan-carbone-r#zoom-sur-le-recyclage-des-dechets>) of the Bilan Carbone® method or [the pages concerning waste](<https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation/dechets/dechets-de-bureau>) of the General Carbon Plan.",
       "wasteModalTitle": "Difference in recycling EF values",
       "yes": "Yes"
     },
@@ -2372,7 +2372,7 @@
     "studySites": {
       "title": "You cannot delete these sites",
       "description": "Some of your studies include the following sites. <warning>Please delete them from these studies before you can delete them from your organisation.</warning>",
-      "existingSite": "<name></name>: <link></link>",
+      "existingSite": "<name></name>: [{studyName}](<{studyPerimeterUrl}>)",
       "existingUnauthorizedSite": "{name} : {count, plural,  =1 {1 study} other { studies}} you do not have access to"
     },
     "card": {
@@ -2423,9 +2423,9 @@
     "glossary": {
       "title": "Glossary",
       "type": "Type",
-      "typeDescription": "The type of data is a denomination introduced by the new Bilan Carbone® method, which complements the calculation of uncertainties. For more information on the different types of data, please consult <link>this page</link>.",
+      "typeDescription": "The type of data is a denomination introduced by the new Bilan Carbone® method, which complements the calculation of uncertainties. For more information on the different types of data, please consult [this page](<{dataTypeUrl}>).",
       "quality": "Quality",
-      "qualityDescription": "Uncertainties are now calculated using qualitative notes on the quality of the emission factor and the quality of the activity data. The scores for the emission factor are taken directly from the databases, but those for the activity data must be entered. For more information on how scores are awarded, please consult <link>this page</link>.",
+      "qualityDescription": "Uncertainties are now calculated using qualitative notes on the quality of the emission factor and the quality of the activity data. The scores for the emission factor are taken directly from the databases, but those for the activity data must be entered. For more information on how scores are awarded, please consult [this page](<{uncertaintiesUrl}>).",
       "specificEmissionFactorQuality": "You can specifically adjust the quality of the emission factor in your emission source. The generic value of the emission factor is indicated by the {marker} symbol.",
       "version": "Emission factor from older version",
       "versionDescription": "You are modifying a study from the old BC+. As this emission factor does not exist in the version linked to your study ({bcVersion}), if you modify it, you will never be able to put it back."
@@ -2599,7 +2599,7 @@
     "form": "Typeform Questionnaire",
     "forbidden": {
       "title": "Blocked access",
-      "message": "You are not in our database of trained members, so you cannot access the training tab to take the refresher training course. If you believe this is an error, please follow the process outlined in our <link>FAQ</link>.",
+      "message": "You are not in our database of trained members, so you cannot access the training tab to take the refresher training course. If you believe this is an error, please follow the process outlined in our <faq>FAQ</faq>.",
       "backToHome": "Back to home"
     }
   },

@@ -45,37 +45,34 @@
     "completion": {
       "title": "My work-related footprint",
       "actions": {
-        "title": "Take action",
+        "title": "Your individual actions",
+        "description": "Select an action to find out how to take it.",
+        "empty": "No action has a calculated saving for your answers in this category.",
+        "available": "actions",
         "keyTab": "Key actions",
+        "equivalentTab": "What does it correspond to?"
+      },
+      "banner": {
+        "footprintTab": "My work-related footprint",
         "equivalentTab": "What does it correspond to?"
       },
       "transition": {
         "title": "Your reduction trajectory",
-        "context": "This reduction trajectory is your organisation’s reduction pathway applied to your personal footprint. Your footprint will not follow this path exactly, but it will tend to decrease in this way through changes in your work practices — and above all through the structural changes led by your organisation.",
+        "context": "This indicative trajectory applies a reduction inspired by the French national low-carbon strategy to your footprint. It does not necessarily reflect your organisation's targets. Achieving it depends on changes in work practices and structural changes within the organisation.",
+        "companyContext": "This indicative trajectory applies the reduction rates defined in the model to your footprint. They do not necessarily represent your organisation's targets. Achieving it depends on changes in work practices and structural changes within the organisation.",
         "startLabel": "Starting footprint ({year})",
         "endLabel": "Ending footprint ({year})"
       },
       "range": {
-        "minLabel": "0 tCO₂e",
-        "maxLabel": "Upper benchmark",
-        "limitLabel": "2050 Target"
+        "minLabel": "0",
+        "maxLabel": "12"
       },
       "topCategories": {
         "title": "My main emission categories"
       },
       "summary": {
-        "title": "Summary",
-        "subPosts": "Sub-categories"
-      },
-      "faq": {
-        "alone": {
-          "question": "Can I do it all on my own?",
-          "answer": "No. The ecological transition is a collective effort. The State, local authorities and companies all have a key role. Individual actions still matter to lead by example and accelerate change."
-        },
-        "start": {
-          "question": "Where should I start?",
-          "answer": "Focus on your two or three biggest emission sources first. High-impact actions usually reduce car travel, improve food habits, and avoid unnecessary digital purchases."
-        }
+        "title": "My footprint details",
+        "noSubPosts": "No sub-category to display"
       },
       "restart": "Restart survey"
     }
@@ -100,7 +97,8 @@
     "json": "JSON",
     "add": "Add new model",
     "edit": "Save changes",
-    "success": "Models changed successfully"
+    "success": "Models changed successfully",
+    "invalidTrajectoryReductionRates": "Model reduction rates must be between 0 and 1 and include values for 2030 and 2050."
   },
   "campaigns": {
     "editCampaigns": "Edit campaign",
@@ -147,6 +145,17 @@
       "averageFootprint": "Average footprint per collaborator",
       "respondents": "Respondents",
       "unitLegend": "tCO₂e: tonnes of carbon dioxide (CO₂) equivalent."
+    },
+    "objective": {
+      "nationalTarget": "National target: {value} t CO₂e per person by 2050",
+      "nationalTargetDescription": "France's goal to reach carbon neutrality by 2050 and help limit global warming to +2 °C.",
+      "you": "You",
+      "unit": "tonnes CO₂e / year",
+      "aboveTarget": "Today you are above {target} tonnes, the intermediate target we propose for 2030.",
+      "paceTitle": "Your indicative pace to reach {target} T by {year}",
+      "paceUnit": "{unit} per year",
+      "responseRate": "Response rate",
+      "respondentsDetail": "{count} out of {total} recipients ({rate}%)"
     },
     "filter": {
       "title": "Filter by entity"
@@ -211,7 +220,7 @@
     },
     "equivalent": {
       "title": "What does it correspond to?",
-      "description": "Compare the campaign's average footprint with concrete references to better understand its impact."
+      "description": "Compare your footprint with concrete references to better understand its impact."
     },
     "export": {
       "comments": {

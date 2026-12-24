@@ -32,7 +32,7 @@
     },
     "title": "A saját egyszerűsített karbonlábnyomod kiszámítása lehetővé teszi, hogy:",
     "alert": {
-      "info": "A Clickson kalkulátor lehetővé teszi, hogy becsüld tevékenységed klímahatását. Elsősorban tudatosság növelő eszköz. Nem alacsony szén-dioxid-kibocsátású átállási megközelítés, hanem egyszerűsített karbonlábnyom — a <link>Szén-dioxid elszámolás kommunikációs útmutatója</link> szerint —, az intézmények tevékenységéhez kapcsolódó fő kibocsátási forrásokra összpontosítva."
+      "info": "A Clickson kalkulátor lehetővé teszi, hogy becsüld tevékenységed klímahatását. Elsősorban tudatosság növelő eszköz. Nem alacsony szén-dioxid-kibocsátású átállási megközelítés, hanem egyszerűsített karbonlábnyom — a [Szén-dioxid elszámolás kommunikációs útmutatója](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) szerint —, az intézmények tevékenységéhez kapcsolódó fő kibocsátási forrásokra összpontosítva."
     },
     "info": {
       "0": "Megérteni az intézményed hatásának mérését",
@@ -108,7 +108,7 @@
           "confirmation": "Biztosan el akarod távolítani {email}-t a tanulmány diákjai közül?"
         },
         "role": {
-          "description": "Itt kezelheted a tanulmány diákjait. Hozzáférést kapnak bizonyos ponthoz és alponthoz (amit meghatározhatsz), és kitölthetik az általad már létrehozott kibocsátási források adatait. További információkért a közreműködői felületről, lásd a <link>GYIK</link>."
+          "description": "Itt kezelheted a tanulmány diákjait. Hozzáférést kapnak bizonyos ponthoz és alponthoz (amit meghatározhatsz), és kitölthetik az általad már létrehozott kibocsátási források adatait. További információkért a közreműködői felületről, lásd a <faq>GYIK</faq>."
         }
       },
       "versions": {
@@ -255,7 +255,7 @@
     "schoolPostalCodeOrNameRequired": "Kérjük, add meg az iskola irányítószámát vagy nevét",
     "validate": "Érvényesítés",
     "clear": "Érték törlése",
-    "Not authorized": "Ez az e-mail már használatban van a Clicksonon, vagy probléma merült fel a fiók létrehozásakor. Kérjük, nézd meg a <link>GYIK</link>-et, vagy <support>lépj kapcsolatba a támogatással</support>, ha hibát észlelsz.",
+    "Not authorized": "Ez az e-mail már használatban van a Clicksonon, vagy probléma merült fel a fiók létrehozásakor. Kérjük, nézd meg a <faq>GYIK</faq>-et, vagy <support>lépj kapcsolatba a támogatással</support>, ha hibát észlelsz.",
     "Not known school": "Kérjük, keresd meg és válaszd ki az intézményedet.",
     "validation": {
       "schoolPostalCodeOrName": "Kérjük, add meg az iskola irányítószámát vagy nevét"
@@ -297,7 +297,7 @@
   "newMember": {
     "title": "Adminisztrátor / munkatárs meghívása",
     "create": "Adminisztrátor / munkatárs meghívása",
-    "Not authorized": "Nem lehet meghívni ezt az adminisztrátort / munkatársat. További információért forduljon a <link>ügyfélszolgálathoz</link>.",
+    "Not authorized": "Nem lehet meghívni ezt az adminisztrátort / munkatársat. További információért forduljon a [ügyfélszolgálathoz](<{supportUrl}>).",
     "addedMember": "Az adminisztrátort / munkatársat sikeresen hozzáadtuk a szervezetéhez"
   },
   "role": {

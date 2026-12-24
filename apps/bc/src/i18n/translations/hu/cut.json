@@ -13,7 +13,7 @@
     "clear": "Érték törlése",
     "Unknown CNC": "Ez a CNC-kód nem ismerhető fel. Ellenőrizze a bevitelt, vagy forduljon az ügyfélszolgálathoz, ha úgy gondolja, hogy hibáról van szó.",
     "Unknown SIRET or CNC": "Ez a Siret- vagy CNC-kód nem ismerhető fel. Ellenőrizze a bevitelt, vagy forduljon az ügyfélszolgálathoz, ha úgy gondolja, hogy hibáról van szó.",
-    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy CUT-fiókkal, vagy probléma merült fel annak létrehozásakor. Nyugodtan tekintse meg a <link>gyakori kérdéseket</link>, vagy forduljon az <support>ügyfélszolgálathoz</support>, ha úgy gondolja, hogy hibáról van szó.",
+    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy CUT-fiókkal, vagy probléma merült fel annak létrehozásakor. Nyugodtan tekintse meg a <faq>gyakori kérdéseket</faq>, vagy forduljon az <support>ügyfélszolgálathoz</support>, ha úgy gondolja, hogy hibáról van szó.",
     "validation": {
       "siretOrCNC": "Adjon meg egy CNC- (ajánlott) vagy Siret-számot"
     }
@@ -35,7 +35,7 @@
     },
     "title": "Egyszerűsített szénlábnyomának kiszámítása lehetővé teszi, hogy:",
     "alert": {
-      "info": "A Count kalkulátor lehetővé teszi tevékenysége éghajlatra gyakorolt hatásának becslését. Ez elsősorban egy szemléletformáló eszköz. Nem egy alacsony szén-dioxid-kibocsátású átállási folyamatról van szó, hanem egy egyszerűsített szénlábnyomról – a <link>Szénelszámolásról szóló kommunikációs útmutató</link> értelmében –, amely a mozitermek tevékenységéhez kapcsolódó fő kibocsátási kategóriákra összpontosít."
+      "info": "A Count kalkulátor lehetővé teszi tevékenysége éghajlatra gyakorolt hatásának becslését. Ez elsősorban egy szemléletformáló eszköz. Nem egy alacsony szén-dioxid-kibocsátású átállási folyamatról van szó, hanem egy egyszerűsített szénlábnyomról – a [Szénelszámolásról szóló kommunikációs útmutató](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) értelmében –, amely a mozitermek tevékenységéhez kapcsolódó fő kibocsátási kategóriákra összpontosít."
     },
     "info": {
       "0": "Megérteni létesítménye hatásának mértékét",

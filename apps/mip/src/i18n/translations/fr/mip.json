@@ -45,37 +45,34 @@
     "completion": {
       "title": "Mon empreinte professionnelle",
       "actions": {
-        "title": "Passer à l'action",
+        "title": "Vos actions individuelles",
+        "description": "Cliquez sur une action pour découvrir comment la réaliser.",
+        "empty": "Aucune action avec un gain calculé pour vos réponses sur ce poste.",
+        "available": "actions",
         "keyTab": "Actions clés",
+        "equivalentTab": "A quoi cela équivaut ?"
+      },
+      "banner": {
+        "footprintTab": "Mon empreinte professionnelle",
         "equivalentTab": "A quoi cela équivaut ?"
       },
       "transition": {
         "title": "Votre trajectoire de réduction",
-        "context": "Cette trajectoire de réduction est la trajectoire de votre entreprise appliquée à votre empreinte. Votre empreinte ne suivra pas exactement ce chemin, mais baissera tendanciellement de cette manière via les changements de vos pratiques au travail, mais essentiellement par les changements structuraux menés par votre entreprise.",
+        "context": "Cette trajectoire indicative applique à votre empreinte une réduction inspirée de la stratégie nationale bas-carbone. Elle ne représente pas nécessairement les objectifs de votre entreprise. Sa réalisation dépend des changements de pratiques et des transformations structurelles de l'entreprise.",
+        "companyContext": "Cette trajectoire indicative applique à votre empreinte les taux de réduction définis dans le modèle. Ils ne représentent pas nécessairement les objectifs de votre entreprise. Sa réalisation dépend des changements de pratiques et des transformations structurelles de l'entreprise.",
         "startLabel": "Empreinte de départ ({year})",
         "endLabel": "Empreinte d'arrivée ({year})"
       },
       "range": {
-        "minLabel": "0 tCO₂e",
-        "maxLabel": "Repère haut",
-        "limitLabel": "Objectif 2050"
+        "minLabel": "0",
+        "maxLabel": "12"
       },
       "topCategories": {
         "title": "Mes principaux postes d'émissions"
       },
       "summary": {
-        "title": "Résumé",
-        "subPosts": "Sous-postes"
-      },
-      "faq": {
-        "alone": {
-          "question": "Est-ce que je peux y arriver tout seul ?",
-          "answer": "Non, la transition écologique est un effort collectif. L'État, les collectivités et les entreprises ont un rôle essentiel à jouer. Vos actions individuelles sont néanmoins importantes pour montrer l'exemple et accélérer le changement."
-        },
-        "start": {
-          "question": "Par où commencer ?",
-          "answer": "Concentrez-vous sur vos deux ou trois principales sources d'émissions. Les actions à plus fort impact sont celles qui réduisent vos déplacements en voiture, améliorent votre alimentation, et limitent vos achats numériques inutiles."
-        }
+        "title": "Détail de mon empreinte",
+        "noSubPosts": "Aucun sous-poste à afficher"
       },
       "restart": "Recommencer le sondage"
     }
@@ -100,7 +97,8 @@
     "json": "JSON",
     "add": "Ajouter un nouveau modèle",
     "edit": "Valider la modification",
-    "success": "Les modèles ont été modifié avec succès"
+    "success": "Les modèles ont été modifié avec succès",
+    "invalidTrajectoryReductionRates": "Les taux de réduction du modèle doivent être compris entre 0 et 1 et inclure les valeurs pour 2030 et 2050."
   },
   "campaigns": {
     "editCampaigns": "Modifier les campagnes",
@@ -147,6 +145,17 @@
       "averageFootprint": "Empreinte moyenne par collaborateur",
       "respondents": "Répondants",
       "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂)."
+    },
+    "objective": {
+      "nationalTarget": "Objectif national : {value} t de CO₂e par personne en 2050",
+      "nationalTargetDescription": "L'objectif de la France pour atteindre la neutralité carbone en 2050 et aider à limiter le réchauffement mondial à + 2 °C.",
+      "you": "Vous",
+      "unit": "tonnes CO₂e / an",
+      "aboveTarget": "Aujourd'hui, vous êtes au-dessus des {target} tonnes, l'objectif intermédiaire que nous proposons pour 2030.",
+      "paceTitle": "Votre rythme indicatif pour parvenir à {target} T en {year}",
+      "paceUnit": "{unit} par an",
+      "responseRate": "Taux de réponse",
+      "respondentsDetail": "{count} sur {total} destinataires ({rate}%)"
     },
     "filter": {
       "title": "Filtrer par entité"
@@ -211,7 +220,7 @@
     },
     "equivalent": {
       "title": "A quoi cela équivaut ?",
-      "description": "Comparez l'empreinte moyenne de la campagne avec des ordres de grandeur concrets pour mieux situer son impact."
+      "description": "Comparez votre empreinte avec des ordres de grandeur concrets pour mieux situer son impact."
     },
     "export": {
       "comments": {
