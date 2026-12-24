@@ -74,7 +74,7 @@ const StudiesList = async ({
       )}
       {!!archivedStudies.length && (
         <div className="main-container">
-          <Accordion>
+          <Accordion className={styles.archivedStudies} disableGutters elevation={0} square>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               {t('archivedStudies')} ({archivedStudies.length})
             </AccordionSummary>
