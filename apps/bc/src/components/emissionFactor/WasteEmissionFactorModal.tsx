@@ -8,7 +8,7 @@ import GlossaryIconModal from '../modals/GlossaryIconModal'
 const WasteEmissionFactorModal = () => {
   const t = useTranslations('emissionFactors.table')
   const locale = useLocale()
-  const modalContent = customRich(t, 'wasteModalContent', { env: Environment.BC, locale })
+  const modalContent = customRich(t, 'wasteModalContent', {}, Environment.BC, undefined, locale)
 
   return (
     <GlossaryIconModal title="wasteModalTitle" label="waste-emission-factor-modal" tModal="emissionFactors.table">

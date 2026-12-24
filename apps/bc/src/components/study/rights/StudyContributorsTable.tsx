@@ -412,7 +412,7 @@ const StudyContributorsTable = ({ study, canAddContributor }: Props) => {
         onClose={() => setDisplayRoles(false)}
         actions={[{ actionType: 'button', onClick: () => setDisplayRoles(false), children: tCommon('action.close') }]}
       >
-        <p className="mb-2">{customRich(tRole, 'description', { linkTranslations: tLinks })}</p>
+        <p className="mb-2">{customRich(tRole, 'description', {}, undefined, tLinks)}</p>
       </Modal>
       {contributorToDelete && (
         <Modal

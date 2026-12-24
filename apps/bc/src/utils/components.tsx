@@ -5,9 +5,7 @@ export const handleWarningText = (t: Translations, text: string) => {
   return (
     <span>
       {customRich(t, text, {
-        params: {
-          warning: (children) => <span className="userWarning">{children}</span>,
-        },
+        warning: (children) => <span className="userWarning">{children}</span>,
       })}
     </span>
   )

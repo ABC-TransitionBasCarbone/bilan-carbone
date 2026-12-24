@@ -452,26 +452,20 @@ const TrajectoryGraph = ({
           {unvalidatedSourcesInfo.currentStudyCount > 0 && (
             <div>
               {customRich(t, 'unvalidatedSourcesWarning', {
-                params: {
-                  count: unvalidatedSourcesInfo.currentStudyCount,
-                },
+                count: unvalidatedSourcesInfo.currentStudyCount,
               })}
             </div>
           )}
           {unvalidatedSourcesInfo.linkedStudies.length > 0 && (
             <div className="mt1">
               {customRich(t, 'unvalidatedSourcesLinkedStudiesWarning', {
-                params: {
-                  count: unvalidatedSourcesInfo.linkedStudies.reduce((sum, s) => sum + s.unvalidatedCount, 0),
-                },
+                count: unvalidatedSourcesInfo.linkedStudies.reduce((sum, s) => sum + s.unvalidatedCount, 0),
               })}{' '}
               {unvalidatedSourcesInfo.linkedStudies.map((study, index) => (
                 <span key={study.id}>
                   <Link href={`/etudes/${study.id}`}>{study.name}</Link>
                   {customRich(t, 'unvalidatedSourcesLinkedStudyCount', {
-                    params: {
-                      count: study.unvalidatedCount,
-                    },
+                    count: study.unvalidatedCount,
                   })}
                   {index < unvalidatedSourcesInfo.linkedStudies.length - 1 && ', '}
                 </span>
@@ -514,9 +508,7 @@ const TrajectoryGraph = ({
                     >
                       <p>
                         {customRich(t, 'overshootTrajectoryGlossary.description', {
-                          params: {
-                            carbonBudgetUrl: tDocumentation('carbonBudget'),
-                          },
+                          carbonBudgetUrl: tDocumentation('carbonBudget'),
                         })}
                       </p>
                     </GlossaryIconModal>

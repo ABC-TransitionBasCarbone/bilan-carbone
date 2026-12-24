@@ -24,7 +24,7 @@ describe('fuel question links', () => {
       'DT . voiture . thermique . carburant',
       'transport . voiture . thermique . carburant',
     ] as const) {
-      expect(rules[key].rawNode?.description).toContain('<link href="https://www.francetvinfo.fr/')
+      expect(rules[key].rawNode?.description).toContain('](<https://www.francetvinfo.fr/')
       expect(rules[key].rawNode).not.toHaveProperty('liens')
     }
   })
@@ -98,16 +98,16 @@ describe('getInformationContent', () => {
   it('loads inline links from seed information rules', () => {
     const information = getInformationContent(mipModel, 'informations regionales . transport . alternartives train')
 
-    expect(information?.description).toBe('C\'est sur <link href="https://www.sncf-connect.com/">SNCF Connect</link>')
+    expect(information?.description).toBe("C'est sur [SNCF Connect](<https://www.sncf-connect.com/>)")
   })
 
   it('accepts a description without a title', () => {
     const model = {
-      information: { description: 'Voir <link href="https://example.com">le rapport</link>' },
+      information: { description: 'Voir [le rapport](https://example.com)' },
     } as RawRules
 
     expect(getInformationContent(model, 'information')).toMatchObject({
-      description: 'Voir <link href="https://example.com">le rapport</link>',
+      description: 'Voir [le rapport](https://example.com)',
     })
   })
 

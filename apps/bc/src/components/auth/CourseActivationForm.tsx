@@ -154,12 +154,15 @@ const CourseActivationForm = ({ environment = Environment.COURSE_BC }: Props) =>
         </LoadingButton>
         {message && (
           <p className="error" data-testid="activation-form-message">
-            {customRich(t, message, {
-              linkTranslations: tLinks,
-              params: {
+            {customRich(
+              t,
+              message,
+              {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
-            })}
+              undefined,
+              tLinks,
+            )}
           </p>
         )}
       </FormControl>

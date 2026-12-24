@@ -38,7 +38,7 @@ const RessourcesPage = async ({ environment }: Props) => {
       {isTilt(environment) && (
         <div className={classNames('gapped1', 'mt2')}>
           <h4 className={styles.partnersTitle}>
-            {customRich(tRoot, 'ressources.supportTools', { env: environment, locale })}
+            {customRich(tRoot, 'ressources.supportTools', {}, environment, undefined, locale)}
           </h4>
           <div className={styles.partners}>
             <Card component="article" className={styles.partnerCard}>
@@ -52,7 +52,7 @@ const RessourcesPage = async ({ environment }: Props) => {
                 />
               </div>
               <div className={styles.partnerName}>
-                {customRich(t, 'partners.mouvementTilt', { env: environment, locale })}
+                {customRich(t, 'partners.mouvementTilt', {}, environment, undefined, locale)}
               </div>
             </Card>
             <Card component="article" className={styles.partnerCard}>
@@ -65,7 +65,9 @@ const RessourcesPage = async ({ environment }: Props) => {
                   className={classNames(styles.partnerLogoImage, styles.partnerLogoImageUdes)}
                 />
               </div>
-              <div className={styles.partnerName}>{customRich(t, 'partners.udes', { env: environment, locale })}</div>
+              <div className={styles.partnerName}>
+                {customRich(t, 'partners.udes', {}, environment, undefined, locale)}
+              </div>
             </Card>
           </div>
         </div>

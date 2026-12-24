@@ -376,16 +376,19 @@ const TransitionPlanInitPage = ({
             title={t('initialization.onboarding.title')}
             description={customRich(t, 'initialization.onboarding.description')}
             storageKey="transition-plan-initialization"
-            detailedContent={customRich(t, 'initialization.onboarding.detailedInfo', {
-              env: study.organizationVersion.environment,
-              locale,
-              params: {
+            detailedContent={customRich(
+              t,
+              'initialization.onboarding.detailedInfo',
+              {
                 snbcUrl: tDocumentation('SNBC'),
                 sbtiUrl: tDocumentation('SBTi'),
                 carbonBudgetUrl: tDocumentation('carbonBudget'),
                 carbonNeutralityUrl: tDocumentation('carbonNeutrality'),
               },
-            })}
+              study.organizationVersion.environment,
+              undefined,
+              locale,
+            )}
           />
 
           {/* Step 1 – Past studies */}

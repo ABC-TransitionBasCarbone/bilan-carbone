@@ -86,12 +86,15 @@ const SignUpFormTilt = () => {
         </LoadingButton>
         {message && (
           <p className={classNames(!success ? 'error' : '')} data-testid="activation-form-message">
-            {customRich(t, message, {
-              linkTranslations: tLinks,
-              params: {
+            {customRich(
+              t,
+              message,
+              {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
-            })}
+              undefined,
+              tLinks,
+            )}
           </p>
         )}
         <div className={authStyles.bottomLink}>

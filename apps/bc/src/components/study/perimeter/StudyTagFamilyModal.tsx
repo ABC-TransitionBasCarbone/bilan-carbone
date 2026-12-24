@@ -59,7 +59,7 @@ const StudyTagFamilyModal = ({ action, studyId, family, onClose }: Props) => {
       <Form onSubmit={handleSubmit(onSubmit)}>
         <DialogTitle id="emission-tag-family-modal-title">{t(title)}</DialogTitle>
         <DialogContent id="emission-tag-family-modal-content">
-          {customRich(t, content, { params: { name: family?.name || '' } })}
+          {customRich(t, content, { name: family?.name || '' })}
           {action === 'edit' && (
             <div className="flex mt1">
               <FormTextField

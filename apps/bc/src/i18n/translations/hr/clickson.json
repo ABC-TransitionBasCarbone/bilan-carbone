@@ -32,7 +32,7 @@
     },
     "title": "Izračunavanje vašeg pojednostavljenog ugljičnog otiska omogućit će vam da:",
     "alert": {
-      "info": "Clickson kalkulator omogućuje vam procjenu klimatskog utjecaja vaše aktivnosti. Prije svega je alat za podizanje svijesti. Nije pristup niskougljičnoj tranziciji već pojednostavljeni ugljični otisak — u smislu <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r\">Vodiča za komunikaciju oko obračuna ugljika</link> — fokusiran na glavne izvore emisija povezane s aktivnošću ustanova."
+      "info": "Clickson kalkulator omogućuje vam procjenu klimatskog utjecaja vaše aktivnosti. Prije svega je alat za podizanje svijesti. Nije pristup niskougljičnoj tranziciji već pojednostavljeni ugljični otisak — u smislu [Vodiča za komunikaciju oko obračuna ugljika](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — fokusiran na glavne izvore emisija povezane s aktivnošću ustanova."
     },
     "info": {
       "0": "Razumijete mjerenje utjecaja vaše ustanove",
@@ -297,7 +297,7 @@
   "newMember": {
     "title": "Pozovi administratora / suradnika",
     "create": "Pozovi administratora / suradnika",
-    "Not authorized": "Nije moguće pozvati ovog administratora / suradnika. Molimo kontaktirajte <link href=\"{supportUrl}\">podršku</link> za više informacija.",
+    "Not authorized": "Nije moguće pozvati ovog administratora / suradnika. Molimo kontaktirajte [podršku](<{supportUrl}>) za više informacija.",
     "addedMember": "Administrator / suradnik uspješno je dodan u vašu organizaciju"
   },
   "role": {

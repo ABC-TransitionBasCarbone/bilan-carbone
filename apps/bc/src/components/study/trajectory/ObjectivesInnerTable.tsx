@@ -68,9 +68,7 @@ const ObjectivesInnerTable = ({ rows, canEdit, isDefaultSnbc, title, hasFilters 
             >
               <p>
                 {customRich(t, 'table.ratesGlossary.description', {
-                  params: {
-                    carbonBudgetUrl: tDocumentation('carbonBudget'),
-                  },
+                  carbonBudgetUrl: tDocumentation('carbonBudget'),
                 })}
               </p>
             </GlossaryIconModal>

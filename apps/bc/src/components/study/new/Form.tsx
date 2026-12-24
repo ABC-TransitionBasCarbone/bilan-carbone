@@ -107,10 +107,8 @@ const NewStudyForm = ({
     () =>
       `${
         customRich(tStudyNewSuggestion, 'name', {
-          params: {
-            studyStartDate: new Date().getFullYear(),
-            orga: form.getValues('sites')[0]?.name || tStudyNewSuggestion('yourOrga'),
-          },
+          studyStartDate: new Date().getFullYear(),
+          orga: form.getValues('sites')[0]?.name || tStudyNewSuggestion('yourOrga'),
         }) || ''
       }`,
     [form, tStudyNewSuggestion],
@@ -205,9 +203,7 @@ const NewStudyForm = ({
         >
           <p className="mb-2">
             {customRich(tGlossary, `${glossary}Description`, {
-              params: {
-                dataMaturityUrl: tDocumentation('maturity'),
-              },
+              dataMaturityUrl: tDocumentation('maturity'),
             })}
           </p>
         </GlossaryModal>

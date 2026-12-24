@@ -54,11 +54,7 @@ const NewCourseSessionTraineeForm = ({ sessionId }: Props) => {
   const onSubmit = async (command: AddCourseSessionTraineeCommand) => {
     const result = await callServerFunction(() => addCourseSessionTrainee(sessionId, command), {
       getErrorMessage: (message) =>
-        tMember.has(message)
-          ? customRich(tMember, message, {
-              params: { supportUrl: `mailto:${supportEmail}` },
-            })
-          : '',
+        tMember.has(message) ? customRich(tMember, message, { supportUrl: `mailto:${supportEmail}` }) : '',
     })
     if (!result.success) {
       return

@@ -6,7 +6,7 @@ const createJestConfig = nextJest({ dir: './' })(nextJestBaseConfig)
 const jestConfig = async () => ({
   ...(await createJestConfig()),
   transformIgnorePatterns: [
-    '/node_modules/(?!(next-intl|use-intl|intl-messageformat|@formatjs|geist|next/(dist|src)/(client|shared/lib))/)',
+    '/node_modules/(?!(marked|next-intl|use-intl|intl-messageformat|@formatjs|geist|next/(dist|src)/(client|shared/lib))/)',
     '^.+\\.module\\.(css|sass|scss)$',
   ],
 })

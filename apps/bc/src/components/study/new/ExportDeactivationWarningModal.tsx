@@ -47,12 +47,10 @@ const ExportDeactivationWarningModal = ({ type, remainingExports, onConfirm, onC
     >
       <div>
         {customRich(t, 'description', {
-          params: {
-            type: tExport(type),
-            fields: fields.map((field) => tFields(field)).join(', '),
-            warning: (children) => <span className="userWarning">{children}</span>,
-            additionnalInfos: type === Export.GHGP ? t('ghgpDeactivationAdditionnalInfos') : '',
-          },
+          type: tExport(type),
+          fields: fields.map((field) => tFields(field)).join(', '),
+          warning: (children) => <span className="userWarning">{children}</span>,
+          additionnalInfos: type === Export.GHGP ? t('ghgpDeactivationAdditionnalInfos') : '',
         })}
       </div>
     </Modal>

@@ -136,10 +136,8 @@ const StudyResultsContainerSummary = ({ study, studySite, validatedOnly, withDep
           {glossary && (
             <>
               {customRich(t, `${glossary}Description`, {
-                params: {
-                  dependencyResponsibilityUrl: tDocumentation('dependencyAndResponsability'),
-                  monetaryRatioUrl: tDocumentation('monetaryRatio'),
-                },
+                dependencyResponsibilityUrl: tDocumentation('dependencyAndResponsability'),
+                monetaryRatioUrl: tDocumentation('monetaryRatio'),
               })}
             </>
           )}

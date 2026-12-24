@@ -35,7 +35,7 @@
     },
     "title": "Egyszerűsített szénlábnyomának kiszámítása lehetővé teszi, hogy:",
     "alert": {
-      "info": "A Count kalkulátor lehetővé teszi tevékenysége éghajlatra gyakorolt hatásának becslését. Ez elsősorban egy szemléletformáló eszköz. Nem egy alacsony szén-dioxid-kibocsátású átállási folyamatról van szó, hanem egy egyszerűsített szénlábnyomról – a <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r\">Szénelszámolásról szóló kommunikációs útmutató</link> értelmében –, amely a mozitermek tevékenységéhez kapcsolódó fő kibocsátási kategóriákra összpontosít."
+      "info": "A Count kalkulátor lehetővé teszi tevékenysége éghajlatra gyakorolt hatásának becslését. Ez elsősorban egy szemléletformáló eszköz. Nem egy alacsony szén-dioxid-kibocsátású átállási folyamatról van szó, hanem egy egyszerűsített szénlábnyomról – a [Szénelszámolásról szóló kommunikációs útmutató](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) értelmében –, amely a mozitermek tevékenységéhez kapcsolódó fő kibocsátási kategóriákra összpontosít."
     },
     "info": {
       "0": "Megérteni létesítménye hatásának mértékét",

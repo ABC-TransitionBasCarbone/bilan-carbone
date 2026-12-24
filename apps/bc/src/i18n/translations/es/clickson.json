@@ -36,7 +36,7 @@
     "title": "¡Bienvenido al calculador PEBC / Clicks On Act!",
     "subtitle": "Calcular su huella de carbono simplificada le permitirá:",
     "alert": {
-      "info": "La calculadora Clickson le permite estimar el impacto climático de su actividad. Es ante todo una herramienta de concienciación. No es un enfoque de transición baja en carbono sino una huella de carbono simplificada — en el sentido de la <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r\">Guía de comunicación sobre contabilidad de carbono</link> — enfocada en las principales fuentes de emisión relacionadas con la actividad del establecimiento."
+      "info": "La calculadora Clickson le permite estimar el impacto climático de su actividad. Es ante todo una herramienta de concienciación. No es un enfoque de transición baja en carbono sino una huella de carbono simplificada — en el sentido de la [Guía de comunicación sobre contabilidad de carbono](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — enfocada en las principales fuentes de emisión relacionadas con la actividad del establecimiento."
     },
     "info": {
       "0": "Comprender la medición del impacto de su establecimiento",
@@ -56,7 +56,7 @@
   "newMember": {
     "title": "Invitar a un administrador / colaborador",
     "create": "Invitar al administrador / colaborador",
-    "Not authorized": "No se puede invitar a este administrador / colaborador. Por favor, póngase en contacto con el <link href=\"{supportUrl}\">soporte</link> para obtener más información.",
+    "Not authorized": "No se puede invitar a este administrador / colaborador. Por favor, póngase en contacto con el [soporte](<{supportUrl}>) para obtener más información.",
     "validation": {},
     "addedMember": "El administrador / colaborador ha sido añadido con éxito a su organización"
   },
