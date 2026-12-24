@@ -155,7 +155,6 @@ const CourseActivationForm = ({ environment = Environment.COURSE_BC }: Props) =>
         {message && (
           <p className="error" data-testid="activation-form-message">
             {customRich(t, message, {
-              env: environment,
               linkTranslations: tLinks,
               params: {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
