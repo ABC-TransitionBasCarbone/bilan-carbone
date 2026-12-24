@@ -24,22 +24,25 @@ const DT_TRANSPORT_MODES = [
 ] as const
 
 const PRO_TRANSPORT_MODES = [
+  'tgv',
   'intercites',
-  'avion',
-  'voiturethermique',
-  'voitureelectrique',
-  'voiturehybride',
+  'ter',
+  'voitureelectrique+1',
   'autocar',
-  'van',
-  'busthermique',
-  'buselectrique',
+  'voitureelectrique',
+  'voiturethermique+1',
   'moto',
-  'scooter',
-  'scooterelectrique',
+  'voiturethermique',
+  'avioncourtcourrier',
+  'avionlongcourrier',
 ] as const
 
+const encodeModeList = (modes: readonly string[]) => modes.map((mode) => encodeURIComponent(mode)).join(',')
+
 const buildTransportWidgetSearch = (modes: readonly string[], comparison: readonly string[]): string => {
-  return `${IMPACT_CO2_BASE_SEARCH}&defaultMode=comparison&comparison=${comparison.join(',')}&modes=${modes.join(',')}`
+  const encodedComparison = encodeModeList(comparison)
+  const encodedModes = encodeModeList(modes)
+  return `${IMPACT_CO2_BASE_SEARCH}&defaultMode=comparison&comparison=${encodedComparison}&modes=${encodedModes}`
 }
 
 const IMPACT_CO2_WIDGET_BY_CATEGORY: Record<ImpactCo2DisplayMode, Partial<Record<string, string>>> = {
@@ -63,7 +66,7 @@ const IMPACT_CO2_WIDGET_BY_CATEGORY: Record<ImpactCo2DisplayMode, Partial<Record
 
 const TRANSPORT_WIDGET_SEARCH_BY_CATEGORY: Partial<Record<string, string>> = {
   DT: buildTransportWidgetSearch(DT_TRANSPORT_MODES, ['voiturethermique', 'buselectrique']),
-  transport: buildTransportWidgetSearch(PRO_TRANSPORT_MODES, ['avion', 'intercites']),
+  transport: buildTransportWidgetSearch(PRO_TRANSPORT_MODES, ['avioncourtcourrier', 'intercites']),
 }
 
 const CATEGORY_KEY_ALIASES: Record<string, string> = {
