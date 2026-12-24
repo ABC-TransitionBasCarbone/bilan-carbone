@@ -329,5 +329,15 @@
       "role": "Adjon meg egy szerepkört"
     },
     "addedMember": "A felhasználó sikeresen hozzáadva a szervezetéhez"
+  },
+  "messageBanners": {
+    "title": "Felhasználóknak szánt üzenetek (szalagcím)",
+    "severity": "Súlyosság",
+    "severityOptions": {
+      "INFO": "Információ",
+      "SUCCESS": "Siker",
+      "WARNING": "Figyelmeztetés",
+      "ERROR": "Hiba"
+    }
   }
 }
