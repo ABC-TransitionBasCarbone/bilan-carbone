@@ -147,9 +147,7 @@ const ObjectiveCard = <T extends TrajectoryFormData | ObjectiveModalFormData>({
         >
           <p>
             {customRich(tGlossary, 'correctedRateDescription', {
-              params: {
-                carbonBudgetUrl: tDocumentation('carbonBudget'),
-              },
+              carbonBudgetUrl: tDocumentation('carbonBudget'),
             })}
           </p>
         </GlossaryModal>

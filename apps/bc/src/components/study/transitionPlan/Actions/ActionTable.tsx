@@ -280,13 +280,11 @@ const ActionTable = ({
               >
                 <p>
                   {customRich(tActiontable, 'enabledGlossaryDescription', {
-                    params: {
-                      trajectoryLink: (children) => (
-                        <Link href={`/etudes/${studyId}/trajectoires`} target="_blank" rel="noreferrer noopener">
-                          {children}
-                        </Link>
-                      ),
-                    },
+                    trajectoryLink: (children) => (
+                      <Link href={`/etudes/${studyId}/trajectoires`} target="_blank" rel="noreferrer noopener">
+                        {children}
+                      </Link>
+                    ),
                   })}
                 </p>
               </GlossaryIconModal>

@@ -49,9 +49,7 @@ const TrajectoryOption = ({
                 <CheckIcon className={styles.checkmark} />
                 <Typography variant="body1">
                   {customRich(t, benefitKey, {
-                    params: {
-                      strong: (children) => <strong>{children}</strong>,
-                    },
+                    strong: (children) => <strong>{children}</strong>,
                   })}
                 </Typography>
               </div>

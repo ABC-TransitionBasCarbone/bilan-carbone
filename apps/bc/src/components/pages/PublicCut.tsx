@@ -58,12 +58,12 @@ const PublicCutPage = ({ children, question }: Props) => {
               height={400}
               className={classNames(styles.image, 'w100')}
             />
-            <Typography className="title-h6 bold">{customRich(t, 'subtext', { env: Environment.CUT })}</Typography>
+            <Typography className="title-h6 bold">{customRich(t, 'subtext', {}, Environment.CUT)}</Typography>
             <div className="justify-center">
               <Divider sx={{ borderColor: 'primary.contrastText' }} className={styles.divider} />
             </div>
             <Typography className={classNames(styles.explanation, styles.richLinksCut)}>
-              {customRich(t, 'explanation', { env: Environment.CUT, linkTranslations: tLinks })}
+              {customRich(t, 'explanation', {}, Environment.CUT, tLinks)}
             </Typography>
           </Box>
         </Box>

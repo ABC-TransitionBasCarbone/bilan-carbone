@@ -59,9 +59,7 @@ const ActionModalStep2 = ({ control }: Props) => {
           />
           <p>
             {customRich(tRelevance, 'learnMore', {
-              params: {
-                actionRelevanceUrl: tDocumentation('actionRelevance'),
-              },
+              actionRelevanceUrl: tDocumentation('actionRelevance'),
             })}
           </p>
         </GlossaryIconModal>

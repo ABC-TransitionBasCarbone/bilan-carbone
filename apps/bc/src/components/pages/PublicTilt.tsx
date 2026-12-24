@@ -37,13 +37,15 @@ const PublicTiltPage = ({ children, question, environment = Environment.TILT }: 
           <p className="title-h4 mb1">{customRich(t, 'login.welcome')}</p>
         </div>
         <p>
-          {customRich(t, 'login.explanation', {
-            env: environment,
-            params: {
+          {customRich(
+            t,
+            'login.explanation',
+            {
               tiltABCPageUrl: tDocumentation('tiltABCPage'),
               linkClassName: styles.info,
             },
-          })}
+            environment,
+          )}
         </p>
         <div className={classNames(styles.partnerLogos, 'w100 p1')}>
           <Image src="/logos/abc/logo_abc.png" width="400" height="195" alt="ABC logo" className={styles.partnerLogo} />

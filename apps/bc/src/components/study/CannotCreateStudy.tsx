@@ -24,15 +24,18 @@ const CannotCreateStudy = async ({ environment }: Props) => {
         slotProps={{ message: { className: 'grow flex align-center justify-between gapped' } }}
       >
         <div>
-          <p>{customRich(t, 'cannotCreateStudy', { env: environment, locale })}</p>
+          <p>{customRich(t, 'cannotCreateStudy', {}, environment, undefined, locale)}</p>
           <p>
-            {customRich(t, 'canCreateFootPrint', {
-              linkTranslations: tLinks,
-              params: {
+            {customRich(
+              t,
+              'canCreateFootPrint',
+              {
                 footprintsPageUrl: '/mes-empreintes',
                 support: (children) => <Link href={`mailto:${supportEmail}`}>{children}</Link>,
               },
-            })}
+              undefined,
+              tLinks,
+            )}
           </p>
         </div>
       </Alert>

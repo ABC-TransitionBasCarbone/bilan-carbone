@@ -7,9 +7,7 @@ const UserToValidate = () => {
   return (
     <Alert severity="info">
       {customRich(t, 'userToValidate', {
-        params: {
-          teamPageUrl: '/equipe',
-        },
+        teamPageUrl: '/equipe',
       })}
     </Alert>
   )

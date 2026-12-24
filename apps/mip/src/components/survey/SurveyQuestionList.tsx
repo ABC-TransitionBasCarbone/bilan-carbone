@@ -20,7 +20,7 @@ interface Props {
 
 export const getQuestionDescription = (engine: MipEngine, ruleKey: string, locale: string) => {
   const rule = engine.getParsedRules()[ruleKey]?.rawNode
-  if (!isObject(rule) || typeof rule.description !== 'string' || !/<link\b/.test(rule.description)) {
+  if (!isObject(rule) || typeof rule.description !== 'string' || !rule.description.includes('](')) {
     return undefined
   }
   return formatInformationDescription(rule.description, ruleKey, locale)

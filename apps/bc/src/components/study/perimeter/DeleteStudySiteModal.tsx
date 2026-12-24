@@ -31,10 +31,8 @@ const DeleteStudySiteModal = ({ open, confirmDeletion, cancelDeletion, deleting 
       ]}
     >
       {customRich(t, 'description', {
-        params: {
-          count: deleting,
-          warning: (children) => <span className="userWarning">{children}</span>,
-        },
+        count: deleting,
+        warning: (children) => <span className="userWarning">{children}</span>,
       })}
     </Modal>
   )

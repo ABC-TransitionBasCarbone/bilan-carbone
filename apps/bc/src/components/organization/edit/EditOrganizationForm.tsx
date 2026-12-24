@@ -165,12 +165,10 @@ const EditOrganizationForm = ({ organizationVersion, caUnit, isCut = false, disa
               sitesOnError.authorizedStudySites.map((studySite) => (
                 <li key={studySite.id}>
                   {customRich(tStudySites, 'existingSite', {
-                    params: {
-                      name: () =>
-                        `${studySite.site.name}${studySite.study.organizationVersion.isCR ? ` (${studySite.site.organization.name})` : ''}`,
-                      studyPerimeterUrl: `/etudes/${studySite.studyId}/perimetre`,
-                      studyName: studySite.study.name,
-                    },
+                    name: () =>
+                      `${studySite.site.name}${studySite.study.organizationVersion.isCR ? ` (${studySite.site.organization.name})` : ''}`,
+                    studyPerimeterUrl: `/etudes/${studySite.studyId}/perimetre`,
+                    studyName: studySite.study.name,
                   })}
                 </li>
               ))}

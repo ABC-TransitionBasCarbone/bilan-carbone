@@ -612,10 +612,8 @@ const EmissionSourceForm = ({
         <GlossaryModal glossary={glossary} onClose={() => setGlossary('')} label="emission-source" t={tGlossary}>
           <p className="mb-2">
             {customRich(tGlossary, `${glossary}Description`, {
-              params: {
-                glossaryDocumentationUrl: tDocumentation(glossaryLink),
-                bcVersion: currentBEVersion,
-              },
+              glossaryDocumentationUrl: tDocumentation(glossaryLink),
+              bcVersion: currentBEVersion,
             })}
           </p>
           {glossary === 'quality' && (

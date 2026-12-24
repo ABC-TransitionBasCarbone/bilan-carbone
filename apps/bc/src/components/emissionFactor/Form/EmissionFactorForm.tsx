@@ -218,9 +218,7 @@ const EmissionFactorForm = <T extends EmissionFactorCommand>({
         <GlossaryModal glossary={glossary} onClose={() => setGlossary('')} label="emission-factor" t={tGlossary}>
           <p className="mb-2">
             {customRich(tGlossary, `${glossary}Description`, {
-              params: {
-                uncertaintiesUrl: tDocumentation('uncertainties'),
-              },
+              uncertaintiesUrl: tDocumentation('uncertainties'),
             })}
           </p>
         </GlossaryModal>

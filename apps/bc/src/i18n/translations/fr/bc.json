@@ -19,7 +19,7 @@
     "faqUrl": "https://association-pour-la-transition-1.gitbook.io/bc+"
   },
   "home": {
-    "userToValidate": "Un·e utilisateur·rice a été ajouté à votre organisation car il vient d'être formé à la méthode Bilan Carbone®. Rendez-vous dans <link href=\"{teamPageUrl}\">la page de votre équipe</link> pour valider son compte",
+    "userToValidate": "Un·e utilisateur·rice a été ajouté à votre organisation car il vient d'être formé à la méthode Bilan Carbone®. Rendez-vous dans [la page de votre équipe](<{teamPageUrl}>) pour valider son compte",
     "title": "Faire votre bilan d’impact vous permettra de :",
     "info": {
       "0": "Comprendre la mesure d'impact de votre établissement",
@@ -428,15 +428,15 @@
     "createFirstStudy": "Créer mon premier Bilan Carbone®",
     "seeResults": "Voir les résultats",
     "firstStudyMessage": "Il est temps de vous lancer ! Nous vous invitons à créer votre premier Bilan Carbone®.",
-    "cannotCreateStudy": "Pour pouvoir faire des Bilans Carbone® il faut être formé à la méthode ! <link href=\"https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/\">En savoir plus</link>",
+    "cannotCreateStudy": "Pour pouvoir faire des Bilans Carbone® il faut être formé à la méthode ! [En savoir plus](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
     "canCreateFootPrint": "Si votre formation n'apparaît pas sur votre compte, envoyez votre attestation au <support>support</support>. Si elle est bien reconnue et que vous souhaitez créer des Bilans Carbone®, demandez à un administrateur de votre organisation de modifier votre rôle en collaborateur·rice ou administrateur·rice. Plus d'informations sont disponibles dans <faq>la FAQ</faq>.",
     "validatedSources": "<data>{validated} / {total}</data> Sources d'émission validées",
     "see": "Voir mon Bilan Carbone®",
     "information": "Informations",
     "validatedOnly": "Sources d'émission validées",
     "validatedOnlyDescription": "Pour chaque Bilan Carbone®, un ou plusieurs validateur·rices peuvent être définis. Ceux-ci ont la responsabilité de valider les sources d'émission lorsque celles-ci auront été renseignées par les contributeur·rices et éditeur·rices de l'étude. Par défaut, seules les émissions validées apparaissent au sein de vos résultats, mais vous pouvez changer ce comportement via le menu \"Paramètres\".",
-    "withDependenciesDescription": "La nouvelle méthode Bilan Carbone® introduit le concept de responsabilité et de dépendance. Il est fortement recommandé de restituer les résultats du Bilan Carbone® avec et sans le sous-poste \"Utilisation en dépendance\", car l'organisation n'est généralement pas en mesure d'agir aisément sur ce sous-poste. En revanche, celui-ci reste capital pour comprendre les risques auxquels sont soumis l'organisation, notamment si elle est dépendante de secteurs ou d'activités très carbonés. Le résultat final à retenir doit inclure la dépendance. Pour plus d'information sur ces nouveaux concepts, nous vous invitons à consulter <link href=\"{dependencyResponsibilityUrl}\">cette page</link>.",
-    "monetaryRatioDescription": "Il est fortement déconseillé d'utiliser des facteurs d'émission en ratio monétaire lorsqu'une alternative est possible. Vous pouvez trouver plus d'information sur la <link href=\"{monetaryRatioUrl}\">méthodologie de l'ABC</link>.",
+    "withDependenciesDescription": "La nouvelle méthode Bilan Carbone® introduit le concept de responsabilité et de dépendance. Il est fortement recommandé de restituer les résultats du Bilan Carbone® avec et sans le sous-poste \"Utilisation en dépendance\", car l'organisation n'est généralement pas en mesure d'agir aisément sur ce sous-poste. En revanche, celui-ci reste capital pour comprendre les risques auxquels sont soumis l'organisation, notamment si elle est dépendante de secteurs ou d'activités très carbonés. Le résultat final à retenir doit inclure la dépendance. Pour plus d'information sur ces nouveaux concepts, nous vous invitons à consulter [cette page](<{dependencyResponsibilityUrl}>).",
+    "monetaryRatioDescription": "Il est fortement déconseillé d'utiliser des facteurs d'émission en ratio monétaire lorsqu'une alternative est possible. Vous pouvez trouver plus d'information sur la [méthodologie de l'ABC](<{monetaryRatioUrl}>).",
     "selectSite": "Avant de remplir les données, choisissez un site",
     "navigation": {
       "homepage": "Accueil",
@@ -527,7 +527,7 @@
         "realizationDates": "Date de la réalisation de l'étude",
         "realizationDatesDescription": "Il s'agit de la période sur laquelle vous allez travailler sur la réalisation l'étude : Remplir ses sources d'émission, réaliser les exports, ... Ces dates ne sont pas obligatoires et vous pouvez toujours accéder à l'étude en dehors de la période renseignée.",
         "type": "Niveau de maturité du Bilan Carbone®",
-        "typeDescription": "La nouvelle version de la méthode Bilan Carbone® introduit trois niveaux de maturité pour les Bilan Carbone® des organisations. Pour plus de détails, nous vous invitons à consulter <link href=\"{dataMaturityUrl}\">cette page</link>.",
+        "typeDescription": "La nouvelle version de la méthode Bilan Carbone® introduit trois niveaux de maturité pour les Bilan Carbone® des organisations. Pour plus de détails, nous vous invitons à consulter [cette page](<{dataMaturityUrl}>).",
         "visibility": "Visibilité de l'étude",
         "visibilityDescription": "Choisissez si votre étude doit être partagé à votre équipe, c'est à dire accessible à tous vos collègues renseigné sur la page Mon organisation > Mon équipe, ou confidentielle, c'est à dire uniquement accessible aux personnes que vous rajouterez dans la page cadrage de votre étude. Les administrateurs de votre organisation ont accès à toutes les études qu'elles soient partagées à votre équipe ou confidentielles.",
         "exports": "Exports",
@@ -798,7 +798,7 @@
           "replicate": "Modifier l'organisation globale"
         }
       },
-      "information": "Pour plus d'information sur cette section, vous pouvez vous référer à cette documentation : <link href=\"{documentationUrl}\"></link>"
+      "information": "Pour plus d'information sur cette section, vous pouvez vous référer à cette documentation : [](<{documentationUrl}>)"
     },
     "results": {
       "type": "Type",
@@ -1115,7 +1115,7 @@
         "onboarding": {
           "title": "Préparer votre plan de transition",
           "description": "La construction du plan de transition implique les sous-étapes suivantes : <br></br><br></br> 1 - Visualiser les <b>objectifs et trajectoires de référence</b> dont l'ambition à l'échelle planétaire est celle de l'Accord de Paris. <br></br> 2 - Sélectionner une <b>trajectoire de décarbonation descendante ou « top-down »</b>, c'est-à-dire la trajectoire théorique que votre organisation devrait suivre. <br></br> 3 - Construire votre <b>plan d'action</b>. <br></br> 4 - Estimer l'impact prévisionnel de la mise en oeuvre de votre plan d'action, en calculant son <b>potentiel de réduction</b>, pour construire votre <b>trajectoire de décarbonation ascendante ou « bottom-up »</b>. <br></br> 5 - Vérifier la cohérence : la <b>trajectoire bottom-up issue de votre plan d'action justifie la crédibilité de votre trajectoire top-down</b> à plus ou moins long terme selon votre niveau de maturité. <br></br><br></br> Cette page vous permet de visualiser les trajectoires de référence issues de <b>Stratégie Nationale Bas Carbone</b> (SNBC) et de la <b>Science-Based Target initiative</b> (SBTi). Pour cela, vous pouvez paramétrer votre organisation en renseignant vos éventuels bilans passés et en répartissant vos émissions par secteur d'activité de la SNBC.",
-          "detailedInfo": "Deux trajectoires de référence, la SNBC et SBTi, vous sont proposées au bas de cette page. Vous pouvez visualiser la trajectoire de décarbonation que devrait suivre votre organisation selon l'une et l'autre. Ces trajectoires répondent à une <b>logique scientifique robuste</b>, mais elles résultent également de <b>choix socio-économiques</b> (définition des besoins, variation de la demande et de l’offre, orientations politiques, rentabilité, etc.). <br></br><br></br> La SNBC étant déclinée selon les grands secteurs d'activité de l'économie française, vous pouvez sélectionner le secteur qui vous correspond le mieux, ou découper vos émissions sur les différents secteurs. L'outil applique alors les trajectoires sectorielles sur les émissions choisies, et <b>combine ensuite l'ensemble en une trajectoire SNBC pour votre organisation</b>. Si ces secteurs ne conviennent pas à votre activité, il convient d’utiliser la trajectoire générale. Si vous découpez vos émissions sur les différents secteurs, vous pouvez évidemment garder une part d'émissions affectées à la trajectoire générale. Plus d'informations sur la SNBC sont disponibles <link href=\"{snbcUrl}\">ici</link>. <br></br><br></br> SBTi fournit une trajectoire visant à limiter le réchauffement climatique à <b>1,5°C</b>, et une seconde visant à le limiter <b>bien en dessous de 2°C</b>. Vous devez également choisir laquelle de ces deux trajectoires vous souhaitez visualiser. Plus d'informations sur SBTi sont disponibles <link href=\"{sbtiUrl}\">ici</link>. <br></br><br></br> Les trajectoires de référence ont deux but distincts : <br></br> - <b>Atteindre la <link href=\"{carbonNeutralityUrl}\">neutralité carbone</link></b> à l'échelle planétaire à un certain horizon temporel <br></br> - <b>Conserver un certain <link href=\"{carbonBudgetUrl}\">budget carbone</link></b> <br></br> Si vos émissions réelles ne suivent pas la trajectoire choisie, le budget carbone initialement alloué sera dépassé. Il faut alors recalculer la trajectoire à suivre pour réduire d’autant plus et <b>contrebalancer ce dépassement, que l'on appelle « overshoot »</b>. Dans l'outil, la trajectoire est recalculée automatiquement dès que vos émissions réelles sur l'année dépassent les émissions attendues d'au moins 5%.  À chaque nouveau bilan réalisé, vos trajectoires se mettront à jour et vous indiqueront quelles réductions restent à réaliser."
+          "detailedInfo": "Deux trajectoires de référence, la SNBC et SBTi, vous sont proposées au bas de cette page. Vous pouvez visualiser la trajectoire de décarbonation que devrait suivre votre organisation selon l'une et l'autre. Ces trajectoires répondent à une <b>logique scientifique robuste</b>, mais elles résultent également de <b>choix socio-économiques</b> (définition des besoins, variation de la demande et de l’offre, orientations politiques, rentabilité, etc.). <br></br><br></br> La SNBC étant déclinée selon les grands secteurs d'activité de l'économie française, vous pouvez sélectionner le secteur qui vous correspond le mieux, ou découper vos émissions sur les différents secteurs. L'outil applique alors les trajectoires sectorielles sur les émissions choisies, et <b>combine ensuite l'ensemble en une trajectoire SNBC pour votre organisation</b>. Si ces secteurs ne conviennent pas à votre activité, il convient d’utiliser la trajectoire générale. Si vous découpez vos émissions sur les différents secteurs, vous pouvez évidemment garder une part d'émissions affectées à la trajectoire générale. Plus d'informations sur la SNBC sont disponibles [ici](<{snbcUrl}>). <br></br><br></br> SBTi fournit une trajectoire visant à limiter le réchauffement climatique à <b>1,5°C</b>, et une seconde visant à le limiter <b>bien en dessous de 2°C</b>. Vous devez également choisir laquelle de ces deux trajectoires vous souhaitez visualiser. Plus d'informations sur SBTi sont disponibles [ici](<{sbtiUrl}>). <br></br><br></br> Les trajectoires de référence ont deux but distincts : <br></br> - <b>Atteindre la [neutralité carbone](<{carbonNeutralityUrl}>)</b> à l'échelle planétaire à un certain horizon temporel <br></br> - <b>Conserver un certain [budget carbone](<{carbonBudgetUrl}>)</b> <br></br> Si vos émissions réelles ne suivent pas la trajectoire choisie, le budget carbone initialement alloué sera dépassé. Il faut alors recalculer la trajectoire à suivre pour réduire d’autant plus et <b>contrebalancer ce dépassement, que l'on appelle « overshoot »</b>. Dans l'outil, la trajectoire est recalculée automatiquement dès que vos émissions réelles sur l'année dépassent les émissions attendues d'au moins 5%.  À chaque nouveau bilan réalisé, vos trajectoires se mettront à jour et vous indiqueront quelles réductions restent à réaliser."
         },
         "createButton": "Créer ma première trajectoire top-down",
         "skipOnboarding": "Passer l'onboarding",
@@ -1221,7 +1221,7 @@
           },
           "overshootTrajectoryGlossary": {
             "title": "Trajectoire corrigée",
-            "description": "Votre organisation ne s'est pas décarbonée au rythme requis initialement par cette trajectoire. En conséquence, celle-ci a été <b>corrigée pour respecter le <link href=\"{carbonBudgetUrl}\">budget carbone</link> qui vous était initialement alloué</b>. Vous aurez alors deux affichages : <br></br> - <b>La trajectoire dans son état initial</b>, avec le taux de réduction annuel de référence <br></br> - <b>La trajectoire corrigée</b> pour l'année en cours, avec le taux de réduction annuel corrigé <br></br><br></br> La trajectoire qui résulte de cette correction est <b>plus ambitieuse</b> : à vous de choisir si vous vous y conformez ou si vous en construisez une nouvelle. Notez que si vous décidez aujourd'hui de suivre une trajectoire dont l'année de référence est ancienne, il est tout à fait normal que vous soyez en deça de ses attendus. La correction des trajectoires ne se déclenche que lorsqu'un écart <b> de plus de 5% entre les attendus et le Bilan Carbone® est constaté</b>."
+            "description": "Votre organisation ne s'est pas décarbonée au rythme requis initialement par cette trajectoire. En conséquence, celle-ci a été <b>corrigée pour respecter le [budget carbone](<{carbonBudgetUrl}>) qui vous était initialement alloué</b>. Vous aurez alors deux affichages : <br></br> - <b>La trajectoire dans son état initial</b>, avec le taux de réduction annuel de référence <br></br> - <b>La trajectoire corrigée</b> pour l'année en cours, avec le taux de réduction annuel corrigé <br></br><br></br> La trajectoire qui résulte de cette correction est <b>plus ambitieuse</b> : à vous de choisir si vous vous y conformez ou si vous en construisez une nouvelle. Notez que si vous décidez aujourd'hui de suivre une trajectoire dont l'année de référence est ancienne, il est tout à fait normal que vous soyez en deça de ses attendus. La correction des trajectoires ne se déclenche que lorsqu'un écart <b> de plus de 5% entre les attendus et le Bilan Carbone® est constaté</b>."
           }
         },
         "linkedStudies": {
@@ -1278,7 +1278,7 @@
         "save": "Enregistrer",
         "cancel": "Annuler",
         "success": "Vous avez créé votre première trajectoire !",
-        "successSubtitle": "Pour modifier votre trajectoire et les objectifs associés vous pouvez aller dans la rubrique <link href=\"{objectivesUrl}\">Mes objectifs de réduction</link>.",
+        "successSubtitle": "Pour modifier votre trajectoire et les objectifs associés vous pouvez aller dans la rubrique [Mes objectifs de réduction](<{objectivesUrl}>).",
         "steps": {
           "chooseTrajectory": "Choix de ma trajectoire",
           "defineObjectives": "Définition de mes objectifs de réduction"
@@ -1373,7 +1373,7 @@
           "referenceYearMethodDescription": "Vous ne pouvez pas modifier la date de référence pour une trajectoire de type {method} car celle-ci est dictée par ce standard.",
           "referenceYearMethodLink": "Pour plus d'informations, cliquez ici.",
           "correctedRate": "Calcul du taux corrigé",
-          "correctedRateDescription": "Si vous choisissez une trajectoire dont l'année de référence est ancienne, il se peut que votre organisation n'ait pas respecté la trajectoire jusqu'à présent. Cela occasionne un <b>dépassement du <link href=\"{carbonBudgetUrl}\">budget carbone</link> qui vous était initialement alloué</b>, que l'on appelle overshoot. <br></br><br></br> Dans ce cas de figure, la trajectoire est <b>corrigée pour conserver le budget carbone qui vous était initialement alloué</b>, et un taux de réduction annuel corrigé est alors appliqué. Vous aurez alors deux affichages : <br></br> - <b>La trajectoire dans son état initial</b>, avec le taux de réduction annuel de référence <br></br> - <b>La trajectoire corrigée</b> pour l'année en cours, avec le taux de réduction annuel corrigé"
+          "correctedRateDescription": "Si vous choisissez une trajectoire dont l'année de référence est ancienne, il se peut que votre organisation n'ait pas respecté la trajectoire jusqu'à présent. Cela occasionne un <b>dépassement du [budget carbone](<{carbonBudgetUrl}>) qui vous était initialement alloué</b>, que l'on appelle overshoot. <br></br><br></br> Dans ce cas de figure, la trajectoire est <b>corrigée pour conserver le budget carbone qui vous était initialement alloué</b>, et un taux de réduction annuel corrigé est alors appliqué. Vous aurez alors deux affichages : <br></br> - <b>La trajectoire dans son état initial</b>, avec le taux de réduction annuel de référence <br></br> - <b>La trajectoire corrigée</b> pour l'année en cours, avec le taux de réduction annuel corrigé"
         }
       },
       "scope": {
@@ -1419,7 +1419,7 @@
           "ratesWithFilters": "(avec filtres)",
           "ratesGlossary": {
             "title": "Taux de réduction de référence et taux de réduction corrigé",
-            "description": "Les taux affichés ici sont toujours calculés entre l'année de référence et l'année cible. Le premier taux est définit lors de la création de la trajectoire (ou calculé à partir des différents taux définis à la création), tandis que le second correspond à la réduction annuelle que vous devez aujourd'hui suivre pour respecter cette trajectoire tout en <b>conservant le <link href=\"{carbonBudgetUrl}\">budget carbone</link> qui vous était initialement alloué</b>. <br></br> Si un seul taux est présent, cela signifie que vous êtes pour le moment aligné avec la trajectoire correspondante et que vous respectez le budget carbone qui vous est alloué."
+            "description": "Les taux affichés ici sont toujours calculés entre l'année de référence et l'année cible. Le premier taux est définit lors de la création de la trajectoire (ou calculé à partir des différents taux définis à la création), tandis que le second correspond à la réduction annuelle que vous devez aujourd'hui suivre pour respecter cette trajectoire tout en <b>conservant le [budget carbone](<{carbonBudgetUrl}>) qui vous était initialement alloué</b>. <br></br> Si un seul taux est présent, cela signifie que vous êtes pour le moment aligné avec la trajectoire correspondante et que vous respectez le budget carbone qui vous est alloué."
           },
           "referenceYear": "Année de référence",
           "actions": "Actions",
@@ -1556,7 +1556,7 @@
           "ReductionWithinOrganisationCoreBusiness": "Réduction dans le coeur d'activité de l'organisation (Priorité 1/6)",
           "glossaryTitle": "Niveaux de pertinence d'une action",
           "information": "Information sur les niveaux de pertinence",
-          "learnMore": "Pour plus d'information, nous vous invitons à consulter <link href=\"{actionRelevanceUrl}\">cette page</link>."
+          "learnMore": "Pour plus d'information, nous vous invitons à consulter [cette page](<{actionRelevanceUrl}>)."
         },
         "onboarding": {
           "title": "Construisez un plan d'action afin d'atteindre vos objectifs",
@@ -2045,7 +2045,7 @@
       "comment": "Autres informations : ",
       "GESDecomposition": "Décomposition des GES : ",
       "factorParts": "Composantes du facteur d'émission : ",
-      "wasteModalContent": "Les FE dédiés au recyclage des déchets (ou à la fin de vie moyenne lorsque celle-ci inclut du recyclage) utilisent une valeur de 41 kgCO₂e/t au lieu de la valeur que leur attribue la Base Empreinte®. Cette valeur correspond à la collecte, au transport et à l'exploitation du stockage des métaux sur la Base Empreinte®, et <b>exclut donc la régénération de la matière</b> qui constitue la majorité des émissions liées au recyclage. Ce fonctionnement est choisit pour ne pas pénaliser le recyclage, qui est néanmoins pris en compte dans les intrants au sein du Bilan Carbone® (un intrant issu d'une matière recyclée émettant généralement moins qu'un intrant neuf). Dans le cadre du Bilan GES Règlementaire, c'est bien la valeur de la Base Empreinte® qui sera utilisée dans votre export. Une modale explicitant les éventuelles différences entre Bilan Carbone® et Bilan GES Règlementaire sera disponible en haut à gauche de cet export. Pour plus de détail, nous vous invitons à consulter l' <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-1-grands-principes-de-comptabilisation-du-bilan-carbone-r#zoom-sur-le-recyclage-des-dechets\">annexe 1</link> de la méthode Bilan Carbone® ou <link href=\"https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation/dechets/dechets-de-bureau\">les pages concernant les déchets</link> du Plan Carbone Général.",
+      "wasteModalContent": "Les FE dédiés au recyclage des déchets (ou à la fin de vie moyenne lorsque celle-ci inclut du recyclage) utilisent une valeur de 41 kgCO₂e/t au lieu de la valeur que leur attribue la Base Empreinte®. Cette valeur correspond à la collecte, au transport et à l'exploitation du stockage des métaux sur la Base Empreinte®, et <b>exclut donc la régénération de la matière</b> qui constitue la majorité des émissions liées au recyclage. Ce fonctionnement est choisit pour ne pas pénaliser le recyclage, qui est néanmoins pris en compte dans les intrants au sein du Bilan Carbone® (un intrant issu d'une matière recyclée émettant généralement moins qu'un intrant neuf). Dans le cadre du Bilan GES Règlementaire, c'est bien la valeur de la Base Empreinte® qui sera utilisée dans votre export. Une modale explicitant les éventuelles différences entre Bilan Carbone® et Bilan GES Règlementaire sera disponible en haut à gauche de cet export. Pour plus de détail, nous vous invitons à consulter l' [annexe 1](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-1-grands-principes-de-comptabilisation-du-bilan-carbone-r#zoom-sur-le-recyclage-des-dechets>) de la méthode Bilan Carbone® ou [les pages concernant les déchets](<https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation/dechets/dechets-de-bureau>) du Plan Carbone Général.",
       "wasteModalTitle": "Différence de valeurs FE recyclage"
     },
     "edit": {
@@ -2372,7 +2372,7 @@
     "studySites": {
       "title": "Vous ne pouvez pas supprimer ces sites",
       "description": "Des études existent avec les sites suivants. <warning>Vous devez d'abord les supprimer des études concernées avant de pouvoir les supprimer de votre organisation.</warning>",
-      "existingSite": "<name></name> : <link href=\"{studyPerimeterUrl}\">{studyName}</link>",
+      "existingSite": "<name></name> : [{studyName}](<{studyPerimeterUrl}>)",
       "existingUnauthorizedSite": "{name} : {count, plural,  =1 {1 étude à laquelle} other {#  études auxquelles}} vous n'avez pas accès"
     },
     "card": {
@@ -2423,9 +2423,9 @@
     "glossary": {
       "title": "Glossaire",
       "type": "Type",
-      "typeDescription": "Le type de données est une dénomination introduite par la nouvelle méthode Bilan Carbone®, qui vient en complément du calcul des incertitudes. Pour plus d'informations sur les différents types de données, nous vous invitons à consulter <link href=\"{dataTypeUrl}\">cette page</link>.",
+      "typeDescription": "Le type de données est une dénomination introduite par la nouvelle méthode Bilan Carbone®, qui vient en complément du calcul des incertitudes. Pour plus d'informations sur les différents types de données, nous vous invitons à consulter [cette page](<{dataTypeUrl}>).",
       "quality": "Qualité",
-      "qualityDescription": "Les incertitudes sont dorénavant calculées grâce à des notes qualitatives apportées sur la qualité du facteur d'émission et la qualité de la donnée d'activité. Les notes associées au facteur d'émission sont directement issues des bases de données, mais celles liées à la donnée d'activité doivent être saisies. Pour plus d'informations sur l'attribution des notes, nous vous invitons à consulter <link href=\"{uncertaintiesUrl}\">cette page</link>.",
+      "qualityDescription": "Les incertitudes sont dorénavant calculées grâce à des notes qualitatives apportées sur la qualité du facteur d'émission et la qualité de la donnée d'activité. Les notes associées au facteur d'émission sont directement issues des bases de données, mais celles liées à la donnée d'activité doivent être saisies. Pour plus d'informations sur l'attribution des notes, nous vous invitons à consulter [cette page](<{uncertaintiesUrl}>).",
       "specificEmissionFactorQuality": "Vous pouvez spécifiquement ajuster la qualité du facteur d'émission dans votre source d'émission. La valeur générique du facteur d'émission est indiquée par le symbole {marker}.",
       "version": "Facteur d'émission d'une ancienne version",
       "versionDescription": "Vous modifiez une étude qui provient de l'ancien BC+. Ce facteur d'émission n'existant pas dans la version de la base empreinte liée à votre étude ({bcVersion}), si vous le modifiez, vous ne pourrez jamais le remettre."

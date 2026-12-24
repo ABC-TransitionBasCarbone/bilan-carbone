@@ -128,7 +128,7 @@ const UserView = async ({ account }: Props) => {
         </Box>
         {hasAlert && (
           <Alert severity="info" className="mb-2">
-            {customRich(t, 'alert.info', { env: account.environment, locale })}
+            {customRich(t, 'alert.info', {}, account.environment, undefined, locale)}
           </Alert>
         )}
       </Box>

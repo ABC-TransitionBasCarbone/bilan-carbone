@@ -250,7 +250,7 @@
     "Server error": "Došlo je do pogreške poslužitelja, obratite se podršci",
     "default": "Došlo je do pogreške, pokušajte ponovno. Ako se problem nastavi, obratite se podršci.",
     "error": "Došlo je do pogreške...",
-    "contactSupport": "Došlo je do problema. Pokušajte se vratiti na <link href=\"{homePageUrl}\">početnu stranicu</link>. <p>Ako ne radi, obratite se našoj podršci na <m></m> ili se pokušajte <logout>ponovno prijaviti</logout>.</p>",
+    "contactSupport": "Došlo je do problema. Pokušajte se vratiti na [početnu stranicu](<{homePageUrl}>). <p>Ako ne radi, obratite se našoj podršci na <m></m> ili se pokušajte <logout>ponovno prijaviti</logout>.</p>",
     "duplicateScopeCombination": "Cilj s istim opsegom (lokacije, oznake, potkategorije) i istom ciljnom godinom već postoji za ovu putanju"
   },
   "email": {
@@ -320,7 +320,7 @@
     "role": "Uloga",
     "level": "Obuka",
     "create": "Pozovi korisnika",
-    "Not authorized": "Nije moguće pozvati ovog korisnika. Obratite se <link href=\"{supportUrl}\">podršci</link> za više informacija.",
+    "Not authorized": "Nije moguće pozvati ovog korisnika. Obratite se [podršci](<{supportUrl}>) za više informacija.",
     "validation": {
       "email": "Unesite valjan email",
       "firstName": "Unesite ime",

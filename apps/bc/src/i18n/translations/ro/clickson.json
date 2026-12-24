@@ -32,7 +32,7 @@
     },
     "title": "Calcularea amprentei tale de carbon simplificate îți va permite să:",
     "alert": {
-      "info": "Calculatorul Clickson îți permite să estimezi impactul climatic al activității tale. Este în primul rând un instrument de conștientizare. Nu este un demers de tranziție cu emisii reduse de carbon, ci o amprentă simplificată — conform <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r\">Ghidului de comunicare privind contabilitatea carbonului</link> — concentrată pe principalele surse de emisii legate de activitatea instituțiilor."
+      "info": "Calculatorul Clickson îți permite să estimezi impactul climatic al activității tale. Este în primul rând un instrument de conștientizare. Nu este un demers de tranziție cu emisii reduse de carbon, ci o amprentă simplificată — conform [Ghidului de comunicare privind contabilitatea carbonului](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — concentrată pe principalele surse de emisii legate de activitatea instituțiilor."
     },
     "info": {
       "0": "Înțelegi măsurarea impactului instituției tale",
@@ -297,7 +297,7 @@
   "newMember": {
     "title": "Invită un administrator / colaborator",
     "create": "Invită administratorul / colaboratorul",
-    "Not authorized": "Nu se poate invita acest administrator / colaborator. Contactați <link href=\"{supportUrl}\">asistența</link> pentru mai multe informații.",
+    "Not authorized": "Nu se poate invita acest administrator / colaborator. Contactați [asistența](<{supportUrl}>) pentru mai multe informații.",
     "addedMember": "Administratorul / colaboratorul a fost adăugat cu succes la organizația dvs."
   },
   "role": {

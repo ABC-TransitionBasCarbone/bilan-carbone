@@ -1,4 +1,4 @@
-import { customRich, parseInlineRichLinks } from '@abc-transitionbascarbone/common/utils/customRich'
+import { customRich, parseMarkdownLinks } from '@abc-transitionbascarbone/common/utils/customRich'
 import { Link, Typography } from '@mui/material'
 import { createTranslator, useLocale } from 'next-intl'
 import styles from '../SurveyCompletion.module.css'
@@ -7,11 +7,7 @@ const reportError = (ruleKey: string, reason: string) =>
   console.error('InformationDescription: invalid model content', { ruleKey, reason })
 
 export const formatInformationDescription = (description: string, ruleKey: string, locale: string) => {
-  const parsedLinks = parseInlineRichLinks(description, Link, undefined, (reason) => reportError(ruleKey, reason))
-  if (!parsedLinks.isValid) {
-    return description
-  }
-
+  const parsedLinks = parseMarkdownLinks(description, Link, undefined, (reason) => reportError(ruleKey, reason))
   const message = parsedLinks.message.replace(/['{}]/g, (character) =>
     character === "'" ? "''" : character === '{' ? '{mipOpenBrace}' : '{mipCloseBrace}',
   )
@@ -23,11 +19,9 @@ export const formatInformationDescription = (description: string, ruleKey: strin
     getMessageFallback: () => description,
   })
   return customRich(t, 'description', {
-    params: {
-      ...parsedLinks.tags,
-      mipOpenBrace: '{',
-      mipCloseBrace: '}',
-    },
+    ...parsedLinks.tags,
+    mipOpenBrace: '{',
+    mipCloseBrace: '}',
   })
 }
 

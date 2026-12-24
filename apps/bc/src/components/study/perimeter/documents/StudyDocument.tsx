@@ -152,13 +152,16 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
         tModal={documentCategory === DocumentCategory.DependencyMatrix ? 'study.dependencyMatrix' : 'study.flow'}
       >
         <p>
-          {customRich(tPerimeter, 'information', {
-            env: environment ?? Environment.BC,
-            locale,
-            params: {
+          {customRich(
+            tPerimeter,
+            'information',
+            {
               documentationUrl: tDocumentation(glossaryConfig.documentationUrl),
             },
-          })}
+            environment ?? Environment.BC,
+            undefined,
+            locale,
+          )}
         </p>
       </GlossaryIconModal>
     </>
@@ -198,9 +201,7 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
         <div className="mb-2">
           <Alert severity="info" className="mb-2">
             {customRich(t, 'info', {
-              params: {
-                mail: (children) => <Link href={`mailto:methodologie@abc-transitionbascarbone.fr`}>{children}</Link>,
-              },
+              mail: (children) => <Link href={`mailto:methodologie@abc-transitionbascarbone.fr`}>{children}</Link>,
             })}
           </Alert>
           <Button loading={downloading} onClick={handleSampleDownload}>

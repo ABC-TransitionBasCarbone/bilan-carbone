@@ -36,7 +36,7 @@
     "title": "Bienvenue dans le calculateur PEBC / Clicks On Act !",
     "subtitle": "Calculer l'empreinte carbone de votre établissement, c'est :",
     "alert": {
-      "info": "La calculateur PEBC / Clicks On Act est un outil de sensibilisation et vous permet d'estimer les impacts carbone de votre établissement. Il ne s'agit pas d'une démarche de transition bas carbone répondant à la réglementation française mais du calcul d'une empreinte carbone simplifiée — au sens <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r\">du Guide de communication autour de la comptabilité carbone</link> — centrée sur les principaux postes d'émissions liés à l'activité de l'établissement."
+      "info": "La calculateur PEBC / Clicks On Act est un outil de sensibilisation et vous permet d'estimer les impacts carbone de votre établissement. Il ne s'agit pas d'une démarche de transition bas carbone répondant à la réglementation française mais du calcul d'une empreinte carbone simplifiée — au sens [du Guide de communication autour de la comptabilité carbone](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — centrée sur les principaux postes d'émissions liés à l'activité de l'établissement."
     },
     "info": {
       "0": "Comprendre les impacts de vos émissions de gaz à effet de serre",
@@ -56,7 +56,7 @@
   "newMember": {
     "title": "Inviter un·e administrateur·rice / collaborateur·rice",
     "create": "Inviter l'administrateur·rice / collaborateur·rice",
-    "Not authorized": "Impossible d'inviter cette administrateur·rice / collaborateur·rice. Veuillez contacter le <link href=\"{supportUrl}\">support</link> pour plus d'informations.",
+    "Not authorized": "Impossible d'inviter cette administrateur·rice / collaborateur·rice. Veuillez contacter le [support](<{supportUrl}>) pour plus d'informations.",
     "validation": {},
     "addedMember": "L'administrateur·rice / collaborateur·rice a bien été ajouté à votre organisation"
   },

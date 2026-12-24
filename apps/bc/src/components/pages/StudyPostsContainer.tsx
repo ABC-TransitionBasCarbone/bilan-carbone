@@ -58,10 +58,8 @@ const StudyPostsPageContainer = ({ post, currentSubPost, study, userRole, user }
       : `glossaryDescription.${glossary}`
 
     return customRich(tPost, textForGlossary, {
-      params: {
-        postGuidanceUrl: tPost(`${textForGlossary}Link`),
-        linkClassName: styles.link,
-      },
+      postGuidanceUrl: tPost(`${textForGlossary}Link`),
+      linkClassName: styles.link,
     })
   }, [glossary, study.organizationVersion.environment, tPost])
 

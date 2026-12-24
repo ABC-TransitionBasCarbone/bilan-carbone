@@ -70,7 +70,7 @@ const ChecklistDrawer = ({
             />
           ))}
       </div>
-      {finished && <p className="px-2">{customRich(t, 'finished', { env: environment, linkTranslations: tLinks })}</p>}
+      {finished && <p className="px-2">{customRich(t, 'finished', {}, environment, tLinks)}</p>}
     </div>
   )
 }

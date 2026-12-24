@@ -119,9 +119,7 @@ const EmissionsAnalysis = ({
         <GlossaryModal glossary={glossary} label="results-analysis" t={t} onClose={() => setGlossary('')}>
           <span>
             {customRich(tGlossary, `${glossary}Description`, {
-              params: {
-                dependencyResponsibilityUrl: tDocumentation('dependencyAndResponsability'),
-              },
+              dependencyResponsibilityUrl: tDocumentation('dependencyAndResponsability'),
             })}
           </span>
         </GlossaryModal>
