@@ -384,7 +384,13 @@
     "deleteStudy": "Delete study",
     "shareCorrection": "Share the correction with trainees",
     "actionsMenu": "Study actions",
-    "recoverCorrectionUnavailable": "Get the official correction (coming soon)",
+    "recoverCorrection": {
+      "title": "Get the official correction",
+      "description": "A new study will be created from the current official correction. Your study and its changes will be preserved. Corrections already sent to trainees will not be modified.",
+      "unavailable": "Retrieving the correction will be available soon.",
+      "withoutArchiving": "Get without archiving",
+      "withArchiving": "Get and archive"
+    },
     "archiveUnavailable": "Archive (coming soon)",
     "correctionSession": "Select a session",
     "noCorrectionSessions": "You have no ongoing or completed sessions in the last 14 days.",

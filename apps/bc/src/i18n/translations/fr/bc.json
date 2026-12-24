@@ -384,7 +384,13 @@
     "deleteStudy": "Supprimer l'étude",
     "shareCorrection": "Partager le corrigé aux élèves",
     "actionsMenu": "Actions de l'étude",
-    "recoverCorrectionUnavailable": "Récupérer le corrigé officiel (bientôt disponible)",
+    "recoverCorrection": {
+      "title": "Récupérer le corrigé officiel",
+      "description": "Une nouvelle étude sera créée à partir du corrigé officiel actuel. Votre étude et ses modifications seront conservées. Les corrigés déjà envoyés aux stagiaires ne seront pas modifiés.",
+      "unavailable": "La récupération du corrigé sera bientôt disponible.",
+      "withoutArchiving": "Récupérer sans archiver",
+      "withArchiving": "Récupérer et archiver"
+    },
     "archiveUnavailable": "Archiver (bientôt disponible)",
     "correctionSession": "Sélectionner une session",
     "noCorrectionSessions": "Vous n’avez aucune session en cours ou terminée depuis moins de 14 jours.",

@@ -7,6 +7,7 @@ import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined'
 import { IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip } from '@mui/material'
 import { useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
+import RecoverCorrectionModal from './RecoverCorrectionModal'
 import ShareStudyCorrectionButton from './ShareStudyCorrectionButton'
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 const StudyCorrectionActions = ({ studyId, isCorrection }: Props) => {
   const t = useTranslations('study')
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [recoverOpen, setRecoverOpen] = useState(false)
   const menuId = useId()
 
   return (
@@ -49,11 +51,17 @@ const StudyCorrectionActions = ({ studyId, isCorrection }: Props) => {
               <ListItemText>{t('shareCorrection')}</ListItemText>
             </MenuItem>
             {isCorrection && (
-              <MenuItem disabled>
+              <MenuItem
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setAnchor(null)
+                  setRecoverOpen(true)
+                }}
+              >
                 <ListItemIcon>
                   <LibraryAddOutlinedIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText>{t('recoverCorrectionUnavailable')}</ListItemText>
+                <ListItemText>{t('recoverCorrection.title')}</ListItemText>
               </MenuItem>
             )}
             {isCorrection && (
@@ -65,6 +73,11 @@ const StudyCorrectionActions = ({ studyId, isCorrection }: Props) => {
               </MenuItem>
             )}
           </Menu>
+          <RecoverCorrectionModal
+            label={`recover-correction-${menuId}`}
+            open={recoverOpen}
+            onClose={() => setRecoverOpen(false)}
+          />
         </>
       )}
     />
