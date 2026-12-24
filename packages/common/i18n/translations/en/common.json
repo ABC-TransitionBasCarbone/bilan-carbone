@@ -1,6 +1,6 @@
 {
   "messageBanners": {
-    "title": "User messages (banner)",
+    "title": "Messages for users (banner)",
     "message": "Message",
     "severity": "Severity",
     "severityOptions": {

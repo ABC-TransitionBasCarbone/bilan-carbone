@@ -329,5 +329,15 @@
       "role": "Introduceți un rol"
     },
     "addedMember": "Utilizatorul a fost adăugat cu succes la organizația dvs."
+  },
+  "messageBanners": {
+    "title": "Mesaje destinate utilizatorilor (banner)",
+    "severity": "Severitate",
+    "severityOptions": {
+      "INFO": "Informație",
+      "SUCCESS": "Succes",
+      "WARNING": "Avertisment",
+      "ERROR": "Eroare"
+    }
   }
 }
