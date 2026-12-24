@@ -4,7 +4,7 @@ import {
   type CorrectionRecipient,
 } from '@/services/studyCorrectionSharing'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
-import { canShareStudyCorrection } from './study.utils'
+import { canTriggerSpecialActionsOnStudy } from './study.utils'
 
 const professor = { environment: Environment.COURSE_BC, organizationVersionId: 'professor-org' }
 const correction = {
@@ -15,9 +15,9 @@ const correction = {
   },
 }
 
-describe('canShareStudyCorrection', () => {
+describe('canTriggerSpecialActionsOnStudy', () => {
   it('allows the professor organization to share its own correction with remaining recipients', () => {
-    expect(canShareStudyCorrection(professor, correction)).toBe(true)
+    expect(canTriggerSpecialActionsOnStudy(professor, correction)).toBe(true)
 
     const recipients: CorrectionRecipient[] = (['notSent', 'withoutPlan', 'withPlan'] as const).map((status) => ({
       id: status,
@@ -35,13 +35,17 @@ describe('canShareStudyCorrection', () => {
   })
 
   it('does not allow another organization or training environment to share it', () => {
-    expect(canShareStudyCorrection({ ...professor, organizationVersionId: 'other-org' }, correction)).toBe(false)
-    expect(canShareStudyCorrection({ ...professor, environment: Environment.COURSE_TILT }, correction)).toBe(false)
+    expect(canTriggerSpecialActionsOnStudy({ ...professor, organizationVersionId: 'other-org' }, correction)).toBe(
+      false,
+    )
+    expect(canTriggerSpecialActionsOnStudy({ ...professor, environment: Environment.COURSE_TILT }, correction)).toBe(
+      false,
+    )
   })
 
   it('does not allow sharing when the parent organization has no professor sessions', () => {
     expect(
-      canShareStudyCorrection(professor, {
+      canTriggerSpecialActionsOnStudy(professor, {
         ...correction,
         organizationVersion: { ...correction.organizationVersion, parent: { professorCourseSessions: [] } },
       }),

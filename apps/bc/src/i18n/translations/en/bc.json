@@ -383,6 +383,9 @@
     "duplicateEnvironment": "Duplicate study in another environment",
     "deleteStudy": "Delete study",
     "shareCorrection": "Share the correction with trainees",
+    "actionsMenu": "Study actions",
+    "recoverCorrectionUnavailable": "Get the official correction (coming soon)",
+    "archiveUnavailable": "Archive (coming soon)",
     "correctionSession": "Select a session",
     "noCorrectionSessions": "You have no ongoing or completed sessions in the last 14 days.",
     "correctionSharing": {

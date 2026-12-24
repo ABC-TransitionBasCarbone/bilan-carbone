@@ -628,6 +628,7 @@ export const getStudiesForCards = async (ids: string[]) => {
       ...StudyCourseAccessSelect,
       id: true,
       name: true,
+      sourceTemplateStudyId: true,
       simplified: true,
       level: true,
       isPublic: true,

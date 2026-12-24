@@ -75,6 +75,7 @@ const users = async () => {
   await prisma.studySite.deleteMany()
   await prisma.document.deleteMany()
   await prisma.transitionPlan.deleteMany()
+  await prisma.studyTemplate.deleteMany()
   await prisma.study.deleteMany()
 
   await prisma.environmentDefaultEmissionFactorVersion.deleteMany()
@@ -430,8 +431,8 @@ const users = async () => {
   const sites = await prisma.site.createManyAndReturn({
     data: [...organizations, ...childOrganizations].flatMap((organization) => {
       const sitesNumber = faker.number.int({ min: 1, max: 5 })
-      return Array.from({ length: sitesNumber }).map(() => ({
-        name: faker.commerce.department(),
+      return Array.from({ length: sitesNumber }).map((_, index) => ({
+        name: `Site ${index + 1} - ${faker.commerce.department()}`,
         etp: faker.number.int({ min: 1, max: 100 }),
         ca: Math.round(faker.number.float({ min: 100_000, max: 1_000_000_000 })) / 100,
         organizationId: organization.id,
@@ -1102,6 +1103,24 @@ const users = async () => {
 
     const courseProfessorOrganizationVersionId = environmentOrganizationVersions[courseEnv][1].id
     const otherCourseProfessorOrganizationVersionId = environmentOrganizationVersions[courseEnv][2].id
+
+    await prisma.user.create({
+      data: {
+        email: `${courseEnv.toLowerCase()}-env-admin-2@yopmail.com`,
+        firstName: faker.person.firstName(),
+        lastName: faker.person.lastName(),
+        password: await signPassword('password-2'),
+        level: Level.Advanced,
+        accounts: {
+          create: {
+            organizationVersionId: otherCourseProfessorOrganizationVersionId,
+            role: Role.ADMIN,
+            environment: courseEnv,
+            status: UserStatus.ACTIVE,
+          },
+        },
+      },
+    })
 
     const courseSession = await prisma.courseSession.create({
       data: {

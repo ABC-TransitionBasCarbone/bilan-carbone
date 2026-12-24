@@ -11,7 +11,7 @@ export const isAdminOnStudyOrga = (
   },
 ) => isAdminOnOrga(user, studyOrganizationVersion)
 
-export const canShareStudyCorrection = (
+export const canTriggerSpecialActionsOnStudy = (
   user: Pick<UserSession, 'environment' | 'organizationVersionId'>,
   study: {
     organizationVersion: { environment: Environment; parentId: string | null; parent: CourseAccess | null }

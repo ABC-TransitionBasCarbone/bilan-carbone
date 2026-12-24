@@ -36,7 +36,7 @@ const EmissionSourceButtons = ({ studyId, userRole, post, siteId, hasEmissionSou
   const [isExporting, startExportTransition] = useTransition()
   const { callServerFunction } = useServerFunction()
 
-  const canEdit = hasEditionRights(userRole)
+  const canEdit = !!hasEditionRights(userRole)
 
   const handleExportExcel = () => {
     setMenuAnchor(null)

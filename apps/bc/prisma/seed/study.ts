@@ -3,9 +3,11 @@ import { addSourceToStudies } from '@/services/importEmissionFactor/import'
 import {
   ControlMode,
   DeactivatableFeature,
+  DuplicableStudy,
   EmissionFactorStatus,
   EmissionSourceCaracterisation,
   EmissionSourceType,
+  Environment,
   Export,
   Import,
   Level,
@@ -103,6 +105,9 @@ export const createRealStudy = async (prisma: PrismaClient, creator: Account) =>
       exports: { create: { types: [Export.Beges, Export.GHGP], control: ControlMode.Operational } },
       createdBy: { connect: { id: creator.id } },
       organizationVersion: { connect: { id: creator.organizationVersionId } },
+      studyTemplates: {
+        create: { environment: Environment.BC, template: DuplicableStudy.TrainingCorrectionExercise },
+      },
       sites: {
         createMany: { data: [{ id: studySiteId, siteId, etp: 35, ca: 1_000_000 }] },
       },

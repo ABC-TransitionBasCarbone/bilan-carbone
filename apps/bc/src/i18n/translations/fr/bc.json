@@ -383,6 +383,9 @@
     "duplicateEnvironment": "Dupliquer l'étude dans un autre environnement",
     "deleteStudy": "Supprimer l'étude",
     "shareCorrection": "Partager le corrigé aux élèves",
+    "actionsMenu": "Actions de l'étude",
+    "recoverCorrectionUnavailable": "Récupérer le corrigé officiel (bientôt disponible)",
+    "archiveUnavailable": "Archiver (bientôt disponible)",
     "correctionSession": "Sélectionner une session",
     "noCorrectionSessions": "Vous n’avez aucune session en cours ou terminée depuis moins de 14 jours.",
     "correctionSharing": {

@@ -1,7 +1,7 @@
 'use client'
 
 import type { FullStudy } from '@/db/study'
-import { canShareStudyCorrection } from '@/services/permissions/study.utils'
+import { canTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
 import { getAccountRoleOnStudy } from '@/utils/study'
 import Block from '@abc-transitionbascarbone/common/components/base/Block'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
@@ -11,6 +11,7 @@ import { UserSession } from 'next-auth'
 import { useFormatter, useTranslations } from 'next-intl'
 import styles from './StudyDetailsHeader.module.css'
 import StudyManagementActions from './StudyManagementActions'
+import StudyCorrectionActions from './buttons/StudyCorrectionActions'
 import SelectStudySite from './site/SelectStudySite'
 
 interface Props {
@@ -48,7 +49,6 @@ const StudyDetailsHeader = ({
       organizationVersionId={organizationVersionId}
       canDeleteStudy={canDeleteStudy}
       canDuplicateStudy={canDuplicateStudy}
-      showShareCorrection={canShareStudyCorrection(user, study)}
       duplicableEnvironments={duplicableEnvironments}
       userRole={userRole}
       siteId={studySite}
@@ -72,7 +72,14 @@ const StudyDetailsHeader = ({
               )}
             </div>
           }
-          rightComponent={<SelectStudySite sites={study.sites} defaultValue={studySite} setSite={setSite} />}
+          rightComponent={
+            <div className="flex align-center gapped1">
+              <SelectStudySite sites={study.sites} defaultValue={studySite} setSite={setSite} />
+              {canTriggerSpecialActionsOnStudy(user, study) && (
+                <StudyCorrectionActions studyId={study.id} isCorrection={!!study.sourceTemplateStudyId} />
+              )}
+            </div>
+          }
         />
       )}
     </StudyManagementActions>
