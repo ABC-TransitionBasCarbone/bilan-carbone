@@ -2,6 +2,7 @@
 import type { FullStudy } from '@/db/study'
 import DynamicComponent from '@/environments/core/utils/DynamicComponent'
 import { getMessages } from '@/i18n/utils'
+import type { Situation } from '@abc-transitionbascarbone/common/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { NextIntlClientProvider } from 'next-intl'
@@ -15,9 +16,10 @@ interface Props {
   study: FullStudy
   environment: Environment
   locale: LocaleType
+  situations: Pick<Situation, 'studySiteId' | 'situation'>[]
 }
 
-const PDFSummaryContainer = ({ study, environment, locale }: Props) => {
+const PDFSummaryContainer = ({ study, environment, locale, situations }: Props) => {
   const [messages, setMessages] = useState<{ locale: LocaleType; messages: object } | null>(null)
 
   useEffect(() => {
@@ -36,8 +38,8 @@ const PDFSummaryContainer = ({ study, environment, locale }: Props) => {
     <NextIntlClientProvider locale={messages.locale} messages={messages.messages}>
       <DynamicComponent
         forceEnvironment={environment}
-        environmentComponents={{ [Environment.CLICKSON]: <PDFSummaryClickson study={study} /> }}
-        defaultComponent={<PDFSummaryCut study={study} />}
+        environmentComponents={{ [Environment.CLICKSON]: <PDFSummaryClickson study={study} situations={situations} /> }}
+        defaultComponent={<PDFSummaryCut study={study} situations={situations} />}
       />
     </NextIntlClientProvider>
   )

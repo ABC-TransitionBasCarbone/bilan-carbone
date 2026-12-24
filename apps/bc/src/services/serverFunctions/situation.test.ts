@@ -2,8 +2,9 @@ import * as situationDbModule from '@/db/situation'
 import * as studyDbModule from '@/db/study'
 import * as authModule from '@/services/auth'
 import * as situationPermissionsModule from '@/services/permissions/situation'
+import * as studyPermissionsModule from '@/services/permissions/study'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
-import { saveSituation } from './situation'
+import { loadSituation, loadSituations, saveSituation } from './situation'
 
 jest.mock('../auth', () => ({
   auth: jest.fn(),
@@ -37,6 +38,46 @@ const mockDbActualizedAuth = authModule.dbActualizedAuth as jest.Mock
 const mockCanSaveSituationOnStudy = jest.mocked(situationPermissionsModule.canSaveSituationOnStudy)
 const mockGetStudyById = studyDbModule.getStudyById as jest.Mock
 const mockUpsertSituation = situationDbModule.upsertSituation as jest.Mock
+const mockGetSituation = jest.mocked(situationDbModule.getSituationByStudySite)
+const mockGetSituations = jest.mocked(situationDbModule.getSituationsByStudySites)
+const mockHasReadAccess = jest.mocked(studyPermissionsModule.hasReadAccessOnStudy)
+
+describe('loading situations', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockAuth.mockResolvedValue(null)
+    mockDbActualizedAuth.mockResolvedValue({ user: { accountId: 'account-1', organizationVersionId: 'org-1' } })
+    mockHasReadAccess.mockResolvedValue(true)
+    mockGetStudyById.mockResolvedValue({ id: 'study-1', sites: [{ id: 'site-1' }] })
+  })
+
+  it('rejects unauthenticated access, including an extra bypass argument', async () => {
+    mockDbActualizedAuth.mockResolvedValue(null)
+    const result = await Reflect.apply(loadSituations, null, ['study-1', ['site-1'], true])
+    expect(result.success).toBe(false)
+    expect(mockGetSituations).not.toHaveBeenCalled()
+  })
+
+  it('rejects access to an unauthorized study', async () => {
+    mockHasReadAccess.mockResolvedValue(false)
+    const result = await loadSituations('study-1', ['site-1'])
+    expect(result.success).toBe(false)
+    expect(mockGetSituations).not.toHaveBeenCalled()
+  })
+
+  it('rejects sites from another study for both loading methods', async () => {
+    expect((await loadSituations('study-1', ['site-1', 'other-site'])).success).toBe(false)
+    expect((await loadSituation('study-1', 'other-site')).success).toBe(false)
+    expect(mockGetSituations).not.toHaveBeenCalled()
+    expect(mockGetSituation).not.toHaveBeenCalled()
+  })
+
+  it('loads sites belonging to an authorized study', async () => {
+    mockGetSituations.mockResolvedValue([])
+    expect((await loadSituations('study-1', ['site-1'])).success).toBe(true)
+    expect(mockGetSituations).toHaveBeenCalledWith(['site-1'])
+  })
+})
 
 describe('saveSituation', () => {
   const mockSession = {
