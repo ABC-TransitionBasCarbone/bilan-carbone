@@ -6,6 +6,10 @@ This monorepo contains apps and shared packages for Bilan Carbone & MEP Pro
 `packages/common` contains the database, components, translations and shared services in a single workspace.
 `packages/publicodes-packages` contains the Publicodes models.
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md).
+
 ## Get started
 
 ### Prerequisites
