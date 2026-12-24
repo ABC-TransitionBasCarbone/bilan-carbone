@@ -45,7 +45,7 @@
     }
   },
   "home": {
-    "userToValidate": "Se ha añadido un usuario/a a su organización porque acaba de formarse en el método Bilan Carbone®. Diríjase a <link>la página de su equipo</link> para validar su cuenta",
+    "userToValidate": "Se ha añadido un usuario/a a su organización porque acaba de formarse en el método Bilan Carbone®. Diríjase a <link href=\"{teamPageUrl}\">la página de su equipo</link> para validar su cuenta",
     "title": "Realizar su balance de impacto le permitirá:",
     "info": {
       "0": "Comprender la medición del impacto de su establecimiento",
@@ -242,7 +242,7 @@
     "emailPlaceholder": "Correo electrónico utilizado durante su formación",
     "emailRequired": "Introduzca un correo electrónico",
     "validate": "Validar",
-    "Not authorized": "No es usted miembro o no está formado. No dude en consultar <link>las preguntas frecuentes</link> o en contactar con <support>el soporte</support> si cree que se trata de un error.",
+    "Not authorized": "No es usted miembro o no está formado. No dude en consultar <faq>las preguntas frecuentes</faq> o en contactar con <support>el soporte</support> si cree que se trata de un error.",
     "Request sent": "Se ha enviado una solicitud de activación de su cuenta a sus colegas",
     "Email sent": "Recibirá un correo electrónico para finalizar la activación de su cuenta.",
     "validation": {
@@ -264,7 +264,7 @@
         "realizationDates": "Fecha de realización del estudio",
         "realizationDatesDescription": "Es el periodo durante el cual va a trabajar en la realización del estudio: rellenar sus fuentes de emisión, realizar las exportaciones, ... Estas fechas no son obligatorias y siempre puede acceder al estudio fuera del periodo indicado.",
         "type": "Nivel de madurez del Bilan Carbone®",
-        "typeDescription": "La nueva versión del método Bilan Carbone® introduce tres niveles de madurez para los Bilan Carbone® de las organizaciones. Para más detalles, le invitamos a consultar <link>esta página</link>.",
+        "typeDescription": "La nueva versión del método Bilan Carbone® introduce tres niveles de madurez para los Bilan Carbone® de las organizaciones. Para más detalles, le invitamos a consultar <link href=\"{dataMaturityUrl}\">esta página</link>.",
         "visibility": "Visibilidad del estudio",
         "visibilityDescription": "Elija si su estudio debe ser público, es decir, accesible a todos sus colegas indicados en la página Mi organización > mi equipo (enlace a la página), o privado, es decir, accesible únicamente a las personas que añada en la página de encuadre de su estudio. Los administradores de su organización tienen acceso a todos los estudios, ya sean públicos o privados.",
         "exports": "Exportaciones",
@@ -452,7 +452,7 @@
         },
         "role": {
           "information": "Información",
-          "description": "Aquí puede gestionar los contribuidores/as de su estudio. Estos tendrán acceso a determinadas categorías y subcategorías (que usted puede definir) y podrán cumplimentar cierta información para fuentes de emisión que usted ya haya creado en el estudio. Para más información sobre la interfaz de los contribuidores/as, no dude en consultar nuestras <link>preguntas frecuentes</link>"
+          "description": "Aquí puede gestionar los contribuidores/as de su estudio. Estos tendrán acceso a determinadas categorías y subcategorías (que usted puede definir) y podrán cumplimentar cierta información para fuentes de emisión que usted ya haya creado en el estudio. Para más información sobre la interfaz de los contribuidores/as, no dude en consultar nuestras <faq>preguntas frecuentes</faq>"
         }
       },
       "table": {
@@ -584,7 +584,7 @@
           "replicate": "Modificar la organización global"
         }
       },
-      "information": "Para más información sobre esta sección, puede consultar esta documentación: <link></link>"
+      "information": "Para más información sobre esta sección, puede consultar esta documentación: <link href=\"{documentationUrl}\"></link>"
     },
     "results": {
       "glossary": {
@@ -871,7 +871,7 @@
     "transitionPlan": {
       "trajectoryModal": {
         "success": "¡Ha creado su primera trayectoria!",
-        "successSubtitle": "Para modificar su trayectoria y los objetivos asociados, puede ir a la sección <link>Mis objetivos de reducción</link>.",
+        "successSubtitle": "Para modificar su trayectoria y los objetivos asociados, puede ir a la sección <link href=\"{objectivesUrl}\">Mis objetivos de reducción</link>.",
         "steps": {
           "chooseTrajectory": "Elección de mi trayectoria",
           "defineObjectives": "Definición de mis objetivos de reducción"
@@ -966,7 +966,7 @@
           "referenceYearMethodDescription": "No puede modificar la fecha de referencia para una trayectoria de tipo {method}, ya que está determinada por este estándar.",
           "referenceYearMethodLink": "Para más información, haga clic aquí.",
           "correctedRate": "Cálculo de la tasa corregida",
-          "correctedRateDescription": "Si elige una trayectoria cuyo año de referencia es antiguo, es posible que su organización no haya respetado la trayectoria hasta ahora. Esto ocasiona un <b>sobrepaso del <link>presupuesto de carbono</link> que se le había asignado inicialmente</b>, que se denomina overshoot. <br></br><br></br> En este caso, la trayectoria se <b>corrige para conservar el presupuesto de carbono que se le había asignado inicialmente</b>, y se aplica entonces una tasa de reducción anual corregida. Tendrá entonces dos visualizaciones: <br></br> - <b>La trayectoria en su estado inicial</b>, con la tasa de reducción anual de referencia <br></br> - <b>La trayectoria corregida</b> para el año en curso, con la tasa de reducción anual corregida"
+          "correctedRateDescription": "Si elige una trayectoria cuyo año de referencia es antiguo, es posible que su organización no haya respetado la trayectoria hasta ahora. Esto ocasiona un <b>sobrepaso del <link href=\"{carbonBudgetUrl}\">presupuesto de carbono</link> que se le había asignado inicialmente</b>, que se denomina overshoot. <br></br><br></br> En este caso, la trayectoria se <b>corrige para conservar el presupuesto de carbono que se le había asignado inicialmente</b>, y se aplica entonces una tasa de reducción anual corregida. Tendrá entonces dos visualizaciones: <br></br> - <b>La trayectoria en su estado inicial</b>, con la tasa de reducción anual de referencia <br></br> - <b>La trayectoria corregida</b> para el año en curso, con la tasa de reducción anual corregida"
         },
         "title": "Elijo mi trayectoria y los objetivos asociados",
         "addTitle": "Añadir una trayectoria",
@@ -1018,7 +1018,7 @@
           "ratesWithFilters": "(con filtros)",
           "ratesGlossary": {
             "title": "Tasa de reducción de referencia y tasa de reducción corregida",
-            "description": "Las tasas mostradas aquí se calculan siempre entre el año de referencia y el año objetivo. La primera tasa se define al crear la trayectoria (o se calcula a partir de las distintas tasas definidas en la creación), mientras que la segunda corresponde a la reducción anual que debe seguir actualmente para respetar esta trayectoria conservando el <b><link>presupuesto de carbono</link> que se le había asignado inicialmente</b>. <br></br> Si solo hay una tasa, significa que por el momento está alineado con la trayectoria correspondiente y que respeta el presupuesto de carbono que se le ha asignado."
+            "description": "Las tasas mostradas aquí se calculan siempre entre el año de referencia y el año objetivo. La primera tasa se define al crear la trayectoria (o se calcula a partir de las distintas tasas definidas en la creación), mientras que la segunda corresponde a la reducción anual que debe seguir actualmente para respetar esta trayectoria conservando el <b><link href=\"{carbonBudgetUrl}\">presupuesto de carbono</link> que se le había asignado inicialmente</b>. <br></br> Si solo hay una tasa, significa que por el momento está alineado con la trayectoria correspondiente y que respeta el presupuesto de carbono que se le ha asignado."
           },
           "referenceYear": "Año de referencia",
           "actions": "Acciones",
@@ -1155,7 +1155,7 @@
           "ReductionWithinOrganisationCoreBusiness": "Reducción en el núcleo de actividad de la organización (Prioridad 1/6)",
           "glossaryTitle": "Niveles de pertinencia de una acción",
           "information": "Información sobre los niveles de pertinencia",
-          "learnMore": "Para más información, le invitamos a consultar <link>esta página</link>."
+          "learnMore": "Para más información, le invitamos a consultar <link href=\"{actionRelevanceUrl}\">esta página</link>."
         },
         "onboarding": {
           "title": "Construya un plan de acción para alcanzar sus objetivos",
@@ -1198,7 +1198,7 @@
         "onboarding": {
           "title": "Preparar su plan de transición",
           "description": "La construcción del plan de transición implica las siguientes subetapas: <br></br><br></br> 1 - Visualizar los <b>objetivos y trayectorias de referencia</b> cuya ambición a escala planetaria es la del Acuerdo de París. <br></br> 2 - Seleccionar una <b>trayectoria de descarbonización descendente o «top-down»</b>, es decir, la trayectoria teórica que su organización debería seguir. <br></br> 3 - Construir su <b>plan de acción</b>. <br></br> 4 - Estimar el impacto previsto de la puesta en marcha de su plan de acción, calculando su <b>potencial de reducción</b>, para construir su <b>trayectoria de descarbonización ascendente o «bottom-up»</b>. <br></br> 5 - Comprobar la coherencia: la <b>trayectoria bottom-up derivada de su plan de acción justifica la credibilidad de su trayectoria top-down</b> a más o menos largo plazo según su nivel de madurez. <br></br><br></br> Esta página le permite visualizar las trayectorias de referencia procedentes de la <b>Estrategia Nacional Baja en Carbono</b> (SNBC) y de la <b>Science-Based Target initiative</b> (SBTi). Para ello, puede configurar su organización indicando sus posibles balances pasados y repartiendo sus emisiones por sector de actividad de la SNBC.",
-          "detailedInfo": "Al pie de esta página se le proponen dos trayectorias de referencia, la SNBC y SBTi. Puede visualizar la trayectoria de descarbonización que su organización debería seguir según una y otra. Estas trayectorias responden a una <b>lógica científica robusta</b>, pero también resultan de <b>elecciones socioeconómicas</b> (definición de las necesidades, variación de la demanda y de la oferta, orientaciones políticas, rentabilidad, etc.). <br></br><br></br> Como la SNBC está desglosada según los grandes sectores de actividad de la economía francesa, puede seleccionar el sector que mejor le corresponda o repartir sus emisiones entre los distintos sectores. La herramienta aplica entonces las trayectorias sectoriales a las emisiones elegidas y <b>combina después el conjunto en una trayectoria SNBC para su organización</b>. Si estos sectores no se ajustan a su actividad, conviene utilizar la trayectoria general. Si reparte sus emisiones entre los distintos sectores, evidentemente puede mantener una parte de emisiones asignada a la trayectoria general. Hay más información sobre la SNBC disponible <link1>aquí</link1>. <br></br><br></br> SBTi proporciona una trayectoria destinada a limitar el calentamiento global a <b>1,5 °C</b>, y una segunda destinada a limitarlo <b>muy por debajo de 2 °C</b>. También debe elegir cuál de estas dos trayectorias desea visualizar. Hay más información sobre SBTi disponible <link2>aquí</link2>. <br></br><br></br> Las trayectorias de referencia tienen dos objetivos distintos: <br></br> - <b>Alcanzar la <link4>neutralidad de carbono</link4></b> a escala planetaria en un determinado horizonte temporal <br></br> - <b>Conservar un determinado <link3>presupuesto de carbono</link3></b> <br></br> Si sus emisiones reales no siguen la trayectoria elegida, se superará el presupuesto de carbono asignado inicialmente. Habrá entonces que recalcular la trayectoria a seguir para reducir tanto más y <b>contrarrestar ese exceso, que se denomina «overshoot»</b>. En la herramienta, la trayectoria se recalcula automáticamente en cuanto sus emisiones reales del año superan las emisiones previstas en al menos un 5 %. Con cada nuevo balance realizado, sus trayectorias se actualizarán y le indicarán qué reducciones quedan por realizar."
+          "detailedInfo": "Al pie de esta página se le proponen dos trayectorias de referencia, la SNBC y SBTi. Puede visualizar la trayectoria de descarbonización que su organización debería seguir según una y otra. Estas trayectorias responden a una <b>lógica científica robusta</b>, pero también resultan de <b>elecciones socioeconómicas</b> (definición de las necesidades, variación de la demanda y de la oferta, orientaciones políticas, rentabilidad, etc.). <br></br><br></br> Como la SNBC está desglosada según los grandes sectores de actividad de la economía francesa, puede seleccionar el sector que mejor le corresponda o repartir sus emisiones entre los distintos sectores. La herramienta aplica entonces las trayectorias sectoriales a las emisiones elegidas y <b>combina después el conjunto en una trayectoria SNBC para su organización</b>. Si estos sectores no se ajustan a su actividad, conviene utilizar la trayectoria general. Si reparte sus emisiones entre los distintos sectores, evidentemente puede mantener una parte de emisiones asignada a la trayectoria general. Hay más información sobre la SNBC disponible <link href=\"{snbcUrl}\">aquí</link>. <br></br><br></br> SBTi proporciona una trayectoria destinada a limitar el calentamiento global a <b>1,5 °C</b>, y una segunda destinada a limitarlo <b>muy por debajo de 2 °C</b>. También debe elegir cuál de estas dos trayectorias desea visualizar. Hay más información sobre SBTi disponible <link href=\"{sbtiUrl}\">aquí</link>. <br></br><br></br> Las trayectorias de referencia tienen dos objetivos distintos: <br></br> - <b>Alcanzar la <link href=\"{carbonNeutralityUrl}\">neutralidad de carbono</link></b> a escala planetaria en un determinado horizonte temporal <br></br> - <b>Conservar un determinado <link href=\"{carbonBudgetUrl}\">presupuesto de carbono</link></b> <br></br> Si sus emisiones reales no siguen la trayectoria elegida, se superará el presupuesto de carbono asignado inicialmente. Habrá entonces que recalcular la trayectoria a seguir para reducir tanto más y <b>contrarrestar ese exceso, que se denomina «overshoot»</b>. En la herramienta, la trayectoria se recalcula automáticamente en cuanto sus emisiones reales del año superan las emisiones previstas en al menos un 5 %. Con cada nuevo balance realizado, sus trayectorias se actualizarán y le indicarán qué reducciones quedan por realizar."
         },
         "createButton": "Crear mi primera trayectoria top-down",
         "skipOnboarding": "Omitir la introducción",
@@ -1303,7 +1303,7 @@
           },
           "overshootTrajectoryGlossary": {
             "title": "Trayectoria corregida",
-            "description": "Su organización no se ha descarbonizado al ritmo requerido inicialmente por esta trayectoria. En consecuencia, esta se ha <b>corregido para respetar el <link>presupuesto de carbono</link> que se le había asignado inicialmente</b>. Tendrá entonces dos visualizaciones: <br></br> - <b>La trayectoria en su estado inicial</b>, con la tasa de reducción anual de referencia <br></br> - <b>La trayectoria corregida</b> para el año en curso, con la tasa de reducción anual corregida <br></br><br></br> La trayectoria resultante de esta corrección es <b>más ambiciosa</b>: usted decide si se ajusta a ella o si construye una nueva. Tenga en cuenta que si decide hoy seguir una trayectoria cuyo año de referencia es antiguo, es totalmente normal que esté por debajo de sus previsiones. La corrección de las trayectorias solo se activa cuando se constata una diferencia <b>de más del 5 % entre las previsiones y el Bilan Carbone®</b>."
+            "description": "Su organización no se ha descarbonizado al ritmo requerido inicialmente por esta trayectoria. En consecuencia, esta se ha <b>corregido para respetar el <link href=\"{carbonBudgetUrl}\">presupuesto de carbono</link> que se le había asignado inicialmente</b>. Tendrá entonces dos visualizaciones: <br></br> - <b>La trayectoria en su estado inicial</b>, con la tasa de reducción anual de referencia <br></br> - <b>La trayectoria corregida</b> para el año en curso, con la tasa de reducción anual corregida <br></br><br></br> La trayectoria resultante de esta corrección es <b>más ambiciosa</b>: usted decide si se ajusta a ella o si construye una nueva. Tenga en cuenta que si decide hoy seguir una trayectoria cuyo año de referencia es antiguo, es totalmente normal que esté por debajo de sus previsiones. La corrección de las trayectorias solo se activa cuando se constata una diferencia <b>de más del 5 % entre las previsiones y el Bilan Carbone®</b>."
           }
         },
         "linkedStudies": {
@@ -1376,8 +1376,8 @@
     "information": "Información",
     "validatedOnly": "Fuentes de emisión validadas",
     "validatedOnlyDescription": "Para cada Bilan Carbone® se pueden definir uno o varios validadores/as. Son responsables de validar las fuentes de emisión una vez que estas hayan sido cumplimentadas por los contribuidores/as y editores/as del estudio. Por defecto, en sus resultados solo aparecen las emisiones validadas, pero puede cambiar este comportamiento en el menú \"Configuración\".",
-    "withDependenciesDescription": "El nuevo método Bilan Carbone® introduce el concepto de responsabilidad y de dependencia. Se recomienda encarecidamente presentar los resultados del Bilan Carbone® con y sin la subcategoría \"Uso en dependencia\", ya que la organización generalmente no puede actuar fácilmente sobre esta subcategoría. En cambio, esta sigue siendo fundamental para comprender los riesgos a los que está expuesta la organización, en particular si depende de sectores o actividades muy intensivos en carbono. El resultado final que debe retenerse debe incluir la dependencia. Para más información sobre estos nuevos conceptos, le invitamos a consultar <link>esta página</link>.",
-    "monetaryRatioDescription": "Se desaconseja encarecidamente utilizar factores de emisión en ratio monetario cuando existe una alternativa posible. Puede encontrar más información en la <monetaryLink>metodología de la ABC</monetaryLink>.",
+    "withDependenciesDescription": "El nuevo método Bilan Carbone® introduce el concepto de responsabilidad y de dependencia. Se recomienda encarecidamente presentar los resultados del Bilan Carbone® con y sin la subcategoría \"Uso en dependencia\", ya que la organización generalmente no puede actuar fácilmente sobre esta subcategoría. En cambio, esta sigue siendo fundamental para comprender los riesgos a los que está expuesta la organización, en particular si depende de sectores o actividades muy intensivos en carbono. El resultado final que debe retenerse debe incluir la dependencia. Para más información sobre estos nuevos conceptos, le invitamos a consultar <link href=\"{dependencyResponsibilityUrl}\">esta página</link>.",
+    "monetaryRatioDescription": "Se desaconseja encarecidamente utilizar factores de emisión en ratio monetario cuando existe una alternativa posible. Puede encontrar más información en la <link href=\"{monetaryRatioUrl}\">metodología de la ABC</link>.",
     "selectSite": "Antes de rellenar los datos, elija un sitio",
     "navigation": {
       "homepage": "Inicio",
@@ -1462,7 +1462,7 @@
     "contributor": {
       "noData": "No hay fuentes de emisión por el momento; un editor del estudio debe añadirlas para que usted pueda completarlas"
     },
-    "cannotCreateStudy": "Para poder realizar Bilan Carbone® ¡hay que estar formado en el método! <link>Más información</link>",
+    "cannotCreateStudy": "Para poder realizar Bilan Carbone® ¡hay que estar formado en el método! <link href=\"https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/\">Más información</link>",
     "canCreateFootPrint": "Si su formación no aparece en su cuenta, envíe su certificado al <support>soporte</support>. Si está bien reconocida y desea crear Bilan Carbone®, pida a un administrador de su organización que modifique su rol a colaborador·a o administrador·a. Encontrará más información en <faq>las preguntas frecuentes</faq>.",
     "shareCorrection": "Compartir la corrección con los alumnos",
     "correctionSession": "Seleccionar una sesión",
@@ -1821,7 +1821,7 @@
       "locationSearchPlaceholder": "ej.: Europa",
       "unitSearch": "Buscar por unidad",
       "unitSearchPlaceholder": "ej.: kg",
-      "wasteModalContent": "Los FE dedicados al reciclaje de residuos (o al fin de vida promedio cuando este incluye reciclaje) utilizan un valor de 41 kgCO₂e/t en lugar del valor que les asigna la Base Empreinte®. Este valor corresponde a la recogida, al transporte y a la explotación del almacenamiento de los metales en la Base Empreinte®, y <b>excluye por tanto la regeneración de la materia</b> que constituye la mayoría de las emisiones vinculadas al reciclaje. Este funcionamiento se ha elegido para no penalizar el reciclaje, que sin embargo se tiene en cuenta en los insumos dentro del Bilan Carbone® (un insumo procedente de una materia reciclada emite generalmente menos que un insumo nuevo). En el marco del Bilan GES règlementaire, será efectivamente el valor de la Base Empreinte® el que se utilice en su exportación. Un cuadro emergente que explica las posibles diferencias entre el Bilan Carbone® y el Bilan GES règlementaire estará disponible en la parte superior izquierda de esta exportación. Para más detalles, le invitamos a consultar el <link1>anexo 1</link1> del método Bilan Carbone® o <link2>las páginas relativas a los residuos</link2> del Plan Carbone Général.",
+      "wasteModalContent": "Los FE dedicados al reciclaje de residuos (o al fin de vida promedio cuando este incluye reciclaje) utilizan un valor de 41 kgCO₂e/t en lugar del valor que les asigna la Base Empreinte®. Este valor corresponde a la recogida, al transporte y a la explotación del almacenamiento de los metales en la Base Empreinte®, y <b>excluye por tanto la regeneración de la materia</b> que constituye la mayoría de las emisiones vinculadas al reciclaje. Este funcionamiento se ha elegido para no penalizar el reciclaje, que sin embargo se tiene en cuenta en los insumos dentro del Bilan Carbone® (un insumo procedente de una materia reciclada emite generalmente menos que un insumo nuevo). En el marco del Bilan GES règlementaire, será efectivamente el valor de la Base Empreinte® el que se utilice en su exportación. Un cuadro emergente que explica las posibles diferencias entre el Bilan Carbone® y el Bilan GES règlementaire estará disponible en la parte superior izquierda de esta exportación. Para más detalles, le invitamos a consultar el <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-1-grands-principes-de-comptabilisation-du-bilan-carbone-r#zoom-sur-le-recyclage-des-dechets\">anexo 1</link> del método Bilan Carbone® o <link href=\"https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation/dechets/dechets-de-bureau\">las páginas relativas a los residuos</link> del Plan Carbone Général.",
       "wasteModalTitle": "Diferencia de valores FE reciclaje"
     },
     "edit": {
@@ -2206,7 +2206,7 @@
     "studySites": {
       "title": "No puede eliminar estos sitios",
       "description": "Existen estudios con los siguientes sitios. <warning>Primero debe eliminarlos de los estudios afectados antes de poder eliminarlos de su organización.</warning>",
-      "existingSite": "<name></name>: <link></link>",
+      "existingSite": "<name></name>: <link href=\"{studyPerimeterUrl}\">{studyName}</link>",
       "existingUnauthorizedSite": "{name}: {count, plural, =1 {1 estudio al que} other {# estudios a los que}} no tiene acceso"
     },
     "card": {
@@ -2276,9 +2276,9 @@
     "glossary": {
       "title": "Glosario",
       "type": "Tipo",
-      "typeDescription": "El tipo de dato es una denominación introducida por el nuevo método Bilan Carbone®, que complementa el cálculo de las incertidumbres. Para más información sobre los distintos tipos de datos, le invitamos a consultar <link>esta página</link>.",
+      "typeDescription": "El tipo de dato es una denominación introducida por el nuevo método Bilan Carbone®, que complementa el cálculo de las incertidumbres. Para más información sobre los distintos tipos de datos, le invitamos a consultar <link href=\"{dataTypeUrl}\">esta página</link>.",
       "quality": "Calidad",
-      "qualityDescription": "Las incertidumbres se calculan ahora mediante puntuaciones cualitativas asignadas a la calidad del factor de emisión y a la calidad del dato de actividad. Las puntuaciones asociadas al factor de emisión proceden directamente de las bases de datos, pero las vinculadas al dato de actividad deben introducirse. Para más información sobre la asignación de las puntuaciones, le invitamos a consultar <link>esta página</link>.",
+      "qualityDescription": "Las incertidumbres se calculan ahora mediante puntuaciones cualitativas asignadas a la calidad del factor de emisión y a la calidad del dato de actividad. Las puntuaciones asociadas al factor de emisión proceden directamente de las bases de datos, pero las vinculadas al dato de actividad deben introducirse. Para más información sobre la asignación de las puntuaciones, le invitamos a consultar <link href=\"{uncertaintiesUrl}\">esta página</link>.",
       "specificEmissionFactorQuality": "Puede ajustar específicamente la calidad del factor de emisión en su fuente de emisión. El valor genérico del factor de emisión se indica con el símbolo {marker}.",
       "version": "Factor de emisión de una versión anterior",
       "versionDescription": "Está modificando un estudio que proviene del antiguo BC+. Como este factor de emisión no existe en la versión de la base empreinte vinculada a su estudio ({bcVersion}), si lo modifica, no podrá volver a restablecerlo nunca."

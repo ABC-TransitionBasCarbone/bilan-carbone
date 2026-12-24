@@ -32,7 +32,7 @@
     },
     "title": "Calcularea amprentei tale de carbon simplificate îți va permite să:",
     "alert": {
-      "info": "Calculatorul Clickson îți permite să estimezi impactul climatic al activității tale. Este în primul rând un instrument de conștientizare. Nu este un demers de tranziție cu emisii reduse de carbon, ci o amprentă simplificată — conform <link>Ghidului de comunicare privind contabilitatea carbonului</link> — concentrată pe principalele surse de emisii legate de activitatea instituțiilor."
+      "info": "Calculatorul Clickson îți permite să estimezi impactul climatic al activității tale. Este în primul rând un instrument de conștientizare. Nu este un demers de tranziție cu emisii reduse de carbon, ci o amprentă simplificată — conform <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r\">Ghidului de comunicare privind contabilitatea carbonului</link> — concentrată pe principalele surse de emisii legate de activitatea instituțiilor."
     },
     "info": {
       "0": "Înțelegi măsurarea impactului instituției tale",
@@ -108,7 +108,7 @@
           "confirmation": "Ești sigur că vrei să-l elimini pe {email} dintre elevii acestui studiu?"
         },
         "role": {
-          "description": "Aici poți gestiona elevii studiului tău. Ei vor avea acces la anumite posturi și subposturi (pe care le poți defini) și vor putea completa informații pentru anumite surse de emisii pe care le-ai creat deja în studiu. Pentru mai multe informații despre interfața contributorului, consultă <link>FAQ</link>."
+          "description": "Aici poți gestiona elevii studiului tău. Ei vor avea acces la anumite posturi și subposturi (pe care le poți defini) și vor putea completa informații pentru anumite surse de emisii pe care le-ai creat deja în studiu. Pentru mai multe informații despre interfața contributorului, consultă <faq>FAQ</faq>."
         }
       },
       "versions": {
@@ -256,7 +256,7 @@
     "schoolPostalCodeOrNameRequired": "Te rugăm să introduci codul poștal sau numele școlii",
     "validate": "Validează",
     "clear": "Șterge valoarea",
-    "Not authorized": "Această adresă de email este deja folosită pentru Clickson sau există o problemă la crearea contului. Consultă <link>FAQ</link> sau <support>contactează suportul</support> dacă crezi că este o eroare.",
+    "Not authorized": "Această adresă de email este deja folosită pentru Clickson sau există o problemă la crearea contului. Consultă <faq>FAQ</faq> sau <support>contactează suportul</support> dacă crezi că este o eroare.",
     "Not known school": "Găsește și selectează instituția ta.",
     "validation": {
       "schoolPostalCodeOrName": "Te rugăm să introduci codul poștal sau numele școlii"
@@ -297,7 +297,7 @@
   "newMember": {
     "title": "Invită un administrator / colaborator",
     "create": "Invită administratorul / colaboratorul",
-    "Not authorized": "Nu se poate invita acest administrator / colaborator. Contactați <link>asistența</link> pentru mai multe informații.",
+    "Not authorized": "Nu se poate invita acest administrator / colaborator. Contactați <link href=\"{supportUrl}\">asistența</link> pentru mai multe informații.",
     "addedMember": "Administratorul / colaboratorul a fost adăugat cu succes la organizația dvs."
   },
   "role": {

@@ -39,7 +39,7 @@ const EvaluationModal = ({ user, organizationName, startTime }: Props) => {
 
   const displayWarning = () => {
     setIsEnding(true)
-    window.alert(customRich(t, 'alertMessage', { time: timer / (MIN * TIME_IN_MS) }))
+    window.alert(customRich(t, 'alertMessage', { params: { time: timer / (MIN * TIME_IN_MS) } }))
   }
 
   const renderer = ({ hours, minutes, seconds }: { hours: number; minutes: number; seconds: number }) => (

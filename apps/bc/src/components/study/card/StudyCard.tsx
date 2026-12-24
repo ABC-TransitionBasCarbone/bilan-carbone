@@ -53,13 +53,15 @@ const StudyCard = async ({ study, user, simplified }: Props) => {
           <Box>
             <p className="mb1 align-center">
               {customRich(t, 'validatedSources', {
-                validated: validatedSources.validated,
-                total: validatedSources.total,
-                data: (children) => (
-                  <span className={classNames(styles.validated, 'mr-4', { [styles.success]: percent === 100 })}>
-                    {children}
-                  </span>
-                ),
+                params: {
+                  validated: validatedSources.validated,
+                  total: validatedSources.total,
+                  data: (children) => (
+                    <span className={classNames(styles.validated, 'mr-4', { [styles.success]: percent === 100 })}>
+                      {children}
+                    </span>
+                  ),
+                },
               })}
               <GlossaryIconModal
                 title="validatedOnly"

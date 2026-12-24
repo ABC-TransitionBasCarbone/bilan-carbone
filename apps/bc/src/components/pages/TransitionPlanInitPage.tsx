@@ -39,9 +39,8 @@ import { Button } from '@abc-transitionbascarbone/common/ui'
 import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import DeleteIcon from '@mui/icons-material/Delete'
 import classNames from 'classnames'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ReferenceTrajectorySelectionSection } from '../study/transitionPlan/ReferenceTrajectorySelectionSection'
@@ -87,6 +86,7 @@ const TransitionPlanInitPage = ({
   const t = useTranslations('study.transitionPlan')
   const tDocumentation = useTranslations('documentationUrl')
   const tBlock = useTranslations('study.transitionPlan.initialization.sectorBlock')
+  const locale = useLocale()
   const tNav = useTranslations('nav')
   const tStudyNav = useTranslations('study.navigation')
   const router = useRouter()
@@ -377,26 +377,14 @@ const TransitionPlanInitPage = ({
             description={customRich(t, 'initialization.onboarding.description')}
             storageKey="transition-plan-initialization"
             detailedContent={customRich(t, 'initialization.onboarding.detailedInfo', {
-              link1: (children) => (
-                <Link href={tDocumentation('SNBC')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
-              link2: (children) => (
-                <Link href={tDocumentation('SBTi')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
-              link3: (children) => (
-                <Link href={tDocumentation('carbonBudget')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
-              link4: (children) => (
-                <Link href={tDocumentation('carbonNeutrality')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
+              env: study.organizationVersion.environment,
+              locale,
+              params: {
+                snbcUrl: tDocumentation('SNBC'),
+                sbtiUrl: tDocumentation('SBTi'),
+                carbonBudgetUrl: tDocumentation('carbonBudget'),
+                carbonNeutralityUrl: tDocumentation('carbonNeutrality'),
+              },
             })}
           />
 

@@ -30,7 +30,9 @@ const LoginForm = ({ environment = Environment.BC }: Props) => {
     <LoginFormCommon
       errorMessageCustom={(error) =>
         customRich(t, error, {
-          link: (children) => <Link href={`mailto:${support}`}>{children}</Link>,
+          params: {
+            link: (children) => <Link href={`mailto:${support}`}>{children}</Link>,
+          },
         })
       }
       getResetLink={getResetLink}

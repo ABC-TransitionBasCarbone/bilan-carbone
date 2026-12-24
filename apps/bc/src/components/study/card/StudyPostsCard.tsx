@@ -68,13 +68,15 @@ const StudyPostsCard = ({ study, post, studySite, setSite, setGlossary, environm
           <div className={classNames({ [styles.allValidated]: percent === 100 }, 'grow flex-cc')}>
             <p className={classNames(styles.emissionSources, 'mb1 justify-end grow')}>
               {customRich(t, 'validatedSources', {
-                validated: validated,
-                total: emissionSources.length,
-                data: (children) => (
-                  <span className={classNames(styles.validated, 'mr-4', { [styles.success]: percent === 100 })}>
-                    {children}
-                  </span>
-                ),
+                params: {
+                  validated: validated,
+                  total: emissionSources.length,
+                  data: (children) => (
+                    <span className={classNames(styles.validated, 'mr-4', { [styles.success]: percent === 100 })}>
+                      {children}
+                    </span>
+                  ),
+                },
               })}
             </p>
           </div>

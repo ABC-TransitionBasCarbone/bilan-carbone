@@ -43,7 +43,7 @@ const PublicClicksonPage = ({ children, question }: Props) => {
           <p className="title-h4 mb1">{t('welcome')}</p>
           <p className="title-h6 bold">{t('subtext')}</p>
         </div>
-        <p>{customRich(t, 'explanation', {}, Environment.CLICKSON)}</p>
+        <p>{customRich(t, 'explanation', { env: Environment.CLICKSON })}</p>
         <div className="flex-cc gapped1 w100 p1">
           <Image
             src="/logos/clickson/logo_clickson.png"

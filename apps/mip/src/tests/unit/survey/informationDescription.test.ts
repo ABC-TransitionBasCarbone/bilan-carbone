@@ -49,6 +49,14 @@ describe('formatInformationDescription', () => {
     expect(links[0].querySelector('.bold')?.textContent).toBe('rapport')
   })
 
+  it('uses the URL as the visible label when an inline link has no text', () => {
+    const url = 'https://example.com/report'
+    const result = renderDescription(`<link href="${url}"></link>`)
+
+    expect(result.textContent).toBe(url)
+    expect(result.querySelector('a')?.getAttribute('href')).toBe(url)
+  })
+
   it('preserves plain text and unsupported Markdown links', () => {
     const text = 'Voir [ici]() ou [lien](javascript:alert)'
     expect(renderDescription(text).textContent).toBe(text)

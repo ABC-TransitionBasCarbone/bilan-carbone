@@ -10,11 +10,12 @@ interface Props {
 
 const ForbiddenAccess = ({ environment }: Props) => {
   const t = useTranslations('formation.forbidden')
+  const tLinks = useTranslations('links')
 
   return (
     <Block title={t('title')} as="h1">
       <div className="flex-col">
-        <p className="mb1">{customRich(t, 'message', undefined, environment)}</p>
+        <p className="mb1">{customRich(t, 'message', { env: environment, linkTranslations: tLinks })}</p>
         <Link href="/">{t('backToHome')}</Link>
       </div>
     </Block>

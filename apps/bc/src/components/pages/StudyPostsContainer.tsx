@@ -13,7 +13,6 @@ import { CircularProgress } from '@mui/material'
 import { UserSession } from 'next-auth'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import Breadcrumbs from '../breadcrumbs/Breadcrumbs'
 import StudyPostsCard from '../study/card/StudyPostsCard'
@@ -59,11 +58,10 @@ const StudyPostsPageContainer = ({ post, currentSubPost, study, userRole, user }
       : `glossaryDescription.${glossary}`
 
     return customRich(tPost, textForGlossary, {
-      link: (children) => (
-        <Link className={styles.link} href={tPost(`${textForGlossary}Link`)} target="_blank" rel="noreferrer noopener">
-          {children}
-        </Link>
-      ),
+      params: {
+        postGuidanceUrl: tPost(`${textForGlossary}Link`),
+        linkClassName: styles.link,
+      },
     })
   }, [glossary, study.organizationVersion.environment, tPost])
 

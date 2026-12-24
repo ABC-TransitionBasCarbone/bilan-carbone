@@ -250,7 +250,7 @@
     "Server error": "A apărut o eroare de server, contactați asistența",
     "default": "A apărut o eroare, încercați din nou. Dacă problema persistă, contactați asistența.",
     "error": "A apărut o eroare...",
-    "contactSupport": "A apărut o problemă. Încercați să reveniți la <link>pagina principală</link>. <p>Dacă nu funcționează, contactați asistența noastră la <m></m> sau încercați să vă <logout>reconectați</logout>.</p>",
+    "contactSupport": "A apărut o problemă. Încercați să reveniți la <link href=\"{homePageUrl}\">pagina principală</link>. <p>Dacă nu funcționează, contactați asistența noastră la <m></m> sau încercați să vă <logout>reconectați</logout>.</p>",
     "duplicateScopeCombination": "Un obiectiv cu același perimetru (site-uri, etichete, subcategorii) și același an țintă există deja pentru această traiectorie"
   },
   "email": {
@@ -320,7 +320,7 @@
     "role": "Rol",
     "level": "Formare",
     "create": "Invită utilizatorul",
-    "Not authorized": "Nu se poate invita acest utilizator. Contactați <link>asistența</link> pentru mai multe informații.",
+    "Not authorized": "Nu se poate invita acest utilizator. Contactați <link href=\"{supportUrl}\">asistența</link> pentru mai multe informații.",
     "validation": {
       "email": "Introduceți un email valid",
       "firstName": "Introduceți un prenume",

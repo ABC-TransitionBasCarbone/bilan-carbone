@@ -27,6 +27,7 @@ const SignUpFormCut = () => {
   const contactMail = getEnvVarClient('SUPPORT_EMAIL', Environment.CUT)
   const t = useTranslations('signup')
   const tForm = useTranslations('login.form')
+  const tLinks = useTranslations('links')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [success, setSuccess] = useState(false)
@@ -118,14 +119,13 @@ const SignUpFormCut = () => {
         </LoadingButton>
         {message && (
           <p className={classNames(!success ? 'error' : '')} data-testid="activation-form-message">
-            {customRich(
-              t,
-              message,
-              {
+            {customRich(t, message, {
+              env: Environment.CUT,
+              linkTranslations: tLinks,
+              params: {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
-              Environment.CUT,
-            )}
+            })}
           </p>
         )}
         <div className={authStyles.bottomLink}>

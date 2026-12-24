@@ -41,9 +41,11 @@ const ControlModeChangeWarningModal = ({ open, currentMode, newMode, onConfirm, 
     >
       <div>
         {customRich(t, 'description', {
-          currentMode: tControlModes(currentMode),
-          newMode: tControlModes(newMode),
-          warning: (children) => <span className="userWarning">{children}</span>,
+          params: {
+            currentMode: tControlModes(currentMode),
+            newMode: tControlModes(newMode),
+            warning: (children) => <span className="userWarning">{children}</span>,
+          },
         })}
       </div>
     </Modal>

@@ -250,7 +250,7 @@
     "Server error": "Si è verificato un errore del server, contatta l'assistenza",
     "default": "Si è verificato un errore, riprova. Se il problema persiste, contatta l'assistenza.",
     "error": "Si è verificato un errore...",
-    "contactSupport": "Si è verificato un problema. Prova a tornare alla <link>home page</link>. <p>Se non funziona, contatta la nostra assistenza a <m></m> o prova a <logout>riconnetterti</logout>.</p>",
+    "contactSupport": "Si è verificato un problema. Prova a tornare alla <link href=\"{homePageUrl}\">home page</link>. <p>Se non funziona, contatta la nostra assistenza a <m></m> o prova a <logout>riconnetterti</logout>.</p>",
     "duplicateScopeCombination": "Esiste già un obiettivo con lo stesso perimetro (siti, tag, sottocategorie) e lo stesso anno obiettivo per questa traiettoria"
   },
   "email": {
@@ -320,7 +320,7 @@
     "role": "Ruolo",
     "level": "Formazione",
     "create": "Invita l'utente",
-    "Not authorized": "Impossibile invitare questo utente. Contatta l'<link>assistenza</link> per maggiori informazioni.",
+    "Not authorized": "Impossibile invitare questo utente. Contatta l'<link href=\"{supportUrl}\">assistenza</link> per maggiori informazioni.",
     "validation": {
       "email": "Inserisci un'email valida",
       "firstName": "Inserisci un nome",

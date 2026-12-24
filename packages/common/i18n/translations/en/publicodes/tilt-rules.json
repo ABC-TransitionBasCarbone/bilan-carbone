@@ -608,7 +608,7 @@
       "approche monétaire": {
         "existant": {
           "titre": "[TO_TRANSLATE] L'utilisateur a-t'il accès aux montants dépensés dans des services immatériels de manière détaillée ?",
-          "description": "[TO_TRANSLATE] La liste de vos dépenses est présente dans votre livres de comptes, et souvent déclarée sur <compteassotilttorefacto>Lecompteasso</compteassotilttorefacto>.",
+          "description": "[TO_TRANSLATE] La liste de vos dépenses est présente dans votre livres de comptes, et souvent déclarée sur <link href=\"https://lecompteasso.associations.gouv.fr/client/login\">Lecompteasso</link>.",
           "question": "[TO_TRANSLATE] Avez-vous accès aux détails des montants dépensés sur l'année dans des services immatériels ?"
         },
         "FE moyen": {
@@ -764,7 +764,7 @@
       "ratios monétaires": {
         "existant": {
           "titre": "[TO_TRANSLATE] L'utilisateur a-t'il accès aux montants dépensés dans des biens matériels de manière détaillée ?",
-          "description": "[TO_TRANSLATE] La liste de vos dépenses est présente dans votre livres de comptes, et souvent déclarée sur <compteassotilttorefacto>Lecompteasso</compteassotilttorefacto>.",
+          "description": "[TO_TRANSLATE] La liste de vos dépenses est présente dans votre livres de comptes, et souvent déclarée sur <link href=\"https://lecompteasso.associations.gouv.fr/client/login\">Lecompteasso</link>.",
           "question": "[TO_TRANSLATE] Avez-vous accès aux détails des montants dépensés sur l'année dans des biens matériels ?"
         },
         "ratio moyen": {

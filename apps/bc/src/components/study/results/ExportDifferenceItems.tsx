@@ -54,7 +54,7 @@ const ExportDifferenceItems = ({
           <p className={styles.cardDescription}>
             {descriptions.map((description, i) => (
               <>
-                <span key={i}>{customRich(t, description, { type: exportType })}</span>
+                <span key={i}>{customRich(t, description, { params: { type: exportType } })}</span>
                 {i < descriptions.length - 1 && <br />}
               </>
             ))}
