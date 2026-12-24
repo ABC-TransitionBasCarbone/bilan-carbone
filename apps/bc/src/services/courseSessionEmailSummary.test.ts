@@ -20,6 +20,7 @@ const results = [
     sessionName: 'Formation',
     environment: Environment.COURSE_BC,
     trainee: { firstName: 'Camille', lastName: 'Martin', email: 'trainee@example.test' },
+    emailType: 'Premier e-mail' as const,
     sent: false,
   },
 ]
@@ -87,7 +88,8 @@ it('shows a warning first and attaches successes to the right trainee and enviro
   const html = await renderSummary(jest.mocked(sendEmail).mock.lastCall![4])
   expect(html.indexOf('Attention :')).toBeLessThan(html.indexOf('Bonjour,'))
   expect(html).toContain('échec de l’envoi')
-  expect(html.match(/trainee@example\.test — e-mail envoyé/g)).toHaveLength(1)
+  expect(html).toContain('Premier e-mail — échec de l’envoi')
+  expect(html.match(/trainee@example\.test — Premier e-mail — e-mail envoyé/g)).toHaveLength(1)
   expect(html).not.toContain('Envoi des e-mails aux stagiaires</h2>')
 })
 
@@ -105,14 +107,14 @@ it('shows successes beside added trainees without a warning', async () => {
   )
   const html = await renderSummary(jest.mocked(sendEmail).mock.lastCall![4])
   expect(html).not.toContain('Attention :')
-  expect(html.match(/trainee@example\.test — e-mail envoyé/g)).toHaveLength(2)
+  expect(html.match(/trainee@example\.test — Premier e-mail — e-mail envoyé/g)).toHaveLength(2)
 })
 
 it('warns when the delivery status is unknown', async () => {
   jest.mocked(sendEmail).mockResolvedValue(accepted)
   await sendCourseSessionsCreatedEmail('of@example.test', 'OF', [session], [], [{ ...results[0], sent: null }])
   const html = await renderSummary(jest.mocked(sendEmail).mock.lastCall![4])
-  expect(html).toContain('état inconnu')
+  expect(html).toContain('Premier e-mail — état inconnu')
   expect(html.indexOf('Attention :')).toBeLessThan(html.indexOf('Bonjour,'))
 })
 

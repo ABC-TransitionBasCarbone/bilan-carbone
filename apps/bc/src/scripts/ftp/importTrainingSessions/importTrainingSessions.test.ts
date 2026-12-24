@@ -55,6 +55,7 @@ jest.mock('@/services/courseTraineeEmails', () => ({
     sessionName: session.name,
     environment: session.environment,
     trainee,
+    emailType: 'Premier e-mail',
     sent: true,
   })),
   sendCourseTraineeReport: jest.fn(),
@@ -1017,6 +1018,7 @@ describe('getCourseSessionsFromFTP', () => {
       sessionName: savedSessions[0].name,
       environment: savedSessions[0].environment,
       trainee: { email: 'test.abc2@abc-transitionbascarbone.fr', firstName: 'Test', lastName: 'ABC' },
+      emailType: 'Premier e-mail',
       sent: false,
     })
 

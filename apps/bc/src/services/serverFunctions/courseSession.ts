@@ -152,7 +152,13 @@ export const addCourseSessionTrainee = async (courseSessionId: string, input: Ad
         console.error('Error sending manual course trainee emails:', { courseSessionId }, error)
         try {
           await sendCourseTraineeReport(null, 'Échec de l’envoi des e-mails de formation', [
-            { sessionName: courseSessionId, environment: account.environment, trainee, sent: null },
+            {
+              sessionName: courseSessionId,
+              environment: account.environment,
+              trainee,
+              emailType: 'Premier e-mail',
+              sent: null,
+            },
           ])
         } catch (reportError) {
           console.error('Error notifying support about course trainee emails:', reportError)

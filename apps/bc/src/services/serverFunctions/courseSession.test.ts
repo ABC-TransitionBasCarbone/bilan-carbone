@@ -512,6 +512,7 @@ describe('addCourseSessionTrainee server function', () => {
         sessionName: courseSession.id,
         environment: Environment.COURSE_BC,
         trainee: { firstName: 'Camille', lastName: 'Martin', email: 'camille@example.com' },
+        emailType: 'Premier e-mail',
         sent: null,
       },
     ])

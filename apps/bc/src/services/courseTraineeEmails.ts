@@ -31,7 +31,11 @@ const getReminderDays = () => {
   return days
 }
 
-const sendTraineeEmail = async (session: Session, trainee: Trainee, welcome: boolean) => {
+const sendTraineeEmail = async (
+  session: Session,
+  trainee: Trainee,
+  welcome: boolean,
+): Promise<Pick<CourseTraineeEmailResult, 'emailType' | 'sent'> | null> => {
   const baseUrl = process.env.NEXTAUTH_URL
   if (!baseUrl) {
     throw new Error('NEXTAUTH_URL is not configured')
@@ -44,9 +48,16 @@ const sendTraineeEmail = async (session: Session, trainee: Trainee, welcome: boo
   const hasStudy = account.createdStudies.length > 0
   const hasSource = account.createdStudies.some(({ emissionSources }) => emissionSources.length > 0)
   if (!welcome && active && hasStudy && hasSource) {
-    return false
+    return null
   }
 
+  const emailType = welcome
+    ? 'Premier e-mail'
+    : !active
+      ? 'Rappel : activation du compte'
+      : !hasStudy
+        ? 'Rappel : création d’étude'
+        : 'Rappel : source d’émission'
   const today = getStartOfUtcDay()
   const end = getStartOfUtcDay(session.endDate)
   const limit = new Date(today)
@@ -54,29 +65,34 @@ const sendTraineeEmail = async (session: Session, trainee: Trainee, welcome: boo
   if (Number.isNaN(limit.getTime())) {
     throw new Error('COURSE_TRAINEE_REMINDER_DAYS is too large')
   }
-  const result = await sendEmail(
-    session.environment,
-    [trainee.email],
-    welcome ? 'Votre accès à votre espace de formation' : 'Préparez votre séance de formation',
-    'course-trainee',
-    {
-      welcome,
-      near: end >= today && end <= limit,
-      active,
-      hasStudy,
-      hasSource,
-      canCreateStudy:
-        account.organizationVersion?.traineeCourseSessions.some(
-          ({ courseStatus }) => courseStatus === CourseSessionTraineeOrganizationStatus.ACTIVE,
-        ) ?? false,
-      startDate: formatDateFr(session.startDate),
-      endDate: formatDateFr(session.endDate),
-      code: session.code,
-      link: new URL(getEnvRoute('login', session.environment), baseUrl).toString(),
-    },
-  )
-  assertEmailAccepted(result)
-  return true
+  try {
+    const result = await sendEmail(
+      session.environment,
+      [trainee.email],
+      welcome ? 'Votre accès à votre espace de formation' : 'Préparez votre séance de formation',
+      'course-trainee',
+      {
+        welcome,
+        near: end >= today && end <= limit,
+        active,
+        hasStudy,
+        hasSource,
+        canCreateStudy:
+          account.organizationVersion?.traineeCourseSessions.some(
+            ({ courseStatus }) => courseStatus === CourseSessionTraineeOrganizationStatus.ACTIVE,
+          ) ?? false,
+        startDate: formatDateFr(session.startDate),
+        endDate: formatDateFr(session.endDate),
+        code: session.code,
+        link: new URL(getEnvRoute('login', session.environment), baseUrl).toString(),
+      },
+    )
+    assertEmailAccepted(result)
+    return { emailType, sent: true }
+  } catch (error) {
+    console.error('Error sending course trainee email:', { sessionId: session.id, email: trainee.email }, error)
+    return { emailType, sent: false }
+  }
 }
 
 export const sendCourseTraineeWelcome = async (
@@ -84,11 +100,20 @@ export const sendCourseTraineeWelcome = async (
   trainee: Trainee,
 ): Promise<CourseTraineeEmailResult> => {
   try {
-    await sendTraineeEmail(session, trainee, true)
-    return { sessionName: session.name, environment: session.environment, trainee, sent: true }
+    const result = await sendTraineeEmail(session, trainee, true)
+    if (!result) {
+      throw new Error('Welcome email was unexpectedly skipped')
+    }
+    return { sessionName: session.name, environment: session.environment, trainee, ...result }
   } catch (error) {
     console.error('Error sending course trainee welcome:', { sessionId: session.id, email: trainee.email }, error)
-    return { sessionName: session.name, environment: session.environment, trainee, sent: false }
+    return {
+      sessionName: session.name,
+      environment: session.environment,
+      trainee,
+      emailType: 'Premier e-mail',
+      sent: false,
+    }
   }
 }
 
@@ -170,16 +195,15 @@ export const sendCourseTraineeEmails = async () => {
         if (account.environment !== session.environment) {
           continue
         }
-        let sent: boolean
+        let result: Pick<CourseTraineeEmailResult, 'emailType' | 'sent'> | null
         try {
-          sent = await sendTraineeEmail(session, account.user, false)
+          result = await sendTraineeEmail(session, account.user, false)
         } catch (error) {
           console.error(
             'Error sending course trainee reminder:',
             { sessionId: session.id, email: account.user.email },
             error,
           )
-          sent = false
           const report = reports.get(session.courseOrganism.id) ?? {
             contactEmail: session.courseOrganism.contactEmail,
             results: [],
@@ -188,12 +212,13 @@ export const sendCourseTraineeEmails = async () => {
             sessionName: session.name,
             environment: session.environment,
             trainee: account.user,
+            emailType: null,
             sent: false,
           })
           reports.set(session.courseOrganism.id, report)
           continue
         }
-        if (sent) {
+        if (result) {
           const report = reports.get(session.courseOrganism.id) ?? {
             contactEmail: session.courseOrganism.contactEmail,
             results: [],
@@ -202,7 +227,7 @@ export const sendCourseTraineeEmails = async () => {
             sessionName: session.name,
             environment: session.environment,
             trainee: account.user,
-            sent: true,
+            ...result,
           })
           reports.set(session.courseOrganism.id, report)
         }

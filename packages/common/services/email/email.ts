@@ -35,6 +35,12 @@ export type CourseTraineeEmailResult = {
   sessionName: string
   environment: Environment
   trainee: Pick<User, 'email' | 'firstName' | 'lastName'>
+  emailType:
+    | 'Premier e-mail'
+    | 'Rappel : activation du compte'
+    | 'Rappel : création d’étude'
+    | 'Rappel : source d’émission'
+    | null
   sent: boolean | null
 }
 

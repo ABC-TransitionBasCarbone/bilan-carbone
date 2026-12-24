@@ -110,6 +110,7 @@ it('reports a failed welcome without retrying the trainee', async () => {
     sessionName: session.name,
     environment: session.environment,
     trainee,
+    emailType: 'Premier e-mail',
     sent: false,
   })
   expect(send).toHaveBeenCalledTimes(1)
@@ -165,8 +166,20 @@ it('sends one reminder report per organization, including successes and failures
     'course-trainee-report',
     {
       results: [
-        { sessionName: session.name, environment: session.environment, trainee, sent: true },
-        { sessionName: session.name, environment: session.environment, trainee: second, sent: false },
+        {
+          sessionName: session.name,
+          environment: session.environment,
+          trainee,
+          emailType: 'Rappel : activation du compte',
+          sent: true,
+        },
+        {
+          sessionName: session.name,
+          environment: session.environment,
+          trainee: second,
+          emailType: 'Rappel : activation du compte',
+          sent: false,
+        },
       ],
       professorEmailResults: [],
     },
@@ -234,7 +247,15 @@ it('alerts support when the OF rejects the reminder report', async () => {
     'Échec du récapitulatif des rappels de formation',
     'course-trainee-report',
     {
-      results: [{ sessionName: session.name, environment: session.environment, trainee, sent: true }],
+      results: [
+        {
+          sessionName: session.name,
+          environment: session.environment,
+          trainee,
+          emailType: 'Rappel : activation du compte',
+          sent: true,
+        },
+      ],
       professorEmailResults: [],
     },
   )
@@ -284,6 +305,58 @@ it('includes manual registrations in the existing OF summary', async () => {
     'OF',
     [],
     [expect.objectContaining({ name: session.name, addedTrainees: [trainee] })],
-    [{ sessionName: session.name, environment: session.environment, trainee, sent: true }],
+    [{ sessionName: session.name, environment: session.environment, trainee, emailType: 'Premier e-mail', sent: true }],
   )
+})
+
+it.each([
+  [UserStatus.IMPORTED, [], 'Rappel : activation du compte'],
+  [UserStatus.ACTIVE, [], 'Rappel : création d’étude'],
+  [UserStatus.ACTIVE, [{ emissionSources: [] }], 'Rappel : source d’émission'],
+])('identifies the reminder in the rendered report', async (status, createdStudies, emailType) => {
+  client.courseSession.findMany.mockResolvedValue([
+    {
+      ...session,
+      traineeOrganizations: [
+        { organizationVersion: { userAccounts: [{ environment: Environment.COURSE_BC, user: trainee }] } },
+      ],
+    },
+  ] as never)
+  client.account.findFirstOrThrow.mockResolvedValue({ ...account, status, createdStudies } as never)
+
+  await sendCourseTraineeEmails()
+  const html = await ejs.renderFile(
+    path.resolve(
+      process.cwd(),
+      '..',
+      '..',
+      'packages',
+      'common',
+      'services',
+      'email',
+      'views',
+      'common',
+      'course-trainee-report.ejs',
+    ),
+    { ...send.mock.lastCall![4], t_goodDay: '', t_regards: '', t_team: '' },
+  )
+  expect(html).toContain(`${emailType} — e-mail envoyé`)
+})
+
+it('reports an unknown reminder type when account lookup fails', async () => {
+  client.courseSession.findMany.mockResolvedValue([
+    {
+      ...session,
+      traineeOrganizations: [
+        { organizationVersion: { userAccounts: [{ environment: Environment.COURSE_BC, user: trainee }] } },
+      ],
+    },
+  ] as never)
+  client.account.findFirstOrThrow.mockRejectedValue(new Error('DB unavailable'))
+  const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+  await expect(sendCourseTraineeEmails()).rejects.toThrow('Course trainee reminders failed')
+  expect(send.mock.lastCall![4].results).toEqual([
+    { sessionName: session.name, environment: session.environment, trainee, emailType: null, sent: false },
+  ])
+  log.mockRestore()
 })
