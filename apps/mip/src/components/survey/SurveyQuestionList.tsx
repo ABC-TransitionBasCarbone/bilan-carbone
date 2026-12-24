@@ -16,17 +16,18 @@ interface Props {
   notifications: MipRulesMeta['notifications']
   engine: MipEngine
   setValue: (ruleName: string, value: string | number | boolean | undefined) => void
+  onSkip: () => void
 }
 
-export const getQuestionDescription = (engine: MipEngine, ruleKey: string, locale: string) => {
+export const getQuestionDescription = (engine: MipEngine, ruleKey: string, locale: string, onSkip?: () => void) => {
   const rule = engine.getParsedRules()[ruleKey]?.rawNode
-  if (!isObject(rule) || typeof rule.description !== 'string' || !/<link\b/.test(rule.description)) {
+  if (!isObject(rule) || typeof rule.description !== 'string' || !rule.description) {
     return undefined
   }
-  return formatInformationDescription(rule.description, ruleKey, locale)
+  return formatInformationDescription(rule.description, ruleKey, locale, onSkip)
 }
 
-const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }: Props) => {
+const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue, onSkip }: Props) => {
   const t = useTranslations('survey')
   const locale = useLocale()
 
@@ -42,7 +43,7 @@ const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }
               parent={group.parent}
               elements={group.elements}
               engine={engine}
-              description={getQuestionDescription(engine, group.parent, locale)}
+              description={getQuestionDescription(engine, group.parent, locale, onSkip)}
               containerVariant="flat"
               defaultAsPlaceholder
               onChange={(ruleName, value) => setValue(ruleName, value)}
@@ -56,7 +57,7 @@ const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }
             <InputQuestion
               formElement={group.el}
               engine={engine}
-              description={getQuestionDescription(engine, group.el.id, locale)}
+              description={getQuestionDescription(engine, group.el.id, locale, onSkip)}
               containerVariant="flat"
               defaultAsPlaceholder
               onChange={(ruleName, value) => setValue(ruleName, value)}
@@ -79,7 +80,7 @@ const SurveyQuestionList = ({ groupedElements, notifications, engine, setValue }
             </Button>
           }
         >
-          {description}
+          {formatInformationDescription(description, ruleName, locale, onSkip)}
         </Alert>
       ))}
     </div>

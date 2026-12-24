@@ -26,28 +26,44 @@ export const useMipForm = () => {
     ? relevantQuestions.filter((question) => getRuleCategoryKey(question) === currentCategory)
     : []
   const progression = currentIndex >= 0 ? Math.round(((currentIndex + 1) / relevantQuestions.length) * 100) : 0
+  const foldedSteps = activeQuestion
+    ? [...new Set([...simulation.foldedSteps, activeQuestion])]
+    : simulation.foldedSteps
 
-  const goToNextQuestion = () => {
-    const foldedSteps = activeQuestion
-      ? [...new Set([...simulation.foldedSteps, activeQuestion])]
-      : simulation.foldedSteps
-    const questions = getFormQuestions(engine, meta, foldedSteps)
+  const getNextQuestionForSituation = (situation?: typeof simulation.situation) => {
+    const questionEngine = situation ? engine.shallowCopy().setSituation(situation) : engine
+    const questions = getFormQuestions(questionEngine, meta, foldedSteps)
     const availableQuestions = [...new Set([...questions.relevantQuestions, ...questions.remainingQuestions])]
     const questionOrder = getStableQuestionOrder(
       simulation.questionOrder,
       activeQuestion,
       availableQuestions,
-      sortQuestions(engine, availableQuestions, meta, questions.missingVariables),
+      sortQuestions(questionEngine, availableQuestions, meta, questions.missingVariables),
       meta.mosaicChildrenWithParent,
     )
-    const nextQuestion = getNextQuestion(activeQuestion, questionOrder)
+    return getNextQuestion(activeQuestion, questionOrder)
+  }
+
+  const goToNextQuestion = (situation?: typeof simulation.situation) => {
+    const nextQuestion = getNextQuestionForSituation(situation)
+    updateSimulation({ ...(situation && { situation }), foldedSteps, progression })
     if (nextQuestion) {
       setCurrentQuestion(nextQuestion)
-      if (activeQuestion) {
-        updateSimulation({ foldedSteps, progression })
-      }
     }
   }
+
+  const getSkippedSituation = () => {
+    const clearedSituation = { ...simulation.situation }
+    const keysToClear = activeQuestion ? [...(meta.mosaicChildrenWithParent[activeQuestion] ?? []), activeQuestion] : []
+    for (const key of keysToClear) {
+      delete clearedSituation[key]
+    }
+    return clearedSituation
+  }
+
+  const foldCurrentQuestion = () => updateSimulation({ situation: getSkippedSituation(), foldedSteps, progression })
+  const getNextQuestionAfterSkip = () => getNextQuestionForSituation(getSkippedSituation())
+  const skipCurrentQuestion = () => goToNextQuestion(getSkippedSituation())
 
   const goToPreviousQuestion = () => {
     const previousQuestion = relevantQuestions[currentIndex - 1]
@@ -67,6 +83,9 @@ export const useMipForm = () => {
     lastQuestionOfCategory: categoryQuestions[categoryQuestions.length - 1] ?? null,
     isFirstQuestionOfCategory: activeQuestion !== null && activeQuestion === categoryQuestions[0],
     goToNextQuestion,
+    foldCurrentQuestion,
+    getNextQuestionAfterSkip,
+    skipCurrentQuestion,
     goToPreviousQuestion,
   }
 }

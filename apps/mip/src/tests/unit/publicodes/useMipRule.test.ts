@@ -53,7 +53,7 @@ describe('MIP answer updates', () => {
       setCurrentQuestion: jest.fn(),
       updateSimulation: jest.fn((updates: Partial<MipSimulationState>) => {
         if (updates.situation) {
-          engine.setSituation(updates.situation)
+          mockPublicodes.engine.setSituation(updates.situation)
         }
       }),
       safeEvaluate: (ruleName) => engine.evaluate(ruleName),
@@ -117,6 +117,170 @@ describe('MIP answer updates', () => {
     expect(mockPublicodes.updateSimulation).toHaveBeenCalled()
     expect(mockPublicodes.setCurrentQuestion).toHaveBeenCalled()
     expect(mockPublicodes.setCurrentQuestion).not.toHaveBeenCalledWith('transport . voiture . motorisation')
+  })
+
+  it('uses the model default after skipping and keeps the skip after going back', () => {
+    const model = {
+      bilan: { somme: ['DT', 'alimentation'] },
+      DT: { somme: ['voiture'] },
+      'DT . voiture': { question: 'Distance voiture ?', 'par défaut': 100 },
+      alimentation: { question: 'Nombre de repas ?', 'par défaut': 5 },
+    }
+    const engine = createMipEngine(model)
+    const meta = getRulesMeta(engine)
+    const firstQuestion = 'DT . voiture'
+    const secondQuestion = 'alimentation'
+    mockPublicodes.engine = engine
+    mockPublicodes.meta = meta
+    mockPublicodes.currentQuestion = firstQuestion
+    mockPublicodes.simulation.questionOrder = [firstQuestion, secondQuestion]
+    mockPublicodes.simulation.foldedSteps = []
+    engine.setSituation({ [firstQuestion]: 42 })
+    mockPublicodes.simulation.situation = { [firstQuestion]: 42 }
+
+    useMipForm().skipCurrentQuestion()
+
+    expect(mockPublicodes.updateSimulation).toHaveBeenCalledTimes(1)
+    expect(mockPublicodes.updateSimulation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        situation: expect.not.objectContaining({ [firstQuestion]: 42 }),
+        foldedSteps: [firstQuestion],
+      }),
+    )
+    expect(engine.evaluate(firstQuestion).nodeValue).toBe(100)
+    expect(mockPublicodes.setCurrentQuestion).toHaveBeenCalledWith(secondQuestion)
+
+    mockPublicodes.currentQuestion = secondQuestion
+    mockPublicodes.simulation.foldedSteps = [firstQuestion]
+    useMipForm().goToPreviousQuestion()
+
+    expect(mockPublicodes.setCurrentQuestion).toHaveBeenCalledWith(firstQuestion)
+    expect(engine.getSituation()[firstQuestion]).toBeUndefined()
+    expect(engine.evaluate(firstQuestion).nodeValue).toBe(100)
+
+    const resumedEngine = createMipEngine(model)
+    const resumedMeta = getRulesMeta(resumedEngine)
+    expect(getFormQuestions(resumedEngine, resumedMeta, [firstQuestion]).relevantQuestions).toContain(firstQuestion)
+    expect(resumedEngine.evaluate(firstQuestion).nodeValue).toBe(100)
+  })
+
+  it('clears an already answered car user value when skipped and preserves the skip on resume', () => {
+    const engine = createMipEngine(seedModel)
+    const meta = getRulesMeta(engine)
+    const question = 'DT . voiture . utilisateur'
+    engine.setSituation({
+      'DT . voiture . présent': 'oui',
+      'DT . voiture . km': 100,
+      [question]: "'propriétaire'",
+    })
+    mockPublicodes.engine = engine
+    mockPublicodes.meta = meta
+    mockPublicodes.currentQuestion = question
+    mockPublicodes.simulation = {
+      situation: engine.getSituation(),
+      foldedSteps: [],
+      actionChoices: {},
+      progression: 0,
+      questionOrder: getFormQuestions(engine, meta, []).relevantQuestions,
+    }
+
+    useMipForm().skipCurrentQuestion()
+
+    expect(mockPublicodes.updateSimulation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        situation: expect.not.objectContaining({ [question]: "'propriétaire'" }),
+        foldedSteps: [question],
+      }),
+    )
+    expect(engine.getSituation()[question]).toBeUndefined()
+
+    mockPublicodes.currentQuestion = 'DT . voiture . gabarit'
+    mockPublicodes.simulation.foldedSteps = [question]
+    mockPublicodes.simulation.situation = engine.getSituation()
+
+    const resumedEngine = createMipEngine(seedModel)
+    resumedEngine.setSituation(engine.getSituation())
+    const resumedMeta = getRulesMeta(resumedEngine)
+    expect(getFormQuestions(resumedEngine, resumedMeta, [question]).relevantQuestions).toContain(question)
+  })
+
+  it('folds a skipped question without advancing before an interstitial', () => {
+    mockPublicodes.currentQuestion = 'DT'
+    useMipForm().foldCurrentQuestion()
+
+    expect(mockPublicodes.updateSimulation).toHaveBeenCalledTimes(1)
+    expect(mockPublicodes.engine.getSituation()).toEqual({ alimentation: 3 })
+    expect(mockPublicodes.setCurrentQuestion).not.toHaveBeenCalled()
+  })
+
+  it('navigates using the cleared answers when skipping a mosaic', () => {
+    mockPublicodes.simulation.questionOrder = getFormQuestions(
+      mockPublicodes.engine,
+      mockPublicodes.meta,
+      [],
+    ).relevantQuestions
+
+    const form = useMipForm()
+    expect(form.relevantQuestions[1]).toBe('DT . voiture . km')
+    expect(form.getNextQuestionAfterSkip()).toBe('alimentation')
+    expect(mockPublicodes.engine.getSituation()).toEqual({ [voiture]: 'oui', [train]: 'oui', alimentation: 3 })
+    expect(mockPublicodes.updateSimulation).not.toHaveBeenCalled()
+
+    form.skipCurrentQuestion()
+
+    expect(mockPublicodes.engine.getSituation()).toEqual({ alimentation: 3 })
+    expect(mockPublicodes.setCurrentQuestion).toHaveBeenCalledWith('alimentation')
+  })
+
+  it('continues to the new category after folding a skipped mosaic', () => {
+    mockPublicodes.simulation.questionOrder = getFormQuestions(
+      mockPublicodes.engine,
+      mockPublicodes.meta,
+      [],
+    ).relevantQuestions
+    const form = useMipForm()
+    expect(form.getNextQuestionAfterSkip()).toBe('alimentation')
+    form.foldCurrentQuestion()
+    expect(mockPublicodes.setCurrentQuestion).not.toHaveBeenCalled()
+
+    mockPublicodes.simulation.situation = mockPublicodes.engine.getSituation()
+    mockPublicodes.simulation.foldedSteps = ['DT']
+    useMipForm().goToNextQuestion()
+    expect(mockPublicodes.setCurrentQuestion).toHaveBeenCalledWith('alimentation')
+  })
+
+  it('detects the end after skipping the last relevant question', () => {
+    mockPublicodes.currentQuestion = 'alimentation'
+    mockPublicodes.simulation.questionOrder = getFormQuestions(
+      mockPublicodes.engine,
+      mockPublicodes.meta,
+      [],
+    ).relevantQuestions
+
+    expect(useMipForm().getNextQuestionAfterSkip()).toBeNull()
+    expect(mockPublicodes.updateSimulation).not.toHaveBeenCalled()
+  })
+
+  it('finds a new follow-up when skipping restores the default answer', () => {
+    const engine = createMipEngine({
+      bilan: { somme: ['DT'] },
+      DT: { somme: ['distance'] },
+      'DT . voiture': { question: 'Voiture ?', 'par défaut': 'oui' },
+      'DT . distance': { question: 'Distance ?', 'applicable si': 'voiture', 'par défaut': 100 },
+    })
+    const situation = { 'DT . voiture': 'non' }
+    engine.setSituation(situation)
+    mockPublicodes.engine = engine
+    mockPublicodes.meta = getRulesMeta(engine)
+    mockPublicodes.currentQuestion = 'DT . voiture'
+    mockPublicodes.simulation.situation = situation
+    mockPublicodes.simulation.questionOrder = ['DT . voiture']
+
+    const form = useMipForm()
+    expect(form.relevantQuestions).toEqual(['DT . voiture'])
+    expect(form.getNextQuestionAfterSkip()).toBe('DT . distance')
+    form.skipCurrentQuestion()
+    expect(mockPublicodes.setCurrentQuestion).toHaveBeenCalledWith('DT . distance')
   })
 
   it('keeps new mosaic follow-ups together after their parent and before the next category', () => {

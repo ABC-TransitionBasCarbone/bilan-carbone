@@ -510,7 +510,7 @@
   "DT . train déplacements domicile travail": {
     "titre": "Le train est un poste principal de vos déplacements domicile-travail... c'est donc qu'il est peu carboné ! **Félicitations !**",
     "icônes": "🚅",
-    "description": "Le train apparait comme un poste d'empreinte principal de vos déplacements domicile-travail... c'est donc que celui-ci est peu carboné ! **Félicitations !**\n"
+    "description": "Le train apparait comme un poste d'empreinte principal de vos déplacements domicile-travail... c'est donc que celui-ci est peu carboné ! <b>Félicitations !</b>\n"
   },
   "DT . voiture . sans voiture": {
     "titre": "Aller au travail autrement qu'en voiture",
@@ -963,7 +963,7 @@
   "transport . train déplacements pro": {
     "titre": "Le train est un poste principal de vos déplacements professionnels... c'est donc qu'il est peu carboné ! **Félicitations !**",
     "icônes": "🚅",
-    "description": "Le train apparait comme un poste d'empreinte principal de vos déplacements professionnels... c'est donc que celui-ci est peu carboné ! **Félicitations !**\n"
+    "description": "Le train apparait comme un poste d'empreinte principal de vos déplacements professionnels... c'est donc que celui-ci est peu carboné ! <b>Félicitations !</b>\n"
   },
   "transport . voiture . éco-conduite": {
     "titre": "Adopter une éco-conduite",
@@ -1184,7 +1184,7 @@
     },
     "question": "Quelle est votre consommation de boissons chaudes par jour ? (en nombre de tasses par jour)",
     "icônes": "☕️🫖",
-    "description": "Cherchez ici à renseigner une consommation représentative de votre consommation, ce n'est pas grave si cela ne correspond pas à ce que vous buvez exactement\n\n_Précision_ : considérez le déca comme un café !\n",
+    "description": "Cherchez ici à renseigner une consommation représentative de votre consommation, ce n'est pas grave si cela ne correspond pas à ce que vous buvez exactement\n\n<i>Précision</i> : considérez le déca comme un café !\n",
     "valeur": "par jour * (251 - DT . congé)"
   },
   "alimentation . boisson . chaude . par jour": {
@@ -1935,7 +1935,7 @@
   "alimentation . de saison . consommation": {
     "ordre": 5,
     "question": "Pensez-vous privilégier les produits de saison durant votre séjour ?",
-    "description": "Cette question nous permet de corriger l'empreinte de votre régime alimentaire en fonction de votre habitude sur le caractère de saison de votre alimentation.\n\nCet impact est relativement faible, car la part de produits de saison représente seulement 7% de l'alimentation moyenne d'un Français.\n\nMais c'est toujours ça de gagné, et les avantages d'une consommation de saison ne s'arrêtent pas à l'empreinte climat.\n\n> Mais quelle est la saison d'une pomme, d'un chou-fleur ?\n> Découvrez notre mini-site [Mes fruits et légumes de saison](https://mesfruitsetlegumesdesaison.fr).\n",
+    "description": "Cette question nous permet de corriger l'empreinte de votre régime alimentaire en fonction de votre habitude sur le caractère de saison de votre alimentation.\n\nCet impact est relativement faible, car la part de produits de saison représente seulement 7% de l'alimentation moyenne d'un Français.\n\nMais c'est toujours ça de gagné, et les avantages d'une consommation de saison ne s'arrêtent pas à l'empreinte climat.\n\n> Mais quelle est la saison d'une pomme, d'un chou-fleur ?\n> Découvrez notre mini-site <link href=\"https://mesfruitsetlegumesdesaison.fr\">Mes fruits et légumes de saison</link>.\n",
     "par défaut": "'jamais'",
     "une possibilité": {
       "choix obligatoire": "oui",
@@ -2387,7 +2387,7 @@
   },
   "DT . voiture . notif utilisateur jnsp": {
     "type": "notification",
-    "description": "Si vous ne savez pas, cliquez sur _Passer la question_ : nous vous attribuerons les caractéristiques d'un usager moyen.\n",
+    "description": "Si vous ne savez pas, cliquez sur <skip>Passer la question</skip> : nous vous attribuerons les caractéristiques d'un usager moyen.\n",
     "toutes ces conditions": [
       {
         "est non défini": "voiture . utilisateur"
@@ -2563,7 +2563,7 @@
         "km > 0"
       ]
     },
-    "description": "Si vous ne savez pas, cliquez sur _Passer la question_ et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
+    "description": "Si vous ne savez pas, cliquez sur <skip>Passer la question</skip> et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
     "suggestions": {
       "5 l/100km": 5,
       "7 l/100km": 7,
@@ -2796,7 +2796,7 @@
   },
   "DT . voiture . notif carburant": {
     "type": "notification",
-    "description": "Votre véhicule roule au biocarburant : au-delà de l'empreinte carbone des biocarburants, il faut bien avoir conscience qu'ils ont une empreinte au sol : ce sol pourrait être utilisé pour faire pousser des céréales pour nous nourrir ou servir de refuges de biodiversité.\nC'est ce qu'on appelle le \"changement d'affectation des sols\" ici à des fins de production de biocarburants. Malheureusement, l'impact sur le climat de ce changement d'affectation est difficile à quantifier et particulièrement incertain.\n\nNous avons fait le choix d'ajouter cette option dans le test, mais il faut savoir que ce résultat **n'est pas représentatif des conséquences environnementales probables liées à l'utilisation de biocarburants.**\n",
+    "description": "Votre véhicule roule au biocarburant : au-delà de l'empreinte carbone des biocarburants, il faut bien avoir conscience qu'ils ont une empreinte au sol : ce sol pourrait être utilisé pour faire pousser des céréales pour nous nourrir ou servir de refuges de biodiversité.\nC'est ce qu'on appelle le \"changement d'affectation des sols\" ici à des fins de production de biocarburants. Malheureusement, l'impact sur le climat de ce changement d'affectation est difficile à quantifier et particulièrement incertain.\n\nNous avons fait le choix d'ajouter cette option dans le test, mais il faut savoir que ce résultat <b>n'est pas représentatif des conséquences environnementales probables liées à l'utilisation de biocarburants.</b>\n",
     "valeur": "thermique . carburant = 'essence E85'"
   },
   "DT . voiture . électrique . empreinte au kilomètre": {
@@ -2812,7 +2812,7 @@
     "titre": "Consommation électrique au km",
     "ordre": 9,
     "question": "Connaissez-vous la consommation moyenne de la voiture ?",
-    "description": "Si vous ne savez pas, cliquez sur _Passer la question_ et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
+    "description": "Si vous ne savez pas, cliquez sur <skip>Passer la question</skip> et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
     "applicable si": {
       "toutes ces conditions": [
         {
@@ -4288,7 +4288,7 @@
   },
   "transport . mobilité douce . type . notif marche ou vélo": {
     "type": "notification",
-    "description": "**Vous avez renseigné marcher ou faire du vélo ?**\nFélicitations ! 👏\n\nLe vélo est un mode de transport super sobre : on utilise 15 kilos de matériel pour déplacer un corps de ~70 kilos.\nQuant à vos chaussures, elles sont un véhicule ultra léger !\n\n💡 A noter que l'empreinte de la marche et de **l'usage** du vélo classique (et non la fabrication) est considérée comme nulle.\n",
+    "description": "<b>Vous avez renseigné marcher ou faire du vélo ?</b>\nFélicitations ! 👏\n\nLe vélo est un mode de transport super sobre : on utilise 15 kilos de matériel pour déplacer un corps de ~70 kilos.\nQuant à vos chaussures, elles sont un véhicule ultra léger !\n\n💡 A noter que l'empreinte de la marche et de <b>l'usage</b> du vélo classique (et non la fabrication) est considérée comme nulle.\n",
     "une de ces conditions": ["type . marche . présent = oui", "type . vélo . présent = oui"]
   },
   "transport . mobilité douce . type . marche": {
@@ -5106,7 +5106,7 @@
         }
       ]
     },
-    "description": "Si vous ne savez pas, cliquez sur _Passer la question_ et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
+    "description": "Si vous ne savez pas, cliquez sur <skip>Passer la question</skip> et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
     "suggestions": {
       "5 l/100km": 5,
       "7 l/100km": 7,
@@ -5341,7 +5341,7 @@
   },
   "transport . voiture . notif carburant": {
     "type": "notification",
-    "description": "Votre véhicule roule au biocarburant : au-delà de l'empreinte carbone des biocarburants, il faut bien avoir conscience qu'ils ont une empreinte au sol : ce sol pourrait être utilisé pour faire pousser des céréales pour nous nourrir ou servir de refuges de biodiversité.\nC'est ce qu'on appelle le \"changement d'affectation des sols\" ici à des fins de production de biocarburants. Malheureusement, l'impact sur le climat de ce changement d'affectation est difficile à quantifier et particulièrement incertain.\n\nNous avons fait le choix d'ajouter cette option dans le test, mais il faut savoir que ce résultat **n'est pas représentatif des conséquences environnementales probables liées à l'utilisation de biocarburants.**\n",
+    "description": "Votre véhicule roule au biocarburant : au-delà de l'empreinte carbone des biocarburants, il faut bien avoir conscience qu'ils ont une empreinte au sol : ce sol pourrait être utilisé pour faire pousser des céréales pour nous nourrir ou servir de refuges de biodiversité.\nC'est ce qu'on appelle le \"changement d'affectation des sols\" ici à des fins de production de biocarburants. Malheureusement, l'impact sur le climat de ce changement d'affectation est difficile à quantifier et particulièrement incertain.\n\nNous avons fait le choix d'ajouter cette option dans le test, mais il faut savoir que ce résultat <b>n'est pas représentatif des conséquences environnementales probables liées à l'utilisation de biocarburants.</b>\n",
     "valeur": "thermique . carburant = 'essence E85'"
   },
   "transport . voiture . électrique": {
@@ -5360,7 +5360,7 @@
     "ordre": 6,
     "titre": "Consommation électrique au km",
     "question": "Connaissez-vous la consommation moyenne de la voiture ?",
-    "description": "Si vous ne savez pas, cliquez sur _Passer la question_ et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
+    "description": "Si vous ne savez pas, cliquez sur <skip>Passer la question</skip> et nous vous attribuerons une consommation en lien avec le gabarit\nde la voiture que vous avez renseigné.\n",
     "applicable si": {
       "toutes ces conditions": [
         {
