@@ -1,6 +1,6 @@
 import { parseExcelSheet, parseWorkbook } from '@/utils/excel.utils'
 import { buildXlsx } from '@abc-transitionbascarbone/common/utils/xlsx'
-import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as XLSX from 'xlsx'
@@ -48,11 +48,9 @@ describe('parseWorkbook', () => {
 
     try {
       writeFileSync(path, content)
-
       expect(parseWorkbook(path)[0].data).toEqual(parseWorkbook(content)[0].data)
     } finally {
-      unlinkSync(path)
-      rmdirSync(directory)
+      rmSync(directory, { recursive: true, force: true })
     }
   })
 })
@@ -73,7 +71,6 @@ describe('parseExcelSheet', () => {
       dataRows: [['Énergie', 'value']],
     })
   })
-
   it('reads a workbook produced by the shared XLSX exporter', async () => {
     const content = await buildXlsx([
       {
