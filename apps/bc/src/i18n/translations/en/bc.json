@@ -387,7 +387,8 @@
     "recoverCorrection": {
       "title": "Get the official correction",
       "description": "A new study will be created from the current official correction. Your study and its changes will be preserved. Corrections already sent to trainees will not be modified.",
-      "unavailable": "Retrieving the correction will be available soon.",
+      "sharingWarning": "The new copy can be sent again to the same trainees.",
+      "success": "The official correction has been retrieved.",
       "withoutArchiving": "Get without archiving",
       "withArchiving": "Get and archive"
     },

@@ -387,7 +387,8 @@
     "recoverCorrection": {
       "title": "Récupérer le corrigé officiel",
       "description": "Une nouvelle étude sera créée à partir du corrigé officiel actuel. Votre étude et ses modifications seront conservées. Les corrigés déjà envoyés aux stagiaires ne seront pas modifiés.",
-      "unavailable": "La récupération du corrigé sera bientôt disponible.",
+      "sharingWarning": "La nouvelle copie pourra être envoyée à nouveau aux mêmes stagiaires.",
+      "success": "Le corrigé officiel a été récupéré.",
       "withoutArchiving": "Récupérer sans archiver",
       "withArchiving": "Récupérer et archiver"
     },

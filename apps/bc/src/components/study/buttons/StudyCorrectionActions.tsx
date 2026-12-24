@@ -74,6 +74,7 @@ const StudyCorrectionActions = ({ studyId, isCorrection }: Props) => {
             )}
           </Menu>
           <RecoverCorrectionModal
+            studyId={studyId}
             label={`recover-correction-${menuId}`}
             open={recoverOpen}
             onClose={() => setRecoverOpen(false)}

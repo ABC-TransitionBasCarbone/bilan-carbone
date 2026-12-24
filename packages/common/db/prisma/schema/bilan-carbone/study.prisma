@@ -216,7 +216,7 @@ model Study {
 
   engagementActions EngagementAction[]
 
-  @@unique([organizationVersionId, sourceTemplateStudyId])
+  @@index([organizationVersionId, sourceTemplateStudyId])
   @@map("studies")
   @@schema("bilan_carbone")
 }
