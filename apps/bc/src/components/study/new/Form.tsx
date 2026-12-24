@@ -18,7 +18,6 @@ import { Toast } from '@abc-transitionbascarbone/common/ui'
 import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { MenuItem } from '@mui/material'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { UseFormReturn, useWatch } from 'react-hook-form'
@@ -108,8 +107,10 @@ const NewStudyForm = ({
     () =>
       `${
         customRich(tStudyNewSuggestion, 'name', {
-          studyStartDate: new Date().getFullYear(),
-          orga: form.getValues('sites')[0]?.name || tStudyNewSuggestion('yourOrga'),
+          params: {
+            studyStartDate: new Date().getFullYear(),
+            orga: form.getValues('sites')[0]?.name || tStudyNewSuggestion('yourOrga'),
+          },
         }) || ''
       }`,
     [form, tStudyNewSuggestion],
@@ -204,11 +205,9 @@ const NewStudyForm = ({
         >
           <p className="mb-2">
             {customRich(tGlossary, `${glossary}Description`, {
-              link: (children) => (
-                <Link href={tDocumentation('maturity')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
+              params: {
+                dataMaturityUrl: tDocumentation('maturity'),
+              },
             })}
           </p>
         </GlossaryModal>

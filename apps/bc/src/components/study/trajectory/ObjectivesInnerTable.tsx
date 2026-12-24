@@ -4,7 +4,7 @@ import GlossaryIconModal from '@/components/modals/GlossaryIconModal'
 import { Table as BaseTable } from '@abc-transitionbascarbone/common/components'
 import { TableActionButton } from '@abc-transitionbascarbone/common/components/base/TableActionButton'
 import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
-import { Link, Typography } from '@mui/material'
+import { Typography } from '@mui/material'
 import { ColumnDef, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import classNames from 'classnames'
 import { useLocale, useTranslations } from 'next-intl'
@@ -68,11 +68,9 @@ const ObjectivesInnerTable = ({ rows, canEdit, isDefaultSnbc, title, hasFilters 
             >
               <p>
                 {customRich(t, 'table.ratesGlossary.description', {
-                  link: (children) => (
-                    <Link href={tDocumentation('carbonBudget')} target="_blank" rel="noreferrer noopener">
-                      {children}
-                    </Link>
-                  ),
+                  params: {
+                    carbonBudgetUrl: tDocumentation('carbonBudget'),
+                  },
                 })}
               </p>
             </GlossaryIconModal>

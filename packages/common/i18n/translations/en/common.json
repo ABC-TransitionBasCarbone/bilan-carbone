@@ -277,7 +277,7 @@
     "Server error": "A server error occurred, please contact support",
     "default": "Something went wrong ..., please try again. If the problem persists, please contact support",
     "error": "Something went wrong ...",
-    "contactSupport": "A problem has occurred. Try returning to the <link>home page</link>. <p>If this does not work, contact our support at <m></m> or try to <logout>reconnect</logout>.</p>",
+    "contactSupport": "A problem has occurred. Try returning to the <link href=\"{homePageUrl}\">home page</link>. <p>If this does not work, contact our support at <m></m> or try to <logout>reconnect</logout>.</p>",
     "duplicateScopeCombination": "An objective with the same scope (sites, tags, sub-posts) and target year already exists for this pathway"
   },
   "email": {
@@ -414,7 +414,7 @@
     "role": "Role",
     "level": "Training",
     "create": "Invite User",
-    "Not authorized": "User invitation not authorized. Please contact <link>the support</link> for more information.",
+    "Not authorized": "User invitation not authorized. Please contact <link href=\"{supportUrl}\">the support</link> for more information.",
     "validation": {
       "email": "Please enter a valid email",
       "firstName": "Please enter a first name",

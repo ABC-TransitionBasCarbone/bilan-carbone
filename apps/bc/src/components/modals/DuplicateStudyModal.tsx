@@ -86,7 +86,9 @@ const DuplicateStudyModal = ({
         <>
           <span data-testid="duplication-modale-text">
             {customRich(t, isOtherEnvironment ? 'otherEnvironnment' : 'description', {
-              environment: tEnv(targetEnvironment),
+              params: {
+                environment: tEnv(targetEnvironment),
+              },
             })}
           </span>
           {environments.length > 1 && (

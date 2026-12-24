@@ -15,10 +15,12 @@ const Error = () => {
   return (
     <Block title={t('error')} as="h1">
       {customRich(t, 'contactSupport', {
-        p: (children) => <p>{children}</p>,
-        link: (children) => <Link href="/">{children}</Link>,
-        m: () => <Link href={`mailto:${support}`}>{support}</Link>,
-        logout: (children) => <Link href={`/logout?env=${environment}`}>{children}</Link>,
+        params: {
+          p: (children) => <p>{children}</p>,
+          homePageUrl: '/',
+          m: () => <Link href={`mailto:${support}`}>{support}</Link>,
+          logout: (children) => <Link href={`/logout?env=${environment}`}>{children}</Link>,
+        },
       })}
     </Block>
   )

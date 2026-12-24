@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 const PublicLayout = async ({ children }: Props) => {
   const t = await getTranslations()
-  const question = customRich(t, 'login.question', {}, Environment.COURSE_TILT)
+  const question = customRich(t, 'login.question', { env: Environment.COURSE_TILT })
   return (
     <DynamicTheme environment={Environment.COURSE_TILT}>
       <main className="h100">

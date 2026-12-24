@@ -122,7 +122,7 @@ const ConsolidatedExportDifference = ({
         {unexplainedDifference && (
           <div className="flex-col mb2">
             <Alert severity="warning">
-              {customRich(t, 'unexplainedDifference', {}, study.organizationVersion.environment)}
+              {customRich(t, 'unexplainedDifference', { env: study.organizationVersion.environment })}
             </Alert>
           </div>
         )}

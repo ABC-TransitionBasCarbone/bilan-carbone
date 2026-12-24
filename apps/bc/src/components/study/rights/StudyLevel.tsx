@@ -14,7 +14,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { MenuItem } from '@mui/material'
 import { UserSession } from 'next-auth'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -84,11 +83,9 @@ const StudyLevel = ({ user, study, disabled }: Props) => {
       <GlossaryModal label="study-type" glossary={glossary} onClose={() => setGlossary('')} t={tGlossary}>
         <span>
           {customRich(t, 'glossary.typeDescription', {
-            link: (children) => (
-              <Link href={tDocumentation('maturity')} target="_blank" rel="noreferrer noopener">
-                {children}
-              </Link>
-            ),
+            params: {
+              dataMaturityUrl: tDocumentation('maturity'),
+            },
           })}
         </span>
       </GlossaryModal>

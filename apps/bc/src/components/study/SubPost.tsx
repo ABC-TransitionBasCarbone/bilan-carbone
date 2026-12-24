@@ -221,9 +221,11 @@ const SubPost = ({
             {count > 0 && (
               <span className="grow justify-end mr1">
                 {customRich(tStudy, 'validatedSources', {
-                  total: count,
-                  validated,
-                  data: (children) => <>{children}</>,
+                  params: {
+                    total: count,
+                    validated,
+                    data: (children) => <>{children}</>,
+                  },
                 })}
               </span>
             )}

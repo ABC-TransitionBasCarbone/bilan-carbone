@@ -16,7 +16,6 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { IconButton } from '@mui/material'
 import { ColumnDef, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useMemo, useState } from 'react'
 import styles from './StudyContributorsTable.module.css'
@@ -55,8 +54,7 @@ const PREVIEW_MAX_LINES = 2
 const SUBPOST_PREVIEW_LIMIT = 3
 
 const StudyContributorsTable = ({ study, canAddContributor }: Props) => {
-  const tBc = useTranslations()
-  const faq = tBc('links.faqUrl')
+  const tLinks = useTranslations('links')
   const tCommon = useTranslations('common')
   const t = useTranslations('study.rights.contributorsTable')
   const tDeleting = useTranslations('study.rights.contributorsTable.deleting')
@@ -414,15 +412,7 @@ const StudyContributorsTable = ({ study, canAddContributor }: Props) => {
         onClose={() => setDisplayRoles(false)}
         actions={[{ actionType: 'button', onClick: () => setDisplayRoles(false), children: tCommon('action.close') }]}
       >
-        <p className="mb-2">
-          {customRich(tRole, 'description', {
-            link: (children) => (
-              <Link href={faq} target="_blank" rel="noreferrer noopener">
-                {children}
-              </Link>
-            ),
-          })}
-        </p>
+        <p className="mb-2">{customRich(tRole, 'description', { linkTranslations: tLinks })}</p>
       </Modal>
       {contributorToDelete && (
         <Modal

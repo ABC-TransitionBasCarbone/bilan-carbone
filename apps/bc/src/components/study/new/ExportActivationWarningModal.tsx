@@ -57,9 +57,11 @@ const ExportActivationWarningModal = ({
       <div>
         <p>
           {customRich(t, 'description', {
-            type: tExport(type),
-            fields: fields.map((field) => tFields(field)).join(', '),
-            warning: (children) => <span className="userWarning">{children}</span>,
+            params: {
+              type: tExport(type),
+              fields: fields.map((field) => tFields(field)).join(', '),
+              warning: (children) => <span className="userWarning">{children}</span>,
+            },
           })}
         </p>
         {type === Export.GHGP && hasFinalClientCaracterisation && <p className="mt-2">{t('finalClientDescription')}</p>}

@@ -11,7 +11,7 @@
   "login": {
     "welcome": "<b>Bienvenue sur Cap Carbone & le Bilan Carbone®+ associatif !</b>",
     "subtext": "",
-    "explanation": "Parce que les méthodes de transition bas carbone ont longtemps été pensées pour les entreprises, nous avons co-construit des déclinaisons spécifiques de nos outils, <b>avec et pour le monde associatif</b>. <br></br><br></br> L’<b>ABC</b> et le <b>Mouvement Tilt</b> sont deux associations qui unissent ici leurs expertises pour vous présenter deux outils : <b>Cap Carbone</b>, qui vous permet, <b>sans condition</b>, de réaliser une empreinte carbone simplifiée et accessible pour franchir le premier pas sans formation préalable, et le <b>Bilan Carbone®+ associatif</b>, qui vous permet d'appliquer la méthode Bilan Carbone® et sa déclinaison sectorielle pour la sphère associative. Cette seconde partie de l'outil est <b>accessible gratuitement pour l'ensemble des associations française formées à la méthode</b>, et est co-financée par <b>l'Union des employeurs de l'économie sociale et solidaire (UDES)</b>. <br></br><br></br> Pour plus d'informations, <link><white><underline>cliquez ici</underline></white></link> !",
+    "explanation": "Parce que les méthodes de transition bas carbone ont longtemps été pensées pour les entreprises, nous avons co-construit des déclinaisons spécifiques de nos outils, <b>avec et pour le monde associatif</b>. <br></br><br></br> L’<b>ABC</b> et le <b>Mouvement Tilt</b> sont deux associations qui unissent ici leurs expertises pour vous présenter deux outils : <b>Cap Carbone</b>, qui vous permet, <b>sans condition</b>, de réaliser une empreinte carbone simplifiée et accessible pour franchir le premier pas sans formation préalable, et le <b>Bilan Carbone®+ associatif</b>, qui vous permet d'appliquer la méthode Bilan Carbone® et sa déclinaison sectorielle pour la sphère associative. Cette seconde partie de l'outil est <b>accessible gratuitement pour l'ensemble des associations française formées à la méthode</b>, et est co-financée par <b>l'Union des employeurs de l'économie sociale et solidaire (UDES)</b>. <br></br><br></br> Pour plus d'informations, <link href=\"{tiltABCPageUrl}\"><white><underline>cliquez ici</underline></white></link> !",
     "form": {
       "activate": "Créer mon compte"
     }
@@ -22,7 +22,7 @@
     "emailPlaceholder": "Votre email",
     "siretPlaceholder": "Votre Siret",
     "siretRequired": "Veuillez entrer un Siret",
-    "Not authorized": "Cet email est déjà inscrit avec un compte Tilt ou ce SIRET n'est pas valide. N'hésitez pas à consulter <link>la FAQ</link> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
+    "Not authorized": "Cet email est déjà inscrit avec un compte Tilt ou ce SIRET n'est pas valide. N'hésitez pas à consulter <faq>la FAQ</faq> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
     "Not association SIRET": "L'utilisation de cet outil est réservé aux associations. Veuillez utiliser la version classique du Bilan Carbone®+",
     "validation": {
       "siret": "Veuillez entrer un Siret"
@@ -51,7 +51,11 @@
     }
   },
   "ressources": {
-    "supportTools": "Cet outil a été développé par l’<abcAssociation>Association pour la transition Bas Carbone</abcAssociation> en partenariat avec :"
+    "supportTools": "Cet outil a été développé par l’<abcAssociation>Association pour la transition Bas Carbone</abcAssociation> en partenariat avec :",
+    "partners": {
+      "mouvementTilt": "<link href=\"https://mouvement-tilt.com/\">Mouvement Tilt</link>",
+      "udes": "<link href=\"https://www.udes.fr/\">UDES</link>"
+    }
   },
   "exports": {
     "env_specific_export": "Bilan Carbone® - Sphère associative",
@@ -127,8 +131,8 @@
     "createSimplified": "Créer une Empreinte",
     "mySimplifiedStudies": "Cap Carbone - Mes Empreintes",
     "seeSimplified": "Voir mon Empreinte",
-    "cannotCreateStudy": "Pour pouvoir faire des Bilans Carbone® il faut être formé à la méthode ! <link>En savoir plus</link>",
-    "canCreateFootPrint": "Vous pouvez cependant faire <link>une empreinte carbone</link> vous permettant d'effectuer une estimation de votre impact",
+    "cannotCreateStudy": "Pour pouvoir faire des Bilans Carbone® il faut être formé à la méthode ! <link href=\"https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/\">En savoir plus</link>",
+    "canCreateFootPrint": "Vous pouvez cependant faire <link href=\"{footprintsPageUrl}\">une empreinte carbone</link> vous permettant d'effectuer une estimation de votre impact",
     "navigation": {
       "generalData": "Données générales",
       "title": "Mon Empreinte"
@@ -142,7 +146,7 @@
         "button": "Faites-nous vos retours ! ✨",
         "title": "Faites-nous vos retours ! ✨"
       },
-      "simplifiedFeedback": "Bravo ! Vous venez de réaliser l'empreinte carbone simplifiée de votre association. C'est une excellente initiation à la comptabilité carbone ! Il vous faut maintenant <b>agir en fonction de ces résultats</b>, car le premier objectif de toute démarche de comptabilité carbone doit-être la <b>réduction des émissions de GES</b>. Gardez en tête que la réduction des émissions ne doit pas forcément passer par la contraction de l'activité, notamment si celle-ci permet d'éviter des émissions chez d'autres acteurs ou présente une utilité sociale importante. Cela est particulièrement important dans le cas d'associations.<br></br><br></br> Nous vous invitons à refaire cette empreinte carbone simplifiée l'année prochaine pour vérifier que vous êtes sur la bonne trajectoire, ou, mieux encore, <b>à établir un véritable Bilan Carbone®</b> afin de gagner en précision dans l'estimation de vos émissions et établir un véritable plan de transition ! Pour commencer, rien de plus simple, il vous suffit de vous former à la méthode, ou de vous inscrire au parcours Tilt Envol du Mouvement Tilt. Plus d'informations <link>ici</link> ! <br></br><br></br> Si vous avez des retours sur l'outil, n'hésitez pas à nous les partager via le questionnaire de retours disponible en haut de cette page, ou par mail à l'adresse <support>support</support>.",
+      "simplifiedFeedback": "Bravo ! Vous venez de réaliser l'empreinte carbone simplifiée de votre association. C'est une excellente initiation à la comptabilité carbone ! Il vous faut maintenant <b>agir en fonction de ces résultats</b>, car le premier objectif de toute démarche de comptabilité carbone doit-être la <b>réduction des émissions de GES</b>. Gardez en tête que la réduction des émissions ne doit pas forcément passer par la contraction de l'activité, notamment si celle-ci permet d'éviter des émissions chez d'autres acteurs ou présente une utilité sociale importante. Cela est particulièrement important dans le cas d'associations.<br></br><br></br> Nous vous invitons à refaire cette empreinte carbone simplifiée l'année prochaine pour vérifier que vous êtes sur la bonne trajectoire, ou, mieux encore, <b>à établir un véritable Bilan Carbone®</b> afin de gagner en précision dans l'estimation de vos émissions et établir un véritable plan de transition ! Pour commencer, rien de plus simple, il vous suffit de vous former à la méthode, ou de vous inscrire au parcours Tilt Envol du Mouvement Tilt. Plus d'informations <link href=\"{tiltProgramUrl}\">ici</link> ! <br></br><br></br> Si vous avez des retours sur l'outil, n'hésitez pas à nous les partager via le questionnaire de retours disponible en haut de cette page, ou par mail à l'adresse <support>support</support>.",
       "resultsWord": "Rapport Bilan Carbone® - Sphère associative"
     },
     "structure": {
@@ -171,52 +175,52 @@
         "postInfo": "Informations sur ce poste",
         "close": "Fermer",
         "informations": "informations sur ce poste",
-        "IntrantsBiensEtMatieresTilt": "Pour obtenir plus d'informations sur les différentes manières de prendre en compte des Intrants, veuillez vous référer à la <link>méthode associative</link>.",
+        "IntrantsBiensEtMatieresTilt": "Pour obtenir plus d'informations sur les différentes manières de prendre en compte des Intrants, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "IntrantsBiensEtMatieresTiltLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/intrants-biens-et-services#intrants-biens-et-matieres",
-        "Alimentation": "Pour obtenir plus d'informations sur la prise en compte de l'alimentation, pour les différentes parties prenantes des associations, veuillez vous référer à la <link>méthode associative</link>.",
+        "Alimentation": "Pour obtenir plus d'informations sur la prise en compte de l'alimentation, pour les différentes parties prenantes des associations, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "AlimentationLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/alimentation",
-        "IntrantsServices": "Pour obtenir plus d'informations sur les différentes manières de prendre en compte des Intrants, veuillez vous référer à la <link>méthode associative</link>.",
+        "IntrantsServices": "Pour obtenir plus d'informations sur les différentes manières de prendre en compte des Intrants, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "IntrantsServicesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/intrants-biens-et-services#intrants-services",
-        "EquipementsEtImmobilisations": "Pour obtenir plus d'informations sur la manière de prendre en compte les équipements et autres immobilisations, veuillez vous référer à la <link>méthode associative</link>.",
+        "EquipementsEtImmobilisations": "Pour obtenir plus d'informations sur la manière de prendre en compte les équipements et autres immobilisations, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "EquipementsEtImmobilisationsLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/intrants-biens-et-services#equipements-et-immobilisations",
-        "ConstructionDesLocaux": "Pour obtenir plus d'informations sur la prise en compte des locaux des associations, veuillez vous référer à la <link>méthode associative</link>.",
+        "ConstructionDesLocaux": "Pour obtenir plus d'informations sur la prise en compte des locaux des associations, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "ConstructionDesLocauxLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/locaux-et-infrastructures#construction-des-locaux",
-        "Energies": "Pour obtenir plus d'informations sur la prise en compte des consommations énergétiques d'une organisation, veuillez vous référer au <link>Plan Carbone Général</link>.",
+        "Energies": "Pour obtenir plus d'informations sur la prise en compte des consommations énergétiques d'une organisation, veuillez vous référer au <link href=\"{postGuidanceUrl}\">Plan Carbone Général</link>.",
         "EnergiesLink": "https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation",
-        "DechetsDirectstilt": "Pour obtenir plus d'informations sur la prise en compte des déchets d'une organisation, veuillez vous référer au <link>Plan Carbone Général</link>.",
+        "DechetsDirectstilt": "Pour obtenir plus d'informations sur la prise en compte des déchets d'une organisation, veuillez vous référer au <link href=\"{postGuidanceUrl}\">Plan Carbone Général</link>.",
         "DechetsDirectstiltLink": "https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation",
-        "FroidEtClim": "Pour obtenir plus d'informations sur la prise en compte des climatisations et autres appareils consommateurs de fluides frigorigènes d'une organisation, veuillez vous référer au <link>Plan Carbone Général</link>.",
+        "FroidEtClim": "Pour obtenir plus d'informations sur la prise en compte des climatisations et autres appareils consommateurs de fluides frigorigènes d'une organisation, veuillez vous référer au <link href=\"{postGuidanceUrl}\">Plan Carbone Général</link>.",
         "FroidEtClimLink": "https://www.plancarbonegeneral.com/perimetre-collaborateurs/locaux/exploitation",
-        "Utilisation": "Pour obtenir plus d'informations sur la prise en compte de l'utilisation des produits distribués ou vendus et services rendus par les associations, veuillez vous référer à la <link>méthode associative</link>.",
+        "Utilisation": "Pour obtenir plus d'informations sur la prise en compte de l'utilisation des produits distribués ou vendus et services rendus par les associations, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "UtilisationLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/utilisation-et-fin-de-vie",
-        "FinDeVietilt": "Pour obtenir plus d'informations sur la prise en compte de la fin de vie des produits distribués ou vendus par les associations, veuillez vous référer à la <link>méthode associative</link>.",
+        "FinDeVietilt": "Pour obtenir plus d'informations sur la prise en compte de la fin de vie des produits distribués ou vendus par les associations, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "FinDeVietiltLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/utilisation-et-fin-de-vie",
-        "Teletravail": "Pour obtenir plus d'informations sur la prise en compte du télétravail, veuillez vous référer à la <link>méthode associative</link>.",
+        "Teletravail": "Pour obtenir plus d'informations sur la prise en compte du télétravail, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "TeletravailLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/teletravail",
-        "DeplacementsFabricationDesVehicules": "La fabrication des véhicules peut déjà , dans certains cas, être prise en compte au sein des facteurs d'émission utilisés pour comptabiliser les déplacements. Pour plus d'information sur sa prise en compte, veuillez vous référer à la <link>méthode associative</link>.",
+        "DeplacementsFabricationDesVehicules": "La fabrication des véhicules peut déjà , dans certains cas, être prise en compte au sein des facteurs d'émission utilisés pour comptabiliser les déplacements. Pour plus d'information sur sa prise en compte, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "DeplacementsFabricationDesVehiculesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#fabrication-des-vehicules",
-        "DeplacementsDomicileTravailSalaries": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link>méthode associative</link>.",
+        "DeplacementsDomicileTravailSalaries": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "DeplacementsDomicileTravailSalariesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-entre-le-domicile-et-lassociation",
-        "DeplacementsDomicileTravailBenevoles": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link>méthode associative</link>.",
+        "DeplacementsDomicileTravailBenevoles": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "DeplacementsDomicileTravailBenevolesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-entre-le-domicile-et-lassociation",
-        "DeplacementsDansLeCadreDUneMissionAssociativeSalaries": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link>méthode associative</link>.",
+        "DeplacementsDansLeCadreDUneMissionAssociativeSalaries": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "DeplacementsDansLeCadreDUneMissionAssociativeSalariesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-dans-le-cadre-dune-mission-associative",
-        "DeplacementsDansLeCadreDUneMissionAssociativeBenevoles": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link>méthode associative</link>.",
+        "DeplacementsDansLeCadreDUneMissionAssociativeBenevoles": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "DeplacementsDansLeCadreDUneMissionAssociativeBenevolesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-dans-le-cadre-dune-mission-associative",
-        "DeplacementsDesBeneficiaires": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link>méthode associative</link>.",
+        "DeplacementsDesBeneficiaires": "Pour obtenir plus d'informations sur le type de déplacements devant être inclus dans cette catégorie, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "DeplacementsDesBeneficiairesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#deplacements-des-beneficiaires",
-        "TransportDeMarchandises": "Pour obtenir plus d'informations sur les différentes méthodes de prise en compte du fret, veuillez vous référer à la <link>méthode associative</link>.",
+        "TransportDeMarchandises": "Pour obtenir plus d'informations sur les différentes méthodes de prise en compte du fret, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "TransportDeMarchandisesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#transport-de-marchandises",
-        "TransportFabricationDesVehicules": "La fabrication des véhicules peut déjà , dans certains cas, être prise en compte au sein des facteurs d'émission utilisés pour comptabiliser les déplacements. Pour plus d'information sur sa prise en compte, veuillez vous référer à la <link>méthode associative</link>.",
+        "TransportFabricationDesVehicules": "La fabrication des véhicules peut déjà , dans certains cas, être prise en compte au sein des facteurs d'émission utilisés pour comptabiliser les déplacements. Pour plus d'information sur sa prise en compte, veuillez vous référer à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "TransportFabricationDesVehiculesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/deplacements#fabrication-des-vehicules",
-        "Agriculturetilt": "Pour obtenir plus d'informations sur la prise en compte des émissions liées aux activités agricoles, veuillez vous référez à la <link>méthode associative</link>.",
+        "Agriculturetilt": "Pour obtenir plus d'informations sur la prise en compte des émissions liées aux activités agricoles, veuillez vous référez à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "AgriculturetiltLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/locaux-et-infrastructures#exploitation-des-locaux",
-        "ActivitesIndustrielles": "Pour obtenir plus d'informations sur la prise en compte des émissions liées aux éventuelles activités industrielles, veuillez vous référez à la <link>méthode associative</link>.",
+        "ActivitesIndustrielles": "Pour obtenir plus d'informations sur la prise en compte des émissions liées aux éventuelles activités industrielles, veuillez vous référez à la <link href=\"{postGuidanceUrl}\">méthode associative</link>.",
         "ActivitesIndustriellesLink": "https://www.plancarbonegeneral.com/approches-sectorielles/sphere-associative/locaux-et-infrastructures#exploitation-des-locaux",
-        "DeplacementsDePersonneSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <exemplequestionnairetorefacto>un exemple</exemplequestionnairetorefacto>, à implémenter dans l'outil de sondage de votre choix.",
-        "AlimentationSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <exemplequestionnairetorefacto>un exemple</exemplequestionnairetorefacto>, à implémenter dans l'outil de sondage de votre choix.",
-        "ServiceEtNumeriqueSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <exemplequestionnairetorefacto>un exemple</exemplequestionnairetorefacto>, à implémenter dans l'outil de sondage de votre choix.",
-        "EquipementsEtImmobilisationsSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <exemplequestionnairetorefacto>un exemple</exemplequestionnairetorefacto>, à implémenter dans l'outil de sondage de votre choix."
+        "DeplacementsDePersonneSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <link href=\"https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey\">un exemple</link>, à implémenter dans l'outil de sondage de votre choix.",
+        "AlimentationSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <link href=\"https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey\">un exemple</link>, à implémenter dans l'outil de sondage de votre choix.",
+        "ServiceEtNumeriqueSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <link href=\"https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey\">un exemple</link>, à implémenter dans l'outil de sondage de votre choix.",
+        "EquipementsEtImmobilisationsSimplified": "Pour collecter les données nécessaires à la complétion de ce poste, nous vous invitons à faire circuler un questionnaire au sein de votre association. En voici <link href=\"https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey\">un exemple</link>, à implémenter dans l'outil de sondage de votre choix."
       }
     }
   },
@@ -227,7 +231,7 @@
   "betaBanner": {
     "badge": "À lire avant de démarrer !",
     "title": "Documents utiles pour le calcul d'une empreinte carbone simplifiée via Cap Carbone",
-    "description": "Vous êtes sur le point de créer une nouvelle empreinte simplifiée. Avant de commencer votre calcul et pouvoir répondre à l'ensemble des questions, nous vous conseillons de disposer des informations suivantes : <br></br>- La surface de vos locaux, parkings, etc (via plans, bails, etc)<br></br>- Le nombre de climatiseurs présents dans ceux-ci<br></br>- Le type de chauffage utilisé, les factures énergétiques (chauffage, électricité)<br></br>- Le poids de vos déchets pour une semaine classique, ou tout autre intervalle de temps<br></br>- Un inventaire de votre parc informatique<br></br>- Un inventaire de votre parc de véhicules <br></br>- Votre livre de comptes, parfois les dépenses sont également déclarées sur <compteassotilttorefacto>Lecompteasso</compteassotilttorefacto><br></br>- Des factures, bons de commandes, etc, permettant de retracer vos achats<br></br>- Un questionnaire complété par les salariés et bénévoles de votre association détaillant leurs habitudes en termes de déplacements, d'usages numériques et de télétravail. Nous vous proposons <exemplequestionnairetorefacto>quelques pistes</exemplequestionnairetorefacto> pour implémenter ce questionnaire dans l'outil de sondage de votre choix (typeforms, Googleforms, etc)<br></br><br></br>S'il vous manque une de ces informations, pas de panique ! Vous pouvez utiliser une estimation, ou utiliser les valeurs par défaut qui sont parfois proposées dans l'outil !"
+    "description": "Vous êtes sur le point de créer une nouvelle empreinte simplifiée. Avant de commencer votre calcul et pouvoir répondre à l'ensemble des questions, nous vous conseillons de disposer des informations suivantes : <br></br>- La surface de vos locaux, parkings, etc (via plans, bails, etc)<br></br>- Le nombre de climatiseurs présents dans ceux-ci<br></br>- Le type de chauffage utilisé, les factures énergétiques (chauffage, électricité)<br></br>- Le poids de vos déchets pour une semaine classique, ou tout autre intervalle de temps<br></br>- Un inventaire de votre parc informatique<br></br>- Un inventaire de votre parc de véhicules <br></br>- Votre livre de comptes, parfois les dépenses sont également déclarées sur <link href=\"https://lecompteasso.associations.gouv.fr/client/login\">Lecompteasso</link><br></br>- Des factures, bons de commandes, etc, permettant de retracer vos achats<br></br>- Un questionnaire complété par les salariés et bénévoles de votre association détaillant leurs habitudes en termes de déplacements, d'usages numériques et de télétravail. Nous vous proposons <link href=\"https://associationbilancarbone.sharepoint.com/:b:/s/AssociationBilanCarbone/IQCERvlL3mYjRbebNaYQJIdmAV6OhR4Ghh8K_7RIem35gGQ?e=rg6oey\">quelques pistes</link> pour implémenter ce questionnaire dans l'outil de sondage de votre choix (typeforms, Googleforms, etc)<br></br><br></br>S'il vous manque une de ces informations, pas de panique ! Vous pouvez utiliser une estimation, ou utiliser les valeurs par défaut qui sont parfois proposées dans l'outil !"
   },
   "documentationUrlTilt": {
     "tiltABCPage": "https://abc-transitionbascarbone.fr/transition-association-abc-tilt/#",

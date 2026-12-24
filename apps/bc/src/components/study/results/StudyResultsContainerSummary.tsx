@@ -13,7 +13,6 @@ import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import styles from './ResultsContainer.module.css'
 
@@ -137,16 +136,10 @@ const StudyResultsContainerSummary = ({ study, studySite, validatedOnly, withDep
           {glossary && (
             <>
               {customRich(t, `${glossary}Description`, {
-                link: (children) => (
-                  <Link href={tDocumentation('dependencyAndResponsability')} target="_blank" rel="noreferrer noopener">
-                    {children}
-                  </Link>
-                ),
-                monetaryLink: (children) => (
-                  <Link href={tDocumentation('monetaryRatio')} target="_blank" rel="noreferrer noopener">
-                    {children}
-                  </Link>
-                ),
+                params: {
+                  dependencyResponsibilityUrl: tDocumentation('dependencyAndResponsability'),
+                  monetaryRatioUrl: tDocumentation('monetaryRatio'),
+                },
               })}
             </>
           )}

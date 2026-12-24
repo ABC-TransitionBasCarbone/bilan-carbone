@@ -15,7 +15,6 @@ import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { FormControlLabel, MenuItem, Switch } from '@mui/material'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { Control, UseFormReturn, UseFormSetValue, useWatch } from 'react-hook-form'
 import Base from './Base'
@@ -219,11 +218,9 @@ const EmissionFactorForm = <T extends EmissionFactorCommand>({
         <GlossaryModal glossary={glossary} onClose={() => setGlossary('')} label="emission-factor" t={tGlossary}>
           <p className="mb-2">
             {customRich(tGlossary, `${glossary}Description`, {
-              link: (children) => (
-                <Link href={tDocumentation('uncertainties')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
+              params: {
+                uncertaintiesUrl: tDocumentation('uncertainties'),
+              },
             })}
           </p>
         </GlossaryModal>

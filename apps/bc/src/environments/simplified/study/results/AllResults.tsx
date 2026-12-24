@@ -188,35 +188,34 @@ const AllResults = ({
         <Box component="section" className="mb2">
           <Typography>
             {customRich(tResults, 'simplifiedFeedback', {
-              ...(isCut(environment) && {
-                questionnaire: (children) => (
-                  <Link href={process.env.NEXT_PUBLIC_CUT_FEEDBACK_TYPEFORM_URL ?? ''} target="_blank">
-                    <strong>{children}</strong>
-                  </Link>
-                ),
-                formation: (children) => (
-                  <Link href={process.env.NEXT_PUBLIC_FORMATION_URL ?? ''} target="_blank">
-                    <strong>{children}</strong>
-                  </Link>
-                ),
-                email: (children) => (
-                  <Link href={`mailto:${process.env.NEXT_PUBLIC_CUT_SUPPORT_EMAIL ?? ''}`} target="_blank">
-                    <strong>{children}</strong>
-                  </Link>
-                ),
-                prestataire: (children) => (
-                  <Link href={process.env.NEXT_PUBLIC_ACTORS_URL ?? ''} target="_blank">
-                    <strong>{children}</strong>
-                  </Link>
-                ),
-              }),
-              ...(isTilt(environment) && {
-                link: (children) => (
-                  <Link href={process.env.NEXT_PUBLIC_ABC_TILT_LINK ?? ''} target="_blank">
-                    <strong>{children}</strong>
-                  </Link>
-                ),
-              }),
+              params: {
+                ...(isCut(environment) && {
+                  questionnaire: (children) => (
+                    <Link href={process.env.NEXT_PUBLIC_CUT_FEEDBACK_TYPEFORM_URL ?? ''} target="_blank">
+                      <strong>{children}</strong>
+                    </Link>
+                  ),
+                  formation: (children) => (
+                    <Link href={process.env.NEXT_PUBLIC_FORMATION_URL ?? ''} target="_blank">
+                      <strong>{children}</strong>
+                    </Link>
+                  ),
+                  email: (children) => (
+                    <Link href={`mailto:${process.env.NEXT_PUBLIC_CUT_SUPPORT_EMAIL ?? ''}`} target="_blank">
+                      <strong>{children}</strong>
+                    </Link>
+                  ),
+                  prestataire: (children) => (
+                    <Link href={process.env.NEXT_PUBLIC_ACTORS_URL ?? ''} target="_blank">
+                      <strong>{children}</strong>
+                    </Link>
+                  ),
+                }),
+                ...(isTilt(environment) && {
+                  tiltProgramUrl: process.env.NEXT_PUBLIC_ABC_TILT_LINK ?? '',
+                  linkClassName: 'font-inherit bold',
+                }),
+              },
             })}
           </Typography>
         </Box>

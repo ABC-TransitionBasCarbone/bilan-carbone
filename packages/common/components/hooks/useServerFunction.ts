@@ -3,6 +3,7 @@
 import { useToast } from '@abc-transitionbascarbone/common/ui'
 import type { ApiResponse } from '@abc-transitionbascarbone/common/utils/serverResponse'
 import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 import { useCallback, useEffect } from 'react'
 
 /**
@@ -29,7 +30,7 @@ export const useServerFunction = () => {
       serverFunction: () => Promise<ApiResponse<T>>,
       options?: {
         getSuccessMessage?: (data: T) => string
-        getErrorMessage?: (errorMessage: string) => string
+        getErrorMessage?: (errorMessage: string) => ReactNode
         onSuccess?: (data: T) => void
         onError?: (errorMessage: string) => void
       },
@@ -44,11 +45,15 @@ export const useServerFunction = () => {
         options?.onSuccess?.(result.data)
       } else {
         const resultErrorMessage = result.errorMessage
-        let errorMessage = defaultErrorMessage
+        let errorMessage: ReactNode = defaultErrorMessage
         const customErrorMessage = options?.getErrorMessage?.(resultErrorMessage)
+        const hasCustomErrorMessage =
+          typeof customErrorMessage === 'string'
+            ? customErrorMessage.length > 0 && !customErrorMessage.endsWith(`.${resultErrorMessage}`)
+            : Boolean(customErrorMessage)
 
         // Check if we have a valid custom error message (not a next-intl fallback like "namespace.key")
-        if (customErrorMessage && !customErrorMessage.endsWith(`.${resultErrorMessage}`)) {
+        if (hasCustomErrorMessage) {
           errorMessage = customErrorMessage
         } else if (tValidation.has(resultErrorMessage)) {
           // Fallback to validation translations

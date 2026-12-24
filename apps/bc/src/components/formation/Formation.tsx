@@ -62,14 +62,16 @@ const FormationView = ({ formations, user, organizationName }: Props) => {
   return (
     <>
       <div className={classNames(styles.subTitle, 'mb2')}>
-        {customRich(t, 'explanation', { time: timer / (MIN * TIME_IN_MS) })}
+        {customRich(t, 'explanation', { params: { time: timer / (MIN * TIME_IN_MS) } })}
       </div>
       <h3 className="mb1">{t('warning')}</h3>
       <div className={classNames(styles.subTitle, 'mb2')}>
         {customRich(t, 'warningMessage', {
-          organization: organizationName,
-          name: `${user.firstName.charAt(0).toUpperCase() + user.firstName.slice(1).toLowerCase()} ${user.lastName.toUpperCase()}`,
-          level: user.level ? tLevel(user.level) : '',
+          params: {
+            organization: organizationName,
+            name: `${user.firstName.charAt(0).toUpperCase() + user.firstName.slice(1).toLowerCase()} ${user.lastName.toUpperCase()}`,
+            level: user.level ? tLevel(user.level) : '',
+          },
         })}
       </div>
       <h3 className="mb1">{t('videos')}</h3>
@@ -86,7 +88,7 @@ const FormationView = ({ formations, user, organizationName }: Props) => {
       ) : (
         <>
           <div className={classNames(styles.subTitle, 'mb2')}>
-            {customRich(t, 'evaluationSubtitle', { time: timer / (MIN * TIME_IN_MS) })}
+            {customRich(t, 'evaluationSubtitle', { params: { time: timer / (MIN * TIME_IN_MS) } })}
           </div>
           {!formStartTime && (
             <>

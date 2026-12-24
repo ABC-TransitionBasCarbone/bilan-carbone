@@ -6,8 +6,7 @@ import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { Alert, Card } from '@mui/material'
 import classNames from 'classnames'
-import { getTranslations } from 'next-intl/server'
-import Link from 'next/link'
+import { getLocale, getTranslations } from 'next-intl/server'
 import RessourceLinks from '../ressources/RessourceLinks'
 import styles from './Ressources.module.css'
 
@@ -18,6 +17,7 @@ interface Props {
 const RessourcesPage = async ({ environment }: Props) => {
   const t = await getTranslations('ressources')
   const tRoot = await getTranslations()
+  const locale = await getLocale()
 
   const ressources = await getEnvironnementRessources(environment, t)
 
@@ -37,7 +37,9 @@ const RessourcesPage = async ({ environment }: Props) => {
       </div>
       {isTilt(environment) && (
         <div className={classNames('gapped1', 'mt2')}>
-          <h4 className={styles.partnersTitle}>{customRich(tRoot, 'ressources.supportTools', {}, environment)}</h4>
+          <h4 className={styles.partnersTitle}>
+            {customRich(tRoot, 'ressources.supportTools', { env: environment, locale })}
+          </h4>
           <div className={styles.partners}>
             <Card component="article" className={styles.partnerCard}>
               <div className={styles.partnerLogo}>
@@ -50,9 +52,7 @@ const RessourcesPage = async ({ environment }: Props) => {
                 />
               </div>
               <div className={styles.partnerName}>
-                <Link href="https://mouvement-tilt.com/" target="_blank" rel="noreferrer noopener">
-                  Mouvement Tilt
-                </Link>
+                {customRich(t, 'partners.mouvementTilt', { env: environment, locale })}
               </div>
             </Card>
             <Card component="article" className={styles.partnerCard}>
@@ -65,11 +65,7 @@ const RessourcesPage = async ({ environment }: Props) => {
                   className={classNames(styles.partnerLogoImage, styles.partnerLogoImageUdes)}
                 />
               </div>
-              <div className={styles.partnerName}>
-                <Link href="https://www.udes.fr/" target="_blank" rel="noreferrer noopener">
-                  UDES
-                </Link>
-              </div>
+              <div className={styles.partnerName}>{customRich(t, 'partners.udes', { env: environment, locale })}</div>
             </Card>
           </div>
         </div>
