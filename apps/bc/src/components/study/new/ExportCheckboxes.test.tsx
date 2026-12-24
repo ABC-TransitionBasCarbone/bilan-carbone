@@ -15,6 +15,7 @@ jest.mock('next-intl', () => ({
   useTranslations: () => {
     const t = (key: string) => key
     t.has = () => false
+    t.raw = (key: string) => key
     t.rich = (key: string) => key
     return t
   },
