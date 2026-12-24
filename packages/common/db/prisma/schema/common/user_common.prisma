@@ -24,6 +24,7 @@ model User {
   password      String?
   resetToken    String?      @map("reset_token")
   mfaReminderAt DateTime?    @default(now()) @map("mfa_reminder_at")
+  mfa           UserMfa?
   accounts      Account[]
   accountsMip   AccountMip[]
   source        UserSource   @default(CRON)
@@ -34,5 +35,22 @@ model User {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("users")
+  @@schema("common")
+}
+
+model UserMfa {
+  userId             String    @id @map("user_id")
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secretCiphertext   String    @map("secret_ciphertext")
+  secretIv           String    @map("secret_iv")
+  secretAuthTag      String    @map("secret_auth_tag")
+  enabledAt          DateTime? @map("enabled_at")
+  setupExpiresAt     DateTime? @map("setup_expires_at")
+  setupAttempts      Int       @default(0) @map("setup_attempts")
+  setupAttemptsUntil DateTime? @map("setup_attempts_until")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@map("user_mfa")
   @@schema("common")
 }
