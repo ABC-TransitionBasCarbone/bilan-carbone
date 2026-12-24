@@ -56,7 +56,6 @@ const NewCourseSessionTraineeForm = ({ sessionId }: Props) => {
       getErrorMessage: (message) =>
         tMember.has(message)
           ? customRich(tMember, message, {
-              env: Environment.COURSE_BC,
               params: { supportUrl: `mailto:${supportEmail}` },
             })
           : '',

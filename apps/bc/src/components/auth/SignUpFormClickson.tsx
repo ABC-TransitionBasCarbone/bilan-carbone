@@ -212,7 +212,6 @@ const SignUpFormClickson = () => {
         {message && (
           <p className={classNames(!success ? 'error' : '')} data-testid="activation-form-message">
             {customRich(t, message, {
-              env: Environment.CLICKSON,
               linkTranslations: tLinks,
               params: {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,

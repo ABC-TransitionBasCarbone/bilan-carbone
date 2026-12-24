@@ -87,7 +87,6 @@ const SignUpFormTilt = () => {
         {message && (
           <p className={classNames(!success ? 'error' : '')} data-testid="activation-form-message">
             {customRich(t, message, {
-              env: Environment.TILT,
               linkTranslations: tLinks,
               params: {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
