@@ -1,11 +1,11 @@
 import type { CourseSession, User } from '@abc-transitionbascarbone/common/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { formatDateFr } from '@abc-transitionbascarbone/common/utils'
 import { getEnvVar } from '@abc-transitionbascarbone/common/utils/environment'
 import { EnvironmentNames } from '@abc-transitionbascarbone/common/utils/environments'
 import { getTranslations } from 'next-intl/server'
-import { sendEmail } from './send'
+import { assertEmailAccepted, sendEmail } from './send'
 import { getEnvResetLink } from './utils'
-import { formatDateFr } from '@abc-transitionbascarbone/common/utils'
 
 const BASE_URL = process.env.NEXTAUTH_URL
 
@@ -15,10 +15,7 @@ const tSubject = async (keys: string, object?: Record<string, string | number | 
 const tBody = async (keys: string, object?: Record<string, string | number | Date>) =>
   (await getTranslations('email.body'))(keys, object)
 
-type TrainingSessionSummary = Pick<
-  CourseSession,
-  'name' | 'environment' | 'startDate' | 'endDate' | 'code'
-> & {
+type TrainingSessionSummary = Pick<CourseSession, 'name' | 'environment' | 'startDate' | 'endDate' | 'code'> & {
   trainees: Pick<User, 'email' | 'firstName' | 'lastName'>[]
   professor: Pick<User, 'email' | 'firstName' | 'lastName'> | null
 }
@@ -34,6 +31,26 @@ export type TrainingSessionUpdate = Pick<TrainingSessionSummary, 'name' | 'envir
   removedTrainees: TrainingSessionSummary['trainees']
 }
 
+export type CourseTraineeEmailResult = {
+  sessionName: string
+  environment: Environment
+  trainee: Pick<User, 'email' | 'firstName' | 'lastName'>
+  emailType:
+    | 'Premier e-mail'
+    | 'Rappel : activation du compte'
+    | 'Rappel : création d’étude'
+    | 'Rappel : source d’émission'
+    | null
+  sent: boolean | null
+}
+
+export type CourseProfessorEmailResult = {
+  sessionName: string
+  environment: Environment
+  professor: Pick<User, 'email' | 'firstName' | 'lastName'>
+  sent: boolean | null
+}
+
 const compareTrainingSessions = (
   a: Pick<TrainingSessionSummary, 'startDate' | 'name'>,
   b: Pick<TrainingSessionSummary, 'startDate' | 'name'>,
@@ -44,12 +61,26 @@ export const sendCourseSessionsCreatedEmail = async (
   organismName: string,
   sessions: TrainingSessionSummary[],
   updatedSessions: TrainingSessionUpdate[] = [],
+  traineeEmailResults: CourseTraineeEmailResult[] = [],
+  professorEmailResults: CourseProfessorEmailResult[] = [],
 ) => {
+  const support = await getEnvVar('SUPPORT_EMAIL', Environment.BC)
+  if (!support) {
+    throw new Error('SUPPORT_EMAIL is not configured')
+  }
   const subject = updatedSessions.length
     ? 'Vos sessions de formation : créations et mises à jour'
     : 'Vos nouvelles sessions de formation'
-  return sendEmail(Environment.BC, [toEmail], subject, 'course-sessions-created', {
+  const result = await sendEmail(Environment.BC, [...new Set([toEmail, support])], subject, 'course-sessions-created', {
     organismName,
+    traineeEmailResults: traineeEmailResults.map((item) => ({
+      ...item,
+      environment: EnvironmentNames[item.environment],
+    })),
+    professorEmailResults: professorEmailResults.map((item) => ({
+      ...item,
+      environment: EnvironmentNames[item.environment],
+    })),
     sessions: sessions.toSorted(compareTrainingSessions).map((session) => ({
       ...session,
       environment: EnvironmentNames[session.environment],
@@ -66,6 +97,8 @@ export const sendCourseSessionsCreatedEmail = async (
       })),
     })),
   })
+  assertEmailAccepted(result)
+  return result
 }
 
 export const sendResetPassword = async (toEmail: string, token: string, env: Environment = Environment.BC) => {

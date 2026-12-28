@@ -11,6 +11,20 @@ import { dbActualizedAuth } from '../auth'
 import { canSaveSituationOnStudy } from '../permissions/situation'
 import { hasReadAccessOnStudy } from '../permissions/study'
 
+const checkStudySitesReadAccess = async (studyId: string, studySiteIds: string[]) => {
+  const session = await dbActualizedAuth()
+  if (!session?.user || !(await hasReadAccessOnStudy(studyId, session))) {
+    console.error('checkStudySitesReadAccess: user not authorized', { studyId, accountId: session?.user?.accountId })
+    throw new Error(NOT_AUTHORIZED)
+  }
+
+  const study = await getStudyById(studyId, session.user.organizationVersionId)
+  if (!study || studySiteIds.some((siteId) => !study.sites.some((site) => site.id === siteId))) {
+    console.error('checkStudySitesReadAccess: site not in study', { studyId, studySiteIds })
+    throw new Error(NOT_AUTHORIZED)
+  }
+}
+
 export const loadMappedSituation = async (studyId: string, studySiteId: string, mapping: Record<string, string>) =>
   withServerResponse('loadMappedSituation', async () => {
     const situationRes = await loadSituation(studyId, studySiteId)
@@ -28,28 +42,13 @@ export const loadMappedSituation = async (studyId: string, studySiteId: string, 
 
 export const loadSituation = async (studyId: string, studySiteId: string) =>
   withServerResponse('getSituationFromDB', async () => {
-    const hasAccess = await hasReadAccessOnStudy(studyId)
-    if (!hasAccess) {
-      console.error('loadSituation: user not authorized', studyId)
-      throw new Error(NOT_AUTHORIZED)
-    }
-
+    await checkStudySitesReadAccess(studyId, [studySiteId])
     return await getSituationByStudySite(studySiteId)
   })
 
-export const loadSituations = async (studyId: string, studySiteIds: string[], skipAuthCheck = false) =>
+export const loadSituations = async (studyId: string, studySiteIds: string[]) =>
   withServerResponse('getSituationsFromDB', async () => {
-    // NOTE: we can skip auth check for PDF generation since the token was
-    // validated at page level. The authentication is already handled by
-    // withPdfAuth.
-    if (!skipAuthCheck) {
-      const hasAccess = await hasReadAccessOnStudy(studyId)
-      if (!hasAccess) {
-        console.error('loadSituations: user not authorized', studyId)
-        throw new Error(NOT_AUTHORIZED)
-      }
-    }
-
+    await checkStudySitesReadAccess(studyId, studySiteIds)
     return await getSituationsByStudySites(studySiteIds)
   })
 

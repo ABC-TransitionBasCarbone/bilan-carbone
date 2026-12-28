@@ -9,11 +9,12 @@ import { usePublicodesResults } from '@/hooks/usePublicodesResults'
 import type { BaseResultsByPost } from '@/services/posts'
 import { convertSimplifiedEnvToBilanCarbone } from '@/services/posts'
 import { getTotalValueFromBaseResults } from '@/services/results/publicodes'
+import type { Situation } from '@abc-transitionbascarbone/common/db'
 import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import { ThemeProvider } from '@mui/material/styles'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
 import CarbonIntensitiesCut from '../results/CarbonIntensitiesCut'
 
 interface SiteData {
@@ -29,9 +30,10 @@ interface SiteData {
 
 interface Props {
   study: FullStudy
+  situations: Pick<Situation, 'studySiteId' | 'situation'>[]
 }
 
-const PDFSummary = ({ study }: Props) => {
+const PDFSummary = ({ study, situations }: Props) => {
   const tStudy = useTranslations('study.results')
   const tPdf = useTranslations('study.pdf')
   const tExports = useTranslations('exports')
@@ -64,16 +66,7 @@ const PDFSummary = ({ study }: Props) => {
     ]
   }
 
-  const [sitesData, setSitesData] = useState<SiteData[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const results = usePublicodesResults(
-    study,
-    'all',
-    study.organizationVersion.environment,
-    // NOTE: we skip auth check here because authentification is already
-    // handled by withPdfAuth.
-    true,
-  )
+  const results = usePublicodesResults(study, 'all', study.organizationVersion.environment, situations)
   // NOTE: should it be in the usePublicodesResults hook instead?
   const aggregatedTotalValue = useMemo(() => {
     return getTotalValueFromBaseResults(results.aggregated, study.resultsUnit)
@@ -83,37 +76,22 @@ const PDFSummary = ({ study }: Props) => {
     return convertSimplifiedEnvToBilanCarbone(results.aggregated)
   }, [results.aggregated])
 
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        setIsLoading(true)
+  const sitesData: SiteData[] = study.sites.map((studySite) => ({
+    id: studySite.id,
+    fullName: `${studySite.site.name} - ${studySite.site.city || ''}`,
+    generalData: {
+      screens: studySite.site.cnc?.ecrans || 0,
+      entries: studySite.numberOfTickets || 0,
+      sessions: studySite.numberOfSessions || 0,
+    },
+    results: results.bySite[studySite.id] ?? [],
+  }))
 
-        const sitesData: SiteData[] = study.sites.map((studySite) => {
-          const siteResults = results.bySite[studySite.id] ?? []
-          return {
-            id: studySite.id,
-            fullName: `${studySite.site.name} - ${studySite.site.city || ''}`,
-            generalData: {
-              screens: studySite.site.cnc?.ecrans || 0,
-              entries: studySite.numberOfTickets || 0,
-              sessions: studySite.numberOfSessions || 0,
-            },
-            results: siteResults,
-          }
-        })
+  if (results.error) {
+    throw new Error(`Failed to load PDF results: ${results.error}`)
+  }
 
-        setSitesData(sitesData)
-      } catch (error) {
-        console.error('Error loading PDF data:', error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadData()
-  }, [study, results.bySite])
-
-  if (isLoading) {
+  if (results.isLoading) {
     return (
       <ThemeProvider theme={cutTheme}>
         <div className="pdf-container">

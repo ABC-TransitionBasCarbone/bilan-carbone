@@ -329,5 +329,15 @@
       "role": "Unesite ulogu"
     },
     "addedMember": "Korisnik je uspješno dodan u vašu organizaciju"
+  },
+  "messageBanners": {
+    "title": "Poruke namijenjene korisnicima (traka)",
+    "severity": "Ozbiljnost",
+    "severityOptions": {
+      "INFO": "Informacija",
+      "SUCCESS": "Uspjeh",
+      "WARNING": "Upozorenje",
+      "ERROR": "Greška"
+    }
   }
 }

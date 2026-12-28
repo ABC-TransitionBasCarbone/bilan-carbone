@@ -1,0 +1,40 @@
+<html>
+  <%- include('../partials/style'); %>
+  <body>
+    <div>
+      <p>Bonjour,</p>
+      <br />
+      <% if (welcome) { %>
+      <p>Vous êtes inscrit(e) à une formation et disposez d'un espace de formation sur le BC+.</p>
+      <% } else { %>
+      <p>Votre séance de formation approche : la fin de votre formation est prévue le <%= endDate %>.</p>
+      <% } %>
+      <% if (welcome && near) { %>
+      <p>Votre séance de formation approche : la fin de votre formation est prévue le <%= endDate %>.</p>
+      <% } %>
+      <% if (!active) { %>
+      <p>Nous vous invitons à activer votre compte dès maintenant :</p>
+      <ol>
+        <li>Rendez-vous sur <a href="<%= link %>">votre espace de formation</a> et cliquez sur « Activer le compte ».</li>
+        <li>Renseignez votre adresse e-mail et le code de session <strong><%= code %></strong>, puis choisissez votre mot de passe.</li>
+      </ol>
+      <% } else { %>
+      <p>Votre compte est déjà activé. Vous pouvez vous connecter à <a href="<%= link %>">votre espace de formation</a>.</p>
+      <% } %>
+      <% if (welcome || !hasStudy || !hasSource) { %>
+      <% if (!canCreateStudy) { %>
+      <p>Vous pourrez créer et modifier vos études et leurs sources d'émissions à partir du <%= startDate %>, date de début de votre formation.</p>
+      <% } else if (!hasStudy) { %>
+      <p>Pour découvrir l'outil avant votre séance, nous vous invitons à créer une étude et des sources d'émissions.</p>
+      <% } else if (!hasSource) { %>
+      <p>Pour découvrir l'outil avant votre séance, nous vous invitons à ajouter des sources d'émissions à votre étude.</p>
+      <% } %>
+      <% } %>
+      <% if (welcome) { %>
+      <p>Les données de cet espace peuvent être accessibles à votre organisme de formation. Nous vous invitons à l'utiliser uniquement dans le cadre de votre formation, et non à des fins personnelles.</p>
+      <% } %>
+      <br />
+      <%- include('./partials/signature'); %>
+    </div>
+  </body>
+</html>

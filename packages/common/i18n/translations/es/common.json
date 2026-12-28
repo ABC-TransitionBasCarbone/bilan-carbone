@@ -329,5 +329,15 @@
       "role": "Introduzca un rol"
     },
     "addedMember": "El usuario/a se ha añadido correctamente a su organización"
+  },
+  "messageBanners": {
+    "title": "Mensajes dirigidos a los usuarios (banner)",
+    "severity": "Gravedad",
+    "severityOptions": {
+      "INFO": "Información",
+      "SUCCESS": "Éxito",
+      "WARNING": "Advertencia",
+      "ERROR": "Error"
+    }
   }
 }

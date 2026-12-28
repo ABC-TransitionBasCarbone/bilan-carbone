@@ -1,0 +1,28 @@
+<html>
+  <%- include('../partials/style'); %>
+  <body>
+    <div>
+      <p>Bonjour,</p>
+      <% if (!results.length && !professorEmailResults.length) { %>
+      <p>Une erreur s'est produite lors du traitement des e-mails de formation. Veuillez consulter les journaux de l'application.</p>
+      <% } %>
+      <% if (results.length) { %>
+      <p>Voici le récapitulatif des e-mails aux stagiaires :</p>
+      <ul>
+        <% for (const result of results) { %>
+        <li><%= result.sessionName %> — <%= result.trainee.firstName %> <%= result.trainee.lastName %> (<%= result.trainee.email %>) : <%= result.emailType ?? 'Type de mail inconnu' %> — <%= result.sent === null ? 'état inconnu' : result.sent ? 'e-mail envoyé' : 'échec de l’envoi' %></li>
+        <% } %>
+      </ul>
+      <% } %>
+      <% if (professorEmailResults.length) { %>
+      <p>Voici le récapitulatif des e-mails aux formateurs :</p>
+      <ul>
+        <% for (const result of professorEmailResults) { %>
+        <li><%= result.sessionName %> (<%= result.environment %>) — <%= result.professor.firstName %> <%= result.professor.lastName %> (<%= result.professor.email %>) : <%= result.sent === null ? 'état inconnu' : result.sent ? 'e-mail envoyé' : 'échec de l’envoi' %></li>
+        <% } %>
+      </ul>
+      <% } %>
+      <%- include('./partials/signature'); %>
+    </div>
+  </body>
+</html>

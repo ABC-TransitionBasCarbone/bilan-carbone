@@ -1,7 +1,8 @@
+import MessageBannerPlacement from '@/components/breadcrumbs/MessageBannerPlacement'
 import ChecklistButton from '@/components/checklist/ChecklistButton'
 import withAuth, { UserSessionProps } from '@/components/hoc/withAuth'
 import Navbar from '@/components/navbar/Navbar'
-import OrganizationCard from '@/components/organizationCard/OrganizationCard'
+import OrganizationCard, { MembershipBanner } from '@/components/organizationCard/OrganizationCard'
 import { getAccountOrganizationVersions } from '@/db/account'
 import { getAllowedStudyIdByAccount } from '@/db/study'
 import EnvironmentInitializer from '@/environments/core/EnvironmentInitializer'
@@ -54,7 +55,7 @@ const NavLayout = async ({ children, user: account }: Props & UserSessionProps) 
     !!organizationVersions.find((org) => org.isCR || org.parentId) && account.environment !== Environment.CUT
   const shouldRenewLicenseText = accountOrganizationVersion ? shouldRenewLicenceText(accountOrganizationVersion) : ''
 
-  const withOrganizationCard = shouldDisplayOrgaData || !!shouldRenewLicenseText
+  const withOrganizationCard = shouldDisplayOrgaData
 
   const hasTrainedUsers = !!accountOrganizationVersion?.userAccounts.some((account) => account.user.level !== null)
 
@@ -73,13 +74,23 @@ const NavLayout = async ({ children, user: account }: Props & UserSessionProps) 
             account={account}
             organizationVersions={organizationVersions}
             shouldDisplayOrgaData={shouldDisplayOrgaData}
-            shouldRenewLicenseText={shouldRenewLicenseText}
           />
         )}
-        {messageBanners.success && <MessageBanners banners={messageBanners.data} />}
-        <Box component="main" className={styles.content}>
+        <MessageBannerPlacement
+          banners={
+            messageBanners.success || shouldRenewLicenseText ? (
+              <MessageBanners
+                banners={messageBanners.success ? messageBanners.data : []}
+                fallback={
+                  shouldRenewLicenseText ? <MembershipBanner shouldRenewLicenseText={shouldRenewLicenseText} /> : null
+                }
+              />
+            ) : null
+          }
+          className={styles.content}
+        >
           {children}
-        </Box>
+        </MessageBannerPlacement>
         {accountOrganizationVersion && environmentsWithChecklist.includes(accountOrganizationVersion.environment) && (
           <ChecklistButton
             accountOrganizationVersion={accountOrganizationVersion}

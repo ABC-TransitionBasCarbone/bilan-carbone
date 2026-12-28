@@ -8,6 +8,7 @@ import {
   saveCourseSessionAttendance,
 } from '@/db/courseSession'
 import { dbActualizedAuth } from '@/services/auth'
+import { sendCourseTraineeReport, sendManualCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { mockedSession } from '@/tests/utils/models/user'
 import { withServerResponse } from '@/utils/serverResponse'
 import { CourseSessionType, Environment, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
@@ -39,6 +40,10 @@ jest.mock('@/db/courseSession', () => ({
   saveCourseSessionAttendance: jest.fn(),
 }))
 jest.mock('@/services/auth', () => ({ dbActualizedAuth: jest.fn() }))
+jest.mock('@/services/courseTraineeEmails', () => ({
+  sendManualCourseTraineeWelcome: jest.fn(),
+  sendCourseTraineeReport: jest.fn(),
+}))
 jest.mock('@/services/serverFunctions/deactivableFeatures', () => ({
   getDeactivableFeatureRestrictions: jest.fn(async () => ({
     active: mockCreationBlocked,
@@ -392,6 +397,11 @@ describe('addCourseSessionTrainee server function', () => {
       environment,
       { firstName: 'Camille', lastName: 'Martin', email: 'camille@example.com' },
     )
+    expect(sendManualCourseTraineeWelcome).toHaveBeenCalledWith(courseSession.id, {
+      firstName: 'Camille',
+      lastName: 'Martin',
+      email: 'camille@example.com',
+    })
     expect(revalidatePath).toHaveBeenCalledWith(`/sessions/${courseSession.id}`)
     expect(revalidatePath).toHaveBeenCalledWith(`/sessions/${courseSession.id}/formees`)
   })
@@ -489,6 +499,24 @@ describe('addCourseSessionTrainee server function', () => {
       success: true,
       data: { status: 'alreadyRegistered', previousSessionIds: [] },
     })
+    expect(sendManualCourseTraineeWelcome).not.toHaveBeenCalled()
+  })
+
+  it('alerts support if notifying a newly registered trainee fails', async () => {
+    const error = new Error('notification failed')
+    jest.mocked(sendManualCourseTraineeWelcome).mockRejectedValueOnce(error)
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    expect((await addCourseSessionTrainee(courseSession.id, trainee)).success).toBe(true)
+    expect(sendCourseTraineeReport).toHaveBeenCalledWith(null, expect.any(String), [
+      {
+        sessionName: courseSession.id,
+        environment: Environment.COURSE_BC,
+        trainee: { firstName: 'Camille', lastName: 'Martin', email: 'camille@example.com' },
+        emailType: 'Premier e-mail',
+        sent: null,
+      },
+    ])
+    log.mockRestore()
   })
 
   it('refreshes both sessions after a confirmed transfer', async () => {

@@ -1,9 +1,11 @@
-import { FullStudy, getStudyById } from '@/db/study'
-import { getUserById } from '@/db/user'
+import { FullStudy } from '@/db/study'
+import { getPdfPreviewData } from '@/services/pdfPreview'
+import { NOT_FOUND } from '@/services/permissions/check'
 import NotFound from '@abc-transitionbascarbone/common/components/pages/NotFound'
+import type { Situation } from '@abc-transitionbascarbone/common/db'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
-import jwt from 'jsonwebtoken'
+import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { headers } from 'next/headers'
 import React from 'react'
 
@@ -11,6 +13,7 @@ export type PdfAuthProps = {
   study: FullStudy
   environment: Environment
   locale: LocaleType
+  situations: Pick<Situation, 'studySiteId' | 'situation'>[]
 }
 
 interface Props {
@@ -31,10 +34,6 @@ const withPdfAuth = (WrappedComponent: React.ComponentType<any & PdfAuthProps>) 
       return <NotFound />
     }
 
-    let study: FullStudy | null = null
-    let environment: Environment | null = null
-    let locale: LocaleType | null = null
-
     // Only use PDF JWT authentication
     const headersList = await headers()
     const url = headersList.get('x-url')
@@ -49,37 +48,19 @@ const withPdfAuth = (WrappedComponent: React.ComponentType<any & PdfAuthProps>) 
       }
     }
 
-    if (pdfToken) {
-      try {
-        const payload = jwt.verify(pdfToken, process.env.PDF_JWT_SECRET!) as {
-          userId: string
-          studyId: string
-          organizationVersionId: string
-          environment: string
-          locale: string
-        }
-
-        // Verify token was issued for THIS specific study
-        if (payload.studyId === studyId) {
-          // Get user and verify they still have access
-          const pdfUser = await getUserById(payload.userId)
-          if (pdfUser) {
-            // Use the organizationVersionId from the token for proper context
-            study = await getStudyById(studyId, payload.organizationVersionId)
-            environment = payload.environment as Environment
-            locale = payload.locale as LocaleType
-          }
-        }
-      } catch (error) {
-        console.error('PDF auth failed:', error)
-      }
-    }
-
-    if (!study) {
+    if (!pdfToken) {
       return <NotFound />
     }
 
-    return <WrappedComponent {...props} study={study} environment={environment} locale={locale} />
+    const result = await getPdfPreviewData(pdfToken, studyId)
+    if (!result.success) {
+      if (result.errorMessage === NOT_AUTHORIZED || result.errorMessage === NOT_FOUND) {
+        return <NotFound />
+      }
+      throw new Error(result.errorMessage)
+    }
+
+    return <WrappedComponent {...props} {...result.data} />
   }
 
   Component.displayName = 'WithPdfAuth'

@@ -6,10 +6,11 @@ import ConsolidatedResultsTable from '@/components/study/results/consolidated/Co
 import type { FullStudy } from '@/db/study'
 import { usePublicodesResults } from '@/hooks/usePublicodesResults'
 import type { BaseResultsByPost } from '@/services/posts'
+import type { Situation } from '@abc-transitionbascarbone/common/db'
 import { ThemeProvider } from '@mui/material/styles'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import clicksonTheme from '../../theme/theme'
 
 interface SiteData {
@@ -26,23 +27,15 @@ interface SiteData {
 
 interface Props {
   study: FullStudy
+  situations: Pick<Situation, 'studySiteId' | 'situation'>[]
 }
 
 // NOTE: part of the code is duplicated between Clickson and Cut, but for now
 // the complexity of the components doesn't justify the effort of extracting
 // common components and having a more complex structure.
-const PDFSummary = ({ study }: Props) => {
+const PDFSummary = ({ study, situations }: Props) => {
   const tPdf = useTranslations('study.pdf')
-  const [sitesData, setSitesData] = useState<SiteData[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const results = usePublicodesResults(
-    study,
-    'all',
-    study.organizationVersion.environment,
-    // NOTE: we skip auth check here because authentification is already
-    // handled by withPdfAuth.
-    true,
-  )
+  const results = usePublicodesResults(study, 'all', study.organizationVersion.environment, situations)
 
   const questions = [
     'goals',
@@ -56,40 +49,25 @@ const PDFSummary = ({ study }: Props) => {
     'calendar',
   ]
 
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        setIsLoading(true)
-
-        const sitesData: SiteData[] = study.sites.map((studySite) => {
-          const siteResults = results.bySite[studySite.id] ?? []
-          return {
-            id: studySite.id,
-            fullName: `${studySite.site.name} - ${studySite.site.city || ''}`,
-            generalData: {
-              etp: studySite?.etp ?? studySite?.site.etp ?? 0,
-              studentNumber: studySite?.studentNumber ?? studySite?.site.studentNumber ?? 0,
-              superficy: studySite?.superficy ?? studySite?.site.superficy ?? 0,
-              establishmentYear: studySite.site.establishmentYear || '',
-            },
-            results: siteResults,
-          }
-        })
-
-        setSitesData(sitesData)
-      } catch (error) {
-        console.error('Error loading PDF data:', error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadData()
-  }, [study, results.bySite])
+  const sitesData: SiteData[] = study.sites.map((studySite) => ({
+    id: studySite.id,
+    fullName: `${studySite.site.name} - ${studySite.site.city || ''}`,
+    generalData: {
+      etp: studySite?.etp ?? studySite?.site.etp ?? 0,
+      studentNumber: studySite?.studentNumber ?? studySite?.site.studentNumber ?? 0,
+      superficy: studySite?.superficy ?? studySite?.site.superficy ?? 0,
+      establishmentYear: studySite.site.establishmentYear || '',
+    },
+    results: results.bySite[studySite.id] ?? [],
+  }))
 
   const year = `${study.startDate.getFullYear()} - ${study.endDate.getFullYear()}`
 
-  if (isLoading) {
+  if (results.error) {
+    throw new Error(`Failed to load PDF results: ${results.error}`)
+  }
+
+  if (results.isLoading) {
     return (
       <ThemeProvider theme={clicksonTheme}>
         <div className="pdf-container">
@@ -154,7 +132,7 @@ const PDFSummary = ({ study }: Props) => {
               </div>
               <div className="pdf-data-item">
                 <div className="pdf-data-label">{tPdf('labels.establishmentYear')}</div>
-                <div className="pdf-data-value">{sitesData[0].generalData.establishmentYear}</div>
+                <div className="pdf-data-value">{sitesData[0]?.generalData.establishmentYear}</div>
               </div>
             </div>
 

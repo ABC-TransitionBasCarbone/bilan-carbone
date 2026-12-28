@@ -2,6 +2,7 @@
 
 import { FormAutocomplete } from '@/components/form/Autocomplete'
 import StudySites from '@/components/study/perimeter/StudySites'
+import StudyResultsUnit from '@/components/study/rights/StudyResultsUnit'
 import SelectStudySite from '@/components/study/site/SelectStudySite'
 import { OrganizationWithSites } from '@/db/account'
 import type { MinimalStudyForRights, StudySiteWithNameList } from '@/db/study'
@@ -193,6 +194,7 @@ const StudyRightsTiltSimplified = ({
         ) : (
           <>
             <div className="flex-col gapped1 mb1">
+              <StudyResultsUnit study={study} disabled={false} />
               <FormTextField
                 control={form.control}
                 name="postalCode"

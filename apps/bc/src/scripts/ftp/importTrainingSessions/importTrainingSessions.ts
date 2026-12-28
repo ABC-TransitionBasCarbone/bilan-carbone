@@ -3,6 +3,8 @@ import {
   createCourseParticipantAccounts,
   prepareCourseSessionTraineeRegistrations,
 } from '@/db/courseSession'
+import { sendCourseProfessorEmail } from '@/services/courseProfessorEmails'
+import { sendCourseTraineeReport, sendCourseTraineeWelcome } from '@/services/courseTraineeEmails'
 import { correctionShareSessionDates } from '@/services/studyCorrectionSharing'
 import { ensureCourseProfessorCorrections } from '@/services/trainingCorrection'
 import type { Prisma } from '@abc-transitionbascarbone/common/db'
@@ -10,8 +12,10 @@ import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import {
   sendCourseSessionsCreatedEmail,
+  type CourseProfessorEmailResult,
   type TrainingSessionUpdate,
 } from '@abc-transitionbascarbone/common/services/email/email'
+import { getStartOfUtcDay } from '@abc-transitionbascarbone/common/utils'
 import { Client } from 'basic-ftp'
 import { randomInt, randomUUID } from 'crypto'
 import fs from 'fs'
@@ -128,8 +132,7 @@ const getOrganizationVersionId = (
 export const importCourseSessionsFromFTP = async () => {
   const { sessions, deletions } = await getCourseSessionsFromFTP()
 
-  const today = new Date()
-  today.setUTCHours(0, 0, 0, 0)
+  const today = getStartOfUtcDay()
   const closedEndDate = correctionShareSessionDates().endDate.gt
   const closedStartDate = new Date(closedEndDate)
   closedStartDate.setUTCDate(closedStartDate.getUTCDate() - 1)
@@ -390,14 +393,15 @@ export const importCourseSessionsFromFTP = async () => {
 
   const existingSessionIds = new Set(existingSessions.map(({ id }) => id))
   const previousSessionsById = new Map(existingSessions.map((session) => [session.id, session]))
-  const updatedSessions = importedSessions.flatMap((session) => {
+  const sessionUpdates = importedSessions.flatMap((session) => {
     if (closedSessionIds.has(session.id)) {
       return []
     }
     const previous = previousSessionsById.get(session.id)
     const update = previous ? getSessionUpdate(previous, session) : null
-    return update ? [update] : []
+    return update ? [{ session, update }] : []
   })
+  const updatedSessions = sessionUpdates.map(({ update }) => update)
 
   const newSessions = importedSessions
     .filter(({ id }) => !existingSessionIds.has(id))
@@ -406,6 +410,45 @@ export const importCourseSessionsFromFTP = async () => {
       trainees: getTrainees(session),
       professor: getProfessor(session),
     }))
+
+  const professorAssignments = [
+    ...newSessions.flatMap((session) => (session.professor ? [{ session, professor: session.professor }] : [])),
+    ...sessionUpdates.flatMap(({ session, update }) =>
+      update.professor?.after ? [{ session, professor: update.professor.after }] : [],
+    ),
+  ]
+  const professorEmails = new Map<string, Parameters<typeof sendCourseProfessorEmail>[1]>()
+  const professorEmailStatus = new Map<string, boolean>()
+  for (const { session, professor } of professorAssignments) {
+    const account = accountsWithOrganizationVersions.find(
+      ({ user, environment }) => user.email === professor.email && environment === session.environment,
+    )
+    if (!account) {
+      console.error('Missing account for course professor email:', {
+        email: professor.email,
+        environment: session.environment,
+        courseSessionId: session.id,
+      })
+      professorEmailStatus.set(professor.email, false)
+      continue
+    }
+    const sessions = professorEmails.get(professor.email) ?? []
+    const { name, environment, startDate, endDate, code } = session
+    sessions.push({ name, environment, startDate, endDate, code, status: account.status })
+    professorEmails.set(professor.email, sessions)
+  }
+  for (const [email, sessions] of professorEmails) {
+    if (professorEmailStatus.get(email) === false) {
+      continue
+    }
+    try {
+      await sendCourseProfessorEmail(email, sessions)
+      professorEmailStatus.set(email, true)
+    } catch (error) {
+      console.error('Error sending course professor email:', { email }, error)
+      professorEmailStatus.set(email, false)
+    }
+  }
 
   if (newSessions.length > 0 || updatedSessions.length > 0) {
     const organisms = await prismaClient.courseOrganism.findMany({
@@ -416,15 +459,42 @@ export const importCourseSessionsFromFTP = async () => {
 
     const emailResults = await Promise.allSettled(
       organisms.map(async (organism) => {
+        const traineeEmailResults = []
+        const professorEmailResults: CourseProfessorEmailResult[] = professorAssignments
+          .filter(({ session }) => session.courseOrganismId === organism.id)
+          .map(({ session, professor }) => {
+            const sent = professorEmailStatus.get(professor.email)
+            if (sent === undefined) {
+              console.error(`Missing email status for course professor ${professor.email}`)
+            }
+            return { sessionName: session.name, environment: session.environment, professor, sent: sent ?? null }
+          })
+        for (const session of importedSessions.filter(
+          ({ courseOrganismId, id }) => courseOrganismId === organism.id && !closedSessionIds.has(id),
+        )) {
+          const previous = previousSessionsById.get(session.id)
+          const trainees = previous ? (getSessionUpdate(previous, session)?.addedTrainees ?? []) : getTrainees(session)
+          for (const trainee of trainees) {
+            traineeEmailResults.push(await sendCourseTraineeWelcome(session, trainee))
+          }
+        }
         try {
           await sendCourseSessionsCreatedEmail(
             organism.contactEmail,
             organism.name,
             newSessions.filter(({ courseOrganismId }) => courseOrganismId === organism.id),
             updatedSessions.filter(({ courseOrganismId }) => courseOrganismId === organism.id),
+            traineeEmailResults,
+            professorEmailResults,
           )
         } catch (error) {
           console.error('Error sending training sessions email:', { courseOrganismId: organism.id }, error)
+          await sendCourseTraineeReport(
+            null,
+            'Échec du récapitulatif des inscriptions',
+            traineeEmailResults,
+            professorEmailResults,
+          )
         }
       }),
     )
@@ -437,9 +507,7 @@ export const importCourseSessionsFromFTP = async () => {
   const addedTrainees =
     newSessions.reduce((count, { trainees }) => count + trainees.length, 0) +
     updatedSessions.reduce((count, { addedTrainees }) => count + addedTrainees.length, 0)
-  const addedProfessors =
-    newSessions.filter(({ professor }) => professor !== null).length +
-    updatedSessions.filter(({ professor }) => professor?.after !== null && professor?.after !== undefined).length
+  const addedProfessors = professorAssignments.length
 
   const modifiedSessions = updatedSessions.filter(({ dates }) => dates.length > 0).length
 

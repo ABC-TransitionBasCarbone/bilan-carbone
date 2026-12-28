@@ -50,7 +50,7 @@ const StudyNavbar = ({
         </Fab>
       </div>
       <Drawer
-        className={open ? styles.opened : ''}
+        className={open ? styles.opened : styles.closed}
         open={open}
         slots={{ paper: DrawerPaper }}
         slotProps={{

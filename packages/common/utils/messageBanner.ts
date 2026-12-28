@@ -1,6 +1,7 @@
 import { DAY, TIME_IN_MS } from './time'
 
 const MESSAGE_BANNER_DISMISSAL_PERIOD_MS = DAY * TIME_IN_MS
+export const MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX = 'message-banner-dismissed-'
 
 export const getMessageBannerDismissalTimeRemaining = (dismissedAt: number, now: number = Date.now()) =>
   Math.max(0, MESSAGE_BANNER_DISMISSAL_PERIOD_MS - (now - dismissedAt))
@@ -27,6 +28,17 @@ export const writeMessageBannerDismissal = (storageKey: string, dismissedAt: num
     }
   } catch (error) {
     console.error('writeMessageBannerDismissal: localStorage unavailable', { storageKey, error })
+  }
+}
+
+export const clearMessageBannerDismissals = () => {
+  try {
+    const storage = window.localStorage
+    Object.keys(storage)
+      .filter((key) => key.startsWith(MESSAGE_BANNER_DISMISSAL_STORAGE_PREFIX))
+      .forEach((key) => storage.removeItem(key))
+  } catch (error) {
+    console.error('clearMessageBannerDismissals: localStorage unavailable', { error })
   }
 }
 

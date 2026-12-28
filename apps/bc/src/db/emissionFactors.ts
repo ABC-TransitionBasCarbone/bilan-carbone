@@ -16,7 +16,7 @@ import {
 } from '@abc-transitionbascarbone/common/db/enums'
 import { LocaleType } from '@abc-transitionbascarbone/common/i18n/config'
 import { Session } from 'next-auth'
-import { getOrgVersionWithOrgId } from './organization'
+import { getOrgIdByOrgVersionId } from './organization'
 
 const versionsSelect = {
   select: {
@@ -371,13 +371,16 @@ export const updateEmissionFactor = async (
   local: string,
   { id, name, unit, attribute, comment, parts, subPosts, ...command }: UpdateEmissionFactorCommand,
 ) => {
-  const accountOrganizationVersion = await getOrgVersionWithOrgId(session.user.organizationVersionId)
+  const organizationId = await getOrgIdByOrgVersionId(session.user.organizationVersionId)
+  if (!organizationId) {
+    throw new Error(`Organization not found for emission factor ${id}`)
+  }
 
   const emissionFactor = {
     ...command,
     importedFrom: Import.Manual,
     status: EmissionFactorStatus.Valid,
-    organization: { connect: { id: accountOrganizationVersion?.organizationId } },
+    organization: { connect: { id: organizationId } },
     unit: unit as Unit,
     isMonetary: isMonetaryEmissionFactor(command),
     subPosts: flattenSubposts(subPosts),

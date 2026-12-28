@@ -4,6 +4,7 @@ import ResetFormCommon from '@abc-transitionbascarbone/common/components/auth/Re
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'
 import ResetLinkAlreadyUsed from '@abc-transitionbascarbone/common/components/pages/ResetLinkAlreadyUsed'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { clearMessageBannerDismissals } from '@abc-transitionbascarbone/common/utils/messageBanner'
 import { UserSession } from 'next-auth'
 import { signOut } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
@@ -19,6 +20,7 @@ interface Props {
 const ResetForm = ({ user, token }: Props) => {
   useEffect(() => {
     if (user) {
+      clearMessageBannerDismissals()
       signOut({ callbackUrl: `/signed-out`, redirect: false })
     }
   }, [user])

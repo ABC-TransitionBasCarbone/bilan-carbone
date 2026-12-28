@@ -19,7 +19,7 @@ import {
   updateEmissionFactor,
   type EmissionFactorList,
 } from '@/db/emissionFactors'
-import { getOrganizationVersionByOrganizationIdAndEnvironment, getOrgVersionWithOrgId } from '@/db/organization'
+import { getOrganizationVersionByOrganizationIdAndEnvironment, getOrgIdByOrgVersionId } from '@/db/organization'
 import { getDefaultStudyEmissionFactorVersions } from '@/db/study'
 import { getLocale } from '@/i18n/locale'
 import { unitsMatrix } from '@/services/importEmissionFactor/historyUnits'
@@ -84,15 +84,14 @@ export const getEmissionFactors = async (
         studyId,
         session.user.organizationVersionId,
       )
-      const organizationVersion = await getOrgVersionWithOrgId(organizationVersionId)
-      if (!organizationVersion) {
-        return { emissionFactors: [], count: 0 }
+      const emissionFactorOrganizationId = await getOrgIdByOrgVersionId(organizationVersionId)
+      if (!emissionFactorOrganizationId) {
+        throw new Error(`Organization not found for study ${studyId}`)
       }
-      const emissionFactorOrganizationId = organizationVersion.organizationId
       return getAllEmissionFactors(emissionFactorOrganizationId, skip, take, locale, filters, environment)
     } else {
-      const organizationVersion = await getOrgVersionWithOrgId(session.user.organizationVersionId)
-      return getAllEmissionFactors(organizationVersion?.organizationId, skip, take, locale, filters, environment)
+      const organizationId = await getOrgIdByOrgVersionId(session.user.organizationVersionId)
+      return getAllEmissionFactors(organizationId ?? undefined, skip, take, locale, filters, environment)
     }
   })
 
@@ -123,7 +122,8 @@ export const getEmissionFactorsByIds = async (ids: string[], studyId: string) =>
         }))
         .filter((emissionFactor) => !!emissionFactor.metaData)
         .sort((a, b) => sortAlphabetically(a?.metaData?.title, b?.metaData?.title)) as unknown as EmissionFactorList[]
-    } catch {
+    } catch (error) {
+      console.error('getEmissionFactorsByIds: failed to load emission factors', { studyId, error })
       return []
     }
   })
@@ -136,8 +136,8 @@ export const getDetailedEmissionFactor = async (id: string) =>
       return null
     }
 
-    const organizationVersion = await getOrgVersionWithOrgId(session.user.organizationVersionId)
-    if (!emissionFactor.organizationId || emissionFactor.organizationId !== organizationVersion?.organizationId) {
+    const organizationId = await getOrgIdByOrgVersionId(session.user.organizationVersionId)
+    if (!emissionFactor.organizationId || emissionFactor.organizationId !== organizationId) {
       return null
     }
 
@@ -159,9 +159,10 @@ export const isFromEmissionFactorOrganization = async (id: string) =>
   withServerResponse('isFromEmissionFactorOrganization', async () => {
     const [session, emissionFactor] = await Promise.all([dbActualizedAuth(), getEmissionFactorById(id)])
 
-    if (!emissionFactor || !session || !session.user) {
+    if (!emissionFactor?.organizationId || !session?.user.organizationId) {
       return false
     }
+
     return emissionFactor.organizationId === session.user.organizationId
   })
 

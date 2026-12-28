@@ -182,6 +182,7 @@ export const createCourseParticipantAccounts = async (
     select: {
       id: true,
       environment: true,
+      status: true,
       organizationVersionId: true,
       user: { select: { email: true, firstName: true, lastName: true } },
     },

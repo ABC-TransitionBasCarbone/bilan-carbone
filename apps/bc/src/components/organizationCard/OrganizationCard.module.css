@@ -1,0 +1,7 @@
+.membershipBanner {
+  width: 100%;
+  border-radius: 0;
+  background-color: var(--mui-palette-primary-light) !important;
+  color: var(--mui-palette-text-primary);
+  justify-content: center;
+}
