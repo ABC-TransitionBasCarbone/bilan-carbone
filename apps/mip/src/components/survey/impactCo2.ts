@@ -5,44 +5,51 @@ export type ImpactCo2DisplayMode = 'interstitial' | 'section'
 const IMPACT_CO2_BASE_SEARCH = '?language=fr&theme=default'
 
 const DT_TRANSPORT_MODES = [
+  'intercites',
+  'voiturethermique+1',
+  'voiturethermique',
+  'voitureelectrique+1',
+  'voitureelectrique',
+  'autocar',
   'marche',
   'velo',
   'veloelectrique',
-  'trottinette',
   'busthermique',
-  'buselectrique',
   'tramway',
   'metro',
-  'rer',
-  'intercites',
-  'voiturethermique',
-  'voitureelectrique',
-  'voiturehybride',
   'scooter',
-  'scooterelectrique',
   'moto',
+  'rer',
+  'buselectrique',
+  'trottinette',
+  'busgnv',
 ] as const
 
 const PRO_TRANSPORT_MODES = [
   'tgv',
-  'intercites',
-  'ter',
-  'voitureelectrique+1',
-  'autocar',
-  'voitureelectrique',
   'voiturethermique+1',
-  'moto',
   'voiturethermique',
-  'avioncourtcourrier',
-  'avionlongcourrier',
+  'voitureelectrique+1',
+  'voitureelectrique',
+  'autocar',
+  'moto',
+  'ter',
+  'avion',
+  'intercites',
 ] as const
 
 const encodeModeList = (modes: readonly string[]) => modes.map((mode) => encodeURIComponent(mode)).join(',')
 
-const buildTransportWidgetSearch = (modes: readonly string[], comparison: readonly string[]): string => {
-  const encodedComparison = encodeModeList(comparison)
+const buildTransportWidgetSearch = (
+  modes: readonly string[],
+  defaultMode: 'list' | 'comparison',
+  comparison?: readonly string[],
+  km?: number,
+): string => {
   const encodedModes = encodeModeList(modes)
-  return `${IMPACT_CO2_BASE_SEARCH}&defaultMode=comparison&comparison=${encodedComparison}&modes=${encodedModes}`
+  const comparisonSearch = comparison ? `&comparison=${encodeModeList(comparison)}` : ''
+  const kmSearch = km ? `&km=${km}` : ''
+  return `${IMPACT_CO2_BASE_SEARCH}&defaultMode=${defaultMode}${comparisonSearch}&modes=${encodedModes}${kmSearch}`
 }
 
 const IMPACT_CO2_WIDGET_BY_CATEGORY: Record<ImpactCo2DisplayMode, Partial<Record<string, string>>> = {
@@ -65,8 +72,8 @@ const IMPACT_CO2_WIDGET_BY_CATEGORY: Record<ImpactCo2DisplayMode, Partial<Record
 }
 
 const TRANSPORT_WIDGET_SEARCH_BY_CATEGORY: Partial<Record<string, string>> = {
-  DT: buildTransportWidgetSearch(DT_TRANSPORT_MODES, ['voiturethermique', 'buselectrique']),
-  transport: buildTransportWidgetSearch(PRO_TRANSPORT_MODES, ['avioncourtcourrier', 'intercites']),
+  DT: buildTransportWidgetSearch(DT_TRANSPORT_MODES, 'list', ['voiturethermique', 'autocar'], 10),
+  transport: buildTransportWidgetSearch(PRO_TRANSPORT_MODES, 'list', undefined, 100),
 }
 
 const CATEGORY_KEY_ALIASES: Record<string, string> = {
