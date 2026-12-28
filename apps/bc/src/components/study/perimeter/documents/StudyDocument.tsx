@@ -25,7 +25,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import DownloadIcon from '@mui/icons-material/Download'
 import { Alert, InputLabel } from '@mui/material'
 import classNames from 'classnames'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -46,7 +46,6 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
   const { callServerFunction } = useServerFunction()
   const { showErrorToast } = useToast()
   const router = useRouter()
-  const locale = useLocale()
   const tUpload = useTranslations('upload')
   const tPerimeter = useTranslations('study.perimeter')
   const tDocumentation = useTranslations('documentationUrl')
@@ -159,8 +158,6 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
               documentationUrl: tDocumentation(glossaryConfig.documentationUrl),
             },
             environment ?? Environment.BC,
-            undefined,
-            locale,
           )}
         </p>
       </GlossaryIconModal>

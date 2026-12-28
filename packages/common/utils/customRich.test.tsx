@@ -15,9 +15,28 @@ const renderRich = (
     messages: { description: message, links: { faqUrl: 'https://example.com/faq' } },
   })
   return renderToStaticMarkup(
-    createElement('div', null, customRich(t, 'description', params, Environment.BC, undefined, locale)),
+    createElement(
+      NextIntlClientProvider,
+      {
+        locale: locale ?? 'en',
+        messages: { links: { faqUrl: 'https://example.com/faq', abcSiteUrl: 'https://example.com/abc' } },
+        children: createElement('div', null, customRich(t, 'description', params, Environment.BC)),
+      },
+    ),
   )
 }
+
+const renderWithLinks = (content: ReactNode, locale = 'en') =>
+  renderToStaticMarkup(
+    createElement(
+      NextIntlClientProvider,
+      {
+        locale,
+        messages: { links: { faqUrl: 'https://example.com/faq', abcSiteUrl: 'https://example.com/abc' } },
+        children: createElement('div', null, content),
+      },
+    ),
+  )
 
 afterEach(() => {
   jest.restoreAllMocks()
@@ -135,8 +154,11 @@ describe('customRich inline links', () => {
     const markup = renderToStaticMarkup(
       createElement(
         NextIntlClientProvider,
-        { locale: 'en', messages: {} },
-        createElement('div', null, customRich(t, 'description', { teamUrl: '/equipe' })),
+        {
+          locale: 'en',
+          messages: {},
+          children: createElement('div', null, customRich(t, 'description', { teamUrl: '/equipe' })),
+        },
       ),
     )
     const container = document.createElement('div')
@@ -160,14 +182,8 @@ describe('customRich inline links', () => {
     expect(container.textContent).toBe('FAQ')
   })
 
-  it('accepts positional params, environment, and locale', () => {
-    const t = createTranslator({
-      locale: 'en',
-      messages: { description: '[My team]({teamUrl})' },
-    })
-    const markup = renderToStaticMarkup(
-      createElement('div', null, customRich(t, 'description', { teamUrl: '/equipe' }, Environment.BC, undefined, 'en')),
-    )
+  it('uses the provider locale when rendering an inline link', () => {
+    const markup = renderRich('[My team]({teamUrl})', 'fr', { teamUrl: '/equipe' })
     const container = document.createElement('div')
     container.innerHTML = markup
 
@@ -180,13 +196,7 @@ describe('customRich inline links', () => {
       messages: { checklist: { finished: 'Read the <faq>FAQ</faq>.' } },
       namespace: 'checklist',
     })
-    const linkTranslations = createTranslator({
-      locale: 'en',
-      messages: { faqUrl: 'https://example.com/faq' },
-    })
-    const markup = renderToStaticMarkup(
-      createElement('div', null, customRich(t, 'finished', {}, Environment.CUT, linkTranslations)),
-    )
+    const markup = renderWithLinks(customRich(t, 'finished', {}, Environment.CUT, true))
     const container = document.createElement('div')
     container.innerHTML = markup
 
@@ -200,13 +210,7 @@ describe('customRich inline links', () => {
       messages: { login: { explanation: 'Développé par <abcAssociation>ABC</abcAssociation>.' } },
       namespace: 'login',
     })
-    const linkTranslations = createTranslator({
-      locale: 'fr',
-      messages: { abcSiteUrl: 'https://example.com/abc' },
-    })
-    const markup = renderToStaticMarkup(
-      createElement('div', null, customRich(t, 'explanation', {}, env, linkTranslations)),
-    )
+    const markup = renderWithLinks(customRich(t, 'explanation', {}, env, true), 'fr')
     const container = document.createElement('div')
     container.innerHTML = markup
 

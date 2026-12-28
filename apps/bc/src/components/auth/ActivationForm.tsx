@@ -25,7 +25,6 @@ interface Props {
 const ActivationForm = ({ environment = Environment.BC }: Props) => {
   const contactMail = getEnvVarClient('SUPPORT_EMAIL', environment)
   const t = useTranslations('activation')
-  const tLinks = useTranslations('links')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [success, setSuccess] = useState(false)
@@ -90,7 +89,7 @@ const ActivationForm = ({ environment = Environment.BC }: Props) => {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
               undefined,
-              tLinks,
+              true,
             )}
           </p>
         )}
