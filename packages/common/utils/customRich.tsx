@@ -1,19 +1,13 @@
 import { Translations } from '@abc-transitionbascarbone/common'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { getEnvVarClient, hasTranslatedLinks } from '@abc-transitionbascarbone/common/utils/environmentClient'
-import { createTranslator, useLocale } from 'next-intl'
+import { marked } from 'marked'
+import { createTranslator, useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { Children, type ElementType, type ReactNode } from 'react'
 
 type CustomRichParams = {
   [key: string]: ((children: ReactNode) => ReactNode) | ReactNode | string | number | undefined
-}
-
-type CustomRichOptions = {
-  env?: Environment
-  locale?: string
-  params?: CustomRichParams
-  linkTranslations?: Translations
 }
 
 type RichTag = (children: ReactNode) => ReactNode
@@ -25,23 +19,6 @@ type RichLinkComponent = ElementType<{
   className?: string
   children?: ReactNode
 }>
-
-const renderExternalLink = (
-  href: string,
-  Component: RichLinkComponent,
-  className: string | undefined,
-  children: ReactNode,
-) =>
-  href ? (
-    <Component href={href} target="_blank" rel="noreferrer noopener" className={className}>
-      {children}
-    </Component>
-  ) : (
-    children
-  )
-
-const INLINE_LINK_TAG = /<link href="([^"]*)">([\s\S]*?)<\/link>/g
-const INLINE_LINK_HREF_PARAM = /<link href="\{([^{}]+)\}">/g
 
 const isHttpUrl = (value: string) => {
   if (/\s/.test(value)) {
@@ -72,81 +49,77 @@ const isMailtoUrl = (value: string) => {
 const hasLinkLabel = (children: ReactNode) =>
   Children.toArray(children).some((child) => (typeof child === 'string' ? child.trim().length > 0 : true))
 
-const interpolateInlineLinkHrefs = (message: string, params: CustomRichParams) =>
-  message.replace(INLINE_LINK_HREF_PARAM, (tag, paramName: string) => {
-    const href = params[paramName]
-    return typeof href === 'string' ? `<link href="${encodeURI(href)}">` : tag
-  })
+const hasInlineMarkdownLinks = (message: string) =>
+  message.includes('](') && marked.Lexer.lexInline(message, { gfm: false }).some((token) => token.type === 'link')
 
-export const getExternalLinkTag = (href: string, Component: RichLinkComponent = 'a', className?: string) =>
-  renderExternalLink.bind(null, href, Component, className)
+const hasTranslatedLinkTags = (message: string) => /<(?:link|faq|abc|abcAssociation)>/.test(message)
 
-export const parseInlineRichLinks = (
+export const getExternalLinkTag =
+  (href: string, Component: RichLinkComponent = 'a', className?: string) =>
+  (children: ReactNode) =>
+    href ? (
+      <Component href={href} target="_blank" rel="noreferrer noopener" className={className}>
+        {children}
+      </Component>
+    ) : (
+      children
+    )
+
+export const parseMarkdownLinks = (
   message: string,
   Component: RichLinkComponent = 'a',
   className?: string,
-  onError: (reason: string) => void = (reason) => console.error('customRich: invalid inline link', { reason }),
+  onError: (reason: string) => void = (reason) => console.error('customRich: invalid Markdown link', { reason }),
+  params: CustomRichParams = {},
 ) => {
-  const inlineLinks = [...message.matchAll(INLINE_LINK_TAG)]
-  const linkCount = message.match(/<link\b/g)?.length ?? 0
-  const closingLinkCount = message.match(/<\/link>/g)?.length ?? 0
-  if (inlineLinks.length !== linkCount || closingLinkCount !== linkCount) {
-    onError('link count does not match the message')
-    return { message, tags: {}, isValid: false }
-  }
-
   const tags: Record<string, RichTag> = {}
   let linkIndex = 0
-  const formattedMessage = message.replace(INLINE_LINK_TAG, (_match, href: string, label: string) => {
-    const tag = `inlineLink${linkIndex++}`
-    tags[tag] = (children) => {
-      if (isInternalUrl(href)) {
-        return (
-          <Link href={href} className={className}>
-            {hasLinkLabel(children) ? children : href}
-          </Link>
-        )
+  const formattedMessage = marked.Lexer.lexInline(message, { gfm: false })
+    .map((token) => {
+      if (token.type !== 'link') {
+        return token.raw
       }
-      if (isMailtoUrl(href)) {
-        return (
-          <a href={href} className={className}>
-            {hasLinkLabel(children) ? children : href}
-          </a>
-        )
-      }
-      if (!isHttpUrl(href)) {
-        onError(`invalid URL for ${tag}`)
-        return hasLinkLabel(children) ? children : href
-      }
-      return getExternalLinkTag(href, Component, className)(hasLinkLabel(children) ? children : href)
-    }
-    return `<${tag}>${label}</${tag}>`
-  })
 
-  return { message: formattedMessage, tags, isValid: true }
+      const parameter = /^\{([^{}]+)\}$/.exec(token.href)?.[1]
+      const value = parameter ? params[parameter] : undefined
+      const href = typeof value === 'string' ? encodeURI(value) : token.href
+      const tag = `inlineLink${linkIndex++}`
+      tags[tag] = (children) => {
+        const linkLabel = hasLinkLabel(children) ? children : href
+        if (isInternalUrl(href)) {
+          return (
+            <Link href={href} className={className}>
+              {linkLabel}
+            </Link>
+          )
+        }
+        if (isMailtoUrl(href)) {
+          return (
+            <a href={href} className={className}>
+              {linkLabel}
+            </a>
+          )
+        }
+        if (!isHttpUrl(href)) {
+          onError(`invalid URL for ${tag}`)
+          return linkLabel
+        }
+        return getExternalLinkTag(href, Component, className)(linkLabel)
+      }
+      return `<${tag}>${token.text}</${tag}>`
+    })
+    .join('')
+
+  return { message: formattedMessage, tags }
 }
 
-export const getCustomRichTags = (
-  t: Translations,
-  env: Environment = Environment.BC,
-  linkTranslations?: Translations,
-) => {
-  const support = getEnvVarClient('SUPPORT_EMAIL', env)
-  const getLinkUrl = (key: 'faqUrl' | 'abcSiteUrl') => {
-    const translations = linkTranslations ?? t
-    const translationKey = linkTranslations?.has(key) ? key : `links.${key}`
-    return (linkTranslations || hasTranslatedLinks(env)) && translations.has(translationKey)
-      ? translations(translationKey)
-      : ''
-  }
-  const getFaqUrl = () => getLinkUrl('faqUrl')
-  const getAbcUrl = () => getLinkUrl('abcSiteUrl')
+const getCustomRichLinkTags = (getLinkUrl: (key: 'faqUrl' | 'abcSiteUrl') => string) => {
   const faq = (children: ReactNode) => {
-    const url = getFaqUrl()
+    const url = getLinkUrl('faqUrl')
     return getExternalLinkTag(url, 'a', 'font-inherit')(hasLinkLabel(children) ? children : url)
   }
   const abc = (children: ReactNode) => {
-    const url = getAbcUrl()
+    const url = getLinkUrl('abcSiteUrl')
     return url ? (
       <Link href={url} target="_blank" rel="noreferrer noopener" className="font-inherit">
         {children}
@@ -156,20 +129,27 @@ export const getCustomRichTags = (
     )
   }
 
+  return { link: faq, faq, abc, abcAssociation: abc }
+}
+
+export const getCustomRichTags = (t: Translations, env: Environment = Environment.BC) => {
+  const support = getEnvVarClient('SUPPORT_EMAIL', env)
+  const linkTags = getCustomRichLinkTags((key) => {
+    const translationKey = `links.${key}`
+    return hasTranslatedLinks(env) && t.has(translationKey) ? t(translationKey) : ''
+  })
+
   const tags = {
+    ...linkTags,
     error: (children) => <span className="error">{children}</span>,
     b: (children) => <span className="bold">{children}</span>,
     i: (children) => <span className="italic">{children}</span>,
     br: () => <br />,
-    link: faq,
-    faq,
     support: (children) => (
       <Link href={`mailto:${support}`} className="font-inherit">
         {children}
       </Link>
     ),
-    abc,
-    abcAssociation: abc,
     underline: (children) => <span style={{ textDecoration: 'underline' }}>{children}</span>,
     green: (children) => <span className="font-inherit green-ghgp">{children}</span>,
     purple: (children) => <span className="font-inherit purple-ghgp">{children}</span>,
@@ -180,42 +160,31 @@ export const getCustomRichTags = (
   return tags
 }
 
-const renderCustomRich = (
+type CustomRichTags = ReturnType<typeof getCustomRichTags>
+
+const renderInlineRichMessage = (
   t: Translations,
   key: string,
+  rawMessage: string,
   params: CustomRichParams,
-  env: Environment,
-  locale: string | undefined,
-  linkTranslations?: Translations,
+  locale: string,
+  customTags: CustomRichTags,
 ) => {
-  const tags = { ...getCustomRichTags(t, env, linkTranslations), ...params }
-  if (!locale) {
-    return t.rich(key, tags)
-  }
-
-  const rawMessage = t.raw(key)
-  if (typeof rawMessage !== 'string') {
-    return t.rich(key, tags)
-  }
-
-  const message = interpolateInlineLinkHrefs(rawMessage, params)
-  if (!/<link\b[^>]*\bhref\s*=/.test(message)) {
-    return t.rich(key, tags)
-  }
-
+  const tags = { ...customTags, ...params }
   const linkClassName = typeof params.linkClassName === 'string' ? params.linkClassName : 'font-inherit'
-  const parsedMessage = parseInlineRichLinks(message, 'a', linkClassName, (reason) =>
-    console.error('customRich: invalid translated link', { key, reason }),
+  const parsedMessage = parseMarkdownLinks(
+    rawMessage,
+    'a',
+    linkClassName,
+    (reason) => console.error('customRich: invalid translated link', { key, reason }),
+    params,
   )
-  if (!parsedMessage.isValid) {
-    return message
-  }
 
   const translator = createTranslator({
     locale,
     messages: { customRichMessage: parsedMessage.message },
     onError: (error) => console.error('customRich: invalid translated rich message', { key, error }),
-    getMessageFallback: () => message,
+    getMessageFallback: () => rawMessage,
   })
   return translator.rich('customRichMessage', { ...tags, ...parsedMessage.tags })
 }
@@ -223,31 +192,58 @@ const renderCustomRich = (
 type InlineLinkRichMessageProps = {
   t: Translations
   messageKey: string
+  rawMessage: string
   params: CustomRichParams
   env: Environment
-  locale?: string
-  linkTranslations?: Translations
 }
 
-const InlineLinkRichMessage = ({
-  t,
-  messageKey,
-  params,
-  env,
-  locale,
-  linkTranslations,
-}: InlineLinkRichMessageProps) => {
+const InlineLinkRichMessage = ({ t, messageKey, rawMessage, params, env }: InlineLinkRichMessageProps) => {
+  const locale = useLocale()
+  return <>{renderInlineRichMessage(t, messageKey, rawMessage, params, locale, getCustomRichTags(t, env))}</>
+}
+
+type RichMessageWithLinksProps = {
+  t: Translations
+  messageKey: string
+  rawMessage: string
+  params: CustomRichParams
+  env: Environment
+}
+
+const RichMessageWithLinks = ({ t, messageKey, rawMessage, params, env }: RichMessageWithLinksProps) => {
+  const tLinks = useTranslations('links')
   const currentLocale = useLocale()
-  return <>{renderCustomRich(t, messageKey, params, env, locale ?? currentLocale, linkTranslations)}</>
+  const tags = {
+    ...getCustomRichTags(t, env),
+    ...getCustomRichLinkTags((key) => (tLinks.has(key) ? tLinks(key) : '')),
+  }
+
+  if (hasInlineMarkdownLinks(rawMessage)) {
+    return <>{renderInlineRichMessage(t, messageKey, rawMessage, params, currentLocale, tags)}</>
+  }
+
+  return <>{t.rich(messageKey, { ...tags, ...params })}</>
 }
 
-export const customRich = (t: Translations, key: string, options: CustomRichOptions = {}) => {
-  const { env = Environment.BC, locale, params = {}, linkTranslations } = options
+export const customRich = (
+  t: Translations,
+  key: string,
+  params: CustomRichParams = {},
+  env: Environment = Environment.BC,
+  resolveLinks = false,
+) => {
   const rawMessage = t.raw(key)
-  if (!locale && typeof rawMessage === 'string' && /<link\b[^>]*\bhref\s*=/.test(rawMessage)) {
-    return (
-      <InlineLinkRichMessage t={t} messageKey={key} params={params} env={env} linkTranslations={linkTranslations} />
-    )
+  if (typeof rawMessage !== 'string') {
+    return t.rich(key, { ...getCustomRichTags(t, env), ...params })
   }
-  return renderCustomRich(t, key, params, env, locale, linkTranslations)
+
+  if (resolveLinks && hasTranslatedLinkTags(rawMessage)) {
+    return <RichMessageWithLinks t={t} messageKey={key} rawMessage={rawMessage} params={params} env={env} />
+  }
+
+  if (!hasInlineMarkdownLinks(rawMessage)) {
+    return t.rich(key, { ...getCustomRichTags(t, env), ...params })
+  }
+
+  return <InlineLinkRichMessage t={t} messageKey={key} rawMessage={rawMessage} params={params} env={env} />
 }

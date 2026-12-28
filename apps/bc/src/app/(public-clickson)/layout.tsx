@@ -17,8 +17,7 @@ export const metadata: Metadata = {
 
 const PublicLayout = async ({ children }: Props) => {
   const t = await getTranslations('login')
-  const tLinks = await getTranslations('links')
-  const question = customRich(t, 'question', { env: Environment.CLICKSON, linkTranslations: tLinks })
+  const question = customRich(t, 'question', {}, Environment.CLICKSON, true)
   return (
     <DynamicTheme environment={Environment.CLICKSON}>
       <main className="h100">

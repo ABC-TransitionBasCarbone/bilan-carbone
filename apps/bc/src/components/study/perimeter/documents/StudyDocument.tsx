@@ -25,7 +25,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import DownloadIcon from '@mui/icons-material/Download'
 import { Alert, InputLabel } from '@mui/material'
 import classNames from 'classnames'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -46,7 +46,6 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
   const { callServerFunction } = useServerFunction()
   const { showErrorToast } = useToast()
   const router = useRouter()
-  const locale = useLocale()
   const tUpload = useTranslations('upload')
   const tPerimeter = useTranslations('study.perimeter')
   const tDocumentation = useTranslations('documentationUrl')
@@ -152,13 +151,14 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
         tModal={documentCategory === DocumentCategory.DependencyMatrix ? 'study.dependencyMatrix' : 'study.flow'}
       >
         <p>
-          {customRich(tPerimeter, 'information', {
-            env: environment ?? Environment.BC,
-            locale,
-            params: {
+          {customRich(
+            tPerimeter,
+            'information',
+            {
               documentationUrl: tDocumentation(glossaryConfig.documentationUrl),
             },
-          })}
+            environment ?? Environment.BC,
+          )}
         </p>
       </GlossaryIconModal>
     </>
@@ -198,9 +198,7 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
         <div className="mb-2">
           <Alert severity="info" className="mb-2">
             {customRich(t, 'info', {
-              params: {
-                mail: (children) => <Link href={`mailto:methodologie@abc-transitionbascarbone.fr`}>{children}</Link>,
-              },
+              mail: (children) => <Link href={`mailto:methodologie@abc-transitionbascarbone.fr`}>{children}</Link>,
             })}
           </Alert>
           <Button loading={downloading} onClick={handleSampleDownload}>

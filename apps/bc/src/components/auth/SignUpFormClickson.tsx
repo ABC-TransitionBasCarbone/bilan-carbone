@@ -29,7 +29,6 @@ const SignUpFormClickson = () => {
   const contactMail = getEnvVarClient('SUPPORT_EMAIL', Environment.CLICKSON)
   const t = useTranslations('signup')
   const tForm = useTranslations('login.form')
-  const tLinks = useTranslations('links')
   const tCountry = useTranslations('country')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
@@ -211,13 +210,15 @@ const SignUpFormClickson = () => {
         </LoadingButton>
         {message && (
           <p className={classNames(!success ? 'error' : '')} data-testid="activation-form-message">
-            {customRich(t, message, {
-              env: Environment.CLICKSON,
-              linkTranslations: tLinks,
-              params: {
+            {customRich(
+              t,
+              message,
+              {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
-            })}
+              undefined,
+              true,
+            )}
           </p>
         )}
         <div className={authStyles.bottomLink}>

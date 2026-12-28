@@ -28,7 +28,6 @@ interface Props {
 const CourseActivationForm = ({ environment = Environment.COURSE_BC }: Props) => {
   const contactMail = getEnvVarClient('SUPPORT_EMAIL', environment)
   const t = useTranslations('activation')
-  const tLinks = useTranslations('links')
   const tLogin = useTranslations('login.form')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
@@ -154,13 +153,15 @@ const CourseActivationForm = ({ environment = Environment.COURSE_BC }: Props) =>
         </LoadingButton>
         {message && (
           <p className="error" data-testid="activation-form-message">
-            {customRich(t, message, {
-              env: environment,
-              linkTranslations: tLinks,
-              params: {
+            {customRich(
+              t,
+              message,
+              {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
-            })}
+              undefined,
+              true,
+            )}
           </p>
         )}
       </FormControl>

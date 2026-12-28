@@ -85,18 +85,16 @@ const ChecklistItem = ({
         <AccordionDetails>
           <p>
             {customRich(t, `${step}Details`, {
-              params: {
-                orga: (children) => (
-                  <Link href={`/organisations/${organizationVersionId}/modifier`} onClick={onClose}>
-                    {children}
-                  </Link>
-                ),
-                client: (children) => (
-                  <Link href={`/organisations/${clientId || organizationVersionId}/modifier`} onClick={onClose}>
-                    {children}
-                  </Link>
-                ),
-              },
+              orga: (children) => (
+                <Link href={`/organisations/${organizationVersionId}/modifier`} onClick={onClose}>
+                  {children}
+                </Link>
+              ),
+              client: (children) => (
+                <Link href={`/organisations/${clientId || organizationVersionId}/modifier`} onClick={onClose}>
+                  {children}
+                </Link>
+              ),
             })}
           </p>
         </AccordionDetails>

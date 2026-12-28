@@ -91,7 +91,7 @@ describe('formatInformationDescription', () => {
   })
 
   it('keeps rich formatting across line breaks', () => {
-    const result = renderDescription('<b>Première\nDeuxième</b> <link href="https://example.com">un<br/>lien</link>')
+    const result = renderDescription('<b>Première\nDeuxième</b> [un<br/>lien](https://example.com)')
 
     expect(result.querySelector('.bold')?.innerHTML).toBe('Première<br>Deuxième')
     expect(result.querySelector('a')?.innerHTML).toBe('un<br>lien')
@@ -107,7 +107,7 @@ describe('formatInformationDescription', () => {
 
   it('renders inline URLs while preserving rich text inside links', () => {
     const result = renderDescription(
-      'Voir <link href="https://example.com/report"><b>rapport</b></link> et <link href="https://example.com/guide">guide</link>.',
+      'Voir [<b>rapport</b>](https://example.com/report) et [guide](https://example.com/guide).',
     )
     const links = [...result.querySelectorAll('a')]
 
@@ -121,23 +121,28 @@ describe('formatInformationDescription', () => {
 
   it('uses the URL as the visible label when an inline link has no text', () => {
     const url = 'https://example.com/report'
-    const result = renderDescription(`<link href="${url}"></link>`)
+    const result = renderDescription(`[](${url})`)
 
     expect(result.textContent).toBe(url)
     expect(result.querySelector('a')?.getAttribute('href')).toBe(url)
   })
 
-  it('does not interpret Markdown as rich text', () => {
-    const text = '_Passer la question_ : **important**, [lien](https://example.com).'
+  it('does not interpret Markdown emphasis as rich text', () => {
+    const text = '_Passer la question_ : **important**.'
     const result = renderDescription(text, jest.fn())
 
     expect(result.textContent).toBe(text)
     expect(result.querySelector('button, a, .bold, .italic')).toBeNull()
   })
 
+  it('preserves plain text and incomplete Markdown links', () => {
+    const text = 'Voir [ici](https://example.com'
+    expect(renderDescription(text).textContent).toBe(text)
+  })
+
   it('keeps inline-link labels readable without rendering unsafe URLs', () => {
     const error = jest.spyOn(console, 'error').mockImplementation(() => {})
-    const result = renderDescription('<link href="javascript:alert(1)">le rapport</link>')
+    const result = renderDescription('[le rapport](javascript:alert(1))')
 
     expect(result.textContent).toBe('le rapport')
     expect(result.querySelector('a')).toBeNull()
@@ -149,18 +154,13 @@ describe('formatInformationDescription', () => {
 
   it('keeps valid inline links when another URL is unsafe', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
-    const result = renderDescription(
-      '<link href="javascript:alert(1)">premier</link> et <link href="https://example.com/second">second</link>',
-    )
+    const result = renderDescription('[premier](javascript:alert(1)) et [second](https://example.com/second)')
 
     expect(result.textContent).toBe('premier et second')
     expect(result.querySelector('a')?.getAttribute('href')).toBe('https://example.com/second')
   })
 
   it.each([
-    ['legacy link syntax', '<link>texte</link>'],
-    ['nested links', '<link href="https://example.com">un <link href="https://example.org">deux</link></link>'],
-    ['malformed inline-link attributes', "<link href='https://example.com'>texte</link>"],
     ['an unknown tag', '<inconnu>texte</inconnu>'],
     ['malformed rich text', '<b>texte'],
   ])('reports %s and preserves the original description', (_case, description) => {

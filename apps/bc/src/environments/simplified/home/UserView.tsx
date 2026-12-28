@@ -14,7 +14,7 @@ import Groups2OutlinedIcon from '@mui/icons-material/Groups2Outlined'
 import { Alert, Box, Typography } from '@mui/material'
 import classNames from 'classnames'
 import { UserSession } from 'next-auth'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import CinemaOutlinedIcon from '../../cut/icons/CinemaOutlinedIcon'
 import DiagramOutlinedIcon from '../icons/DiagramOutlinedIcon'
@@ -30,7 +30,6 @@ const infoLength = 3
 const UserView = async ({ account }: Props) => {
   const feedbackFormUrl = await getFeedbackFormUrl(account.environment)
   const t = await getTranslations('home')
-  const locale = await getLocale()
   const tAction = await getTranslations('common.action')
   const tResults = await getTranslations('study.results')
   const tFeedback = await getTranslations('feedback')
@@ -128,7 +127,7 @@ const UserView = async ({ account }: Props) => {
         </Box>
         {hasAlert && (
           <Alert severity="info" className="mb-2">
-            {customRich(t, 'alert.info', { env: account.environment, locale })}
+            {customRich(t, 'alert.info', {}, account.environment)}
           </Alert>
         )}
       </Box>

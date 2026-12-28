@@ -32,7 +32,6 @@ const ChecklistDrawer = ({
 }: Props) => {
   const environment = accountOrganizationVersion.environment
   const t = useTranslations('checklist')
-  const tLinks = useTranslations('links')
   const steps = useMemo(
     () => getUserCheckList(userRole, accountOrganizationVersion.isCR, userLevel),
     [userRole, userLevel, accountOrganizationVersion],
@@ -70,7 +69,7 @@ const ChecklistDrawer = ({
             />
           ))}
       </div>
-      {finished && <p className="px-2">{customRich(t, 'finished', { env: environment, linkTranslations: tLinks })}</p>}
+      {finished && <p className="px-2">{customRich(t, 'finished', {}, environment, true)}</p>}
     </div>
   )
 }

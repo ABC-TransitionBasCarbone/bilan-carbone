@@ -83,9 +83,7 @@ const StudyLevel = ({ user, study, disabled }: Props) => {
       <GlossaryModal label="study-type" glossary={glossary} onClose={() => setGlossary('')} t={tGlossary}>
         <span>
           {customRich(t, 'glossary.typeDescription', {
-            params: {
-              dataMaturityUrl: tDocumentation('maturity'),
-            },
+            dataMaturityUrl: tDocumentation('maturity'),
           })}
         </span>
       </GlossaryModal>

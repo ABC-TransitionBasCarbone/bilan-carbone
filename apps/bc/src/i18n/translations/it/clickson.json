@@ -32,7 +32,7 @@
     },
     "title": "Calcolare la tua impronta di carbonio semplificata ti permetterà di:",
     "alert": {
-      "info": "Il calcolatore Clickson ti permette di stimare l'impatto climatico della tua attività. È soprattutto uno strumento di sensibilizzazione. Non è un approccio di transizione a basse emissioni di carbonio ma un'impronta semplificata — secondo la <link href=\"https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r\">Guida alla comunicazione sulla contabilità del carbonio</link> — focalizzata sulle principali fonti di emissione legate all'attività degli istituti."
+      "info": "Il calcolatore Clickson ti permette di stimare l'impatto climatico della tua attività. È soprattutto uno strumento di sensibilizzazione. Non è un approccio di transizione a basse emissioni di carbonio ma un'impronta semplificata — secondo la [Guida alla comunicazione sulla contabilità del carbonio](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — focalizzata sulle principali fonti di emissione legate all'attività degli istituti."
     },
     "info": {
       "0": "Comprendere la misurazione dell'impatto del tuo istituto",
@@ -297,7 +297,7 @@
   "newMember": {
     "title": "Invita un amministratore / collaboratore",
     "create": "Invita l'amministratore / collaboratore",
-    "Not authorized": "Impossibile invitare questo amministratore / collaboratore. Contatta l'<link href=\"{supportUrl}\">assistenza</link> per maggiori informazioni.",
+    "Not authorized": "Impossibile invitare questo amministratore / collaboratore. Contatta l'[assistenza](<{supportUrl}>) per maggiori informazioni.",
     "addedMember": "L'amministratore / collaboratore è stato aggiunto correttamente alla tua organizzazione"
   },
   "role": {

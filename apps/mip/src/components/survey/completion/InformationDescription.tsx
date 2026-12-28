@@ -1,4 +1,4 @@
-import { customRich, parseInlineRichLinks } from '@abc-transitionbascarbone/common/utils/customRich'
+import { customRich, parseMarkdownLinks } from '@abc-transitionbascarbone/common/utils/customRich'
 import { Link, Typography } from '@mui/material'
 import { createTranslator, useLocale } from 'next-intl'
 import { ReactNode } from 'react'
@@ -14,11 +14,7 @@ export const formatInformationDescription = (
   onSkip?: () => void,
 ) => {
   const richDescription = description.replace(/<br\s*\/>|<br\s*>(?!<\/br>)|\r?\n/gi, '<br></br>')
-  const parsedLinks = parseInlineRichLinks(richDescription, Link, undefined, (reason) => reportError(ruleKey, reason))
-  if (!parsedLinks.isValid) {
-    return description
-  }
-
+  const parsedLinks = parseMarkdownLinks(richDescription, Link, undefined, (reason) => reportError(ruleKey, reason))
   const message = parsedLinks.message.replace(/['{}]/g, (character) =>
     character === "'" ? "''" : character === '{' ? '{mipOpenBrace}' : '{mipCloseBrace}',
   )
@@ -30,19 +26,17 @@ export const formatInformationDescription = (
     getMessageFallback: () => description,
   })
   return customRich(t, 'description', {
-    params: {
-      ...parsedLinks.tags,
-      mipOpenBrace: '{',
-      mipCloseBrace: '}',
-      skip: (children: ReactNode) =>
-        onSkip ? (
-          <button type="button" className={styles.skipQuestion} onClick={onSkip} data-testid="survey-skip-question">
-            {children}
-          </button>
-        ) : (
-          <span className="italic">{children}</span>
-        ),
-    },
+    ...parsedLinks.tags,
+    mipOpenBrace: '{',
+    mipCloseBrace: '}',
+    skip: (children: ReactNode) =>
+      onSkip ? (
+        <button type="button" className={styles.skipQuestion} onClick={onSkip} data-testid="survey-skip-question">
+          {children}
+        </button>
+      ) : (
+        <span className="italic">{children}</span>
+      ),
   })
 }
 
