@@ -12,7 +12,7 @@ import { getServerSession, NextAuthOptions, Session } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 
 const switchAccount = async (accountId: string) => {
-  const session = await auth()
+  const session = await getAccountSelectionSession()
 
   if (!session) {
     throw new Error('User is not authenticated')
@@ -30,7 +30,12 @@ const switchAccount = async (accountId: string) => {
     throw new Error(`Account with ID ${accountId} not found`)
   }
 
-  return getAccountById(newAccount.id)
+  const account = await getAccountById(newAccount.id)
+  if (!account || account.userId !== session.user.userId || account.status !== UserStatus.ACTIVE) {
+    throw new Error(`Account with ID ${accountId} is no longer available for the user`)
+  }
+
+  return account
 }
 
 export const authOptions: NextAuthOptions = {
@@ -211,37 +216,67 @@ export const authOptions: NextAuthOptions = {
   ],
 }
 
-export async function auth(
+export const auth = async (
   ...args: [GetServerSidePropsContext['req'], GetServerSidePropsContext['res']] | [NextApiRequest, NextApiResponse] | []
-) {
+) => {
   const session = await getServerSession(...args, authOptions)
 
-  if (session?.sessionInvalid || !session) {
+  if (
+    session?.sessionInvalid ||
+    !session?.user?.userId ||
+    session.user.needsAccountSelection ||
+    !session.user.accountId
+  ) {
     return null
   }
 
   const accounts = await getAccountsFromUser(session.user)
-  const isSuspendedForEnv =
-    session.user.environment &&
-    accounts.find((a) => a.environment === session.user.environment && a.status === UserStatus.SUSPENDED)
-  const hasActiveAccount = accounts.some((a) => a.status === UserStatus.ACTIVE)
-
-  if (isSuspendedForEnv || !hasActiveAccount) {
+  const selectedAccount = accounts.find((account) => account.id === session.user.accountId)
+  if (!selectedAccount || selectedAccount.status !== UserStatus.ACTIVE) {
+    return null
+  }
+  const account = await getAccountById(selectedAccount.id)
+  if (!account || account.userId !== session.user.userId || account.status !== UserStatus.ACTIVE) {
     return null
   }
 
-  return session
+  return {
+    ...session,
+    user: {
+      ...session.user,
+      role: account.role,
+      organizationVersionId: account.organizationVersionId,
+      organizationId: account.organizationVersion?.organizationId ?? null,
+      level: account.user.level,
+      environment: account.environment,
+    },
+  }
 }
 
-export async function dbActualizedAuth(
+export const getAccountSelectionSession = async () => {
+  const session = await getServerSession(authOptions)
+  if (session?.sessionInvalid || !session?.user?.userId) {
+    return null
+  }
+
+  const accounts = await getAccountsFromUser(session.user)
+  return accounts.some((account) => account.status === UserStatus.ACTIVE) ? session : null
+}
+
+export const dbActualizedAuth = async (
   ...args: [GetServerSidePropsContext['req'], GetServerSidePropsContext['res']] | [NextApiRequest, NextApiResponse] | []
-): Promise<Session | null> {
+): Promise<Session | null> => {
   const session = await getServerSession(...args, authOptions)
-  if (!session || !session.user) {
+  if (
+    session?.sessionInvalid ||
+    !session?.user?.userId ||
+    session.user.needsAccountSelection ||
+    !session.user.accountId
+  ) {
     return null
   }
   const account = await getAccountById(session.user.accountId)
-  if (!account || account.status !== UserStatus.ACTIVE) {
+  if (!account || account.userId !== session.user.userId || account.status !== UserStatus.ACTIVE) {
     return null
   }
   return {
@@ -252,6 +287,7 @@ export async function dbActualizedAuth(
       organizationVersionId: account.organizationVersionId,
       organizationId: account.organizationVersion?.organizationId ?? null,
       level: account.user.level,
+      environment: account.environment,
     },
   }
 }
