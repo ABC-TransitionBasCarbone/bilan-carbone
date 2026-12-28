@@ -1,10 +1,10 @@
 import SelectAccountPage from '@/components/pages/SelectAccount'
 import { getUserWithAccountsAndOrganizationsById } from '@/db/user'
-import { auth } from '@/services/auth'
+import { getAccountSelectionSession } from '@/services/auth'
 import NotFound from '@abc-transitionbascarbone/common/components/pages/NotFound'
 
 const SelectAccount = async () => {
-  const session = await auth()
+  const session = await getAccountSelectionSession()
   if (!session || !session.user) {
     return <NotFound />
   }
