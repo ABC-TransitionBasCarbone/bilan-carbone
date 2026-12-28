@@ -29,7 +29,6 @@ const SignUpFormClickson = () => {
   const contactMail = getEnvVarClient('SUPPORT_EMAIL', Environment.CLICKSON)
   const t = useTranslations('signup')
   const tForm = useTranslations('login.form')
-  const tLinks = useTranslations('links')
   const tCountry = useTranslations('country')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
@@ -218,7 +217,7 @@ const SignUpFormClickson = () => {
                 support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
               },
               undefined,
-              tLinks,
+              true,
             )}
           </p>
         )}

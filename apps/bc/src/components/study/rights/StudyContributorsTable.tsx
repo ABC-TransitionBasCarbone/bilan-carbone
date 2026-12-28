@@ -54,7 +54,6 @@ const PREVIEW_MAX_LINES = 2
 const SUBPOST_PREVIEW_LIMIT = 3
 
 const StudyContributorsTable = ({ study, canAddContributor }: Props) => {
-  const tLinks = useTranslations('links')
   const tCommon = useTranslations('common')
   const t = useTranslations('study.rights.contributorsTable')
   const tDeleting = useTranslations('study.rights.contributorsTable.deleting')
@@ -412,7 +411,7 @@ const StudyContributorsTable = ({ study, canAddContributor }: Props) => {
         onClose={() => setDisplayRoles(false)}
         actions={[{ actionType: 'button', onClick: () => setDisplayRoles(false), children: tCommon('action.close') }]}
       >
-        <p className="mb-2">{customRich(tRole, 'description', {}, undefined, tLinks)}</p>
+        <p className="mb-2">{customRich(tRole, 'description', {}, undefined, true)}</p>
       </Modal>
       {contributorToDelete && (
         <Modal
