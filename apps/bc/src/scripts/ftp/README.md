@@ -33,19 +33,28 @@ flowchart LR
   subgraph Invitation["Invitation"]
     direction TB
     Invite["Invitation par un utilisateur autorisé"]
-    InvitedActive{"Compte actif reconnu<br/>pour cette invitation ?"}
+    Member["Ajouter à l'organisation<br/>avec un rôle"]
+    Student["Clickson : inviter un élève sur une étude<br/>Rôle comme un contributeur lecteur"]
+    MemberActive{"Compte actif dans<br/>un environnement ?"}
+    StudentActive{"Compte Clickson actif ?"}
     InviteEmail["Email avec lien pour définir le mot de passe"]
     InvitedAccount["Compte actif"]
-    Login["Email de notification et connexion"]
+    Login["Email de notification et accès"]
 
-    Invite --> InvitedActive
-    InvitedActive -->|Non| InviteEmail --> InvitedAccount
-    InvitedActive -->|Oui| Login
+    Invite --> Member --> MemberActive
+    Invite --> Student --> StudentActive
+    MemberActive -->|Non| InviteEmail
+    StudentActive -->|Non| InviteEmail
+    MemberActive -->|Oui| Login
+    StudentActive -->|Oui| Login
+    InviteEmail --> InvitedAccount
   end
   Inscription ~~~ Invitation
 ```
 
 Les pages d'inscription sont [CUT](https://bilancarbone-app.com/count/register) (email et SIRET ou CNC), [Clickson](https://bilancarbone-app.com/clickson/register) (email et établissement) et [TILT](https://bilancarbone-app.com/tilt/register) (email et SIRET). Pour CUT et TILT, une autre activation déjà réservée peut temporairement bloquer une inscription. Pour Clickson, la demande d'approbation dépend de l'existence de l'organisation, pas du nombre de comptes actifs.
+
+Sur Clickson, un élève invité à contribuer reçoit, s'il n'a pas déjà de droit sur l'étude, le rôle `Reader`. Il reçoit également des droits de contribution pour les postes ou sous-postes attribués ; il peut notamment y saisir des données.
 
 ## Parcours avancés : BC+ et TILT
 
@@ -78,19 +87,26 @@ flowchart LR
   subgraph InvitationAvancee["Invitation"]
     direction TB
     Invite["Invitation par un utilisateur autorisé"]
-    InvitedActive{"Compte actif reconnu<br/>pour cette invitation ?"}
+    Member["Organisation : rattacher le compte<br/>avec un rôle d'organisation"]
+    Study["Étude : attribuer un droit sur l'étude<br/>sans rattachement automatique à l'organisation"]
+    MemberActive{"Compte actif dans<br/>un environnement ?"}
+    StudyActive{"Compte actif dans<br/>l'environnement de l'étude ?"}
     InviteEmail["Email avec lien pour définir le mot de passe"]
     InvitedAccount["Compte actif"]
-    Login["Email de notification et connexion"]
+    Login["Email de notification et accès"]
 
-    Invite --> InvitedActive
-    InvitedActive -->|Non| InviteEmail --> InvitedAccount
-    InvitedActive -->|Oui| Login
+    Invite --> Member --> MemberActive
+    Invite --> Study --> StudyActive
+    MemberActive -->|Non| InviteEmail
+    StudyActive -->|Non| InviteEmail
+    MemberActive -->|Oui| Login
+    StudyActive -->|Oui| Login
+    InviteEmail --> InvitedAccount
   end
   ImportFlow ~~~ InvitationAvancee
 ```
 
-Selon le type d'invitation et les comptes existants, une personne déjà active reçoit une notification de connexion plutôt qu'un lien pour définir un nouveau mot de passe.
+L'invitation à une organisation et celle à une étude attribuent des droits différents. Pour l'email, l'invitation à l'organisation tient compte d'un compte actif dans n'importe quel environnement ; celle à l'étude vérifie le compte de l'environnement concerné.
 
 Pour BC+, un utilisateur importé peut demander son activation sur [/activation](https://bilancarbone-app.com/activation). Pour TILT, l'inscription sur [/tilt/register](https://bilancarbone-app.com/tilt/register) est également possible sans import préalable.
 
