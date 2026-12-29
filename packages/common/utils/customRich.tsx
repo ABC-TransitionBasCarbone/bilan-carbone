@@ -166,68 +166,74 @@ export const getCustomRichTags = (t: Translations, env: Environment = Environmen
 
 type CustomRichTags = ReturnType<typeof getCustomRichTags>
 
-const renderInlineRichMessage = (
-  t: Translations,
-  key: string,
-  rawMessage: string,
-  params: CustomRichParams,
-  locale: string,
-  customTags: CustomRichTags,
-) => {
+type RichMessageContent = {
+  t: Translations
+  messageKey: string
+  rawMessage: string
+  params: CustomRichParams
+}
+
+type InlineRichMessageProps = RichMessageContent & {
+  locale: string
+  customTags: CustomRichTags
+}
+
+type RichMessageProps = RichMessageContent & {
+  env: Environment
+  resolveLinks: boolean
+  hasMarkdownLinks: boolean
+}
+
+const renderInlineRichMessage = ({ t, messageKey, rawMessage, params, locale, customTags }: InlineRichMessageProps) => {
   const tags = { ...customTags, ...params }
   const linkClassName = typeof params.linkClassName === 'string' ? params.linkClassName : 'font-inherit'
   const parsedMessage = parseMarkdownLinks(
     rawMessage,
     'a',
     linkClassName,
-    (reason) => console.error('customRich: invalid translated link', { key, reason }),
+    (reason) => console.error('customRich: invalid translated link', { key: messageKey, reason }),
     params,
   )
 
   const translator = createTranslator({
     locale,
     messages: { customRichMessage: parsedMessage.message },
-    onError: (error) => console.error('customRich: invalid translated rich message', { key, error }),
+    onError: (error) => console.error('customRich: invalid translated rich message', { key: messageKey, error }),
     getMessageFallback: () => rawMessage,
   })
   return translator.rich('customRichMessage', { ...tags, ...parsedMessage.tags })
 }
 
-type RichMessageProps = {
-  t: Translations
-  messageKey: string
-  rawMessage: string
-  params: CustomRichParams
-  env: Environment
-}
-
-const InlineLinkRichMessage = ({ t, messageKey, rawMessage, params, env }: RichMessageProps) => {
+const RichMessage = ({ t, messageKey, rawMessage, params, env, resolveLinks, hasMarkdownLinks }: RichMessageProps) => {
   const locale = useLocale()
-  return renderInlineRichMessage(t, messageKey, rawMessage, params, locale, getCustomRichTags(t, env))
-}
-
-const RichMessageWithLinks = ({ t, messageKey, rawMessage, params, env }: RichMessageProps) => {
   const tLinks = useTranslations('links')
-  const currentLocale = useLocale()
-  const tags = {
-    ...getCustomRichTags(t, env),
-    ...getCustomRichLinkTags((key) => (tLinks.has(key) ? tLinks(key) : '')),
-  }
+  const customTags = getCustomRichTags(t, env)
+  const tags = resolveLinks
+    ? {
+        ...customTags,
+        ...getCustomRichLinkTags((key) => (tLinks.has(key) ? tLinks(key) : '')),
+      }
+    : customTags
 
-  if (hasInlineMarkdownLinks(rawMessage)) {
-    return renderInlineRichMessage(
+  if (hasMarkdownLinks) {
+    const linkParams = resolveLinks
+      ? {
+          faqUrl: tLinks.has('faqUrl') ? tLinks('faqUrl') : '',
+          abcSiteUrl: tLinks.has('abcSiteUrl') ? tLinks('abcSiteUrl') : '',
+        }
+      : {}
+    return renderInlineRichMessage({
       t,
       messageKey,
       rawMessage,
-      {
-        faqUrl: tLinks.has('faqUrl') ? tLinks('faqUrl') : '',
-        abcSiteUrl: tLinks.has('abcSiteUrl') ? tLinks('abcSiteUrl') : '',
+      params: {
+        ...linkParams,
         supportUrl: `mailto:${getEnvVarClient('SUPPORT_EMAIL', env)}`,
         ...params,
       },
-      currentLocale,
-      tags,
-    )
+      locale,
+      customTags: tags,
+    })
   }
 
   return t.rich(messageKey, { ...tags, ...params })
@@ -245,21 +251,21 @@ export const customRich = (
     return t.rich(key, { ...getCustomRichTags(t, env), ...params })
   }
 
-  if (needsLinkResolution(rawMessage, resolveLinks)) {
-    return <RichMessageWithLinks t={t} messageKey={key} rawMessage={rawMessage} params={params} env={env} />
-  }
-
-  if (!hasInlineMarkdownLinks(rawMessage)) {
+  const shouldResolveLinks = needsLinkResolution(rawMessage, resolveLinks)
+  const hasMarkdownLinks = hasInlineMarkdownLinks(rawMessage)
+  if (!shouldResolveLinks && !hasMarkdownLinks) {
     return t.rich(key, { ...getCustomRichTags(t, env), ...params })
   }
 
   return (
-    <InlineLinkRichMessage
+    <RichMessage
       t={t}
       messageKey={key}
       rawMessage={rawMessage}
-      params={{ supportUrl: `mailto:${getEnvVarClient('SUPPORT_EMAIL', env)}`, ...params }}
+      params={params}
       env={env}
+      resolveLinks={shouldResolveLinks}
+      hasMarkdownLinks={hasMarkdownLinks}
     />
   )
 }
