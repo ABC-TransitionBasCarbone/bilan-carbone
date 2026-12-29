@@ -194,17 +194,6 @@ const EmissionSourceForm = ({
     }
   }
 
-  const glossaryLink = useMemo(() => {
-    switch (glossary) {
-      case 'type':
-        return 'dataType'
-      case 'quality':
-        return 'uncertainties'
-      default:
-        return ''
-    }
-  }, [glossary])
-
   const duplicateEmissionSource = async () => {
     const res = await duplicateStudyEmissionSource(studyId, emissionSource, duplicationSite)
     setOpen(false)
@@ -612,7 +601,8 @@ const EmissionSourceForm = ({
         <GlossaryModal glossary={glossary} onClose={() => setGlossary('')} label="emission-source" t={tGlossary}>
           <p className="mb-2">
             {customRich(tGlossary, `${glossary}Description`, {
-              glossaryDocumentationUrl: tDocumentation(glossaryLink),
+              dataTypeUrl: tDocumentation('dataType'),
+              uncertaintiesUrl: tDocumentation('uncertainties'),
               bcVersion: currentBEVersion,
             })}
           </p>
