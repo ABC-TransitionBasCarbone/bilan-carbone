@@ -56,7 +56,7 @@ const needsLinkResolution = (message: string, resolveLinks: boolean) =>
   /\]\(<\{(?:faqUrl|abcSiteUrl)\}>\)/.test(message) ||
   (resolveLinks && /<(?:link|faq|abc|abcAssociation)>/.test(message))
 
-export const getExternalLinkTag =
+const getExternalLinkTag =
   (href: string, Component: RichLinkComponent = 'a', className?: string) =>
   (children: ReactNode) =>
     href ? (
@@ -136,7 +136,7 @@ const getCustomRichLinkTags = (getLinkUrl: (key: 'faqUrl' | 'abcSiteUrl') => str
   return { link: faq, faq, abc, abcAssociation: abc }
 }
 
-export const getCustomRichTags = (t: Translations, env: Environment = Environment.BC) => {
+const getCustomRichTags = (t: Translations, env: Environment = Environment.BC) => {
   const support = getEnvVarClient('SUPPORT_EMAIL', env)
   const linkTags = getCustomRichLinkTags((key) => {
     const translationKey = `links.${key}`
