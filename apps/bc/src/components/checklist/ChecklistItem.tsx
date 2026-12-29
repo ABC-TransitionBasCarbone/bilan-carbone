@@ -82,18 +82,17 @@ const ChecklistItem = ({
           </div>
         </AccordionSummary>
         <AccordionDetails>
-          <p>
-            {customRich(
-              t,
-              `${step}Details`,
-              {
-                organizationUrl: `/organisations/${organizationVersionId}/modifier`,
-                clientUrl: `/organisations/${clientId || organizationVersionId}/modifier`,
-              },
-              undefined,
-              false,
-              onClose,
-            )}
+          <p
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest('a[href^="/"]')) {
+                onClose()
+              }
+            }}
+          >
+            {customRich(t, `${step}Details`, {
+              organizationUrl: `/organisations/${organizationVersionId}/modifier`,
+              clientUrl: `/organisations/${clientId || organizationVersionId}/modifier`,
+            })}
           </p>
         </AccordionDetails>
         <AccordionActions>

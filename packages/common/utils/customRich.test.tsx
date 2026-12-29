@@ -1,9 +1,9 @@
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { afterEach, describe, expect, it, jest } from '@jest/globals'
 import { createTranslator, NextIntlClientProvider } from 'next-intl'
-import { createElement, isValidElement, type ReactNode } from 'react'
+import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { customRich, parseMarkdownLinks } from './customRich'
+import { customRich } from './customRich'
 
 const renderRich = (
   message: string,
@@ -70,27 +70,6 @@ describe('customRich inline links', () => {
 
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/etudes/123/trajectoires')
     expect(container.querySelector('a')?.getAttribute('target')).toBeNull()
-  })
-
-  it('calls the internal navigation callback when a link is clicked', () => {
-    const onClick = jest.fn()
-    const parsed = parseMarkdownLinks(
-      '[Organisation](<{organizationUrl}>)',
-      'a',
-      undefined,
-      undefined,
-      {
-        organizationUrl: '/organisations/1/modifier',
-      },
-      onClick,
-    )
-    const link = parsed.tags.inlineLink0('Organisation')
-
-    expect(isValidElement<{ onClick: () => void }>(link)).toBe(true)
-    if (isValidElement<{ onClick: () => void }>(link)) {
-      link.props.onClick()
-    }
-    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it('preserves explicitly requested new-tab behavior for internal and mailto links', () => {
