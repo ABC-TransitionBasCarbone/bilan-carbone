@@ -3,6 +3,7 @@ import { RoleMip, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { signPassword } from '@abc-transitionbascarbone/common/utils/auth'
 import { PrismaPg } from '@prisma/adapter-pg'
 import mipModel, { mipSeedResponses } from '../../src/lib/publicodes/mip-model-seed'
+import { createDeleteUserMipData } from './deleteUser'
 
 const adapter = new PrismaPg({
   connectionString: process.env.POSTGRES_PRISMA_URL,
@@ -18,14 +19,12 @@ const main = async () => {
   await prisma.response.deleteMany()
   await prisma.campaign.deleteMany()
   await prisma.accountMip.deleteMany()
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
-
-  const organizationVersionsMip = await prisma.organizationVersionMip.findMany({ select: { organizationId: true } })
-  const organizationIds = organizationVersionsMip.map((a) => a.organizationId)
+  await prisma.user.deleteMany({
+    where: { id: { in: userIds }, accounts: { none: {} }, accountsMip: { none: {} } },
+  })
 
   await prisma.modelCampaign.deleteMany()
   await prisma.organizationVersionMip.deleteMany()
-  await prisma.user.deleteMany({ where: { id: { in: organizationIds } } })
 
   const organization = await prisma.organization.create({
     data: {
@@ -111,6 +110,8 @@ const main = async () => {
       },
     },
   })
+
+  await createDeleteUserMipData(prisma)
 }
 
 if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {

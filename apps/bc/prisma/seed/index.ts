@@ -27,6 +27,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { Command } from 'commander'
 import { ACTUALITIES } from '../legacy_data/actualities'
+import { createDeleteUserBcData } from './deleteUser'
 import { SECTEN_SEED_DATA } from './sectenSeedData'
 import { createRealStudy } from './study'
 import { getClicksonRoleFromBase, getEnvRoleFromBase, getRolesFromEnvironment } from './utils'
@@ -55,16 +56,12 @@ const prisma = new PrismaClient({
 const { MIP: _, ...BCEnvironment } = Environment
 
 const users = async () => {
-  await prisma.emissionFactorPartMetaData.deleteMany()
-  await prisma.emissionFactorPart.deleteMany()
-  await prisma.emissionFactorMetaData.deleteMany()
-  await prisma.emissionFactorVersion.deleteMany()
-  await prisma.emissionFactor.deleteMany()
-
   await prisma.emissionSourceTag.deleteMany()
   await prisma.studyTag.deleteMany()
   await prisma.studyTagFamily.deleteMany()
 
+  await prisma.studyComment.deleteMany()
+  await prisma.engagementAction.deleteMany()
   await prisma.userOnStudy.deleteMany()
   await prisma.studyExport.deleteMany()
   await prisma.studyEmissionSource.deleteMany()
@@ -77,6 +74,12 @@ const users = async () => {
   await prisma.transitionPlan.deleteMany()
   await prisma.study.deleteMany()
 
+  await prisma.emissionFactorPartMetaData.deleteMany()
+  await prisma.emissionFactorPart.deleteMany()
+  await prisma.emissionFactorMetaData.deleteMany()
+  await prisma.emissionFactorVersion.deleteMany()
+  await prisma.emissionFactor.deleteMany()
+
   await prisma.environmentDefaultEmissionFactorVersion.deleteMany()
   await prisma.emissionFactorImportVersion.deleteMany()
 
@@ -84,6 +87,7 @@ const users = async () => {
   await prisma.site.deleteMany()
   await prisma.userCheckedStep.deleteMany()
   await prisma.userApplicationSettings.deleteMany()
+  await prisma.organizationVersion.updateMany({ data: { onboarderId: null } })
   await prisma.account.deleteMany()
 
   await prisma.accountOnCampaign.deleteMany()
@@ -1257,6 +1261,7 @@ const users = async () => {
   )
 
   await createRealStudy(prisma, validatorWithAccount.accounts[0].account)
+  await createDeleteUserBcData(prisma)
 }
 
 const actualities = async () => {
