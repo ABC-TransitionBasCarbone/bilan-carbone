@@ -108,7 +108,7 @@
           "confirmation": "Sei sicuro di voler rimuovere {email} dagli studenti di questo studio?"
         },
         "role": {
-          "description": "Qui puoi gestire gli studenti del tuo studio. Avranno accesso a certe categorie e sottocategorie (che puoi definire) e saranno in grado di compilare informazioni per le fonti di emissione che hai già creato. Per maggiori informazioni sull'interfaccia contributore, consulta le nostre <faq>FAQ</faq>."
+          "description": "Qui puoi gestire gli studenti del tuo studio. Avranno accesso a certe categorie e sottocategorie (che puoi definire) e saranno in grado di compilare informazioni per le fonti di emissione che hai già creato. Per maggiori informazioni sull'interfaccia contributore, consulta le nostre [FAQ](<{faqUrl}>)."
         }
       },
       "versions": {
@@ -243,7 +243,7 @@
     "form": {
       "activate": "Crea il mio account"
     },
-    "question": "Una domanda? <support>Contattaci</support>!"
+    "question": "Una domanda? [Contattaci](<{supportUrl}>)!"
   },
   "signup": {
     "description": "Crea un account Clickson con la tua email e un codice postale o nome della scuola",
@@ -256,7 +256,7 @@
     "validate": "Convalida",
     "clear": "Cancella valore",
     "emailPlaceholder": "La tua email",
-    "Not authorized": "Questa email è già utilizzata per Clickson oppure c'è un problema con la creazione dell'account. Consulta le <faq>FAQ</faq> o <support>contatta il supporto</support> se pensi si tratti di un errore.",
+    "Not authorized": "Questa email è già utilizzata per Clickson oppure c'è un problema con la creazione dell'account. Consulta le [FAQ](<{faqUrl}>) o [contatta il supporto](<{supportUrl}>) se pensi si tratti di un errore.",
     "Not known school": "Trova e seleziona il tuo istituto.",
     "validation": {
       "schoolPostalCodeOrName": "Inserisci il codice postale o il nome della scuola"

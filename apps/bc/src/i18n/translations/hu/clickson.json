@@ -108,7 +108,7 @@
           "confirmation": "Biztosan el akarod távolítani {email}-t a tanulmány diákjai közül?"
         },
         "role": {
-          "description": "Itt kezelheted a tanulmány diákjait. Hozzáférést kapnak bizonyos ponthoz és alponthoz (amit meghatározhatsz), és kitölthetik az általad már létrehozott kibocsátási források adatait. További információkért a közreműködői felületről, lásd a <faq>GYIK</faq>."
+          "description": "Itt kezelheted a tanulmány diákjait. Hozzáférést kapnak bizonyos ponthoz és alponthoz (amit meghatározhatsz), és kitölthetik az általad már létrehozott kibocsátási források adatait. További információkért a közreműködői felületről, lásd a [GYIK](<{faqUrl}>)."
         }
       },
       "versions": {
@@ -243,7 +243,7 @@
     "form": {
       "activate": "Fiókom létrehozása"
     },
-    "question": "Kérdése van? <support>Lépjen kapcsolatba velünk</support>!"
+    "question": "Kérdése van? [Lépjen kapcsolatba velünk](<{supportUrl}>)!"
   },
   "signup": {
     "description": "Hozz létre egy Clickson fiókot az e-mail címeddel és egy iskola irányítószámával vagy nevével",
@@ -255,7 +255,7 @@
     "schoolPostalCodeOrNameRequired": "Kérjük, add meg az iskola irányítószámát vagy nevét",
     "validate": "Érvényesítés",
     "clear": "Érték törlése",
-    "Not authorized": "Ez az e-mail már használatban van a Clicksonon, vagy probléma merült fel a fiók létrehozásakor. Kérjük, nézd meg a <faq>GYIK</faq>-et, vagy <support>lépj kapcsolatba a támogatással</support>, ha hibát észlelsz.",
+    "Not authorized": "Ez az e-mail már használatban van a Clicksonon, vagy probléma merült fel a fiók létrehozásakor. Kérjük, nézd meg a [GYIK](<{faqUrl}>)-et, vagy [lépj kapcsolatba a támogatással](<{supportUrl}>), ha hibát észlelsz.",
     "Not known school": "Kérjük, keresd meg és válaszd ki az intézményedet.",
     "validation": {
       "schoolPostalCodeOrName": "Kérjük, add meg az iskola irányítószámát vagy nevét"

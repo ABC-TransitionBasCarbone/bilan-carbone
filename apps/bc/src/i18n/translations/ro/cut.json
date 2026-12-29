@@ -13,7 +13,7 @@
     "clear": "Șterge valoarea",
     "Unknown CNC": "Acest cod CNC nu este recunoscut. Verificați datele introduse sau contactați asistența dacă credeți că este o eroare.",
     "Unknown SIRET or CNC": "Acest Siret sau cod CNC nu este recunoscut. Verificați datele introduse sau contactați asistența dacă credeți că este o eroare.",
-    "Not authorized": "Acest email este deja înregistrat cu un cont CUT sau a apărut o problemă la crearea acestuia. Nu ezitați să consultați <faq>întrebările frecvente</faq> sau să contactați <support>asistența</support> dacă credeți că este o eroare.",
+    "Not authorized": "Acest email este deja înregistrat cu un cont CUT sau a apărut o problemă la crearea acestuia. Nu ezitați să consultați [întrebările frecvente](<{faqUrl}>) sau să contactați [asistența](<{supportUrl}>) dacă credeți că este o eroare.",
     "validation": {
       "siretOrCNC": "Introduceți un număr CNC (recomandat) sau Siret"
     }
@@ -89,7 +89,7 @@
       "export": "Exportă rezultatele mele"
     },
     "results": {
-      "simplifiedFeedback": "Bravo! Tocmai ați realizat amprenta de carbon simplificată a cinematografului dvs. Este o inițiere excelentă în contabilitatea carbonului! Vă mulțumim că doriți să completați <questionnaire>acest chestionar</questionnaire>, pentru a ne ajuta să îmbunătățim instrumentul și să corectăm eventualele erori!",
+      "simplifiedFeedback": "Bravo! Tocmai ați realizat amprenta de carbon simplificată a cinematografului dvs. Este o inițiere excelentă în contabilitatea carbonului! Vă mulțumim că doriți să completați [<strong>acest chestionar</strong>](<{questionnaireUrl}>), pentru a ne ajuta să îmbunătățim instrumentul și să corectăm eventualele erori!",
       "intensities": {
         "screen": "ecran",
         "entrie": "intrare",
@@ -144,7 +144,7 @@
     "CreateFirstStudyDetails": "Începe prima dvs. amprentă! Completați primele informații precum data, numele...",
     "CreateFirstEmissionSource": "Răspundeți la primele întrebări",
     "CreateFirstEmissionSourceDetails": "Mergeți la prima categorie/subcategorie pe care doriți să o completați! Răspundeți la întrebări.",
-    "finished": "Sunteți gata să începeți să utilizați COUNT! Nu ezitați să consultați <faq>întrebările frecvente</faq> sau să ne contactați în caz de nevoie."
+    "finished": "Sunteți gata să începeți să utilizați COUNT! Nu ezitați să consultați [întrebările frecvente](<{faqUrl}>) sau să ne contactați în caz de nevoie."
   },
   "actuality": {
     "title": "Noutățile COUNT"
@@ -158,7 +158,7 @@
     "welcome": "Bine ați venit pe",
     "subtext": "Primul calculator de impact ecologic dedicat sălilor de cinema.",
     "explanation": "Acest instrument a fost dezvoltat de asociația <b>CUT! Cinéma Uni pour la Transition,</b> în cooperare cu <b>ABC, association pour la Transition bas carbone.</b>",
-    "question": "Aveți o întrebare? Citiți <faq>întrebările frecvente</faq> sau <support>contactați-ne</support>!",
+    "question": "Aveți o întrebare? Citiți [întrebările frecvente](<{faqUrl}>) sau [contactați-ne](<{supportUrl}>)!",
     "explanation2": "Operațiune susținută de stat în cadrul dispozitivului «Soutenir les alternatives vertes 2» din France 2030, operat de Banque des Territoires (Caisse des Dépôts).",
     "form": {
       "activate": "Creează-mi contul"

@@ -89,7 +89,7 @@ const SignUpFormTilt = () => {
               t,
               message,
               {
-                support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
+                supportUrl: `mailto:${contactMail}`,
               },
               undefined,
               true,

@@ -19,7 +19,7 @@ import { getYearFromDateStr } from '@abc-transitionbascarbone/common/utils/time'
 import ArrowRight from '@mui/icons-material/ArrowRight'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
-import { Link, Switch, TableCell, TableRow, Typography } from '@mui/material'
+import { Switch, TableCell, TableRow, Typography } from '@mui/material'
 import {
   ColumnDef,
   flexRender,
@@ -280,11 +280,8 @@ const ActionTable = ({
               >
                 <p>
                   {customRich(tActiontable, 'enabledGlossaryDescription', {
-                    trajectoryLink: (children) => (
-                      <Link href={`/etudes/${studyId}/trajectoires`} target="_blank" rel="noreferrer noopener">
-                        {children}
-                      </Link>
-                    ),
+                    trajectoryUrl: `/etudes/${studyId}/trajectoires`,
+                    linkTarget: '_blank',
                   })}
                 </p>
               </GlossaryIconModal>

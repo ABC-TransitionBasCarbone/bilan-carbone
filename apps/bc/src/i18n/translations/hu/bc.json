@@ -36,7 +36,7 @@
       }
     },
     "cannotCreateStudy": "Bilan Carbone® készítéséhez el kell végezni a módszertani képzést! [Tudjon meg többet](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
-    "canCreateFootPrint": "Ha a képzése nem jelenik meg a fiókjában, küldje el az igazolását a <support>ügyfélszolgálatnak</support>. Ha az megfelelően fel van ismerve, és szeretne Bilan Carbone® értékeléseket létrehozni, kérje meg szervezete egyik adminisztrátorát, hogy módosítsa a szerepkörét munkatárssá vagy adminisztrátorrá. További információk a <faq>GYIK-ben</faq> érhetők el.",
+    "canCreateFootPrint": "Ha a képzése nem jelenik meg a fiókjában, küldje el az igazolását a [ügyfélszolgálatnak](<{supportUrl}>). Ha az megfelelően fel van ismerve, és szeretne Bilan Carbone® értékeléseket létrehozni, kérje meg szervezete egyik adminisztrátorát, hogy módosítsa a szerepkörét munkatárssá vagy adminisztrátorrá. További információk a [GYIK-ben](<{faqUrl}>) érhetők el.",
     "shareCorrection": "Megoldókulcs megosztása a tanulókkal",
     "correctionSession": "Munkamenet kiválasztása",
     "noCorrectionSessions": "Nincs folyamatban lévő vagy 14 napnál régebben befejezett munkamenete.",

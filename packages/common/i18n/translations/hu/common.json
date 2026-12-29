@@ -250,7 +250,7 @@
     "Server error": "Szerverhiba történt, kérjük, forduljon az ügyfélszolgálathoz",
     "default": "Hiba történt, kérjük, próbálja újra. Ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz.",
     "error": "Hiba történt...",
-    "contactSupport": "Hiba történt. Próbáljon visszatérni a [kezdőlapra](<{homePageUrl}>). <p>Ha ez nem működik, forduljon ügyfélszolgálatunkhoz a <m></m> címen, vagy próbáljon meg újra <logout>bejelentkezni</logout>.</p>",
+    "contactSupport": "Hiba történt. Próbáljon visszatérni a [kezdőlapra](<{homePageUrl}>). <p>Ha ez nem működik, forduljon ügyfélszolgálatunkhoz a [{supportEmail}](<{supportUrl}>) címen, vagy próbáljon meg újra [bejelentkezni](<{logoutUrl}>).</p>",
     "duplicateScopeCombination": "Ehhez a pályához már létezik egy azonos hatókörű (telephelyek, címkék, alkategóriák) és azonos célévű célkitűzés"
   },
   "email": {

@@ -288,8 +288,8 @@
   "login": {
     "welcome": "Welcome",
     "subtext": "",
-    "explanation": "The tool dedicated to the application of the Bilan Carbone® method, developed by <abcAssociation>the Association for Low Carbon Transition (ABC)</abcAssociation>, and accessible to all of our members consortiums: Consulting and Research, Business, Association and Public Sector",
-    "question": "A question? Read the <faq>FAQ</faq> or <support>contact us</support>!",
+    "explanation": "The tool dedicated to the application of the Bilan Carbone® method, developed by [the Association for Low Carbon Transition (ABC)](<{abcSiteUrl}>), and accessible to all of our members consortiums: Consulting and Research, Business, Association and Public Sector",
+    "question": "A question? Read the [FAQ](<{faqUrl}>) or [contact us](<{supportUrl}>)!",
     "cineo": "Tool developed thanks to the Bilan Carbone® assessments of Cineo",
     "explanation2": "Operation supported by the State as part of the 'Support Green Alternatives 2' initiative under France 2030, operated by the Banque des Territoires (Caisse des Dépôts)"
   },
@@ -302,11 +302,11 @@
     "consent": "I understand that I am creating an account as part of my training, and that the training organization supporting me will be able to see what I do on my account.",
     "emailRequired": "Please enter an email",
     "validate": "Validate",
-    "Not authorized": "You are not authorized. Please see <faq>the FAQ</faq> or <support>contact support</support> if you think this is an error.",
+    "Not authorized": "You are not authorized. Please see [the FAQ](<{faqUrl}>) or [contact support](<{supportUrl}>) if you think this is an error.",
     "Request sent": "A request has been sent to your colleagues",
     "Email sent": "You will receive an email to finish your account validation.",
     "Organization activation in progress": "A colleague is already activating this organisation. Please allow them up to 24 hours to complete the activation before trying again.",
-    "No recipient": "There has been an issue while sending the email. Please contact the <support>support</support>.",
+    "No recipient": "There has been an issue while sending the email. Please contact the [support](<{supportUrl}>).",
     "validation": {
       "email": "Please enter an email",
       "sessionCode": "Please enter the session code",
@@ -429,7 +429,7 @@
     "seeResults": "See results",
     "firstStudyMessage": "It's time to get started! We invite you to create your first bilan.",
     "cannotCreateStudy": "To be able to carry out Bilan Carbone® assessments, you must be trained in the method! [Learn more](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
-    "canCreateFootPrint": "If your training does not appear on your account, send your certificate to <support>support</support>. If it is properly recognised and you wish to create Bilan Carbone® assessments, ask an administrator of your organisation to change your role to collaborator or administrator. More information is available in <faq>the FAQ</faq>.",
+    "canCreateFootPrint": "If your training does not appear on your account, send your certificate to [support](<{supportUrl}>). If it is properly recognised and you wish to create Bilan Carbone® assessments, ask an administrator of your organisation to change your role to collaborator or administrator. More information is available in [the FAQ](<{faqUrl}>).",
     "validatedSources": "<data>{validated} / {total}</data> Validated emission sources",
     "information": "Information",
     "validatedOnly": "Validated emission sources",
@@ -665,7 +665,7 @@
         },
         "role": {
           "information": "Information",
-          "description": "Here you can manage the contributors to your study. They will have access to certain categories and subcategories (which you can define) and will be able to fill in some information for emission sources that you have already created in the study. For more information on the contributor interface, please see our <faq>FAQ</faq>."
+          "description": "Here you can manage the contributors to your study. They will have access to certain categories and subcategories (which you can define) and will be able to fill in some information for emission sources that you have already created in the study. For more information on the contributor interface, please see our [FAQ](<{faqUrl}>)."
         }
       },
       "table": {
@@ -868,7 +868,7 @@
         "marketBased": "Part of the differences between market-based GHG Protocol and Bilan Carbone® simply stems from the difference between the results of the <green>location-based method</green> and the <purple>market-based method</purple>.",
         "fabrication": "You used emission factors that depends on the distance travelled (passenger.km, ...) for operated vehicles. Manufacturing emissions of these vehicles will not be accounted for in GHG Protocol. You should use the Capital goods category for vehicles that were acquired inside the temporal boundary of the assessment.",
         "additionalMissing": "+ {count} other emission {count, plural,  =1 {source} other {sources}}",
-        "unexplainedDifference": "Some differences can not be explained. Please, contact us at the <support>support</support>."
+        "unexplainedDifference": "Some differences can not be explained. Please, contact us at the [support](<{supportUrl}>)."
       },
       "noData": "No data to display",
       "uncertainties": {
@@ -1054,7 +1054,7 @@
       "notAuthorized": "Action not authorized",
       "removeDocument": "Remove mapping",
       "Not authorized": "You are not allowed to do this action",
-      "info": "You can download a flow mapping template to help you build your own. Afterwards, if you wish to submit your flow mapping so that other users can use it as an example and help other organisations, please send it to <mail>methodologie@abc-transitionbascarbone.fr</mail>",
+      "info": "You can download a flow mapping template to help you build your own. Afterwards, if you wish to submit your flow mapping so that other users can use it as an example and help other organisations, please send it to [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)",
       "downloadSample": "Download template"
     },
     "dependencyMatrix": {
@@ -1070,7 +1070,7 @@
       "notAuthorized": "Action not authorized",
       "removeDocument": "Remove risk and dependency matrix",
       "Not authorized": "You are not allowed to do this action",
-      "info": "You can download a sample risk and dependency matrix to help you build your own. Afterwards, if you wish to submit your own matrix to help other organisations by providing a working base, please send it to <mail>methodologie@abc-transitionbascarbone.fr</mail>",
+      "info": "You can download a sample risk and dependency matrix to help you build your own. Afterwards, if you wish to submit your own matrix to help other organisations by providing a working base, please send it to [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)",
       "downloadSample": "Download sample"
     },
     "delete": {
@@ -1456,7 +1456,7 @@
           "enabled": "Enabled",
           "enabledGlossaryIconLabel": "Enabling and disabling my actions",
           "enabledGlossaryTitle": "Enabling and disabling my actions",
-          "enabledGlossaryDescription": "The reductions linked to actions you have enabled are taken into account on the <trajectoryLink>pathways and objectives</trajectoryLink> page in your bottom-up pathway. Reductions linked to disabled actions will not be visible. Enabling or disabling actions allows you to consider different scenarios to achieve your reduction objectives.",
+          "enabledGlossaryDescription": "The reductions linked to actions you have enabled are taken into account on the [pathways and objectives](<{trajectoryUrl}>) page in your bottom-up pathway. Reductions linked to disabled actions will not be visible. Enabling or disabling actions allows you to consider different scenarios to achieve your reduction objectives.",
           "title": "Title",
           "priority": "Priority",
           "actionType": "Action type",
@@ -2565,11 +2565,11 @@
     "AddClient": "Create your first client",
     "AddClientDetails": "Add your first client to start your Bilans Carbone®.",
     "AddSiteCR": "Add sites",
-    "AddSiteCRDetails": "Add sites to your <orga>organisation</orga> or to <client>one of your clients</client> so that you can set up emissions for each site. If your organisation or customer has only one site, create an 'All sites' site.",
+    "AddSiteCRDetails": "Add sites to your [organisation](<{organizationUrl}>) or to [one of your clients](<{clientUrl}>) so that you can set up emissions for each site. If your organisation or customer has only one site, create an 'All sites' site.",
     "AddSiteCRCollaborator": "Add sites",
-    "AddSiteCRCollaboratorDetails": "Add sites to <client>one of your clients</client> so that you can set up emissions for each site. If your customer has only one site, create an 'All sites' site.",
+    "AddSiteCRCollaboratorDetails": "Add sites to [one of your clients](<{clientUrl}>) so that you can set up emissions for each site. If your customer has only one site, create an 'All sites' site.",
     "AddSiteOrga": "Add sites",
-    "AddSiteOrgaDetails": "Add sites to your <orga>organisation</orga> so that you can set up emissions for each site. If your organisation has only one site, create an 'All sites' site.",
+    "AddSiteOrgaDetails": "Add sites to your [organisation](<{organizationUrl}>) so that you can set up emissions for each site. If your organisation has only one site, create an 'All sites' site.",
     "CreateFirstStudy": "Create your first Bilan Carbone®",
     "CreateFirstStudyDetails": "Let's get started with your first Bilan Carbone®! Fill in the initial details, such as the name of the study, the temporal boundary, ...",
     "CreateFirstEmissionSource": "Create your first emissions source",
@@ -2579,13 +2579,13 @@
     "optional": "Optional",
     "markAsDone": "Mark as done",
     "go": "Go",
-    "finished": "You're ready to start using BC+! Feel free to consult the <faq>FAQ</faq> or contact us if you need anything."
+    "finished": "You're ready to start using BC+! Feel free to consult the [FAQ](<{faqUrl}>) or contact us if you need anything."
   },
   "formation": {
     "title": "Training",
     "explanation": "You will find below the training course for updating the BC V8 to V9 method. Watch the videos, take the quiz and receive your attestation! <b>The videos take approximately 2 hours to watch. You can then take the test, which lasts up to {time} minutes, whenever you like. This training is available year-round.</b>",
     "warning": "Warning",
-    "warningMessage": "<error>Please check your BC+ account to see the name of your organisation on the <i>My Organisation > Global informations</i> page, as well as your first and last name in your profile (top right). This information will be used to generate your attestation.</error><br></br>You are currently logged in as {name}, from organisation {organization} with a level of {level}. If this last information is not correct, please contact our <support>support</support>.<br></br><b>Remember:</b> the course must be taken with your <b>personal account</b> and your <b>nominative e-mail address</b>, and not with a generic company account. You can add other members of your organisation from the BC+: <i>My organisation > My team</i> page.",
+    "warningMessage": "<error>Please check your BC+ account to see the name of your organisation on the <i>My Organisation > Global informations</i> page, as well as your first and last name in your profile (top right). This information will be used to generate your attestation.</error><br></br>You are currently logged in as {name}, from organisation {organization} with a level of {level}. If this last information is not correct, please contact our [support](<{supportUrl}>).<br></br><b>Remember:</b> the course must be taken with your <b>personal account</b> and your <b>nominative e-mail address</b>, and not with a generic company account. You can add other members of your organisation from the BC+: <i>My organisation > My team</i> page.",
     "videos": "Videos",
     "videoExplanation": "Please note that the assessment associated with this 'condensed' training course does not contain any traps if you watch the training carefully. Successful completion will allow you to obtain a free updated training certificate. However, an insufficient result would mean that you will have to reintegrate into the full training course (new Initiation module if you were trained M1 on V8, or new Professional module if you were trained M2 on V8).",
     "evaluation": "Knowledge assessment",
@@ -2599,7 +2599,7 @@
     "form": "Typeform Questionnaire",
     "forbidden": {
       "title": "Blocked access",
-      "message": "You are not in our database of trained members, so you cannot access the training tab to take the refresher training course. If you believe this is an error, please follow the process outlined in our <faq>FAQ</faq>.",
+      "message": "You are not in our database of trained members, so you cannot access the training tab to take the refresher training course. If you believe this is an error, please follow the process outlined in our [FAQ](<{faqUrl}>).",
       "backToHome": "Back to home"
     }
   },

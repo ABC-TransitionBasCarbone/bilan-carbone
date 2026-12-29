@@ -26,7 +26,6 @@ import DownloadIcon from '@mui/icons-material/Download'
 import { Alert, InputLabel } from '@mui/material'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import DocumentSelector from './DocumentSelector'
@@ -197,9 +196,7 @@ const StudyDocument = ({ title, t, study, documents, canUpload = true, documentC
       {environment && canDownloadSample && (
         <div className="mb-2">
           <Alert severity="info" className="mb-2">
-            {customRich(t, 'info', {
-              mail: (children) => <Link href={`mailto:methodologie@abc-transitionbascarbone.fr`}>{children}</Link>,
-            })}
+            {customRich(t, 'info')}
           </Alert>
           <Button loading={downloading} onClick={handleSampleDownload}>
             {t('downloadSample')}

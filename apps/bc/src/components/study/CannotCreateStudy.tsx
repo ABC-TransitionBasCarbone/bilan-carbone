@@ -4,7 +4,6 @@ import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { getEnvVarClient } from '@abc-transitionbascarbone/common/utils/environmentClient'
 import { Alert } from '@mui/material'
 import { getTranslations } from 'next-intl/server'
-import Link from 'next/link'
 
 interface Props {
   environment: Environment
@@ -29,7 +28,7 @@ const CannotCreateStudy = async ({ environment }: Props) => {
               'canCreateFootPrint',
               {
                 footprintsPageUrl: '/mes-empreintes',
-                support: (children) => <Link href={`mailto:${supportEmail}`}>{children}</Link>,
+                supportUrl: `mailto:${supportEmail}`,
               },
               undefined,
               true,
