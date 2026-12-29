@@ -99,28 +99,49 @@ Pour BC+, un utilisateur importé peut demander son activation sur [/activation]
 ```mermaid
 flowchart TD
     CourseOrg["Organisme de formation<br/>Déposer les prochaines sessions"]
-    CourseFile["Même serveur FTP :<br/>fichier des sessions de formation"]
+    CourseFile["Serveur FTP partagé :<br/>fichier des sessions de formation"]
     CourseCron["CRON Next.js toutes les 10 minutes<br/>/cron/import-training-sessions"]
     CourseImport["Importer les sessions et créer ou retrouver<br/>les comptes des participants"]
-    CourseOwnActive{"Le compte est-il déjà actif ?"}
-    CourseActive{"Un autre compte est-il actif<br/>dans l'organisation de formation ?"}
-    CourseBC["BC+ Formation : /course-bc/activation<br/>Email et code de session"]
-    CourseTILT["TILT Formation : page d'activation<br/>à confirmer"]
-    CoursePassword["Définir son mot de passe"]
-    CourseLogin["Compte déjà actif : connexion"]
-    CourseBlocked["Activation directe refusée"]
+    CourseOrg --> CourseFile --> CourseCron --> CourseImport
 
-    CourseOrg --> CourseFile --> CourseCron --> CourseImport --> CourseOwnActive
-    CourseOwnActive -->|Oui| CourseLogin
-    CourseOwnActive -->|Non| CourseActive
-    CourseActive -->|Non : BC+ Formation| CourseBC --> CoursePassword
-    CourseActive -. "Non : TILT Formation" .-> CourseTILT
-    CourseActive -->|Oui| CourseBlocked
+    subgraph Professor["Formateur ou formatrice"]
+        ProfessorEmail["Lors d'une nouvelle attribution : email des sessions<br/>et code de session si nécessaire"]
+        ProfessorStatus{"Statut du compte ?"}
+        ProfessorActivation["Activation BC+ Formation : email, code de session<br/>et choix du mot de passe"]
+        ProfessorLogin["Connexion à l'espace de formation"]
+        ProfessorSupport["Contacter le support"]
+        ProfessorStudies["Accéder aux études des stagiaires<br/>de ses sessions, selon les droits"]
+        ProfessorEmail --> ProfessorStatus
+        ProfessorStatus -->|À activer| ProfessorActivation --> ProfessorLogin
+        ProfessorStatus -->|Actif| ProfessorLogin
+        ProfessorStatus -->|Suspendu| ProfessorSupport
+        ProfessorLogin --> ProfessorStudies
+    end
+
+    subgraph Trainee["Stagiaire"]
+        TraineeStatus{"Statut du compte ?"}
+        TraineeEmail["Lors de l'ajout : email de bienvenue<br/>et code de session si nécessaire"]
+        TraineeActive{"Compte actif ?"}
+        TraineeActivation["Activation BC+ Formation : email, code de session<br/>et choix du mot de passe"]
+        TraineeLogin["Connexion à l'espace de formation"]
+        TraineeSupport["Contacter le support"]
+        TraineeStudies["Créer et modifier ses études<br/>selon les conditions de la session"]
+        TraineeStatus -->|Actif ou à activer| TraineeEmail --> TraineeActive
+        TraineeActive -->|Non| TraineeActivation --> TraineeLogin
+        TraineeActive -->|Oui| TraineeLogin
+        TraineeStatus -->|Suspendu| TraineeSupport
+        TraineeLogin --> TraineeStudies
+    end
+
+    CourseImport --> ProfessorEmail
+    CourseImport --> TraineeStatus
 ```
 
-L'import des sessions utilise un fichier FTP distinct du JSON des utilisateurs BC+ et TILT. L'activation BC+ Formation se fait sur [/course-bc/activation](https://bilancarbone-app.com/course-bc/activation) avec l'email et le code de session. Le dépôt ne contient pas actuellement de page d'activation équivalente pour TILT Formation. L'ajout de membres à une organisation n'est pas autorisé dans les environnements de formation.
+L'import des sessions utilise un fichier FTP distinct du JSON des utilisateurs BC+ et TILT. Lors d'une nouvelle attribution, le formateur reçoit un récapitulatif de ses sessions ; les stagiaires ajoutés reçoivent un email de bienvenue et peuvent recevoir des rappels.
 
-## Scripts lancés par CRON
+Pour les deux parcours, l'activation BC+ Formation se fait sur [/course-bc/activation](https://bilancarbone-app.com/course-bc/activation) avec l'email et le code d'une session associée. Elle est refusée si un autre compte est déjà actif dans l'organisation de formation. Le dépôt ne contient pas actuellement de page d'activation équivalente pour TILT Formation. L'ajout de membres à une organisation n'est pas autorisé dans les environnements de formation.
+
+### Scripts lancés par CRON
 
 Les utilisateurs adhèrent sur le site WordPress [ABC Transition Bas Carbone](https://abc-transitionbascarbone.fr/), où leur niveau de formation est renseigné. Un CRON géré par le prestataire dépose les données utilisateurs sur le FTP toutes les 10 minutes. Les organismes de formation déposent leurs prochaines sessions sur ce même FTP. Deux CRON de l'application Next.js récupèrent les fichiers utilisateurs et les fichiers de sessions toutes les 10 minutes.
 
