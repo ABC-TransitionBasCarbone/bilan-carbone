@@ -41,7 +41,6 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ReferenceTrajectorySelectionSection } from '../study/transitionPlan/ReferenceTrajectorySelectionSection'
@@ -376,28 +375,17 @@ const TransitionPlanInitPage = ({
             title={t('initialization.onboarding.title')}
             description={customRich(t, 'initialization.onboarding.description')}
             storageKey="transition-plan-initialization"
-            detailedContent={customRich(t, 'initialization.onboarding.detailedInfo', {
-              link1: (children) => (
-                <Link href={tDocumentation('SNBC')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
-              link2: (children) => (
-                <Link href={tDocumentation('SBTi')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
-              link3: (children) => (
-                <Link href={tDocumentation('carbonBudget')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
-              link4: (children) => (
-                <Link href={tDocumentation('carbonNeutrality')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
-            })}
+            detailedContent={customRich(
+              t,
+              'initialization.onboarding.detailedInfo',
+              {
+                snbcUrl: tDocumentation('SNBC'),
+                sbtiUrl: tDocumentation('SBTi'),
+                carbonBudgetUrl: tDocumentation('carbonBudget'),
+                carbonNeutralityUrl: tDocumentation('carbonNeutrality'),
+              },
+              study.organizationVersion.environment,
+            )}
           />
 
           {/* Step 1 – Past studies */}

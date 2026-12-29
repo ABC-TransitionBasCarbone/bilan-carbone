@@ -11,7 +11,6 @@ import ExpandIcon from '@mui/icons-material/ExpandMore'
 import { Accordion, AccordionActions, AccordionDetails, AccordionSummary } from '@mui/material'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import styles from './Checklist.module.css'
 
@@ -83,18 +82,16 @@ const ChecklistItem = ({
           </div>
         </AccordionSummary>
         <AccordionDetails>
-          <p>
+          <p
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest('a[href^="/"]')) {
+                onClose()
+              }
+            }}
+          >
             {customRich(t, `${step}Details`, {
-              orga: (children) => (
-                <Link href={`/organisations/${organizationVersionId}/modifier`} onClick={onClose}>
-                  {children}
-                </Link>
-              ),
-              client: (children) => (
-                <Link href={`/organisations/${clientId ? clientId : organizationVersionId}/modifier`} onClick={onClose}>
-                  {children}
-                </Link>
-              ),
+              organizationUrl: `/organisations/${organizationVersionId}/modifier`,
+              clientUrl: `/organisations/${clientId || organizationVersionId}/modifier`,
             })}
           </p>
         </AccordionDetails>

@@ -33,7 +33,6 @@ import classNames from 'classnames'
 import Fuse from 'fuse.js'
 import { useLocale, useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Fragment, useMemo, useState } from 'react'
 import ObjectivesSubTable from './ObjectivesExpandedRow'
@@ -321,11 +320,7 @@ const ObjectivesTable = ({
             >
               <p>
                 {customRich(t, 'table.ratesGlossary.description', {
-                  link: (children) => (
-                    <Link href={tDocumentation('carbonBudget')} target="_blank" rel="noreferrer noopener">
-                      {children}
-                    </Link>
-                  ),
+                  carbonBudgetUrl: tDocumentation('carbonBudget'),
                 })}
               </p>
             </GlossaryIconModal>

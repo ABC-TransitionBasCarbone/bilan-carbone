@@ -67,7 +67,7 @@
     },
     "titre": "Privilégier la volaille ou le porc à la viande rouge",
     "icônes": "➡️🍗",
-    "description": "Toutes les viandes n’ont pas le même impact sur le climat. Pour réduire son empreinte carbone, il est plus intéressant de manger de la volaille que du porc, du bœuf, du veau, du mouton ou de l’agneau.\n\nLa volaille demande moins de nourriture que les autres animaux pour grossir. On consomme donc moins d’énergie et d’eau pour produire des céréales qui nourriront les animaux. Surtout, les poules n'émettent pas de méthane, qui est un puissant gaz à effet de serre.\n\nDe plus, manger moins de viande et de charcuterie est bon pour la santé car consommées en excès, la viande et la charcuterie augmentent le risque de cancer colorectal. Mieux vaut éviter de manger de la viande tous les jours (pour les adultes, limiter à 500 g de viande, soit 2 à 3 steaks, et 15 g de charcuterie, l'équivalent de 3 tranches de saucisson par semaine)\n\n> Pour en savoir plus sur les impacts de notre alimentation sur notre santé et la planète, consultez [le guide « Préserver sa santé et la planète »](https://librairie.ademe.fr/consommer-autrement/6260-preserver-sa-sante-et-la-planete.html)\n",
+    "description": "Toutes les viandes n’ont pas le même impact sur le climat. Pour réduire son empreinte carbone, il est plus intéressant de manger de la volaille que du porc, du bœuf, du veau, du mouton ou de l’agneau.\n\nLa volaille demande moins de nourriture que les autres animaux pour grossir. On consomme donc moins d’énergie et d’eau pour produire des céréales qui nourriront les animaux. Surtout, les poules n'émettent pas de méthane, qui est un puissant gaz à effet de serre.\n\nDe plus, manger moins de viande et de charcuterie est bon pour la santé car consommées en excès, la viande et la charcuterie augmentent le risque de cancer colorectal. Mieux vaut éviter de manger de la viande tous les jours (pour les adultes, limiter à 500 g de viande, soit 2 à 3 steaks, et 15 g de charcuterie, l'équivalent de 3 tranches de saucisson par semaine)\n\n> Pour en savoir plus sur les impacts de notre alimentation sur notre santé et la planète, consultez [le guide « Préserver sa santé et la planète »](<https://librairie.ademe.fr/consommer-autrement/6260-preserver-sa-sante-et-la-planete.html>)\n",
     "valeur": "différence viande"
   },
   "alimentation . repas . viande faible empreinte . différence viande": {
@@ -224,6 +224,13 @@
     "description": "La chicorée a une empreinte carbone moins élevée que le café. Utilisée depuis longtemps comme substitut au café, cette plante (dont la France est le premier producteur mondial !) fait en ce moment un retour progressif dans nos tasses, pour des raisons écologiques et de santé.\n\nEt si vous goûtiez à la chicorée ?\n",
     "valeur": "boisson . chaude . café . nombre * (boisson . tasse de café - boisson . tasse de chicorée)"
   },
+  "alimentation . boisson . réduire chocolat chaud . max un par jour": {
+    "applicable si": "boisson . chaude . chocolat chaud . nombre > 1 tasse/jour",
+    "titre": "Se limiter à un chocolat chaud par jour",
+    "icônes": "🍫1️⃣",
+    "description": "Réduire sa consommation de chocolat chaud permet de diminuer l'empreinte carbone des boissons consommées au travail.",
+    "valeur": "(boisson . chaude . chocolat chaud . nombre - 1 tasse/jour) * boisson . tasse de chocolat chaud * (251 - DT . congé)"
+  },
   "alimentation . bonus . manger local": {
     "non applicable si": "local . consommation = 'oui toujours'",
     "titre": "Manger essentiellement des produits locaux",
@@ -250,7 +257,7 @@
     "non applicable si": "de saison . consommation = 'oui toujours'",
     "titre": "Manger en respectant les saisons",
     "icônes": "🍅🌞",
-    "description": "Manger des fruits et des légumes quand c’est la bonne saison permet d’éviter de transporter les produits de pays éloignés ou de faire pousser des aliments sous serre chauffée.\nC’est un bon moyen pour économiser l’énergie et éviter des émissions de gaz à effet de serre.\n\nEt les fruits et légumes de saison sont souvent bien meilleurs au goût !\n\n> Pour découvrir en un clic les émissions de gaz à effet de serre générées par la culture des fruits et légumes et vérifier leur saisonnalité, [consultez notre simulateur](https://impactco2.fr/fruitsetlegumes)\n",
+    "description": "Manger des fruits et des légumes quand c’est la bonne saison permet d’éviter de transporter les produits de pays éloignés ou de faire pousser des aliments sous serre chauffée.\nC’est un bon moyen pour économiser l’énergie et éviter des émissions de gaz à effet de serre.\n\nEt les fruits et légumes de saison sont souvent bien meilleurs au goût !\n\n> Pour découvrir en un clic les émissions de gaz à effet de serre générées par la culture des fruits et légumes et vérifier leur saisonnalité, [consultez notre simulateur](<https://impactco2.fr/fruitsetlegumes>)\n",
     "valeur": "alimentation . de saison . empreinte - recalcul"
   },
   "alimentation . bonus . manger de saison . recalcul": {
@@ -309,7 +316,7 @@
     },
     "icônes": "🚗☮",
     "unité": "kgCO2e",
-    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes [dans cet article](https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2).\n",
+    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes [dans cet article](<https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2>).\n",
     "variations": [
       {
         "si": {
@@ -508,7 +515,7 @@
   "DT . voiture . sans voiture": {
     "titre": "Aller au travail autrement qu'en voiture",
     "icônes": "🚌🚲",
-    "description": "Les trajets domicile-travail et professionnels sont le premier poste d’émission de gaz à effet de serre des activités de bureau ! Et pour cause : les ¾ de ces déplacements se font seul en voiture, avec de gros impacts environnementaux. Repenser ses trajets, on a peut-être à y gagner plus que ce que l’on croit.\n\n> Découvrez toutes les solutions, les aides disponibles et des témoignages de salariés qui ont changé leur mobilité [en consultant notre article](https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/boulot-auto-perso).\n",
+    "description": "Les trajets domicile-travail et professionnels sont le premier poste d’émission de gaz à effet de serre des activités de bureau ! Et pour cause : les ¾ de ces déplacements se font seul en voiture, avec de gros impacts environnementaux. Repenser ses trajets, on a peut-être à y gagner plus que ce que l’on croit.\n\n> Découvrez toutes les solutions, les aides disponibles et des témoignages de salariés qui ont changé leur mobilité [en consultant notre article](<https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/boulot-auto-perso>).\n",
     "unité": "kgCO2e",
     "variations": [
       {
@@ -592,14 +599,14 @@
         {
           "est défini": "voiture . utilisateur"
         },
-        "voiture . utilisateur = 'utilisateur . propriétaire'",
+        "voiture . utilisateur = 'propriétaire'",
         "voyageurs = 1"
       ]
     },
     "icônes": "🚗👥",
     "unité": "kgCO2e",
-    "description": "3 % seulement des déplacements quotidiens en France sont réalisés en covoiturage. C’est peu, surtout quand on sait que 70 % des déplacements domicile-travail sont réalisés au moyen de véhicules individuels.\n\n5 bonnes raisons de tenter le covoiturage\n  - C’est économique : à deux, à trois voire à quatre, entre voisins ou entre collègues, c’est une opportunité de diviser ses frais de carburant par le nombre de passagers ;\n  - C’est écologique : la voiture individuelle représente à elle seule plus de 15 % des émissions de gaz à effet de serre en France. Or, le covoiturage permet de diviser le nombre des émissions de CO2 par le nombre de voyageurs. Il réduit aussi les émissions de polluants et donc les impacts sur la qualité de l’air ;\n  - C’est solidaire : le covoiturage est une solution pleine de potentiel, en particulier dans les zones aujourd’hui peu desservies par les transports en commun ;\n  - C’est convivial : entre collègues, entre amis, entre voisins, et même entre inconnus (grâce aux plateformes de covoiturage existantes), la route est moins longue…\n  - Dernier atout : le covoiturage constitue une solution pour réduire le trafic (et votre stress).\n\n> Pour en savoir plus sur les aides disponibles pour vous lancer, [consultez notre article](https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/covoiturage-bonnes-raisons-de-se-lancer)\n",
-    "valeur": "empreinte calculée - (empreinte / (voyageurs + nombre de covoitureurs))"
+    "description": "3 % seulement des déplacements quotidiens en France sont réalisés en covoiturage. C’est peu, surtout quand on sait que 70 % des déplacements domicile-travail sont réalisés au moyen de véhicules individuels.\n\n5 bonnes raisons de tenter le covoiturage\n  - C’est économique : à deux, à trois voire à quatre, entre voisins ou entre collègues, c’est une opportunité de diviser ses frais de carburant par le nombre de passagers ;\n  - C’est écologique : la voiture individuelle représente à elle seule plus de 15 % des émissions de gaz à effet de serre en France. Or, le covoiturage permet de diviser le nombre des émissions de CO2 par le nombre de voyageurs. Il réduit aussi les émissions de polluants et donc les impacts sur la qualité de l’air ;\n  - C’est solidaire : le covoiturage est une solution pleine de potentiel, en particulier dans les zones aujourd’hui peu desservies par les transports en commun ;\n  - C’est convivial : entre collègues, entre amis, entre voisins, et même entre inconnus (grâce aux plateformes de covoiturage existantes), la route est moins longue…\n  - Dernier atout : le covoiturage constitue une solution pour réduire le trafic (et votre stress).\n\n> Pour en savoir plus sur les aides disponibles pour vous lancer, [consultez notre article](<https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/covoiturage-bonnes-raisons-de-se-lancer>)\n",
+    "valeur": "empreinte calculée - (empreinte calculée / (voyageurs + nombre de covoitureurs))"
   },
   "DT . voiture . faire du covoiturage . empreinte": {
     "unité": "kgCO2e",
@@ -612,7 +619,7 @@
   "numérique . appareils . allongement": {
     "titre": "Allonger la vie de tous ses appareils",
     "icônes": "💪💻️",
-    "description": "> Découvrez toutes les solutions pour prolonger la vie de vos appareils et pour économiser les ressources de la planète sur le site [Épargnons nos ressources](https://epargnonsnosressources.gouv.fr/).\nVous pouvez aussi demander une formation d’utilisation et d’entretien des équipements numérique pour allonger la durée de vie \n",
+    "description": "> Découvrez toutes les solutions pour prolonger la vie de vos appareils et pour économiser les ressources de la planète sur le site [Épargnons nos ressources](<https://epargnonsnosressources.gouv.fr/>).\nVous pouvez aussi demander une formation d’utilisation et d’entretien des équipements numérique pour allonger la durée de vie \n",
     "valeur": "numérique . appareils - numérique . appareils . préservation allongée"
   },
   "numérique . appareils . préservation allongée": {
@@ -759,7 +766,7 @@
     },
     "titre": "Aller au travail autrement qu'en voiture",
     "icônes": "🚌🚲",
-    "description": "Les trajets domicile-travail et professionnels sont le premier poste d’émission de gaz à effet de serre des activités de bureau ! Et pour cause : les ¾ de ces déplacements se font seul en voiture, avec de gros impacts environnementaux. Repenser ses trajets, on a peut-être à y gagner plus que ce que l’on croit.\n\n> Découvrez toutes les solutions, les aides disponibles et des témoignages de salariés qui ont changé leur mobilité [en consultant notre article](https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/boulot-auto-perso).\n",
+    "description": "Les trajets domicile-travail et professionnels sont le premier poste d’émission de gaz à effet de serre des activités de bureau ! Et pour cause : les ¾ de ces déplacements se font seul en voiture, avec de gros impacts environnementaux. Repenser ses trajets, on a peut-être à y gagner plus que ce que l’on croit.\n\n> Découvrez toutes les solutions, les aides disponibles et des témoignages de salariés qui ont changé leur mobilité [en consultant notre article](<https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/boulot-auto-perso>).\n",
     "non applicable si": "seuil activation = 0",
     "applicable si": "voiture . km > seuil activation",
     "unité": "kgCO2e",
@@ -842,7 +849,7 @@
   "transport . voiture . boulot . télétravail": {
     "titre": "Faire du télétravail",
     "icônes": "🏠💻",
-    "description": "En travaillant depuis la maison, nous contribuons à économiser de l’énergie et à réduire en effet de 69 % le volume des déplacements par rapport à un jour passé sur le lieu de travail. Un constat loin d’être neutre quand on sait l’impact de nos déplacements domicile-travail sur l’environnement, que ce soit en matière d’émissions de gaz à effet de serre ou de qualité de l’air.\n\n> Pour en savoir plus sur l’intérêt environnemental du télétravail, [consultez notre article](https://agirpourlatransition.ademe.fr/particuliers/maison/numerique/teletravail-ca-change-quoi-planete).\n",
+    "description": "En travaillant depuis la maison, nous contribuons à économiser de l’énergie et à réduire en effet de 69 % le volume des déplacements par rapport à un jour passé sur le lieu de travail. Un constat loin d’être neutre quand on sait l’impact de nos déplacements domicile-travail sur l’environnement, que ce soit en matière d’émissions de gaz à effet de serre ou de qualité de l’air.\n\n> Pour en savoir plus sur l’intérêt environnemental du télétravail, [consultez notre article](<https://agirpourlatransition.ademe.fr/particuliers/maison/numerique/teletravail-ca-change-quoi-planete>).\n",
     "non applicable si": "seuil activation = 0",
     "applicable si": {
       "toutes ces conditions": ["compatible", "voiture . km > seuil activation", "jours travaillés en voiture > 0"]
@@ -890,7 +897,7 @@
     },
     "icônes": "🚗👥",
     "unité": "kgCO2e",
-    "description": "3 % seulement des déplacements quotidiens en France sont réalisés en covoiturage. C’est peu, surtout quand on sait que 70 % des déplacements domicile-travail sont réalisés au moyen de véhicules individuels.\n\n5 bonnes raisons de tenter le covoiturage\n  - C’est économique : à deux, à trois voire à quatre, entre voisins ou entre collègues, c’est une opportunité de diviser ses frais de carburant par le nombre de passagers ;\n  - C’est écologique : la voiture individuelle représente à elle seule plus de 15 % des émissions de gaz à effet de serre en France. Or, le covoiturage permet de diviser le nombre des émissions de CO2 par le nombre de voyageurs. Il réduit aussi les émissions de polluants et donc les impacts sur la qualité de l’air ;\n  - C’est solidaire : le covoiturage est une solution pleine de potentiel, en particulier dans les zones aujourd’hui peu desservies par les transports en commun ;\n  - C’est convivial : entre collègues, entre amis, entre voisins, et même entre inconnus (grâce aux plateformes de covoiturage existantes), la route est moins longue…\n  - Dernier atout : le covoiturage constitue une solution pour réduire le trafic (et votre stress).\n\n> Pour en savoir plus sur les aides disponibles pour vous lancer, [consultez notre article](https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/covoiturage-bonnes-raisons-de-se-lancer)\n",
+    "description": "3 % seulement des déplacements quotidiens en France sont réalisés en covoiturage. C’est peu, surtout quand on sait que 70 % des déplacements domicile-travail sont réalisés au moyen de véhicules individuels.\n\n5 bonnes raisons de tenter le covoiturage\n  - C’est économique : à deux, à trois voire à quatre, entre voisins ou entre collègues, c’est une opportunité de diviser ses frais de carburant par le nombre de passagers ;\n  - C’est écologique : la voiture individuelle représente à elle seule plus de 15 % des émissions de gaz à effet de serre en France. Or, le covoiturage permet de diviser le nombre des émissions de CO2 par le nombre de voyageurs. Il réduit aussi les émissions de polluants et donc les impacts sur la qualité de l’air ;\n  - C’est solidaire : le covoiturage est une solution pleine de potentiel, en particulier dans les zones aujourd’hui peu desservies par les transports en commun ;\n  - C’est convivial : entre collègues, entre amis, entre voisins, et même entre inconnus (grâce aux plateformes de covoiturage existantes), la route est moins longue…\n  - Dernier atout : le covoiturage constitue une solution pour réduire le trafic (et votre stress).\n\n> Pour en savoir plus sur les aides disponibles pour vous lancer, [consultez notre article](<https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/covoiturage-bonnes-raisons-de-se-lancer>)\n",
     "valeur": "empreinte boulot * (1 - (1 / boulot . covoiturage . nombre de voyageurs))"
   },
   "transport . voiture . boulot . faire du covoiturage . empreinte boulot": {
@@ -975,7 +982,7 @@
     },
     "icônes": "🚗☮",
     "unité": "kgCO2e",
-    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes [dans cet article](https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2).\n",
+    "description": "Sécurité, réduction des émissions de gaz à effet de serre, économies de carburant : l’écoconduite n’a que des avantages. \n\nAvec l’écoconduite, vous pourrez économiser jusqu’à 5 pleins par an. \n\n> Découvrez tous les bons gestes [dans cet article](<https://agirpourlatransition.ademe.fr/particuliers/bureau/deplacements/lecoconduite-solution-consommer-moins-carburant-limiter-emissions-co2>).\n",
     "valeur": "transport . voiture - recalcul"
   },
   "transport . voiture . éco-conduite . recalcul": {
@@ -1000,7 +1007,7 @@
         }
       ]
     },
-    "description": "Diminuer sa vitesse de 20 km/h sur l’autoroute permet de réduire sa consommation de carburant de l’ordre de 25 %. En ville, il est conseillé de rouler à 30 km/h pour moins consommer, fluidifier le trafic et mieux partager la route avec les vélos, les trottinettes et les piétons.\n\n> Pour découvrir tous les conseils pour économiser du carburant, [consultez la fiche](https://librairie.ademe.fr/mobilite-et-transport/5886-10-gestes-pour-economiser-de-l-energie-lors-de-ses-deplacements.html).\n",
+    "description": "Diminuer sa vitesse de 20 km/h sur l’autoroute permet de réduire sa consommation de carburant de l’ordre de 25 %. En ville, il est conseillé de rouler à 30 km/h pour moins consommer, fluidifier le trafic et mieux partager la route avec les vélos, les trottinettes et les piétons.\n\n> Pour découvrir tous les conseils pour économiser du carburant, [consultez la fiche](<https://librairie.ademe.fr/mobilite-et-transport/5886-10-gestes-pour-economiser-de-l-energie-lors-de-ses-deplacements.html>).\n",
     "valeur": "transport . voiture - recalcul"
   },
   "transport . voiture . limitation autoroute . recalcul": {
@@ -1016,7 +1023,7 @@
   },
   "transport . voiture . limitation autoroute . réduction": {
     "titre": "Gain de consommation 130 -> 110",
-    "description": "![](https://imgur.com/NB9CUUt.jpg)\nD'après ce graphique, par déduction graphique (nous n'avons pas encore remonté aux données [de l'étude](http://theses.univ-lyon2.fr/documents/getpart.php?id=1026&action=pdf), page 151 figure 26), on trouve les données ci-dessous.\n\nDiesel : 6.5 l/100 à 130km/h -> 4.75 à 110km/h \n\nEssence : 11.75 l/100 à 130km/h -> 8.65 à 110km/h\n\nDonc -27% en diesel et - 26% en essence en passant de 130 à 110. Nous retenons l'ordre de grandeur de 25%.\n",
+    "description": "![](https://imgur.com/NB9CUUt.jpg)\nD'après ce graphique, par déduction graphique (nous n'avons pas encore remonté aux données [de l'étude](<http://theses.univ-lyon2.fr/documents/getpart.php?id=1026&action=pdf>), page 151 figure 26), on trouve les données ci-dessous.\n\nDiesel : 6.5 l/100 à 130km/h -> 4.75 à 110km/h \n\nEssence : 11.75 l/100 à 130km/h -> 8.65 à 110km/h\n\nDonc -27% en diesel et - 26% en essence en passant de 130 à 110. Nous retenons l'ordre de grandeur de 25%.\n",
     "valeur": "75 % * transport . voiture . empreinte au kilomètre calculée"
   },
   "transport . voiture . covoiturage un": {
@@ -1099,7 +1106,7 @@
   "transport . voiture . prendre le train": {
     "titre": "Privilégier pour les déplacements professionnels",
     "icônes": "🚆",
-    "description": "Le train est vraiment LE mode de transport écologique ! Mais nous le savons, il est parfois plus cher et tous les trajets n'ont pas forcément de connexions simples par rail.\nConsultez ce [calculateur d'itinéraire](https://www.rome2rio.com) pour trouver les alternatives à la voiture possibles.\n",
+    "description": "Le train est vraiment LE mode de transport écologique ! Mais nous le savons, il est parfois plus cher et tous les trajets n'ont pas forcément de connexions simples par rail.\nConsultez ce [calculateur d'itinéraire](<https://www.rome2rio.com>) pour trouver les alternatives à la voiture possibles.\n",
     "non applicable si": {
       "une de ces conditions": ["transport . train . présent"]
     },
@@ -1812,7 +1819,7 @@
   "alimentation . petit déjeuner . type . continental": {
     "icônes": "🥐🥖",
     "titre": "Viennoiserie et pain",
-    "description": "Nous avons fait le choix de considérer un petit déjeuner standard français proche du petit déjeuner appelé [\"continental\"](https://fr.wikipedia.org/wiki/Déjeuner#Repas_de_type_continental).\nIl comprend pain, beurre, confiture, viennoiserie et un fruit.\n"
+    "description": "Nous avons fait le choix de considérer un petit déjeuner standard français proche du petit déjeuner appelé [\"continental\"](<https://fr.wikipedia.org/wiki/Déjeuner#Repas_de_type_continental>).\nIl comprend pain, beurre, confiture, viennoiserie et un fruit.\n"
   },
   "alimentation . petit déjeuner . type . lait céréales": {
     "icônes": "🥣🎑",
@@ -1822,7 +1829,7 @@
   "alimentation . petit déjeuner . type . britannique": {
     "titre": "Salé (type britannique)",
     "icônes": "🍳🥓",
-    "description": "Un petit dej' salé : toasts, œufs, charcuterie. Nous avons allégé le traditionnel [déjeuner anglais ou irlandais](https://fr.wikipedia.org/wiki/Petit_déjeuner_anglais) qui comprend également baked beans, saucisses, tomates, champignons, pommes de terre.\n"
+    "description": "Un petit dej' salé : toasts, œufs, charcuterie. Nous avons allégé le traditionnel [déjeuner anglais ou irlandais](<https://fr.wikipedia.org/wiki/Petit_déjeuner_anglais>) qui comprend également baked beans, saucisses, tomates, champignons, pommes de terre.\n"
   },
   "alimentation . petit déjeuner . type . végétalien": {
     "titre": "Fruits",
@@ -1928,7 +1935,7 @@
   "alimentation . de saison . consommation": {
     "ordre": 5,
     "question": "Pensez-vous privilégier les produits de saison durant votre séjour ?",
-    "description": "Cette question nous permet de corriger l'empreinte de votre régime alimentaire en fonction de votre habitude sur le caractère de saison de votre alimentation.\n\nCet impact est relativement faible, car la part de produits de saison représente seulement 7% de l'alimentation moyenne d'un Français.\n\nMais c'est toujours ça de gagné, et les avantages d'une consommation de saison ne s'arrêtent pas à l'empreinte climat.\n\n> Mais quelle est la saison d'une pomme, d'un chou-fleur ?\n> Découvrez notre mini-site [Mes fruits et légumes de saison](https://mesfruitsetlegumesdesaison.fr).\n",
+    "description": "Cette question nous permet de corriger l'empreinte de votre régime alimentaire en fonction de votre habitude sur le caractère de saison de votre alimentation.\n\nCet impact est relativement faible, car la part de produits de saison représente seulement 7% de l'alimentation moyenne d'un Français.\n\nMais c'est toujours ça de gagné, et les avantages d'une consommation de saison ne s'arrêtent pas à l'empreinte climat.\n\n> Mais quelle est la saison d'une pomme, d'un chou-fleur ?\n> Découvrez notre mini-site [Mes fruits et légumes de saison](<https://mesfruitsetlegumesdesaison.fr>).\n",
     "par défaut": "'jamais'",
     "une possibilité": {
       "choix obligatoire": "oui",
@@ -1978,7 +1985,7 @@
   },
   "alimentation . de saison . pourcentage de saison": {
     "titre": "Pourcentage de saison de l'empreinte d'un repas moyen",
-    "description": "Dans une première approche, nous avons choisi d'estimer la part de l'empreinte des produits de saison dans l'empreinte du [repas moyen français](https://www.bilans-ges.ademe.fr/documentation/UPLOAD_DOC_FR/index.htm?repas.htm)\ncalculé à partir de l'enquête INCA 3 (2017).\n\nCes produits correspondent aux fruits et légumes susceptibles d'être achetés \"directement\" de saison, mais également d'autres produits transformés, tels que\nles jus de fruits, soupes, compotes, pouvant être achetés en connaissance de la date de production du produit.\n\nNous avons choisi d'exclure les pommes de terre du calcul étant donné que la récolte est possible presque toute l'année grâce aux nombreuses variétés de pommes de terre.\n",
+    "description": "Dans une première approche, nous avons choisi d'estimer la part de l'empreinte des produits de saison dans l'empreinte du [repas moyen français](<https://www.bilans-ges.ademe.fr/documentation/UPLOAD_DOC_FR/index.htm?repas.htm>)\ncalculé à partir de l'enquête INCA 3 (2017).\n\nCes produits correspondent aux fruits et légumes susceptibles d'être achetés \"directement\" de saison, mais également d'autres produits transformés, tels que\nles jus de fruits, soupes, compotes, pouvant être achetés en connaissance de la date de production du produit.\n\nNous avons choisi d'exclure les pommes de terre du calcul étant donné que la récolte est possible presque toute l'année grâce aux nombreuses variétés de pommes de terre.\n",
     "valeur": "7.3 %"
   },
   "alimentation . nombre plats": {
@@ -2727,7 +2734,7 @@
     "valeur": 7.13
   },
   "DT . voiture . thermique . empreinte au litre": {
-    "description": "Les empreintes sont disponibles de façon assez détaillée sur [la base carbone](https://bilans-ges.ademe.fr/fr/basecarbone/donnees-consulter/liste-element?recherche=diesel), ici par exemple pour le \"diesel\". Idem pour \"essence\".\nPour les retrouver facilement, filtrez par unité \"kgCO2e/litre\" et par géographie \"France continentale\".\n\nÀ noter que pour le gazole, le FE choisi est la moyenne entre le gazole B7 et le gazole B10.\n",
+    "description": "Les empreintes sont disponibles de façon assez détaillée sur [la base carbone](<https://bilans-ges.ademe.fr/fr/basecarbone/donnees-consulter/liste-element?recherche=diesel>), ici par exemple pour le \"diesel\". Idem pour \"essence\".\nPour les retrouver facilement, filtrez par unité \"kgCO2e/litre\" et par géographie \"France continentale\".\n\nÀ noter que pour le gazole, le FE choisi est la moyenne entre le gazole B7 et le gazole B10.\n",
     "unité": "kgCO2e/l",
     "variations": [
       {
@@ -2768,7 +2775,7 @@
         "km > 0"
       ]
     },
-    "description": "Pour comprendre les différents types de carburants, [cet article pédagogique](https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html) est très utile.\n\n[Cet article](https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france) du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
+    "description": "Pour comprendre les différents types de carburants, [cet article pédagogique](<https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html>) est très utile.\n\n[Cet article](<https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france>) du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
     "par défaut": "'essence E5 ou E10'",
     "une possibilité": {
       "choix obligatoire": "oui",
@@ -3567,23 +3574,31 @@
       "20 km": 20
     }
   },
+  "informations regionales . encart trajectoire personalisé": {
+    "titre": "Votre trajectoire de réduction",
+    "description": "Cet exemple indicatif applique une réduction linéaire de 10 % par an de l'empreinte de départ jusqu'en 2030, puis de 4 % par an de l'empreinte atteinte en 2030 jusqu'en 2050. Ces taux annuels sont fixes : pour un départ en 2026, ils correspondent à une réduction de 40 % en 2030 et de 88 % en 2050. Ils sont à adapter à votre contexte et ne constituent pas un engagement de votre entreprise.",
+    "reductionRates": {
+      "rateTo2030": 0.1,
+      "rateTo2050": 0.04
+    }
+  },
   "informations regionales . transport . alternartives train": {
     "titre": "Le train qu'il vous faut !",
     "icônes": "🚗❌",
     "intensiteCouleur": 100,
-    "description": "C'est sur [SNCF Connect](https://www.sncf-connect.com/) \n"
+    "description": "C'est sur [SNCF Connect](<https://www.sncf-connect.com/>)\n"
   },
   "informations regionales . DT . voiture . covoiturage": {
     "titre": "(A personnaliser) Connaissez-vous notre application de covoiturage entre collègue !",
     "icônes": "🖥️❌",
     "intensiteCouleur": 100,
-    "description": "Trouvez un collègue près de chez vous pour covoiturer jusqu'à votre lieu de travail. Plus d'informations [ici]()\n"
+    "description": "Trouvez un collègue près de chez vous pour covoiturer jusqu'à votre lieu de travail. Plus d'informations ici.\n"
   },
   "informations regionales . DT . voiture . écoconduite": {
     "titre": "(A personnaliser) Découvrez nos ressources pour apprendre à écoconduire !",
     "icônes": "🖥️❌",
     "intensiteCouleur": 100,
-    "description": "Vidéos, témoignages, simulations avec nos ressources dédiées, vous serez bientôt un pro de l'écoconduite. Plus d'informations [ici]()\n"
+    "description": "Vidéos, témoignages, simulations avec nos ressources dédiées, vous serez bientôt un pro de l'écoconduite. Plus d'informations ici.\n"
   },
   "informations regionales . numérique . ia": {
     "titre": "(A personnaliser) L'Intelligence Artificielle (IA) n'est pas neutre environnementalement parlant !",
@@ -3595,19 +3610,19 @@
     "titre": "(A personnaliser) Adopter les bonnes pratiques de Mon Entreprise !",
     "icônes": "🖥️❌",
     "intensiteCouleur": 100,
-    "description": "Consultez toutes les bonnes pratiques numériques sur [notre guide]() accessible sur l'intranet\n"
+    "description": "Consultez toutes les bonnes pratiques numériques sur notre guide accessible sur l'intranet.\n"
   },
   "informations regionales . numérique . défi": {
     "titre": "(A personnaliser) Connaissez-vous le défi \"5 minutes de caméra\" ?",
     "icônes": "🖥️❌",
     "intensiteCouleur": 100,
-    "description": "Pour en savoir plus consultez [l'article]() accessible sur l'intranet\n"
+    "description": "Pour en savoir plus consultez l'article accessible sur l'intranet.\n"
   },
   "informations regionales . alimentation . défi": {
     "titre": "(A personnaliser) Connaissez-vous le défi \"semaine sans viande\" ?",
     "icônes": "🖥️❌",
     "intensiteCouleur": 100,
-    "description": "Pour en savoir plus consultez [l'article]() accessible sur l'intranet\n"
+    "description": "Pour en savoir plus consultez l'article accessible sur l'intranet.\n"
   },
   "numérique": {
     "titre": "Numérique",
@@ -3907,7 +3922,7 @@
   "transport . avion . court courrier . km moyen": {
     "titre": "Distance totale parcourue par les Français sur des vols court-courriers en 2016",
     "unité": "km",
-    "description": "Données 2016 issues de ce [document](https://www.statistiques.developpement-durable.gouv.fr/sites/default/files/2018-11/datalab-essentiel-138-mobilite-longue-distance-2016-fevrier2018.pdf) du MTE, notamment ce tableau :\n<img width=\"650\" alt=\"image\" src=\"https://user-images.githubusercontent.com/55186402/212713769-96dce8f6-c5f4-4ae5-8456-8764adb2d84d.png\">\n",
+    "description": "Données 2016 issues de ce [document](<https://www.statistiques.developpement-durable.gouv.fr/sites/default/files/2018-11/datalab-essentiel-138-mobilite-longue-distance-2016-fevrier2018.pdf>) du MTE, notamment ce tableau :\n<img width=\"650\" alt=\"image\" src=\"https://user-images.githubusercontent.com/55186402/212713769-96dce8f6-c5f4-4ae5-8456-8764adb2d84d.png\">\n",
     "valeur": 2700000000
   },
   "transport . avion . moyen courrier": {
@@ -3951,7 +3966,7 @@
   "transport . avion . moyen courrier . km moyen": {
     "titre": "Distance totale parcourue par les Français sur des vols moyen-courrier en 2016",
     "unité": "km",
-    "description": "Données 2016 issues de ce [document](https://www.statistiques.developpement-durable.gouv.fr/sites/default/files/2018-11/datalab-essentiel-138-mobilite-longue-distance-2016-fevrier2018.pdf) du MTE, notamment ce tableau :\n<img width=\"650\" alt=\"image\" src=\"https://user-images.githubusercontent.com/55186402/212713769-96dce8f6-c5f4-4ae5-8456-8764adb2d84d.png\">\n",
+    "description": "Données 2016 issues de ce [document](<https://www.statistiques.developpement-durable.gouv.fr/sites/default/files/2018-11/datalab-essentiel-138-mobilite-longue-distance-2016-fevrier2018.pdf>) du MTE, notamment ce tableau :\n<img width=\"650\" alt=\"image\" src=\"https://user-images.githubusercontent.com/55186402/212713769-96dce8f6-c5f4-4ae5-8456-8764adb2d84d.png\">\n",
     "valeur": 8400000000
   },
   "transport . avion . long courrier": {
@@ -3996,7 +4011,7 @@
   "transport . avion . long courrier . km moyen": {
     "titre": "Distance totale parcourue par les Français sur des vols long-courriers en 2016",
     "unité": "km",
-    "description": "Données 2016 issues de ce [document](https://www.statistiques.developpement-durable.gouv.fr/sites/default/files/2018-11/datalab-essentiel-138-mobilite-longue-distance-2016-fevrier2018.pdf) du MTE, notamment ce tableau :\n<img width=\"650\" alt=\"image\" src=\"https://user-images.githubusercontent.com/55186402/212713769-96dce8f6-c5f4-4ae5-8456-8764adb2d84d.png\">\n",
+    "description": "Données 2016 issues de ce [document](<https://www.statistiques.developpement-durable.gouv.fr/sites/default/files/2018-11/datalab-essentiel-138-mobilite-longue-distance-2016-fevrier2018.pdf>) du MTE, notamment ce tableau :\n<img width=\"650\" alt=\"image\" src=\"https://user-images.githubusercontent.com/55186402/212713769-96dce8f6-c5f4-4ae5-8456-8764adb2d84d.png\">\n",
     "valeur": 101800000000
   },
   "transport . avion . croissance 2016 2019": {
@@ -5262,7 +5277,7 @@
     "valeur": 7.13
   },
   "transport . voiture . thermique . empreinte au litre": {
-    "description": "Les empreintes sont disponibles de façon assez détaillée sur [la base carbone](https://bilans-ges.ademe.fr/fr/basecarbone/donnees-consulter/liste-element?recherche=diesel), ici par exemple pour le \"diesel\". Idem pour \"essence\".\nPour les retrouver facilement, filtrez par unité \"kgCO2e/litre\" et par géographie \"France continentale\".\n\nÀ noter que pour le gazole, le FE choisi est la moyenne entre le gazole B7 et le gazole B10.\n",
+    "description": "Les empreintes sont disponibles de façon assez détaillée sur [la base carbone](<https://bilans-ges.ademe.fr/fr/basecarbone/donnees-consulter/liste-element?recherche=diesel>), ici par exemple pour le \"diesel\". Idem pour \"essence\".\nPour les retrouver facilement, filtrez par unité \"kgCO2e/litre\" et par géographie \"France continentale\".\n\nÀ noter que pour le gazole, le FE choisi est la moyenne entre le gazole B7 et le gazole B10.\n",
     "unité": "kgCO2e/l",
     "variations": [
       {
@@ -5305,7 +5320,7 @@
         "km > 0"
       ]
     },
-    "description": "Pour comprendre les différents types de carburants, [cet article pédagogique](https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html) est très utile.\n\n[Cet article](https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france) du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
+    "description": "Pour comprendre les différents types de carburants, [cet article pédagogique](<https://www.francetvinfo.fr/economie/automobile/essence/les-carburants-changent-de-nom-a-la-pompe-voici-comment-vous-y-retrouver_2967013.html>) est très utile.\n\n[Cet article](<https://www.ecologie.gouv.fr/carburants-et-combustibles-autorises-en-france>) du ministère de l'Écologie explique plus en détail les carburants légaux en France.\n\n> Attention, si le type de carburant fait varier de façon significative l'empreinte climat au litre, la consommation en litre par 100km elle aussi varie. Veillez à saisir une consommation au litre basée sur votre moyenne réelle.\n",
     "par défaut": "'essence E5 ou E10'",
     "une possibilité": {
       "choix obligatoire": "oui",
@@ -5839,7 +5854,8 @@
       "alimentation . repas . viande faible empreinte",
       "alimentation . devenir végétarien",
       "alimentation . devenir végétalien",
-      "alimentation . boisson . réduire café . remplace un café par jour par thé"
+      "alimentation . boisson . réduire café . remplace un café par jour par thé",
+      "alimentation . boisson . réduire chocolat chaud . max un par jour"
     ],
     "informations": ["informations regionales . alimentation . défi"],
     "somme": ["alimentation . repas", "alimentation . boisson"]

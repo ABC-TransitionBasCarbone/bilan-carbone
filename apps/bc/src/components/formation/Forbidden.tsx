@@ -14,7 +14,7 @@ const ForbiddenAccess = ({ environment }: Props) => {
   return (
     <Block title={t('title')} as="h1">
       <div className="flex-col">
-        <p className="mb1">{customRich(t, 'message', undefined, environment)}</p>
+        <p className="mb1">{customRich(t, 'message', {}, environment, true)}</p>
         <Link href="/">{t('backToHome')}</Link>
       </div>
     </Block>

@@ -122,9 +122,10 @@ const SignUpFormCut = () => {
               t,
               message,
               {
-                support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
+                supportUrl: `mailto:${contactMail}`,
               },
-              Environment.CUT,
+              undefined,
+              true,
             )}
           </p>
         )}

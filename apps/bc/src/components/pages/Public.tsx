@@ -36,7 +36,7 @@ const PublicPage = ({ question, children, environment = Environment.BC }: Props)
     <PublicContainer>
       <div className={classNames(styles.info, 'grow p2 text-center')}>
         <p className="title-h4 mb1">{customRich(t, 'welcome')}</p>
-        <p className={styles.richLinks}>{customRich(t, 'explanation', {}, environment)}</p>
+        <p className={styles.richLinks}>{customRich(t, 'explanation', {}, environment, true)}</p>
         <Image
           src="/logos/monogramme_BC_noir.png"
           alt="logo"

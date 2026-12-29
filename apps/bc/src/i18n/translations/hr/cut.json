@@ -13,7 +13,7 @@
     "clear": "Izbriši vrijednost",
     "Unknown CNC": "Ovaj CNC kod nije prepoznat. Provjerite unos ili se obratite podršci ako mislite da je riječ o pogrešci.",
     "Unknown SIRET or CNC": "Ovaj Siret ili CNC kod nije prepoznat. Provjerite unos ili se obratite podršci ako mislite da je riječ o pogrešci.",
-    "Not authorized": "Ovaj email već je registriran s CUT računom ili je došlo do problema pri njegovoj izradi. Slobodno pogledajte <link>česta pitanja</link> ili se obratite <support>podršci</support> ako mislite da je riječ o pogrešci.",
+    "Not authorized": "Ovaj email već je registriran s CUT računom ili je došlo do problema pri njegovoj izradi. Slobodno pogledajte [česta pitanja](<{faqUrl}>) ili se obratite [podršci](<{supportUrl}>) ako mislite da je riječ o pogrešci.",
     "validation": {
       "siretOrCNC": "Unesite broj CNC (preporučeno) ili Siret"
     }
@@ -35,7 +35,7 @@
     },
     "title": "Izračun vašeg pojednostavljenog ugljičnog otiska omogućit će vam da:",
     "alert": {
-      "info": "Kalkulator Count omogućuje vam procjenu utjecaja vaše djelatnosti na klimu. To je prije svega alat za podizanje svijesti. Nije riječ o postupku niskougljične tranzicije, već o pojednostavljenom ugljičnom otisku — u smislu <link>Vodiča za komunikaciju o ugljičnom računovodstvu</link> — usmjerenom na glavne kategorije emisija povezane s djelatnošću kino dvorana."
+      "info": "Kalkulator Count omogućuje vam procjenu utjecaja vaše djelatnosti na klimu. To je prije svega alat za podizanje svijesti. Nije riječ o postupku niskougljične tranzicije, već o pojednostavljenom ugljičnom otisku — u smislu [Vodiča za komunikaciju o ugljičnom računovodstvu](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — usmjerenom na glavne kategorije emisija povezane s djelatnošću kino dvorana."
     },
     "info": {
       "0": "Razumjeti mjerenje utjecaja vaše ustanove",
@@ -89,7 +89,7 @@
       "export": "Izvezi moje rezultate"
     },
     "results": {
-      "simplifiedFeedback": "Bravo! Upravo ste izradili pojednostavljeni ugljični otisak svog kina. To je izvrstan uvod u ugljično računovodstvo! Zahvaljujemo vam što ćete ispuniti <questionnaire>ovaj upitnik</questionnaire> kako biste nam pomogli poboljšati alat i ispraviti eventualne pogreške!",
+      "simplifiedFeedback": "Bravo! Upravo ste izradili pojednostavljeni ugljični otisak svog kina. To je izvrstan uvod u ugljično računovodstvo! Zahvaljujemo vam što ćete ispuniti [<strong>ovaj upitnik</strong>](<{questionnaireUrl}>) kako biste nam pomogli poboljšati alat i ispraviti eventualne pogreške!",
       "intensities": {
         "screen": "ekran",
         "entrie": "ulaznica",
@@ -144,7 +144,7 @@
     "CreateFirstStudyDetails": "Krećemo s vašim prvim otiskom! Ispunite prve informacije poput datuma, naziva...",
     "CreateFirstEmissionSource": "Odgovorite na prva pitanja",
     "CreateFirstEmissionSourceDetails": "Idite na prvu kategoriju/potkategoriju koju želite ispuniti! Odgovorite na pitanja.",
-    "finished": "Spremni ste započeti s korištenjem COUNT-a! Slobodno pogledajte <faq>česta pitanja</faq> ili nas kontaktirajte u slučaju potrebe."
+    "finished": "Spremni ste započeti s korištenjem COUNT-a! Slobodno pogledajte [česta pitanja](<{faqUrl}>) ili nas kontaktirajte u slučaju potrebe."
   },
   "actuality": {
     "title": "Novosti COUNT-a"
@@ -158,7 +158,7 @@
     "welcome": "Dobrodošli na",
     "subtext": "Prvi kalkulator ekološkog utjecaja namijenjen kino dvoranama.",
     "explanation": "Ovaj alat razvila je udruga <b>CUT! Cinéma Uni pour la Transition,</b> u suradnji s <b>ABC, association pour la Transition bas carbone.</b>",
-    "question": "Imate pitanje? Pročitajte <faq>česta pitanja</faq> ili nas <support>kontaktirajte</support>!",
+    "question": "Imate pitanje? Pročitajte [česta pitanja](<{faqUrl}>) ili nas [kontaktirajte](<{supportUrl}>)!",
     "explanation2": "Operacija koju podupire država u okviru programa «Soutenir les alternatives vertes 2» iz France 2030, kojim upravlja Banque des Territoires (Caisse des Dépôts).",
     "form": {
       "activate": "Stvori moj račun"

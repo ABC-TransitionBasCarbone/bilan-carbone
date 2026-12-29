@@ -4,7 +4,6 @@ import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { getEnvVarClient } from '@abc-transitionbascarbone/common/utils/environmentClient'
 import { Alert } from '@mui/material'
 import { getTranslations } from 'next-intl/server'
-import Link from 'next/link'
 
 interface Props {
   environment: Environment
@@ -12,7 +11,6 @@ interface Props {
 
 const CannotCreateStudy = async ({ environment }: Props) => {
   const t = await getTranslations('study')
-  const tLinks = await getTranslations('links')
   const supportEmail = getEnvVarClient('SUPPORT_EMAIL', environment)
 
   return (
@@ -23,19 +21,18 @@ const CannotCreateStudy = async ({ environment }: Props) => {
         slotProps={{ message: { className: 'grow flex align-center justify-between gapped' } }}
       >
         <div>
+          <p>{customRich(t, 'cannotCreateStudy', {}, environment)}</p>
           <p>
-            {customRich(t, 'cannotCreateStudy', {
-              link: (children) => (
-                <Link href="https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/">{children}</Link>
-              ),
-            })}
-          </p>
-          <p>
-            {customRich(t, 'canCreateFootPrint', {
-              link: (children) => <Link href="/mes-empreintes">{children}</Link>,
-              faq: (children) => <Link href={tLinks('faqUrl')}>{children}</Link>,
-              support: (children) => <Link href={`mailto:${supportEmail}`}>{children}</Link>,
-            })}
+            {customRich(
+              t,
+              'canCreateFootPrint',
+              {
+                footprintsPageUrl: '/mes-empreintes',
+                supportUrl: `mailto:${supportEmail}`,
+              },
+              undefined,
+              true,
+            )}
           </p>
         </div>
       </Alert>

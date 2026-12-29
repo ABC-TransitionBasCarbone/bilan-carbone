@@ -6,15 +6,15 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 import Toast, { ToastColors } from './Toast'
 
 interface SnackbarMessage {
-  message: string
+  message: ReactNode
   type: ToastColors
   key: number
   duration?: number
 }
 
 interface ToastContextType {
-  showErrorToast: (message: string, duration?: number) => void
-  showSuccessToast: (message: string, duration?: number) => void
+  showErrorToast: (message: ReactNode, duration?: number) => void
+  showSuccessToast: (message: ReactNode, duration?: number) => void
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined)
@@ -40,15 +40,15 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     }
   }, [snackPack, messageInfo, open])
 
-  const addToast = (message: string, type: ToastColors, duration?: number) => {
+  const addToast = (message: ReactNode, type: ToastColors, duration?: number) => {
     setSnackPack((prev) => [...prev, { message, type, key: new Date().getTime(), duration }])
   }
 
-  const showErrorToast = (message: string, duration?: number) => {
+  const showErrorToast = (message: ReactNode, duration?: number) => {
     addToast(message, 'error', duration)
   }
 
-  const showSuccessToast = (message: string, duration?: number) => {
+  const showSuccessToast = (message: ReactNode, duration?: number) => {
     addToast(message, 'success', duration)
   }
 

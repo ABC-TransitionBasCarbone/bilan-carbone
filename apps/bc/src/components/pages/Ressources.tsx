@@ -7,7 +7,6 @@ import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { Alert, Card } from '@mui/material'
 import classNames from 'classnames'
 import { getTranslations } from 'next-intl/server'
-import Link from 'next/link'
 import RessourceLinks from '../ressources/RessourceLinks'
 import styles from './Ressources.module.css'
 
@@ -49,11 +48,7 @@ const RessourcesPage = async ({ environment }: Props) => {
                   className={styles.partnerLogoImage}
                 />
               </div>
-              <div className={styles.partnerName}>
-                <Link href="https://mouvement-tilt.com/" target="_blank" rel="noreferrer noopener">
-                  Mouvement Tilt
-                </Link>
-              </div>
+              <div className={styles.partnerName}>{customRich(t, 'partners.mouvementTilt', {}, environment)}</div>
             </Card>
             <Card component="article" className={styles.partnerCard}>
               <div className={styles.partnerLogo}>
@@ -65,11 +60,7 @@ const RessourcesPage = async ({ environment }: Props) => {
                   className={classNames(styles.partnerLogoImage, styles.partnerLogoImageUdes)}
                 />
               </div>
-              <div className={styles.partnerName}>
-                <Link href="https://www.udes.fr/" target="_blank" rel="noreferrer noopener">
-                  UDES
-                </Link>
-              </div>
+              <div className={styles.partnerName}>{customRich(t, 'partners.udes', {}, environment)}</div>
             </Card>
           </div>
         </div>

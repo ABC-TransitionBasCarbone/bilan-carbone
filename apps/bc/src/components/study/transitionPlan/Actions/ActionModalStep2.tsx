@@ -9,7 +9,6 @@ import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { Checkbox, ListItemText, MenuItem } from '@mui/material'
 import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
-import Link from 'next/link'
 import { useMemo } from 'react'
 import { Control, useWatch } from 'react-hook-form'
 
@@ -60,11 +59,7 @@ const ActionModalStep2 = ({ control }: Props) => {
           />
           <p>
             {customRich(tRelevance, 'learnMore', {
-              link: (children) => (
-                <Link href={tDocumentation('actionRelevance')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
+              actionRelevanceUrl: tDocumentation('actionRelevance'),
             })}
           </p>
         </GlossaryIconModal>

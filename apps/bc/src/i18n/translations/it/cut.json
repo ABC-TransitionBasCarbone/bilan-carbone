@@ -13,7 +13,7 @@
     "clear": "Cancella il valore",
     "Unknown CNC": "Questo codice CNC non è riconosciuto. Verifica i dati inseriti o contatta l'assistenza se ritieni che si tratti di un errore.",
     "Unknown SIRET or CNC": "Questo Siret o codice CNC non è riconosciuto. Verifica i dati inseriti o contatta l'assistenza se ritieni che si tratti di un errore.",
-    "Not authorized": "Questa email è già registrata con un account CUT oppure si è verificato un problema durante la sua creazione. Non esitare a consultare <link>le FAQ</link> o a contattare <support>l'assistenza</support> se ritieni che si tratti di un errore.",
+    "Not authorized": "Questa email è già registrata con un account CUT oppure si è verificato un problema durante la sua creazione. Non esitare a consultare [le FAQ](<{faqUrl}>) o a contattare [l'assistenza](<{supportUrl}>) se ritieni che si tratti di un errore.",
     "validation": {
       "siretOrCNC": "Inserisci un numero CNC (consigliato) o Siret"
     }
@@ -35,7 +35,7 @@
     },
     "title": "Calcolare la tua impronta di carbonio semplificata ti permetterà di:",
     "alert": {
-      "info": "Il calcolatore Count ti permette di stimare l'impatto sul clima della tua attività. È prima di tutto uno strumento di sensibilizzazione. Non si tratta di un percorso di transizione a basse emissioni di carbonio, ma di un'impronta di carbonio semplificata — ai sensi della <link>Guida alla comunicazione sulla contabilità del carbonio</link> — incentrata sulle principali categorie di emissioni legate all'attività delle sale cinematografiche."
+      "info": "Il calcolatore Count ti permette di stimare l'impatto sul clima della tua attività. È prima di tutto uno strumento di sensibilizzazione. Non si tratta di un percorso di transizione a basse emissioni di carbonio, ma di un'impronta di carbonio semplificata — ai sensi della [Guida alla comunicazione sulla contabilità del carbonio](<https://www.bilancarbone-methode.com/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — incentrata sulle principali categorie di emissioni legate all'attività delle sale cinematografiche."
     },
     "info": {
       "0": "Comprendere la misurazione dell'impatto della tua sede",
@@ -89,7 +89,7 @@
       "export": "Esporta i miei risultati"
     },
     "results": {
-      "simplifiedFeedback": "Bravo! Hai appena realizzato l'impronta di carbonio semplificata del tuo cinema. È un'ottima introduzione alla contabilità del carbonio! Ti ringraziamo di voler compilare <questionnaire>questo questionario</questionnaire>, per aiutarci a migliorare lo strumento e a correggere eventuali bug!",
+      "simplifiedFeedback": "Bravo! Hai appena realizzato l'impronta di carbonio semplificata del tuo cinema. È un'ottima introduzione alla contabilità del carbonio! Ti ringraziamo di voler compilare [<strong>questo questionario</strong>](<{questionnaireUrl}>), per aiutarci a migliorare lo strumento e a correggere eventuali bug!",
       "intensities": {
         "screen": "schermo",
         "entrie": "ingresso",
@@ -144,7 +144,7 @@
     "CreateFirstStudyDetails": "Si parte con la tua prima impronta! Compila le prime informazioni come la data, il nome...",
     "CreateFirstEmissionSource": "Rispondi alle prime domande",
     "CreateFirstEmissionSourceDetails": "Vai alla prima categoria/sottocategoria che desideri compilare! Rispondi alle domande.",
-    "finished": "Sei pronto a iniziare a usare COUNT! Non esitare a consultare le <faq>FAQ</faq> o a contattarci in caso di necessità."
+    "finished": "Sei pronto a iniziare a usare COUNT! Non esitare a consultare le [FAQ](<{faqUrl}>) o a contattarci in caso di necessità."
   },
   "actuality": {
     "title": "Le novità di COUNT"
@@ -158,7 +158,7 @@
     "welcome": "Benvenuto/a su",
     "subtext": "Il primo calcolatore di impatto ecologico dedicato alle sale cinematografiche.",
     "explanation": "Questo strumento è stato sviluppato dall'associazione <b>CUT! Cinéma Uni pour la Transition,</b> in collaborazione con <b>l'ABC, association pour la Transition bas carbone.</b>",
-    "question": "Hai una domanda? Leggi le <faq>FAQ</faq> o <support>contattaci</support>!",
+    "question": "Hai una domanda? Leggi le [FAQ](<{faqUrl}>) o [contattaci](<{supportUrl}>)!",
     "explanation2": "Operazione sostenuta dallo Stato francese nell'ambito del programma «Soutenir les alternatives vertes 2» di France 2030, gestito dalla Banque des Territoires (Caisse des Dépôts).",
     "form": {
       "activate": "Crea il mio account"

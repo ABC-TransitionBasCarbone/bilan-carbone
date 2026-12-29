@@ -16,7 +16,7 @@
     "clear": "Clear the value",
     "Unknown CNC": "This CNC code is not recognised. Please check your entry or contact support if you believe this is an error.",
     "Unknown SIRET or CNC": "This Siret or CNC code is not recognised. Please check your entry or contact support if you believe this is an error.",
-    "Not authorized": "This email is already registered with a CUT account, or there was a problem creating it. Feel free to check <link>the FAQ</link> or contact <support>support</support> if you believe this is an error.",
+    "Not authorized": "This email is already registered with a CUT account, or there was a problem creating it. Feel free to check [the FAQ](<{faqUrl}>) or contact [support](<{supportUrl}>) if you believe this is an error.",
     "validation": {
       "siretOrCNC": "Please enter a CNC number (recommended) or Siret"
     }
@@ -38,7 +38,7 @@
     },
     "title": "Calculating your simplified carbon footprint will allow you to:",
     "alert": {
-      "info": "The Count calculator lets you estimate the climate impact of your activity. It is above all an awareness-raising tool. It is not a low-carbon transition approach but a simplified carbon footprint — in the sense of the <link>Guide to communicating about carbon accounting</link> — focused on the main emission categories linked to cinema operations."
+      "info": "The Count calculator lets you estimate the climate impact of your activity. It is above all an awareness-raising tool. It is not a low-carbon transition approach but a simplified carbon footprint — in the sense of the [Guide to communicating about carbon accounting](<https://www.bilancarbone-methode.com/english/annexes/annexes/annexe-9-ressources-pour-la-mobilisation/guide-de-communication-au-bilan-carbone-r>) — focused on the main emission categories linked to cinema operations."
     },
     "info": {
       "0": "Understand the impact assessment of your establishment",
@@ -92,7 +92,7 @@
       "export": "Export my results"
     },
     "results": {
-      "simplifiedFeedback": "Well done! You have just completed the simplified carbon footprint of your cinema. It is an excellent introduction to carbon accounting! Please kindly fill in <questionnaire>this questionnaire</questionnaire> to help us improve the tool and fix any bugs!",
+      "simplifiedFeedback": "Well done! You have just completed the simplified carbon footprint of your cinema. It is an excellent introduction to carbon accounting! Please kindly fill in [<strong>this questionnaire</strong>](<{questionnaireUrl}>) to help us improve the tool and fix any bugs!",
       "intensities": {
         "screen": "screen",
         "entrie": "admission",
@@ -147,7 +147,7 @@
     "CreateFirstStudyDetails": "Off you go with your first footprint! Fill in the initial information such as the date, the name...",
     "CreateFirstEmissionSource": "Answer the first questions",
     "CreateFirstEmissionSourceDetails": "Go to the first category/sub-category you want to fill in! Answer the questions.",
-    "finished": "You are ready to start using COUNT! Feel free to check the <faq>FAQ</faq> or contact us if needed."
+    "finished": "You are ready to start using COUNT! Feel free to check the [FAQ](<{faqUrl}>) or contact us if needed."
   },
   "actuality": {
     "title": "COUNT news"
@@ -161,7 +161,7 @@
     "welcome": "Welcome to",
     "subtext": "The first environmental impact calculator dedicated to cinemas.",
     "explanation": "This tool was developed by the association <b>CUT! Cinéma Uni pour la Transition,</b> in cooperation with <b>ABC, the Association for Building the Low Carbon Transition.</b>",
-    "question": "A question? Read the <faq>FAQ</faq> or <support>contact us</support>!",
+    "question": "A question? Read the [FAQ](<{faqUrl}>) or [contact us](<{supportUrl}>)!",
     "explanation2": "Operation supported by the French State under the “Soutenir les alternatives vertes 2” scheme of France 2030, operated by the Banque des Territoires (Caisse des Dépôts).",
     "form": {
       "activate": "Create my account"

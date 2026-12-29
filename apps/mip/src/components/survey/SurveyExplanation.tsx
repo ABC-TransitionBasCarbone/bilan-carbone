@@ -1,10 +1,9 @@
 'use client'
 
-import { PARTNER_LOGOS } from '@/constants/logos'
 import { Button, Container, Typography } from '@mui/material'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
-import Image from 'next/image'
+import PartnerLogos from './PartnerLogos'
 import styles from './Survey.module.css'
 
 interface Props {
@@ -29,29 +28,7 @@ const SurveyExplanation = ({ onStart }: Props) => {
       </Container>
 
       <Container maxWidth="lg" className={classNames(styles.explanationCard, 'pt2', 'pb2')}>
-        <div
-          className={classNames(
-            'wrap',
-            'overflow-hidden',
-            'justify-center',
-            'align-center',
-            'gapped075',
-            'pb-2',
-            'mb2',
-          )}
-        >
-          {PARTNER_LOGOS.map((logo) => (
-            <div key={logo.src} className={classNames(styles.logoSlot, 'flex-cc')}>
-              <Image
-                src={logo.src}
-                alt={logo.alt}
-                fill
-                sizes="(max-width: 768px) 38vw, 168px"
-                className={styles.logoFit}
-              />
-            </div>
-          ))}
-        </div>
+        <PartnerLogos />
 
         <section className={classNames('mb2')}>
           <Typography variant="h4" component="h2" className={styles.explanationTitle}>

@@ -10,7 +10,10 @@ import LoadingButton from '@abc-transitionbascarbone/common/components/base/Load
 import { FormTextField } from '@abc-transitionbascarbone/common/components/form/TextField'
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'
 import Modal from '@abc-transitionbascarbone/common/components/modals/Modal'
+import { Environment } from '@abc-transitionbascarbone/common/db/enums'
 import { useToast } from '@abc-transitionbascarbone/common/ui'
+import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
+import { getEnvVarClient } from '@abc-transitionbascarbone/common/utils/environmentClient'
 import { zodResolver } from '@hookform/resolvers/zod'
 import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined'
 import { useTranslations } from 'next-intl'
@@ -32,6 +35,7 @@ const NewCourseSessionTraineeForm = ({ sessionId }: Props) => {
   const t = useTranslations('courseSessions')
   const tMember = useTranslations('newMember')
   const tAction = useTranslations('common.action')
+  const supportEmail = getEnvVarClient('SUPPORT_EMAIL', Environment.COURSE_BC)
   const router = useRouter()
   const { callServerFunction } = useServerFunction()
   const { showSuccessToast } = useToast()
@@ -49,7 +53,8 @@ const NewCourseSessionTraineeForm = ({ sessionId }: Props) => {
 
   const onSubmit = async (command: AddCourseSessionTraineeCommand) => {
     const result = await callServerFunction(() => addCourseSessionTrainee(sessionId, command), {
-      getErrorMessage: (message) => (t.has(message) ? t(message) : ''),
+      getErrorMessage: (message) =>
+        tMember.has(message) ? customRich(tMember, message, { supportUrl: `mailto:${supportEmail}` }) : '',
     })
     if (!result.success) {
       return

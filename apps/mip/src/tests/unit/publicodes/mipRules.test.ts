@@ -85,6 +85,20 @@ describe('mip-rules', () => {
     expect(engine.evaluate('transport . voiture . km').nodeValue).toBe(250)
   })
 
+  it('keeps action parameter defaults without restoring unanswered survey defaults', () => {
+    const engine = createMipEngineWithoutDefaults(
+      {
+        bilan: { question: 'Survey value', 'par défaut': 10 },
+        action: { valeur: 'paramètre' },
+        'action . paramètre': { question: 'Action parameter', 'par défaut': 1 },
+      },
+      ['action'],
+    )
+
+    expect(engine.evaluate('bilan').nodeValue).toBe(0)
+    expect(engine.evaluate('action').nodeValue).toBe(1)
+  })
+
   it('evaluates presence questions used by their parent applicability without defaults', () => {
     const engine = createMipEngineWithoutDefaults({
       bilan: { somme: ['DT'] },
@@ -1029,6 +1043,7 @@ describe('mip-rules', () => {
   it('reads somme from formule and variations', () => {
     expect(getSomme({ formule: { somme: ['a'] } })).toEqual(['a'])
     expect(getSomme({ variations: [{ alors: { somme: ['b'] } }] })).toEqual(['b'])
+    expect(getSomme({ variations: [{ alors: { somme: ['b'] } }, { sinon: { somme: ['c'] } }] })).toEqual(['b', 'c'])
     expect(getSomme({ variations: [{ alors: 'other rule' }] })).toBeUndefined()
     expect(getSomme({ somme: ['a', 1] })).toBeUndefined()
   })

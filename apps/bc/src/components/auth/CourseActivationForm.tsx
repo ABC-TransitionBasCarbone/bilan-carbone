@@ -14,7 +14,6 @@ import { CourseEnvironment, getEnvRoute } from '@abc-transitionbascarbone/common
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Checkbox, FormControl, FormControlLabel, FormHelperText } from '@mui/material'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -157,9 +156,10 @@ const CourseActivationForm = ({ environment = Environment.COURSE_BC }: Props) =>
               t,
               message,
               {
-                support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
+                supportUrl: `mailto:${contactMail}`,
               },
-              environment,
+              undefined,
+              true,
             )}
           </p>
         )}

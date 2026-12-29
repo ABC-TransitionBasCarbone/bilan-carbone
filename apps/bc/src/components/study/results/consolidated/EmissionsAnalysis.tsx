@@ -11,7 +11,6 @@ import { formatNumber } from '@abc-transitionbascarbone/common/utils/number'
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined'
 import classNames from 'classnames'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useState } from 'react'
 import styles from '../ResultsContainer.module.css'
 import ResultsTableAndGraphs from '../ResultsTableAndGraphs'
@@ -120,11 +119,7 @@ const EmissionsAnalysis = ({
         <GlossaryModal glossary={glossary} label="results-analysis" t={t} onClose={() => setGlossary('')}>
           <span>
             {customRich(tGlossary, `${glossary}Description`, {
-              link: (children) => (
-                <Link href={tDocumentation('dependencyAndResponsability')} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </Link>
-              ),
+              dependencyResponsibilityUrl: tDocumentation('dependencyAndResponsability'),
             })}
           </span>
         </GlossaryModal>

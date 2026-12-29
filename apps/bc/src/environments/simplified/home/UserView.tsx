@@ -127,17 +127,7 @@ const UserView = async ({ account }: Props) => {
         </Box>
         {hasAlert && (
           <Alert severity="info" className="mb-2">
-            {customRich(t, 'alert.info', {
-              link: (chunks) => (
-                <Link
-                  href="https://www.guide-communication-climat.fr/definitions/approches-de-comptabilite-carbone"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {chunks}
-                </Link>
-              ),
-            })}
+            {customRich(t, 'alert.info', {}, account.environment)}
           </Alert>
         )}
       </Box>

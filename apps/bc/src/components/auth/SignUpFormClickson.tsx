@@ -214,9 +214,10 @@ const SignUpFormClickson = () => {
               t,
               message,
               {
-                support: (children) => <Link href={`mailto:${contactMail}`}>{children}</Link>,
+                supportUrl: `mailto:${contactMail}`,
               },
-              Environment.CLICKSON,
+              undefined,
+              true,
             )}
           </p>
         )}

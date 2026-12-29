@@ -62,7 +62,7 @@ const PublicCutPage = ({ children, question }: Props) => {
               <Divider sx={{ borderColor: 'primary.contrastText' }} className={styles.divider} />
             </div>
             <Typography className={classNames(styles.explanation, styles.richLinksCut)}>
-              {customRich(t, 'explanation', {}, Environment.CUT)}
+              {customRich(t, 'explanation', {}, Environment.CUT, true)}
             </Typography>
           </Box>
         </Box>

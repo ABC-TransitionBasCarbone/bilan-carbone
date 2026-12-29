@@ -338,6 +338,7 @@ jobs:
         group:
           - auth
           - campaigns
+          - survey
     defaults:
       run:
         working-directory: apps/mip
