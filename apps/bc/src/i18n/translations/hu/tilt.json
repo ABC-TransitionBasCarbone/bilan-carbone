@@ -14,7 +14,7 @@
     "siret": "Siret",
     "siretPlaceholder": "Az Ön Siret-száma",
     "siretRequired": "Adjon meg egy Siret-számot",
-    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy Tilt-fiókkal, vagy ez a SIRET nem érvényes. Nyugodtan tekintse meg a <faq>gyakori kérdéseket</faq>, vagy forduljon az <support>ügyfélszolgálathoz</support>, ha úgy gondolja, hogy hibáról van szó.",
+    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy Tilt-fiókkal, vagy ez a SIRET nem érvényes. Nyugodtan tekintse meg a [gyakori kérdéseket](<{faqUrl}>), vagy forduljon az [ügyfélszolgálathoz](<{supportUrl}>), ha úgy gondolja, hogy hibáról van szó.",
     "Not association SIRET": "Ennek az eszköznek a használata egyesületek számára van fenntartva. Kérjük, használja a Bilan Carbone®+ klasszikus verzióját.",
     "validation": {
       "siret": "Adjon meg egy Siret-számot"
@@ -104,10 +104,10 @@
       }
     },
     "flow": {
-      "info": "Letölthet egy példát az áramlások feltérképezésére, amely segít elkészíteni a sajátját. Ezt követően, ha be szeretné nyújtani saját áramlástérképét, hogy más egyesületeknek munkaalapot biztosítson, kérjük, küldje el a következő címre: <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Letölthet egy példát az áramlások feltérképezésére, amely segít elkészíteni a sajátját. Ezt követően, ha be szeretné nyújtani saját áramlástérképét, hogy más egyesületeknek munkaalapot biztosítson, kérjük, küldje el a következő címre: [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "dependencyMatrix": {
-      "info": "Letölthet egy példát a kockázati és függőségi mátrixra, amely segít elkészíteni a sajátját. Ezt követően, ha be szeretné nyújtani saját áramlástérképét, hogy más egyesületeknek munkaalapot biztosítson, kérjük, küldje el a következő címre: <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Letölthet egy példát a kockázati és függőségi mátrixra, amely segít elkészíteni a sajátját. Ezt követően, ha be szeretné nyújtani saját áramlástérképét, hogy más egyesületeknek munkaalapot biztosítson, kérjük, küldje el a következő címre: [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "firstSimplifiedStudyMessage": "Itt az ideje, hogy belevágjon! Meghívjuk, hogy hozza létre első Lenyomatát.",
     "createFirstSimplifiedStudy": "Első Lenyomatom létrehozása",
@@ -128,7 +128,7 @@
         "button": "Küldje el visszajelzéseit! ✨",
         "title": "Küldje el visszajelzéseit! ✨"
       },
-      "simplifiedFeedback": "Gratulálunk! Éppen elkészítette egyesülete egyszerűsített szénlábnyomát. Ez kiváló bevezetés a szén-elszámolásba! Most <b>a kapott eredmények alapján cselekednie kell</b>, mivel minden szén-elszámolási megközelítés elsődleges célja a <b>ÜHG-kibocsátás csökkentése</b> kell, hogy legyen. Tartsa szem előtt, hogy a kibocsátás csökkentése nem feltétlenül kell, hogy a tevékenység visszaszorításával járjon, különösen akkor, ha az lehetővé teszi mások kibocsátásának elkerülését, vagy jelentős társadalmi haszonnal jár. Ez különösen fontos az egyesületek esetében.<br></br><br></br> Arra biztatjuk, hogy jövőre ismételje meg ezt az egyszerűsített szénlábnyom-számítást, hogy ellenőrizze, jó úton halad-e, vagy még jobb, ha <b>egy valódi Bilan Carbone®-t készít</b>, hogy pontosabban becsülhesse meg kibocsátásait és valódi átállási tervet dolgozzon ki! Az induláshoz mi sem egyszerűbb: elég, ha elsajátítja a módszert, vagy beiratkozik a Mouvement Tilt Tilt Envol programjára. További információ [itt](<{tiltProgramUrl}>)! <br></br><br></br> Ha visszajelzése van az eszközzel kapcsolatban, ne habozzon megosztani velünk az oldal tetején elérhető visszajelzési kérdőíven keresztül, vagy e-mailben a <support>support</support> címen."
+      "simplifiedFeedback": "Gratulálunk! Éppen elkészítette egyesülete egyszerűsített szénlábnyomát. Ez kiváló bevezetés a szén-elszámolásba! Most <b>a kapott eredmények alapján cselekednie kell</b>, mivel minden szén-elszámolási megközelítés elsődleges célja a <b>ÜHG-kibocsátás csökkentése</b> kell, hogy legyen. Tartsa szem előtt, hogy a kibocsátás csökkentése nem feltétlenül kell, hogy a tevékenység visszaszorításával járjon, különösen akkor, ha az lehetővé teszi mások kibocsátásának elkerülését, vagy jelentős társadalmi haszonnal jár. Ez különösen fontos az egyesületek esetében.<br></br><br></br> Arra biztatjuk, hogy jövőre ismételje meg ezt az egyszerűsített szénlábnyom-számítást, hogy ellenőrizze, jó úton halad-e, vagy még jobb, ha <b>egy valódi Bilan Carbone®-t készít</b>, hogy pontosabban becsülhesse meg kibocsátásait és valódi átállási tervet dolgozzon ki! Az induláshoz mi sem egyszerűbb: elég, ha elsajátítja a módszert, vagy beiratkozik a Mouvement Tilt Tilt Envol programjára. További információ [itt](<{tiltProgramUrl}>)! <br></br><br></br> Ha visszajelzése van az eszközzel kapcsolatban, ne habozzon megosztani velünk az oldal tetején elérhető visszajelzési kérdőíven keresztül, vagy e-mailben a [support](<{supportUrl}>) címen."
     },
     "structure": {
       "'Structure sportive'": "Sportszervezet",
@@ -212,7 +212,7 @@
   "betaBanner": {
     "badge": "Béta",
     "title": "Hasznos dokumentumok az egyszerűsített szénlábnyom Cap Carbone-nal történő kiszámításához",
-    "description": "A Cap Carbone jelenleg béta verzióban van! Köszönjük, hogy Ön az egyik első felhasználónk és tesztelőnk 🎉 Nyugodtan lépjen velünk kapcsolatba a <support>support@abc-transitionbascarbone.fr</support> címen, ha van visszajelzése! Mivel az alkalmazás béta fázisban van, előfordulhat, hogy egyes kérdések megváltoznak az űrlapon, és így a módosított kérdésekre adott válaszok törlődnek a jövőbeli frissítésekben. Ne felejtse el ellenőrizni kategóriái kitöltöttségét az adatbeviteli oldalon, mielőtt megnézné eredményeit, hogy ellenőrizze, minden válasza továbbra is elérhető-e."
+    "description": "A Cap Carbone jelenleg béta verzióban van! Köszönjük, hogy Ön az egyik első felhasználónk és tesztelőnk 🎉 Nyugodtan lépjen velünk kapcsolatba a [support@abc-transitionbascarbone.fr](<{supportUrl}>) címen, ha van visszajelzése! Mivel az alkalmazás béta fázisban van, előfordulhat, hogy egyes kérdések megváltoznak az űrlapon, és így a módosított kérdésekre adott válaszok törlődnek a jövőbeli frissítésekben. Ne felejtse el ellenőrizni kategóriái kitöltöttségét az adatbeviteli oldalon, mielőtt megnézné eredményeit, hogy ellenőrizze, minden válasza továbbra is elérhető-e."
   },
   "documentationUrlTilt": {
     "tiltABCPage": "https://abc-transitionbascarbone.fr/transition-association-abc-tilt/#",

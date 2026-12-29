@@ -15,27 +15,21 @@ const renderRich = (
     messages: { description: message, links: { faqUrl: 'https://example.com/faq' } },
   })
   return renderToStaticMarkup(
-    createElement(
-      NextIntlClientProvider,
-      {
-        locale: locale ?? 'en',
-        messages: { links: { faqUrl: 'https://example.com/faq', abcSiteUrl: 'https://example.com/abc' } },
-        children: createElement('div', null, customRich(t, 'description', params, Environment.BC)),
-      },
-    ),
+    createElement(NextIntlClientProvider, {
+      locale: locale ?? 'en',
+      messages: { links: { faqUrl: 'https://example.com/faq', abcSiteUrl: 'https://example.com/abc' } },
+      children: createElement('div', null, customRich(t, 'description', params, Environment.BC)),
+    }),
   )
 }
 
 const renderWithLinks = (content: ReactNode, locale = 'en') =>
   renderToStaticMarkup(
-    createElement(
-      NextIntlClientProvider,
-      {
-        locale,
-        messages: { links: { faqUrl: 'https://example.com/faq', abcSiteUrl: 'https://example.com/abc' } },
-        children: createElement('div', null, content),
-      },
-    ),
+    createElement(NextIntlClientProvider, {
+      locale,
+      messages: { links: { faqUrl: 'https://example.com/faq', abcSiteUrl: 'https://example.com/abc' } },
+      children: createElement('div', null, content),
+    }),
   )
 
 afterEach(() => {
@@ -78,6 +72,21 @@ describe('customRich inline links', () => {
     expect(container.querySelector('a')?.getAttribute('target')).toBeNull()
   })
 
+  it('preserves explicitly requested new-tab behavior for internal and mailto links', () => {
+    const markup = renderRich('[Pathways](<{trajectoryUrl}>) et [contact](<{contactEmailUrl}>)', 'en', {
+      trajectoryUrl: '/etudes/1/trajectoires',
+      contactEmailUrl: 'mailto:cut@example.com',
+      linkTarget: '_blank',
+    })
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect([...container.querySelectorAll('a')].map((link) => [link.target, link.rel])).toEqual([
+      ['_blank', 'noreferrer noopener'],
+      ['_blank', 'noreferrer noopener'],
+    ])
+  })
+
   it('keeps the translated label and nested rich formatting', () => {
     const markup = renderRich('Read [<b>the method</b>](https://example.com/method).', 'en')
     const container = document.createElement('div')
@@ -117,7 +126,7 @@ describe('customRich inline links', () => {
     expect(container.querySelector('a')?.textContent).toBe('the [method]')
   })
 
-  it('keeps legacy links mapped to the FAQ URL', () => {
+  it('maps the semantic link tag to the FAQ URL', () => {
     const markup = renderRich('<link>FAQ</link>')
     const container = document.createElement('div')
     container.innerHTML = markup
@@ -125,7 +134,7 @@ describe('customRich inline links', () => {
     expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/faq')
   })
 
-  it('uses the FAQ URL as the label for an empty legacy link', () => {
+  it('uses the FAQ URL as the label for an empty semantic link tag', () => {
     const markup = renderRich('<link></link>')
     const container = document.createElement('div')
     container.innerHTML = markup
@@ -146,20 +155,49 @@ describe('customRich inline links', () => {
     expect(container.querySelector('a')?.textContent).toBe('Contact support')
   })
 
+  it('resolves translated destinations and explicit support URLs together', () => {
+    const t = createTranslator({
+      locale: 'fr',
+      messages: {
+        description: '[FAQ](<{faqUrl}>), [ABC](<{abcSiteUrl}>) et [support](<{supportUrl}>).',
+      },
+    })
+    const container = document.createElement('div')
+    container.innerHTML = renderWithLinks(
+      customRich(t, 'description', { supportUrl: 'mailto:cut@example.com' }, Environment.CUT),
+      'fr',
+    )
+
+    expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+      'https://example.com/faq',
+      'https://example.com/abc',
+      'mailto:cut@example.com',
+    ])
+  })
+
+  it('interpolates an email address used as a Markdown link label', () => {
+    const markup = renderRich('[{supportEmail}](<{supportUrl}>)', 'en', {
+      supportEmail: 'support@example.com',
+      supportUrl: 'mailto:support@example.com',
+    })
+    const container = document.createElement('div')
+    container.innerHTML = markup
+
+    expect(container.querySelector('a')?.textContent).toBe('support@example.com')
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('mailto:support@example.com')
+  })
+
   it('uses the current locale when an inline link has no explicit locale', () => {
     const t = createTranslator({
       locale: 'en',
       messages: { description: '[My team]({teamUrl})' },
     })
     const markup = renderToStaticMarkup(
-      createElement(
-        NextIntlClientProvider,
-        {
-          locale: 'en',
-          messages: {},
-          children: createElement('div', null, customRich(t, 'description', { teamUrl: '/equipe' })),
-        },
-      ),
+      createElement(NextIntlClientProvider, {
+        locale: 'en',
+        messages: {},
+        children: createElement('div', null, customRich(t, 'description', { teamUrl: '/equipe' })),
+      }),
     )
     const container = document.createElement('div')
     container.innerHTML = markup

@@ -232,7 +232,7 @@
   "login": {
     "welcome": "Bienvenido/a a Bilan Carbone® +",
     "explanation": "La herramienta dedicada a la aplicación del método Bilan Carbone®, desarrollada por la Association pour la transition Bas Carbone (ABC) y accesible para el conjunto de nuestros miembros Consultoría e Investigación, Empresa, Asociación y Sector Público",
-    "question": "¿Tiene alguna pregunta? Lea las <faq>preguntas frecuentes</faq> o <support>contáctenos</support>.",
+    "question": "¿Tiene alguna pregunta? Lea las [preguntas frecuentes](<{faqUrl}>) o [contáctenos](<{supportUrl}>).",
     "cineo": "Herramienta desarrollada gracias a los Bilan Carbone® de Cineo",
     "explanation2": "Operación financiada por el Estado francés en el marco del programa «Soutenir les alternatives vertes 2» de France 2030, gestionado por la Banque des Territoires (Caisse des Dépôts)"
   },
@@ -242,7 +242,7 @@
     "emailPlaceholder": "Correo electrónico utilizado durante su formación",
     "emailRequired": "Introduzca un correo electrónico",
     "validate": "Validar",
-    "Not authorized": "No es usted miembro o no está formado. No dude en consultar <faq>las preguntas frecuentes</faq> o en contactar con <support>el soporte</support> si cree que se trata de un error.",
+    "Not authorized": "No es usted miembro o no está formado. No dude en consultar [las preguntas frecuentes](<{faqUrl}>) o en contactar con [el soporte](<{supportUrl}>) si cree que se trata de un error.",
     "Request sent": "Se ha enviado una solicitud de activación de su cuenta a sus colegas",
     "Email sent": "Recibirá un correo electrónico para finalizar la activación de su cuenta.",
     "validation": {
@@ -452,7 +452,7 @@
         },
         "role": {
           "information": "Información",
-          "description": "Aquí puede gestionar los contribuidores/as de su estudio. Estos tendrán acceso a determinadas categorías y subcategorías (que usted puede definir) y podrán cumplimentar cierta información para fuentes de emisión que usted ya haya creado en el estudio. Para más información sobre la interfaz de los contribuidores/as, no dude en consultar nuestras <faq>preguntas frecuentes</faq>"
+          "description": "Aquí puede gestionar los contribuidores/as de su estudio. Estos tendrán acceso a determinadas categorías y subcategorías (que usted puede definir) y podrán cumplimentar cierta información para fuentes de emisión que usted ya haya creado en el estudio. Para más información sobre la interfaz de los contribuidores/as, no dude en consultar nuestras [preguntas frecuentes](<{faqUrl}>)"
         }
       },
       "table": {
@@ -659,7 +659,7 @@
         "marketBased": "Una parte de las diferencias entre el GHG Protocol en market-based y el Bilan Carbone® proviene simplemente de la diferencia de resultados entre los métodos <green>location-based</green> y <purple>market-based</purple>.",
         "fabrication": "Ha utilizado factores de emisión que emplean las distancias (pasajero.km, ...) para vehículos operados. Las emisiones vinculadas a la fabricación de estos vehículos no se tienen en cuenta en el GHG Protocol. Utilice la categoría Inmovilizaciones para las emisiones de fabricación de los vehículos adquiridos el año del balance.",
         "additionalMissing": "+ {count, plural, =1 {1 fuente} other {# fuentes}} de emisión más",
-        "unexplainedDifference": "Algunas diferencias no pueden explicarse para su estudio y pueden deberse a problemas de cálculo de la herramienta. Si puede, contáctenos en <support>soporte</support>."
+        "unexplainedDifference": "Algunas diferencias no pueden explicarse para su estudio y pueden deberse a problemas de cálculo de la herramienta. Si puede, contáctenos en [soporte](<{supportUrl}>)."
       },
       "noData": "Ningún dato que mostrar",
       "uncertainties": {
@@ -839,7 +839,7 @@
       "notAuthorized": "Acción no autorizada",
       "removeDocument": "Eliminar la cartografía",
       "Not authorized": "No tiene permisos para realizar esta acción",
-      "info": "Puede descargar un ejemplo de cartografía de flujos para ayudarle a construir la suya. Posteriormente, si desea enviar su propia cartografía de flujos para ayudar a otras organizaciones proporcionándoles una base de trabajo, envíela a <mail>methodologie@abc-transitionbascarbone.fr</mail>",
+      "info": "Puede descargar un ejemplo de cartografía de flujos para ayudarle a construir la suya. Posteriormente, si desea enviar su propia cartografía de flujos para ayudar a otras organizaciones proporcionándoles una base de trabajo, envíela a [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)",
       "downloadSample": "Descargar un ejemplo"
     },
     "dependencyMatrix": {
@@ -855,7 +855,7 @@
       "notAuthorized": "Acción no autorizada",
       "removeDocument": "Eliminar la matriz de riesgo y de dependencia",
       "Not authorized": "No tiene permisos para realizar esta acción",
-      "info": "Puede descargar un ejemplo de matriz de riesgo y de dependencia para ayudarle a construir la suya. Posteriormente, si desea enviar su propia matriz de riesgo y de dependencia para ayudar a otras organizaciones proporcionándoles una base de trabajo, envíela a <mail>methodologie@abc-transitionbascarbone.fr</mail>",
+      "info": "Puede descargar un ejemplo de matriz de riesgo y de dependencia para ayudarle a construir la suya. Posteriormente, si desea enviar su propia matriz de riesgo y de dependencia para ayudar a otras organizaciones proporcionándoles una base de trabajo, envíela a [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)",
       "downloadSample": "Descargar un ejemplo"
     },
     "delete": {
@@ -1463,7 +1463,7 @@
       "noData": "No hay fuentes de emisión por el momento; un editor del estudio debe añadirlas para que usted pueda completarlas"
     },
     "cannotCreateStudy": "Para poder realizar Bilan Carbone® ¡hay que estar formado en el método! [Más información](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
-    "canCreateFootPrint": "Si su formación no aparece en su cuenta, envíe su certificado al <support>soporte</support>. Si está bien reconocida y desea crear Bilan Carbone®, pida a un administrador de su organización que modifique su rol a colaborador·a o administrador·a. Encontrará más información en <faq>las preguntas frecuentes</faq>.",
+    "canCreateFootPrint": "Si su formación no aparece en su cuenta, envíe su certificado al [soporte](<{supportUrl}>). Si está bien reconocida y desea crear Bilan Carbone®, pida a un administrador de su organización que modifique su rol a colaborador·a o administrador·a. Encontrará más información en [las preguntas frecuentes](<{faqUrl}>).",
     "shareCorrection": "Compartir la corrección con los alumnos",
     "correctionSession": "Seleccionar una sesión",
     "noCorrectionSessions": "No tiene ninguna sesión en curso o finalizada hace menos de 14 días.",
@@ -2473,11 +2473,11 @@
     "AddClient": "Crear su primer cliente",
     "AddClientDetails": "Añada su primer cliente para empezar sus Bilan Carbone®",
     "AddSiteCR": "Añadir los sitios",
-    "AddSiteCRDetails": "Añada sitios a su <orga>organización</orga> o a <client>uno de sus clientes</client> para que pueda establecer las emisiones de cada uno de los sitios. Si su organización o cliente solo tiene un sitio, cree un sitio 'Todos los sitios'",
+    "AddSiteCRDetails": "Añada sitios a su [organización](<{organizationUrl}>) o a [uno de sus clientes](<{clientUrl}>) para que pueda establecer las emisiones de cada uno de los sitios. Si su organización o cliente solo tiene un sitio, cree un sitio 'Todos los sitios'",
     "AddSiteCRCollaborator": "Añadir los sitios",
-    "AddSiteCRCollaboratorDetails": "Añada sitios a <client>uno de sus clientes</client> para que pueda establecer las emisiones de cada uno de los sitios. Si su cliente solo tiene un sitio, cree un sitio 'Todos los sitios'",
+    "AddSiteCRCollaboratorDetails": "Añada sitios a [uno de sus clientes](<{clientUrl}>) para que pueda establecer las emisiones de cada uno de los sitios. Si su cliente solo tiene un sitio, cree un sitio 'Todos los sitios'",
     "AddSiteOrga": "Añadir los sitios",
-    "AddSiteOrgaDetails": "Añada sitios a su <orga>organización</orga> para que pueda establecer las emisiones de cada uno de los sitios. Si su organización solo tiene un sitio, cree un sitio 'Todos los sitios'",
+    "AddSiteOrgaDetails": "Añada sitios a su [organización](<{organizationUrl}>) para que pueda establecer las emisiones de cada uno de los sitios. Si su organización solo tiene un sitio, cree un sitio 'Todos los sitios'",
     "CreateFirstStudy": "Crear su primer Bilan Carbone®",
     "CreateFirstStudyDetails": "¡Adelante con su primer Bilan Carbone®! Rellene la información inicial, como el título del Bilan Carbone®, el perímetro temporal, ...",
     "CreateFirstEmissionSource": "Crear su primera fuente de emisión",
@@ -2487,13 +2487,13 @@
     "optional": "Opcional",
     "markAsDone": "Marcar como hecho",
     "go": "Ir",
-    "finished": "¡Ya está listo para empezar a usar BC+! No dude en consultar las <faq>preguntas frecuentes</faq> o en contactarnos si lo necesita."
+    "finished": "¡Ya está listo para empezar a usar BC+! No dude en consultar las [preguntas frecuentes](<{faqUrl}>) o en contactarnos si lo necesita."
   },
   "formation": {
     "title": "Formación",
     "explanation": "A continuación encontrará la formación de actualización del método Bilan Carbone®. ¡Vea los vídeos, responda al cuestionario y reciba su certificado de aprobación! <b>El tiempo de visionado de los vídeos es de aproximadamente 2 h. Después, cuando lo desee, puede responder al test, que dura {time} minutos como máximo. Esta formación de actualización está disponible durante todo el año 2025.</b>",
     "warning": "Advertencia",
-    "warningMessage": "<error>Compruebe en su cuenta BC+ el nombre de su organización en la página <i>Mi organización > Información general</i>, así como su nombre y apellidos en su perfil (arriba a la derecha). Esta información se utilizará para generar su certificado personalizado.</error><br></br>Actualmente está conectado como {name}, de la organización {organization}, y está formado en el nivel {level}. Si esta última información no es correcta, envíe su certificado de formación a la dirección <support>soporte</support>.<br></br><b>Recordatorio:</b> la formación debe realizarse con <b>su cuenta personal</b> y <b>su dirección de correo electrónico nominativa</b>, y no con una cuenta genérica de la empresa. Puede añadir a otros miembros de su organización desde BC+: página <i>Mi organización > Mi equipo</i>.",
+    "warningMessage": "<error>Compruebe en su cuenta BC+ el nombre de su organización en la página <i>Mi organización > Información general</i>, así como su nombre y apellidos en su perfil (arriba a la derecha). Esta información se utilizará para generar su certificado personalizado.</error><br></br>Actualmente está conectado como {name}, de la organización {organization}, y está formado en el nivel {level}. Si esta última información no es correcta, envíe su certificado de formación a la dirección [soporte](<{supportUrl}>).<br></br><b>Recordatorio:</b> la formación debe realizarse con <b>su cuenta personal</b> y <b>su dirección de correo electrónico nominativa</b>, y no con una cuenta genérica de la empresa. Puede añadir a otros miembros de su organización desde BC+: página <i>Mi organización > Mi equipo</i>.",
     "videos": "Vídeos",
     "videoExplanation": "Tenga en cuenta que la evaluación asociada a esta formación «condensada» no incluye ninguna trampa si visiona la formación con atención. Aprobarla le permitirá obtener gratuitamente un certificado de formación actualizado. En cambio, un resultado insuficiente implicaría reincorporarle al itinerario de formación completo (nuevo módulo Iniciación si estaba formado en M1 en la V8, o nuevo módulo Profesional si estaba formado en M2 en la V8).",
     "evaluation": "Evaluación de los conocimientos",
@@ -2507,7 +2507,7 @@
     "form": "Cuestionario Typeform",
     "forbidden": {
       "title": "Acceso bloqueado",
-      "message": "No figura en nuestra base de datos de personas formadas, por lo que no puede acceder a la pestaña de formación para realizar la formación de actualización. Si cree que se trata de un error, siga el proceso indicado en nuestras <faq>preguntas frecuentes</faq>.<br></br><br></br> Si contacta con el <support>soporte</support>, asegúrese de haber <b>creado previamente una cuenta</b> en <abc>el sitio de la ABC</abc> con su correo de conexión a BC+ (no es necesaria ninguna adhesión adicional; esto solo permite añadirle a nuestra base de datos de personas formadas). Envíe también al soporte <b>su certificado de formación</b> e indique el correo con el que se conecta a BC+.<br></br><br></br> Si ya ha estado en contacto con el soporte y no ve ningún cambio, espere 1 h y luego <b>desconéctese y vuelva a conectarse a BC+.</b>",
+      "message": "No figura en nuestra base de datos de personas formadas, por lo que no puede acceder a la pestaña de formación para realizar la formación de actualización. Si cree que se trata de un error, siga el proceso indicado en nuestras [preguntas frecuentes](<{faqUrl}>).<br></br><br></br> Si contacta con el [soporte](<{supportUrl}>), asegúrese de haber <b>creado previamente una cuenta</b> en [el sitio de la ABC](<{abcSiteUrl}>) con su correo de conexión a BC+ (no es necesaria ninguna adhesión adicional; esto solo permite añadirle a nuestra base de datos de personas formadas). Envíe también al soporte <b>su certificado de formación</b> e indique el correo con el que se conecta a BC+.<br></br><br></br> Si ya ha estado en contacto con el soporte y no ve ningún cambio, espere 1 h y luego <b>desconéctese y vuelva a conectarse a BC+.</b>",
       "backToHome": "Volver al inicio"
     }
   },

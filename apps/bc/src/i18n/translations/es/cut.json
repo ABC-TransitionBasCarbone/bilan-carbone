@@ -13,7 +13,7 @@
     "clear": "Borrar el valor",
     "Unknown CNC": "Este código CNC no se reconoce. Verifique su entrada o póngase en contacto con el soporte si cree que se trata de un error.",
     "Unknown SIRET or CNC": "Este Siret o código CNC no se reconoce. Verifique su entrada o póngase en contacto con el soporte si cree que se trata de un error.",
-    "Not authorized": "Este correo electrónico ya está registrado con una cuenta CUT o ha habido un problema al crearla. No dude en consultar <faq>las preguntas frecuentes</faq> o en contactar con <support>el soporte</support> si cree que se trata de un error.",
+    "Not authorized": "Este correo electrónico ya está registrado con una cuenta CUT o ha habido un problema al crearla. No dude en consultar [las preguntas frecuentes](<{faqUrl}>) o en contactar con [el soporte](<{supportUrl}>) si cree que se trata de un error.",
     "validation": {
       "siretOrCNC": "Introduzca un número CNC (recomendado) o Siret"
     }
@@ -89,7 +89,7 @@
       "export": "Exportar mis resultados"
     },
     "results": {
-      "simplifiedFeedback": "¡Enhorabuena! Acaba de realizar la huella de carbono simplificada de su cine. ¡Es una excelente iniciación a la contabilidad de carbono! Le agradecemos que rellene <questionnaire>este cuestionario</questionnaire> para ayudarnos a mejorar la herramienta y a corregir posibles errores.",
+      "simplifiedFeedback": "¡Enhorabuena! Acaba de realizar la huella de carbono simplificada de su cine. ¡Es una excelente iniciación a la contabilidad de carbono! Le agradecemos que rellene [<strong>este cuestionario</strong>](<{questionnaireUrl}>) para ayudarnos a mejorar la herramienta y a corregir posibles errores.",
       "intensities": {
         "screen": "pantalla",
         "entrie": "entrada",
@@ -144,7 +144,7 @@
     "CreateFirstStudyDetails": "¡Adelante con su primera huella! Rellene la información inicial, como la fecha, el nombre...",
     "CreateFirstEmissionSource": "Responda a las primeras preguntas",
     "CreateFirstEmissionSourceDetails": "¡Diríjase a la primera categoría/subcategoría que desee cumplimentar! Responda a las preguntas.",
-    "finished": "¡Ya está listo para empezar a usar COUNT! No dude en consultar las <faq>preguntas frecuentes</faq> o en contactar con nosotros si lo necesita."
+    "finished": "¡Ya está listo para empezar a usar COUNT! No dude en consultar las [preguntas frecuentes](<{faqUrl}>) o en contactar con nosotros si lo necesita."
   },
   "actuality": {
     "title": "Las novedades de COUNT"
@@ -158,7 +158,7 @@
     "welcome": "Bienvenido/a a",
     "subtext": "La primera calculadora de impacto ecológico dedicada a las salas de cine.",
     "explanation": "Esta herramienta ha sido desarrollada por la asociación <b>CUT! Cinéma Uni pour la Transition,</b> en cooperación con <b>la ABC, association pour la Transition bas carbone.</b>",
-    "question": "¿Tiene alguna pregunta? Lea las <faq>preguntas frecuentes</faq> o <support>contáctenos</support>.",
+    "question": "¿Tiene alguna pregunta? Lea las [preguntas frecuentes](<{faqUrl}>) o [contáctenos](<{supportUrl}>).",
     "explanation2": "Operación financiada por el Estado francés en el marco del programa «Soutenir les alternatives vertes 2» de France 2030, gestionado por la Banque des Territoires (Caisse des Dépôts).",
     "form": {
       "activate": "Crear mi cuenta"

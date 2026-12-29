@@ -36,7 +36,7 @@
       }
     },
     "cannotCreateStudy": "Pentru a putea realiza Bilan Carbone® trebuie să fiți format în metodă! [Aflați mai multe](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
-    "canCreateFootPrint": "Dacă formarea dumneavoastră nu apare în contul dumneavoastră, trimiteți certificatul la <support>suport</support>. Dacă este recunoscut corect și doriți să creați Bilan Carbone®, cereți unui administrator al organizației dumneavoastră să vă modifice rolul în colaborator·oare sau administrator·oare. Mai multe informații sunt disponibile în <faq>secțiunea Întrebări frecvente</faq>.",
+    "canCreateFootPrint": "Dacă formarea dumneavoastră nu apare în contul dumneavoastră, trimiteți certificatul la [suport](<{supportUrl}>). Dacă este recunoscut corect și doriți să creați Bilan Carbone®, cereți unui administrator al organizației dumneavoastră să vă modifice rolul în colaborator·oare sau administrator·oare. Mai multe informații sunt disponibile în [secțiunea Întrebări frecvente](<{faqUrl}>).",
     "shareCorrection": "Partajați corectarea cu elevii",
     "correctionSession": "Selectați o sesiune",
     "noCorrectionSessions": "Nu aveți nicio sesiune în curs sau finalizată de mai puțin de 14 zile.",

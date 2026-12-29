@@ -14,7 +14,7 @@
     "siret": "Siret",
     "siretPlaceholder": "Il tuo Siret",
     "siretRequired": "Inserisci un Siret",
-    "Not authorized": "Questa email è già registrata con un account Tilt oppure questo SIRET non è valido. Non esitare a consultare <faq>le FAQ</faq> o a contattare <support>l'assistenza</support> se ritieni che si tratti di un errore.",
+    "Not authorized": "Questa email è già registrata con un account Tilt oppure questo SIRET non è valido. Non esitare a consultare [le FAQ](<{faqUrl}>) o a contattare [l'assistenza](<{supportUrl}>) se ritieni che si tratti di un errore.",
     "Not association SIRET": "L'uso di questo strumento è riservato alle associazioni. Utilizza la versione classica di Bilan Carbone®+",
     "validation": {
       "siret": "Inserisci un Siret"
@@ -104,10 +104,10 @@
       }
     },
     "flow": {
-      "info": "Puoi scaricare un esempio di mappatura dei flussi per aiutarti a costruire la tua. In seguito, se desideri inviare la tua mappatura dei flussi per aiutare altre associazioni fornendo loro una base di lavoro, inviala a <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Puoi scaricare un esempio di mappatura dei flussi per aiutarti a costruire la tua. In seguito, se desideri inviare la tua mappatura dei flussi per aiutare altre associazioni fornendo loro una base di lavoro, inviala a [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "dependencyMatrix": {
-      "info": "Puoi scaricare un esempio di matrice di rischio e di dipendenza per aiutarti a costruire la tua. In seguito, se desideri inviare la tua mappatura dei flussi per aiutare altre associazioni fornendo loro una base di lavoro, inviala a <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Puoi scaricare un esempio di matrice di rischio e di dipendenza per aiutarti a costruire la tua. In seguito, se desideri inviare la tua mappatura dei flussi per aiutare altre associazioni fornendo loro una base di lavoro, inviala a [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "firstSimplifiedStudyMessage": "È ora di iniziare! Ti invitiamo a creare la tua prima Impronta.",
     "createFirstSimplifiedStudy": "Crea la mia prima Impronta",
@@ -128,7 +128,7 @@
         "button": "Inviaci i tuoi feedback! ✨",
         "title": "Inviaci i tuoi feedback! ✨"
       },
-      "simplifiedFeedback": "Bravo! Hai appena realizzato l'impronta di carbonio semplificata della tua associazione. È un'ottima introduzione alla comptabilizzazione del carbonio! Ora devi <b>agire in base a questi risultati</b>, perché il primo obiettivo di qualsiasi processo di comptabilizzazione del carbonio deve essere la <b>riduzione delle emissioni di GES</b>. Tieni presente che la riduzione delle emissioni non deve necessariamente passare attraverso la contrazione dell'attività, in particolare se questa permette di evitare emissioni presso altri attori o presenta un'importante utilità sociale. Ciò è particolarmente importante nel caso delle associazioni.<br></br><br></br> Ti invitiamo a rifare questa impronta di carbonio semplificata l'anno prossimo per verificare di essere sulla buona traiettoria, o, meglio ancora, <b>a realizzare un vero Bilan Carbone®</b> per guadagnare in precisione nella stima delle tue emissioni e stabilire un vero e proprio Plan de transition! Per iniziare, niente di più semplice: ti basta formarti al metodo, o iscriverti al percorso Tilt Envol del Mouvement Tilt. Maggiori informazioni [qui](<{tiltProgramUrl}>)! <br></br><br></br> Se hai dei feedback sullo strumento, non esitare a condividerli con noi tramite il questionario di feedback disponibile in cima a questa pagina, o via e-mail all'indirizzo <support>support</support>."
+      "simplifiedFeedback": "Bravo! Hai appena realizzato l'impronta di carbonio semplificata della tua associazione. È un'ottima introduzione alla comptabilizzazione del carbonio! Ora devi <b>agire in base a questi risultati</b>, perché il primo obiettivo di qualsiasi processo di comptabilizzazione del carbonio deve essere la <b>riduzione delle emissioni di GES</b>. Tieni presente che la riduzione delle emissioni non deve necessariamente passare attraverso la contrazione dell'attività, in particolare se questa permette di evitare emissioni presso altri attori o presenta un'importante utilità sociale. Ciò è particolarmente importante nel caso delle associazioni.<br></br><br></br> Ti invitiamo a rifare questa impronta di carbonio semplificata l'anno prossimo per verificare di essere sulla buona traiettoria, o, meglio ancora, <b>a realizzare un vero Bilan Carbone®</b> per guadagnare in precisione nella stima delle tue emissioni e stabilire un vero e proprio Plan de transition! Per iniziare, niente di più semplice: ti basta formarti al metodo, o iscriverti al percorso Tilt Envol del Mouvement Tilt. Maggiori informazioni [qui](<{tiltProgramUrl}>)! <br></br><br></br> Se hai dei feedback sullo strumento, non esitare a condividerli con noi tramite il questionario di feedback disponibile in cima a questa pagina, o via e-mail all'indirizzo [support](<{supportUrl}>)."
     },
     "structure": {
       "'Structure sportive'": "Struttura sportiva",
@@ -212,7 +212,7 @@
   "betaBanner": {
     "badge": "Beta",
     "title": "Documenti utili per il calcolo di un'impronta di carbonio semplificata tramite Cap Carbone",
-    "description": "Cap Carbone è attualmente in versione beta! Grazie per essere i nostri primi utenti e tester 🎉 Non esitare a contattarci all'indirizzo <support>support@abc-transitionbascarbone.fr</support> se hai dei feedback! Essendo l'applicazione in beta, è possibile che alcune domande cambino nel modulo e che quindi le risposte alle domande modificate vengano eliminate in futuri aggiornamenti. Ricorda di controllare il completamento delle tue categorie nella pagina di inserimento dati prima di consultare i tuoi risultati, per verificare che tutte le tue risposte siano ancora disponibili."
+    "description": "Cap Carbone è attualmente in versione beta! Grazie per essere i nostri primi utenti e tester 🎉 Non esitare a contattarci all'indirizzo [support@abc-transitionbascarbone.fr](<{supportUrl}>) se hai dei feedback! Essendo l'applicazione in beta, è possibile che alcune domande cambino nel modulo e che quindi le risposte alle domande modificate vengano eliminate in futuri aggiornamenti. Ricorda di controllare il completamento delle tue categorie nella pagina di inserimento dati prima di consultare i tuoi risultati, per verificare che tutte le tue risposte siano ancora disponibili."
   },
   "documentationUrlTilt": {
     "tiltABCPage": "https://abc-transitionbascarbone.fr/transition-association-abc-tilt/#",

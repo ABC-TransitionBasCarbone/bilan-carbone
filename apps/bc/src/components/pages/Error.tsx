@@ -5,7 +5,6 @@ import Block from '@abc-transitionbascarbone/common/components/base/Block'
 import { customRich } from '@abc-transitionbascarbone/common/utils/customRich'
 import { getEnvVarClient } from '@abc-transitionbascarbone/common/utils/environmentClient'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 
 const Error = () => {
   const { environment } = useAppEnvironmentStore()
@@ -17,8 +16,9 @@ const Error = () => {
       {customRich(t, 'contactSupport', {
         p: (children) => <p>{children}</p>,
         homePageUrl: '/',
-        m: () => <Link href={`mailto:${support}`}>{support}</Link>,
-        logout: (children) => <Link href={`/logout?env=${environment}`}>{children}</Link>,
+        supportUrl: `mailto:${support}`,
+        supportEmail: support,
+        logoutUrl: `/logout?env=${environment}`,
       })}
     </Block>
   )

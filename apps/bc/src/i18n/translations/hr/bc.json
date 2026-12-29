@@ -36,7 +36,7 @@
       }
     },
     "cannotCreateStudy": "Da biste mogli izrađivati Bilan Carbone®, morate biti osposobljeni za tu metodu! [Saznajte više](<https://abc-transitionbascarbone.fr/agir/se-former-au-bilan-carbone/>)",
-    "canCreateFootPrint": "Ako se vaše osposobljavanje ne prikazuje na vašem računu, pošaljite svoju potvrdu <support>podršci</support>. Ako je pravilno prepoznato i želite izrađivati Bilan Carbone®, zatražite od administratora vaše organizacije da vašu ulogu promijeni u suradnik·ca ili administrator·ica. Više informacija dostupno je u <faq>FAQ-u</faq>.",
+    "canCreateFootPrint": "Ako se vaše osposobljavanje ne prikazuje na vašem računu, pošaljite svoju potvrdu [podršci](<{supportUrl}>). Ako je pravilno prepoznato i želite izrađivati Bilan Carbone®, zatražite od administratora vaše organizacije da vašu ulogu promijeni u suradnik·ca ili administrator·ica. Više informacija dostupno je u [FAQ-u](<{faqUrl}>).",
     "shareCorrection": "Podijeli rješenje s učenicima",
     "correctionSession": "Odaberite sesiju",
     "noCorrectionSessions": "Nemate nijednu sesiju u tijeku ili završenu prije manje od 14 dana.",

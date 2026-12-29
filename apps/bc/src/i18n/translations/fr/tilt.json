@@ -22,7 +22,7 @@
     "emailPlaceholder": "Votre email",
     "siretPlaceholder": "Votre Siret",
     "siretRequired": "Veuillez entrer un Siret",
-    "Not authorized": "Cet email est déjà inscrit avec un compte Tilt ou ce SIRET n'est pas valide. N'hésitez pas à consulter <faq>la FAQ</faq> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
+    "Not authorized": "Cet email est déjà inscrit avec un compte Tilt ou ce SIRET n'est pas valide. N'hésitez pas à consulter [la FAQ](<{faqUrl}>) ou à contacter [le support](<{supportUrl}>) si vous pensez qu'il s'agit d'une erreur.",
     "Not association SIRET": "L'utilisation de cet outil est réservé aux associations. Veuillez utiliser la version classique du Bilan Carbone®+",
     "validation": {
       "siret": "Veuillez entrer un Siret"
@@ -51,7 +51,7 @@
     }
   },
   "ressources": {
-    "supportTools": "Cet outil a été développé par l’<abcAssociation>Association pour la transition Bas Carbone</abcAssociation> en partenariat avec :",
+    "supportTools": "Cet outil a été développé par l’[Association pour la transition Bas Carbone](<{abcSiteUrl}>) en partenariat avec :",
     "partners": {
       "mouvementTilt": "[Mouvement Tilt](<https://mouvement-tilt.com/>)",
       "udes": "[UDES](<https://www.udes.fr/>)"
@@ -121,10 +121,10 @@
       }
     },
     "flow": {
-      "info": "Vous pouvez télécharger un exemple de cartographie des flux pour vous aider à construire la vôtre. Par la suite, si vous souhaitez soumettre votre propre cartographie des flux pour aider d'autres associations en leur fournissant une base de travail, merci de la soumettre à <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Vous pouvez télécharger un exemple de cartographie des flux pour vous aider à construire la vôtre. Par la suite, si vous souhaitez soumettre votre propre cartographie des flux pour aider d'autres associations en leur fournissant une base de travail, merci de la soumettre à [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "dependencyMatrix": {
-      "info": "Vous pouvez télécharger un exemple de matrice de risque et de dépendance pour vous aider à construire la vôtre. Par la suite, si vous souhaitez soumettre votre propre cartographie des flux pour aider d'autres associations en leur fournissant une base de travail, merci de la soumettre à <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Vous pouvez télécharger un exemple de matrice de risque et de dépendance pour vous aider à construire la vôtre. Par la suite, si vous souhaitez soumettre votre propre cartographie des flux pour aider d'autres associations en leur fournissant une base de travail, merci de la soumettre à [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "firstSimplifiedStudyMessage": "Il est temps de vous lancer ! Nous vous invitons à créer votre première Empreinte.",
     "createFirstSimplifiedStudy": "Créer ma première Empreinte",
@@ -146,7 +146,7 @@
         "button": "Faites-nous vos retours ! ✨",
         "title": "Faites-nous vos retours ! ✨"
       },
-      "simplifiedFeedback": "Bravo ! Vous venez de réaliser l'empreinte carbone simplifiée de votre association. C'est une excellente initiation à la comptabilité carbone ! Il vous faut maintenant <b>agir en fonction de ces résultats</b>, car le premier objectif de toute démarche de comptabilité carbone doit-être la <b>réduction des émissions de GES</b>. Gardez en tête que la réduction des émissions ne doit pas forcément passer par la contraction de l'activité, notamment si celle-ci permet d'éviter des émissions chez d'autres acteurs ou présente une utilité sociale importante. Cela est particulièrement important dans le cas d'associations.<br></br><br></br> Nous vous invitons à refaire cette empreinte carbone simplifiée l'année prochaine pour vérifier que vous êtes sur la bonne trajectoire, ou, mieux encore, <b>à établir un véritable Bilan Carbone®</b> afin de gagner en précision dans l'estimation de vos émissions et établir un véritable plan de transition ! Pour commencer, rien de plus simple, il vous suffit de vous former à la méthode, ou de vous inscrire au parcours Tilt Envol du Mouvement Tilt. Plus d'informations [ici](<{tiltProgramUrl}>) ! <br></br><br></br> Si vous avez des retours sur l'outil, n'hésitez pas à nous les partager via le questionnaire de retours disponible en haut de cette page, ou par mail à l'adresse <support>support</support>.",
+      "simplifiedFeedback": "Bravo ! Vous venez de réaliser l'empreinte carbone simplifiée de votre association. C'est une excellente initiation à la comptabilité carbone ! Il vous faut maintenant <b>agir en fonction de ces résultats</b>, car le premier objectif de toute démarche de comptabilité carbone doit-être la <b>réduction des émissions de GES</b>. Gardez en tête que la réduction des émissions ne doit pas forcément passer par la contraction de l'activité, notamment si celle-ci permet d'éviter des émissions chez d'autres acteurs ou présente une utilité sociale importante. Cela est particulièrement important dans le cas d'associations.<br></br><br></br> Nous vous invitons à refaire cette empreinte carbone simplifiée l'année prochaine pour vérifier que vous êtes sur la bonne trajectoire, ou, mieux encore, <b>à établir un véritable Bilan Carbone®</b> afin de gagner en précision dans l'estimation de vos émissions et établir un véritable plan de transition ! Pour commencer, rien de plus simple, il vous suffit de vous former à la méthode, ou de vous inscrire au parcours Tilt Envol du Mouvement Tilt. Plus d'informations [ici](<{tiltProgramUrl}>) ! <br></br><br></br> Si vous avez des retours sur l'outil, n'hésitez pas à nous les partager via le questionnaire de retours disponible en haut de cette page, ou par mail à l'adresse [support](<{supportUrl}>).",
       "resultsWord": "Rapport Bilan Carbone® - Sphère associative"
     },
     "structure": {
