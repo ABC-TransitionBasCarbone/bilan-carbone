@@ -14,7 +14,7 @@
     "siret": "Siret",
     "siretPlaceholder": "Su Siret",
     "siretRequired": "Introduzca un Siret",
-    "Not authorized": "Este correo electrónico ya está registrado con una cuenta Tilt o este SIRET no es válido. No dude en consultar <faq>las preguntas frecuentes</faq> o en contactar con <support>el soporte</support> si cree que se trata de un error.",
+    "Not authorized": "Este correo electrónico ya está registrado con una cuenta Tilt o este SIRET no es válido. No dude en consultar [las preguntas frecuentes](<{faqUrl}>) o en contactar con [el soporte](<{supportUrl}>) si cree que se trata de un error.",
     "Not association SIRET": "El uso de esta herramienta está reservado a las asociaciones. Utilice la versión clásica de Bilan Carbone®+",
     "validation": {
       "siret": "Introduzca un Siret"
@@ -104,10 +104,10 @@
       }
     },
     "flow": {
-      "info": "Puede descargar un ejemplo de cartografía de flujos para ayudarle a construir la suya. Posteriormente, si desea enviar su propia cartografía de flujos para ayudar a otras asociaciones proporcionándoles una base de trabajo, envíela a <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Puede descargar un ejemplo de cartografía de flujos para ayudarle a construir la suya. Posteriormente, si desea enviar su propia cartografía de flujos para ayudar a otras asociaciones proporcionándoles una base de trabajo, envíela a [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "dependencyMatrix": {
-      "info": "Puede descargar un ejemplo de matriz de riesgo y de dependencia para ayudarle a construir la suya. Posteriormente, si desea enviar su propia cartografía de flujos para ayudar a otras asociaciones proporcionándoles una base de trabajo, envíela a <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Puede descargar un ejemplo de matriz de riesgo y de dependencia para ayudarle a construir la suya. Posteriormente, si desea enviar su propia cartografía de flujos para ayudar a otras asociaciones proporcionándoles una base de trabajo, envíela a [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "firstSimplifiedStudyMessage": "¡Es hora de empezar! Le invitamos a crear su primera Huella.",
     "createFirstSimplifiedStudy": "Crear mi primera Huella",
@@ -128,7 +128,7 @@
         "button": "¡Envíenos sus comentarios! ✨",
         "title": "¡Envíenos sus comentarios! ✨"
       },
-      "simplifiedFeedback": "¡Enhorabuena! Acaba de realizar la huella de carbono simplificada de su asociación. ¡Es una excelente iniciación a la contabilidad de carbono! Ahora debe <b>actuar en función de estos resultados</b>, ya que el primer objetivo de toda iniciativa de contabilidad de carbono debe ser la <b>reducción de las emisiones de GEI</b>. Tenga en cuenta que la reducción de las emisiones no debe pasar necesariamente por la contracción de la actividad, especialmente si esta permite evitar emisiones en otros actores o presenta una utilidad social importante. Esto es particularmente importante en el caso de las asociaciones.<br></br><br></br> Le invitamos a rehacer esta huella de carbono simplificada el próximo año para verificar que está en la buena trayectoria, o, mejor aún, <b>a establecer un verdadero Bilan Carbone®</b> para ganar en precisión en la estimación de sus emisiones y establecer un verdadero plan de transición. Para empezar, nada más sencillo, basta con formarse en el método, o inscribirse en el recorrido Tilt Envol del Movimiento Tilt. ¡Más información [aquí](<{tiltProgramUrl}>)! <br></br><br></br> Si tiene comentarios sobre la herramienta, no dude en compartirlos con nosotros a través del cuestionario de opiniones disponible en la parte superior de esta página, o por correo electrónico a la dirección <support>support</support>."
+      "simplifiedFeedback": "¡Enhorabuena! Acaba de realizar la huella de carbono simplificada de su asociación. ¡Es una excelente iniciación a la contabilidad de carbono! Ahora debe <b>actuar en función de estos resultados</b>, ya que el primer objetivo de toda iniciativa de contabilidad de carbono debe ser la <b>reducción de las emisiones de GEI</b>. Tenga en cuenta que la reducción de las emisiones no debe pasar necesariamente por la contracción de la actividad, especialmente si esta permite evitar emisiones en otros actores o presenta una utilidad social importante. Esto es particularmente importante en el caso de las asociaciones.<br></br><br></br> Le invitamos a rehacer esta huella de carbono simplificada el próximo año para verificar que está en la buena trayectoria, o, mejor aún, <b>a establecer un verdadero Bilan Carbone®</b> para ganar en precisión en la estimación de sus emisiones y establecer un verdadero plan de transición. Para empezar, nada más sencillo, basta con formarse en el método, o inscribirse en el recorrido Tilt Envol del Movimiento Tilt. ¡Más información [aquí](<{tiltProgramUrl}>)! <br></br><br></br> Si tiene comentarios sobre la herramienta, no dude en compartirlos con nosotros a través del cuestionario de opiniones disponible en la parte superior de esta página, o por correo electrónico a la dirección [support](<{supportUrl}>)."
     },
     "structure": {
       "'Structure sportive'": "Estructura deportiva",
@@ -212,7 +212,7 @@
   "betaBanner": {
     "badge": "Beta",
     "title": "Documentos útiles para el cálculo de una huella de carbono simplificada mediante Cap Carbone",
-    "description": "¡Cap Carbone se encuentra actualmente en versión beta! Gracias por ser nuestros primeros usuarios y evaluadores 🎉 No dude en contactarnos en <support>support@abc-transitionbascarbone.fr</support> si tiene comentarios. Al estar la aplicación en beta, es posible que algunas preguntas cambien en el formulario y que, por tanto, las respuestas de las preguntas modificadas se eliminen en futuras actualizaciones. Recuerde revisar la completitud de sus categorías en la página de introducción de datos antes de consultar sus resultados, para comprobar que todas sus respuestas siguen disponibles."
+    "description": "¡Cap Carbone se encuentra actualmente en versión beta! Gracias por ser nuestros primeros usuarios y evaluadores 🎉 No dude en contactarnos en [support@abc-transitionbascarbone.fr](<{supportUrl}>) si tiene comentarios. Al estar la aplicación en beta, es posible que algunas preguntas cambien en el formulario y que, por tanto, las respuestas de las preguntas modificadas se eliminen en futuras actualizaciones. Recuerde revisar la completitud de sus categorías en la página de introducción de datos antes de consultar sus resultados, para comprobar que todas sus respuestas siguen disponibles."
   },
   "documentationUrlTilt": {
     "tiltABCPage": "https://abc-transitionbascarbone.fr/transition-association-abc-tilt/#",

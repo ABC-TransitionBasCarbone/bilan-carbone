@@ -22,7 +22,7 @@
     "siretPlaceholder": "Your Siret",
     "emailPlaceholder": "Your email",
     "siretRequired": "Please enter a Siret",
-    "Not authorized": "This email is already used for Tilt or there's an issue with the account creation. Please see <faq>the FAQ</faq> or <support>contact support</support> if you think this is an error.",
+    "Not authorized": "This email is already used for Tilt or there's an issue with the account creation. Please see [the FAQ](<{faqUrl}>) or [contact support](<{supportUrl}>) if you think this is an error.",
     "Not association SIRET": "This tool is reserved for non-profit organisations. Please use the classic version of Bilan Carbone®+",
     "validation": {
       "siret": "Please enter a Siret"
@@ -114,10 +114,10 @@
       }
     },
     "flow": {
-      "info": "You can download a sample flow mapping to help you build your own. Afterwards, if you wish to submit your flow mapping so that other users can use it as an example and help other non-profit organisations, please send it to <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "You can download a sample flow mapping to help you build your own. Afterwards, if you wish to submit your flow mapping so that other users can use it as an example and help other non-profit organisations, please send it to [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "dependencyMatrix": {
-      "info": "You can download a sample risk and dependency matrix to help you build your own. Afterwards, if you wish to submit your own matrix to help other non-profit organisations by providing a working base, please send it to <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "You can download a sample risk and dependency matrix to help you build your own. Afterwards, if you wish to submit your own matrix to help other non-profit organisations by providing a working base, please send it to [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "createFirstSimplifiedStudy": "Create",
     "firstSimplifiedStudyMessage": "It's time to get started! We invite you to create your first simplified carbon footprint.",
@@ -139,7 +139,7 @@
         "button": "Give us your feedback ! ✨",
         "title": "Give us your feedback ! ✨"
       },
-      "simplifiedFeedback": "Congratulations! You have just completed the simplified carbon footprint of your association. This is an excellent introduction to carbon accounting! You must now <b>take action based on these results</b>, because the primary goal of any carbon accounting approach must be the <b>reduction of GHG emissions</b>. Keep in mind that reducing emissions does not necessarily require scaling back your activity, particularly if that activity helps avoid emissions among other actors or provides significant social value. This is especially important in the case of associations.<br></br><br></br> We encourage you to repeat this simplified carbon footprint next year to check that you are on the right track, or, even better, <b>to carry out a genuine Bilan Carbone®</b> in order to gain greater accuracy in estimating your emissions and to establish a real transition plan! To get started, nothing could be simpler: just get trained in the method, or sign up for the Tilt Envol programme of the Tilt Movement. More information [here](<{tiltProgramUrl}>)! <br></br><br></br> If you have any feedback about the tool, please feel free to share it with us via the feedback questionnaire available at the top of this page, or by email at <support>support</support>.",
+      "simplifiedFeedback": "Congratulations! You have just completed the simplified carbon footprint of your association. This is an excellent introduction to carbon accounting! You must now <b>take action based on these results</b>, because the primary goal of any carbon accounting approach must be the <b>reduction of GHG emissions</b>. Keep in mind that reducing emissions does not necessarily require scaling back your activity, particularly if that activity helps avoid emissions among other actors or provides significant social value. This is especially important in the case of associations.<br></br><br></br> We encourage you to repeat this simplified carbon footprint next year to check that you are on the right track, or, even better, <b>to carry out a genuine Bilan Carbone®</b> in order to gain greater accuracy in estimating your emissions and to establish a real transition plan! To get started, nothing could be simpler: just get trained in the method, or sign up for the Tilt Envol programme of the Tilt Movement. More information [here](<{tiltProgramUrl}>)! <br></br><br></br> If you have any feedback about the tool, please feel free to share it with us via the feedback questionnaire available at the top of this page, or by email at [support](<{supportUrl}>).",
       "resultsWord": "Bilan Carbone® report - Associative Sphere"
     },
     "structure": {
@@ -218,7 +218,7 @@
     }
   },
   "ressources": {
-    "supportTools": "This tool has been developed by the <abcAssociation>Association for the Low Carbon Transition</abcAssociation> in partnership with :",
+    "supportTools": "This tool has been developed by the [Association for the Low Carbon Transition](<{abcSiteUrl}>) in partnership with :",
     "partners": {
       "mouvementTilt": "[Mouvement Tilt](<https://mouvement-tilt.com/>)",
       "udes": "[UDES](<https://www.udes.fr/>)"
@@ -231,7 +231,7 @@
   "betaBanner": {
     "badge": "Beta",
     "title": "Useful documents for calculating a simplified carbon footprint via Cap Carbone",
-    "description": "Cap Carbone is currently in beta! Thank you for being our first users and testers 🎉 Feel free to reach out to us at <support>support@abc-transitionbascarbone.fr</support> if you have any feedback! As the application is in beta, some questions in the form may change, meaning that answers to modified questions could be deleted in future updates. Make sure to check the completion of your posts on the data entry page before viewing your results to verify that all your answers are still available."
+    "description": "Cap Carbone is currently in beta! Thank you for being our first users and testers 🎉 Feel free to reach out to us at [support@abc-transitionbascarbone.fr](<{supportUrl}>) if you have any feedback! As the application is in beta, some questions in the form may change, meaning that answers to modified questions could be deleted in future updates. Make sure to check the completion of your posts on the data entry page before viewing your results to verify that all your answers are still available."
   },
   "documentationUrlTilt": {
     "tiltABCPage": "https://abc-transitionbascarbone.fr/transition-association-abc-tilt/#",

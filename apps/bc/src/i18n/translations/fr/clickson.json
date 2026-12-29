@@ -119,7 +119,7 @@
           "confirmation": "Êtes vous sûr de vouloir supprimer {email} des élèves de cette étude ?"
         },
         "role": {
-          "description": "Vous pouvez gérer ici l'accès de vos élèves à certains postes ou sous-postes d'émissions. Ils pourront ensuite y saisir des données d'activité qu'ils auront collectées. Pour plus d'information sur l'interface des élèves, n'hésitez pas à aller voir notre <faq>FAQ</faq>"
+          "description": "Vous pouvez gérer ici l'accès de vos élèves à certains postes ou sous-postes d'émissions. Ils pourront ensuite y saisir des données d'activité qu'ils auront collectées. Pour plus d'information sur l'interface des élèves, n'hésitez pas à aller voir notre [FAQ](<{faqUrl}>)"
         }
       },
       "versions": {
@@ -255,7 +255,7 @@
   "login": {
     "welcome": "Bienvenue sur Clickson PEBC",
     "explanation": "Mesurons les émissions de gaz à effet de serre de votre établissement!",
-    "question": "Une question ? <support>Contactez-nous</support> !",
+    "question": "Une question ? [Contactez-nous](<{supportUrl}>) !",
     "form": {
       "activate": "Créer mon compte"
     }
@@ -271,7 +271,7 @@
     "schoolPostalCodeOrNameRequired": "Veuillez entrer le code postal ou le nom de l'établissement scolaire",
     "validate": "Valider",
     "clear": "Supprimer la valeur",
-    "Not authorized": "Cet email est déjà inscrit avec un compte Clickson ou il y a eu un soucis lors de sa création. N'hésitez pas à consulter <faq>la FAQ</faq> ou à contacter <support>le support</support> si vous pensez qu'il s'agit d'une erreur.",
+    "Not authorized": "Cet email est déjà inscrit avec un compte Clickson ou il y a eu un soucis lors de sa création. N'hésitez pas à consulter [la FAQ](<{faqUrl}>) ou à contacter [le support](<{supportUrl}>) si vous pensez qu'il s'agit d'une erreur.",
     "Not known school": "Veuillez chercher et sélectionner votre établissement.",
     "country": "Votre pays",
     "schoolName": "Nom de l'établissement scolaire",

@@ -14,7 +14,7 @@
     "siret": "Siret",
     "siretPlaceholder": "Siret-ul dvs.",
     "siretRequired": "Introduceți un Siret",
-    "Not authorized": "Acest email este deja înregistrat cu un cont Tilt sau acest SIRET nu este valid. Nu ezitați să consultați <faq>întrebările frecvente</faq> sau să contactați <support>asistența</support> dacă credeți că este o eroare.",
+    "Not authorized": "Acest email este deja înregistrat cu un cont Tilt sau acest SIRET nu este valid. Nu ezitați să consultați [întrebările frecvente](<{faqUrl}>) sau să contactați [asistența](<{supportUrl}>) dacă credeți că este o eroare.",
     "Not association SIRET": "Utilizarea acestui instrument este rezervată asociațiilor. Utilizați versiunea clasică a Bilan Carbone®+",
     "validation": {
       "siret": "Introduceți un Siret"
@@ -104,10 +104,10 @@
       }
     },
     "flow": {
-      "info": "Puteți descărca un exemplu de cartografiere a fluxurilor pentru a vă ajuta să o construiți pe a dvs. Ulterior, dacă doriți să trimiteți propria cartografiere a fluxurilor pentru a ajuta alte asociații oferindu-le o bază de lucru, trimiteți-o la <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Puteți descărca un exemplu de cartografiere a fluxurilor pentru a vă ajuta să o construiți pe a dvs. Ulterior, dacă doriți să trimiteți propria cartografiere a fluxurilor pentru a ajuta alte asociații oferindu-le o bază de lucru, trimiteți-o la [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "dependencyMatrix": {
-      "info": "Puteți descărca un exemplu de matrice de risc și de dependență pentru a vă ajuta să o construiți pe a dvs. Ulterior, dacă doriți să trimiteți propria cartografiere a fluxurilor pentru a ajuta alte asociații oferindu-le o bază de lucru, trimiteți-o la <mail>methodologie@abc-transitionbascarbone.fr</mail>"
+      "info": "Puteți descărca un exemplu de matrice de risc și de dependență pentru a vă ajuta să o construiți pe a dvs. Ulterior, dacă doriți să trimiteți propria cartografiere a fluxurilor pentru a ajuta alte asociații oferindu-le o bază de lucru, trimiteți-o la [methodologie@abc-transitionbascarbone.fr](<mailto:methodologie@abc-transitionbascarbone.fr>)"
     },
     "firstSimplifiedStudyMessage": "Este momentul să începeți! Vă invităm să creați prima dvs. Amprentă.",
     "createFirstSimplifiedStudy": "Creează prima mea Amprentă",
@@ -128,7 +128,7 @@
         "button": "Trimiteți-ne feedback-ul dvs.! ✨",
         "title": "Trimiteți-ne feedback-ul dvs.! ✨"
       },
-      "simplifiedFeedback": "Felicitări! Tocmai ați realizat amprenta de carbon simplificată a asociației dumneavoastră. Este o excelentă inițiere în comptabilizarea carbonului! Acum trebuie să <b>acționați în funcție de aceste rezultate</b>, deoarece primul obiectiv al oricărei demersuri de comptabilizare a carbonului trebuie să fie <b>reducerea emisiilor de GES</b>. Rețineți că reducerea emisiilor nu trebuie neapărat să treacă prin contractarea activității, mai ales dacă aceasta permite evitarea emisiilor la alți actori sau prezintă o utilitate socială importantă. Acest lucru este deosebit de important în cazul asociațiilor.<br></br><br></br> Vă invităm să refaceți această amprentă de carbon simplificată anul viitor pentru a verifica dacă sunteți pe traiectoria corectă sau, și mai bine, <b>să realizați un veritabil Bilan Carbone®</b> pentru a câștiga în precizia estimării emisiilor dumneavoastră și a stabili un veritabil plan de transiție! Pentru a începe, nimic mai simplu: este suficient să vă formați în metodă sau să vă înscrieți la parcursul Tilt Envol al Mișcării Tilt. Mai multe informații [aici](<{tiltProgramUrl}>)! <br></br><br></br> Dacă aveți sugestii despre instrument, nu ezitați să ni le împărtășiți prin chestionarul de feedback disponibil în partea de sus a acestei pagini sau prin e-mail la adresa <support>support</support>."
+      "simplifiedFeedback": "Felicitări! Tocmai ați realizat amprenta de carbon simplificată a asociației dumneavoastră. Este o excelentă inițiere în comptabilizarea carbonului! Acum trebuie să <b>acționați în funcție de aceste rezultate</b>, deoarece primul obiectiv al oricărei demersuri de comptabilizare a carbonului trebuie să fie <b>reducerea emisiilor de GES</b>. Rețineți că reducerea emisiilor nu trebuie neapărat să treacă prin contractarea activității, mai ales dacă aceasta permite evitarea emisiilor la alți actori sau prezintă o utilitate socială importantă. Acest lucru este deosebit de important în cazul asociațiilor.<br></br><br></br> Vă invităm să refaceți această amprentă de carbon simplificată anul viitor pentru a verifica dacă sunteți pe traiectoria corectă sau, și mai bine, <b>să realizați un veritabil Bilan Carbone®</b> pentru a câștiga în precizia estimării emisiilor dumneavoastră și a stabili un veritabil plan de transiție! Pentru a începe, nimic mai simplu: este suficient să vă formați în metodă sau să vă înscrieți la parcursul Tilt Envol al Mișcării Tilt. Mai multe informații [aici](<{tiltProgramUrl}>)! <br></br><br></br> Dacă aveți sugestii despre instrument, nu ezitați să ni le împărtășiți prin chestionarul de feedback disponibil în partea de sus a acestei pagini sau prin e-mail la adresa [support](<{supportUrl}>)."
     },
     "structure": {
       "'Structure sportive'": "Structură sportivă",
@@ -212,7 +212,7 @@
   "betaBanner": {
     "badge": "Beta",
     "title": "Documente utile pentru calculul unei amprente de carbon simplificate prin Cap Carbone",
-    "description": "Cap Carbone este în prezent în versiune beta! Vă mulțumim că sunteți primii noștri utilizatori și testeri 🎉 Nu ezitați să ne contactați la adresa <support>support@abc-transitionbascarbone.fr</support> dacă aveți feedback! Deoarece aplicația este în beta, este posibil ca unele întrebări să se schimbe în formular și, prin urmare, ca răspunsurile la întrebările modificate să fie șterse în viitoarele actualizări. Nu uitați să verificați completarea categoriilor dvs. pe pagina de introducere a datelor înainte de a vă consulta rezultatele, pentru a verifica dacă toate răspunsurile dvs. sunt încă disponibile."
+    "description": "Cap Carbone este în prezent în versiune beta! Vă mulțumim că sunteți primii noștri utilizatori și testeri 🎉 Nu ezitați să ne contactați la adresa [support@abc-transitionbascarbone.fr](<{supportUrl}>) dacă aveți feedback! Deoarece aplicația este în beta, este posibil ca unele întrebări să se schimbe în formular și, prin urmare, ca răspunsurile la întrebările modificate să fie șterse în viitoarele actualizări. Nu uitați să verificați completarea categoriilor dvs. pe pagina de introducere a datelor înainte de a vă consulta rezultatele, pentru a verifica dacă toate răspunsurile dvs. sunt încă disponibile."
   },
   "documentationUrlTilt": {
     "tiltABCPage": "https://abc-transitionbascarbone.fr/transition-association-abc-tilt/#",

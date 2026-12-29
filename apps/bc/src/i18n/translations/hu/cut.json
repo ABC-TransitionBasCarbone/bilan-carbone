@@ -13,7 +13,7 @@
     "clear": "Érték törlése",
     "Unknown CNC": "Ez a CNC-kód nem ismerhető fel. Ellenőrizze a bevitelt, vagy forduljon az ügyfélszolgálathoz, ha úgy gondolja, hogy hibáról van szó.",
     "Unknown SIRET or CNC": "Ez a Siret- vagy CNC-kód nem ismerhető fel. Ellenőrizze a bevitelt, vagy forduljon az ügyfélszolgálathoz, ha úgy gondolja, hogy hibáról van szó.",
-    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy CUT-fiókkal, vagy probléma merült fel annak létrehozásakor. Nyugodtan tekintse meg a <faq>gyakori kérdéseket</faq>, vagy forduljon az <support>ügyfélszolgálathoz</support>, ha úgy gondolja, hogy hibáról van szó.",
+    "Not authorized": "Ez az e-mail-cím már regisztrálva van egy CUT-fiókkal, vagy probléma merült fel annak létrehozásakor. Nyugodtan tekintse meg a [gyakori kérdéseket](<{faqUrl}>), vagy forduljon az [ügyfélszolgálathoz](<{supportUrl}>), ha úgy gondolja, hogy hibáról van szó.",
     "validation": {
       "siretOrCNC": "Adjon meg egy CNC- (ajánlott) vagy Siret-számot"
     }
@@ -89,7 +89,7 @@
       "export": "Eredményeim exportálása"
     },
     "results": {
-      "simplifiedFeedback": "Gratulálunk! Éppen elkészítette mozija egyszerűsített szénlábnyomát. Ez kiváló bevezetés a szénelszámolásba! Köszönjük, hogy kitölti <questionnaire>ezt a kérdőívet</questionnaire>, hogy segítsen nekünk javítani az eszközt és kijavítani az esetleges hibákat!",
+      "simplifiedFeedback": "Gratulálunk! Éppen elkészítette mozija egyszerűsített szénlábnyomát. Ez kiváló bevezetés a szénelszámolásba! Köszönjük, hogy kitölti [<strong>ezt a kérdőívet</strong>](<{questionnaireUrl}>), hogy segítsen nekünk javítani az eszközt és kijavítani az esetleges hibákat!",
       "intensities": {
         "screen": "vászon",
         "entrie": "belépőjegy",
@@ -144,7 +144,7 @@
     "CreateFirstStudyDetails": "Kezdjük az első lenyomatával! Töltse ki az első információkat, például a dátumot, a nevet...",
     "CreateFirstEmissionSource": "Válaszoljon az első kérdésekre",
     "CreateFirstEmissionSourceDetails": "Lépjen az első kategóriára/alkategóriára, amelyet ki szeretne tölteni! Válaszoljon a kérdésekre.",
-    "finished": "Készen áll a COUNT használatának megkezdésére! Nyugodtan tekintse meg a <faq>gyakori kérdéseket</faq>, vagy vegye fel velünk a kapcsolatot szükség esetén."
+    "finished": "Készen áll a COUNT használatának megkezdésére! Nyugodtan tekintse meg a [gyakori kérdéseket](<{faqUrl}>), vagy vegye fel velünk a kapcsolatot szükség esetén."
   },
   "actuality": {
     "title": "A COUNT hírei"
@@ -158,7 +158,7 @@
     "welcome": "Üdvözöljük itt:",
     "subtext": "A mozitermeknek szánt első környezetihatás-kalkulátor.",
     "explanation": "Ezt az eszközt a <b>CUT! Cinéma Uni pour la Transition</b> egyesület fejlesztette az <b>ABC, association pour la Transition bas carbone</b> együttműködésével.",
-    "question": "Kérdése van? Olvassa el a <faq>gyakori kérdéseket</faq>, vagy <support>vegye fel velünk a kapcsolatot</support>!",
+    "question": "Kérdése van? Olvassa el a [gyakori kérdéseket](<{faqUrl}>), vagy [vegye fel velünk a kapcsolatot](<{supportUrl}>)!",
     "explanation2": "Az állam által a France 2030 «Soutenir les alternatives vertes 2» programja keretében támogatott művelet, amelyet a Banque des Territoires (Caisse des Dépôts) kezel.",
     "form": {
       "activate": "Fiókom létrehozása"

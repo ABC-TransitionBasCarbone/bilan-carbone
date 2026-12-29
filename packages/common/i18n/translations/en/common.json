@@ -277,7 +277,7 @@
     "Server error": "A server error occurred, please contact support",
     "default": "Something went wrong ..., please try again. If the problem persists, please contact support",
     "error": "Something went wrong ...",
-    "contactSupport": "A problem has occurred. Try returning to the [home page](<{homePageUrl}>). <p>If this does not work, contact our support at <m></m> or try to <logout>reconnect</logout>.</p>",
+    "contactSupport": "A problem has occurred. Try returning to the [home page](<{homePageUrl}>). <p>If this does not work, contact our support at [{supportEmail}](<{supportUrl}>) or try to [reconnect](<{logoutUrl}>).</p>",
     "duplicateScopeCombination": "An objective with the same scope (sites, tags, sub-posts) and target year already exists for this pathway"
   },
   "email": {
