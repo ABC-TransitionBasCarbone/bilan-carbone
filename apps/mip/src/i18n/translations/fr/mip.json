@@ -48,9 +48,7 @@
         "title": "Vos actions individuelles",
         "description": "Cliquez sur une action pour découvrir comment la réaliser.",
         "empty": "Aucune action avec un gain calculé pour vos réponses sur ce poste.",
-        "available": "actions",
-        "keyTab": "Actions clés",
-        "equivalentTab": "A quoi cela équivaut ?"
+        "available": "actions"
       },
       "banner": {
         "footprintTab": "Mon empreinte professionnelle",
@@ -143,8 +141,8 @@
     "subtitle": "Résultats anonymisés de la campagne de sensibilisation",
     "stats": {
       "averageFootprint": "Empreinte moyenne par collaborateur",
-      "respondents": "Répondants",
-      "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂)."
+      "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂).",
+      "respondents": "Répondants"
     },
     "objective": {
       "nationalTarget": "Objectif national : {value} t de CO₂e par personne en 2050",
@@ -154,8 +152,8 @@
       "aboveTarget": "Aujourd'hui, vous êtes au-dessus des {target} tonnes, l'objectif intermédiaire que nous proposons pour 2030.",
       "paceTitle": "Votre rythme indicatif pour parvenir à {target} T en {year}",
       "paceUnit": "{unit} par an",
-      "responseRate": "Taux de réponse",
-      "respondentsDetail": "{count} sur {total} destinataires ({rate}%)"
+      "respondents": "Répondants",
+      "unitLegend": "tCO₂e : tonnes d’équivalent dioxyde de carbone (CO₂)."
     },
     "filter": {
       "title": "Filtrer par entité"
