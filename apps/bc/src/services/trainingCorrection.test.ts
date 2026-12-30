@@ -86,6 +86,10 @@ const sourceStudySite = getMockedDetailedFullStudySite('source-site', 'study-sit
 describe('professor correction client', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      STUDY_TEMPLATE_ORGANIZATION_ID: getMockedFullStudy().organizationVersion.organization.id,
+    })
     mockFindClient.mockResolvedValue(null)
     mockCreateClient.mockResolvedValue({ id: 'correction-client', organizationId: 'client-org' })
     mockFindAccount.mockResolvedValue({
@@ -106,6 +110,8 @@ describe('professor correction client', () => {
     ])
     mockProfessors.mockResolvedValue([])
   })
+
+  afterEach(() => jest.restoreAllMocks())
 
   it.each([
     [Environment.COURSE_BC, Environment.BC],
@@ -430,6 +436,37 @@ describe('professor correction client', () => {
             }),
           }),
         )
+      })
+
+      it('rejects a template from another organization before copying any study', async () => {
+        const other = {
+          ...source,
+          id: 'other-template',
+          organizationVersion: {
+            ...source.organizationVersion,
+            organization: { ...source.organizationVersion.organization, id: 'other-organization' },
+          },
+        }
+
+        await expect(copyProfessorCorrections(prismaClient, [source, other], target, professor)).rejects.toThrow(
+          'Correction template other-template is not from the authorized organization',
+        )
+        expect(mockFindCopiedSites).not.toHaveBeenCalled()
+        expect(mockDuplicate).not.toHaveBeenCalled()
+      })
+
+      it.each([undefined, ''])('rejects a missing template organization configuration (%s)', async (organizationId) => {
+        if (organizationId === undefined) {
+          delete process.env.STUDY_TEMPLATE_ORGANIZATION_ID
+        } else {
+          process.env.STUDY_TEMPLATE_ORGANIZATION_ID = organizationId
+        }
+
+        await expect(copyProfessorCorrections(prismaClient, [source], target, professor)).rejects.toThrow(
+          'STUDY_TEMPLATE_ORGANIZATION_ID is not configured',
+        )
+        expect(mockFindCopiedSites).not.toHaveBeenCalled()
+        expect(mockDuplicate).not.toHaveBeenCalled()
       })
 
       it('creates a new site when the template contains a site not yet copied', async () => {

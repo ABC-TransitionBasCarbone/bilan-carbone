@@ -189,6 +189,16 @@ export const copyProfessorCorrections = async (
   target: { organizationVersionId: string; organizationId: string },
   professor: { accountId: string; organizationId: string; environment: Environment },
 ) => {
+  const templateOrganizationId = process.env.STUDY_TEMPLATE_ORGANIZATION_ID
+  if (!templateOrganizationId) {
+    throw new Error('STUDY_TEMPLATE_ORGANIZATION_ID is not configured')
+  }
+  for (const study of studies) {
+    if (study.organizationVersion.organization.id !== templateOrganizationId) {
+      throw new Error(`Correction template ${study.id} is not from the authorized organization`)
+    }
+  }
+
   const sourceSiteIds = [...new Set(studies.flatMap((study) => study.sites.map(({ site }) => site.id)))]
   const sourceSites = await tx.site.findMany({ where: { id: { in: sourceSiteIds } } })
   if (sourceSites.length !== sourceSiteIds.length) {
