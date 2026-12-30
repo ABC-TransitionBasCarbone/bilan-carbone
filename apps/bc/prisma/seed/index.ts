@@ -55,6 +55,11 @@ const prisma = new PrismaClient({
 const { MIP: _, ...BCEnvironment } = Environment
 
 const users = async () => {
+  const studyTemplateOrganizationId = process.env.STUDY_TEMPLATE_ORGANIZATION_ID
+  if (!studyTemplateOrganizationId) {
+    throw new Error('STUDY_TEMPLATE_ORGANIZATION_ID is not configured')
+  }
+
   await prisma.emissionFactorPartMetaData.deleteMany()
   await prisma.emissionFactorPart.deleteMany()
   await prisma.emissionFactorMetaData.deleteMany()
@@ -242,7 +247,8 @@ const users = async () => {
   })
 
   const organizations = await prisma.organization.createManyAndReturn({
-    data: Array.from({ length: 10 }).map(() => ({
+    data: Array.from({ length: 10 }).map((_, index) => ({
+      ...(index === 0 ? { id: studyTemplateOrganizationId } : {}),
       name: faker.company.name(),
       wordpressId: faker.finance.accountNumber(14),
       siret: faker.finance.accountNumber(14),
