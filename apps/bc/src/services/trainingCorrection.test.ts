@@ -34,7 +34,6 @@ jest.mock('@abc-transitionbascarbone/common/db/client', () => {
     account: { findFirst: jest.fn() },
     study: { findMany: jest.fn() },
     studySite: { findMany: jest.fn(), update: jest.fn() },
-    situation: { findMany: jest.fn(), create: jest.fn() },
     site: { findMany: jest.fn(), createMany: jest.fn() },
     emissionFactor: { findMany: jest.fn(), create: jest.fn() },
     $transaction: jest.fn(),
@@ -57,7 +56,6 @@ const mockFindOrganizationVersion = prismaClient.organizationVersion.findUniqueO
 const mockFindEmissionFactors = prismaClient.emissionFactor.findMany as jest.Mock
 const mockCreateEmissionFactor = prismaClient.emissionFactor.create as jest.Mock
 const mockCopiedStudySites = prismaClient.studySite.findMany as jest.Mock
-const mockSituations = prismaClient.situation.findMany as jest.Mock
 const mockStudy = jest.mocked(getStudyById)
 const mockDuplicate = jest.mocked(duplicateTrainingStudy)
 const sourceSite = {
@@ -106,7 +104,6 @@ describe('professor correction client', () => {
       { id: 'study-copy', siteId: 'copied-site' },
       { id: 'existing-study-site', siteId: 'existing-site-copy' },
     ])
-    mockSituations.mockResolvedValue([])
     mockProfessors.mockResolvedValue([])
   })
 
@@ -157,37 +154,18 @@ describe('professor correction client', () => {
     expect(prismaClient.emissionFactor.findMany).not.toHaveBeenCalled()
   })
 
-  it('preserves study-site values and situations during initial provisioning', async () => {
+  it('preserves study-site values during initial provisioning', async () => {
     mockStudy.mockImplementation(async (id) =>
       getMockedFullStudy({
         id,
         sites: [{ ...sourceStudySite, etp: 0, ca: 0, numberOfSessions: 12 }],
       }),
     )
-    mockSituations.mockResolvedValue([
-      {
-        studySiteId: 'study-site',
-        situation: { answer: 42 },
-        listLayoutSituations: {},
-        publicodesVersion: '1',
-        modelVersion: '2',
-      },
-    ])
-
     await ensureProfessorCorrectionClient('professor-org', Environment.COURSE_BC, prismaClient)
 
     expect(prismaClient.studySite.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ etp: 0, ca: 0, numberOfSessions: 12 }) }),
     )
-    expect(prismaClient.situation.create).toHaveBeenCalledWith({
-      data: {
-        studySiteId: 'study-copy',
-        situation: { answer: 42 },
-        listLayoutSituations: {},
-        publicodesVersion: '1',
-        modelVersion: '2',
-      },
-    })
   })
 
   it('ignores ambiguous organization sites not used by the templates', async () => {
@@ -417,7 +395,6 @@ describe('professor correction client', () => {
           .mockResolvedValueOnce([{ id: 'copied', name: 'SITE MODELE' }])
         mockDuplicate.mockResolvedValue({ id: 'new-copy', exports: null, sites: [], simplified: false })
         mockCopiedStudySites.mockResolvedValue([{ id: 'study-copy', siteId: 'copied' }])
-        mockSituations.mockResolvedValue([])
       })
 
       it('copies the current template into the same client with its mapped site', async () => {
@@ -490,30 +467,6 @@ describe('professor correction client', () => {
         expect(mockDuplicate.mock.calls[0][5]?.emissionFactorIds).toEqual(
           new Map([[TEST_IDS.emissionFactor, 'copied-factor']]),
         )
-      })
-
-      it('copies a simplified study situation without changing the source', async () => {
-        mockSituations.mockResolvedValue([
-          {
-            studySiteId: 'study-site',
-            situation: { answer: 42 },
-            listLayoutSituations: { layout: true },
-            publicodesVersion: '1',
-            modelVersion: '2',
-          },
-        ])
-
-        await copyProfessorCorrections(prismaClient, [source], target, professor)
-
-        expect(prismaClient.situation.create).toHaveBeenCalledWith({
-          data: {
-            studySiteId: 'study-copy',
-            situation: { answer: 42 },
-            listLayoutSituations: { layout: true },
-            publicodesVersion: '1',
-            modelVersion: '2',
-          },
-        })
       })
 
       it('rejects ambiguous existing sites without making a copy', async () => {

@@ -85,7 +85,6 @@ const StudiesList = async ({
                     key={study.id}
                     study={study}
                     user={user}
-                    simplified={study.simplified}
                     correctionOrganizationId={correctionOrganizationId}
                   />
                 ))}

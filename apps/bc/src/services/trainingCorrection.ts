@@ -1,6 +1,6 @@
 import { getProfessorCorrectionClient } from '@/db/organizationVersions'
 import { FullStudy, getStudyById, getStudyTemplates } from '@/db/study'
-import { Prisma, type Site } from '@abc-transitionbascarbone/common/db'
+import type { Prisma, Site } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
 import { DuplicableStudy, Environment, Import, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
 import { DAY, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
@@ -206,9 +206,6 @@ export const copyProfessorCorrections = async (
     })
   }
   const emissionFactorIds = await copyCorrectionManualEmissionFactors(studies, professor.organizationId, tx)
-  const situations = await tx.situation.findMany({
-    where: { studySiteId: { in: studies.flatMap(({ sites }) => sites.map(({ id }) => id)) } },
-  })
   const copies = []
   for (const study of studies) {
     const copy = await duplicateTrainingStudy(
@@ -256,19 +253,6 @@ export const copyProfessorCorrections = async (
           },
         },
       })
-      const situation = situations.find(({ studySiteId }) => studySiteId === sourceSite.id)
-      if (situation) {
-        await tx.situation.create({
-          data: {
-            studySiteId: copiedStudySite.id,
-            situation: situation.situation === null ? Prisma.JsonNull : situation.situation,
-            listLayoutSituations:
-              situation.listLayoutSituations === null ? Prisma.JsonNull : situation.listLayoutSituations,
-            publicodesVersion: situation.publicodesVersion,
-            modelVersion: situation.modelVersion,
-          },
-        })
-      }
     }
     copies.push(copy)
   }
