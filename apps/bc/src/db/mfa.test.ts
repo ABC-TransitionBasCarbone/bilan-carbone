@@ -1,9 +1,15 @@
 import { Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
-import { enablePendingMfa, reserveMfaSetupAttempt, savePendingMfaSetup } from './mfa'
+import {
+  acceptMfaLoginCode,
+  enablePendingMfa,
+  reserveMfaLoginAttempt,
+  reserveMfaSetupAttempt,
+  savePendingMfaSetup,
+} from './mfa'
 
 jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
-  prismaClient: { $transaction: jest.fn() },
+  prismaClient: { $transaction: jest.fn(), userMfa: { update: jest.fn() } },
 }))
 
 const transactionClient = {
@@ -30,6 +36,83 @@ describe('savePendingMfaSetup', () => {
     mockTransaction.mockImplementation(async (callback) => callback(transactionClient))
     transactionClient.userMfa.findUnique.mockResolvedValue({ enabledAt: null })
     transactionClient.userMfa.upsert.mockResolvedValue(undefined)
+  })
+
+  describe('MFA sign-in attempts and replay protection', () => {
+    const now = new Date('2026-12-30T10:00:00Z')
+    const mfa = {
+      enabledAt: now,
+      loginAttempts: 4,
+      loginAttemptsUntil: new Date('2026-12-30T10:05:00Z'),
+    }
+    const mockAcceptCode = prismaClient.userMfa.update as jest.Mock
+
+    beforeEach(() => {
+      jest.clearAllMocks()
+      jest.useFakeTimers().setSystemTime(now)
+      mockTransaction.mockImplementation(async (callback) => callback(transactionClient))
+      transactionClient.userMfa.findUnique.mockResolvedValue(mfa)
+      transactionClient.userMfa.update.mockResolvedValue(undefined)
+      mockAcceptCode.mockResolvedValue({ userId: 'user-1' })
+    })
+
+    afterEach(() => jest.useRealTimers())
+
+    it('reserves the fifth attempt in a serializable transaction', async () => {
+      await reserveMfaLoginAttempt('user-1')
+      expect(transactionClient.userMfa.update).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        data: { loginAttempts: 5, loginAttemptsUntil: mfa.loginAttemptsUntil },
+      })
+      expect(mockTransaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: 'Serializable' })
+    })
+
+    it('blocks the sixth attempt within the same window', async () => {
+      transactionClient.userMfa.findUnique.mockResolvedValue({ ...mfa, loginAttempts: 5 })
+      await expect(reserveMfaLoginAttempt('user-1')).rejects.toThrow('MFA_TOO_MANY_ATTEMPTS')
+      expect(transactionClient.userMfa.update).not.toHaveBeenCalled()
+    })
+
+    it('starts a new window when the previous one has expired', async () => {
+      transactionClient.userMfa.findUnique.mockResolvedValue({ ...mfa, loginAttempts: 5, loginAttemptsUntil: now })
+      await reserveMfaLoginAttempt('user-1')
+      expect(transactionClient.userMfa.update).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+        data: { loginAttempts: 1, loginAttemptsUntil: new Date('2026-12-30T10:10:00Z') },
+      })
+    })
+
+    it.each([null, { enabledAt: null }])('refuses verification if MFA is no longer enabled', async (status) => {
+      transactionClient.userMfa.findUnique.mockResolvedValue(status)
+      await expect(reserveMfaLoginAttempt('user-1')).rejects.toThrow('MFA_LOGIN_CHANGED')
+      expect(transactionClient.userMfa.update).not.toHaveBeenCalled()
+    })
+
+    it('atomically records only a newer counter for the same enabled secret', async () => {
+      await acceptMfaLoginCode('user-1', 'ciphertext', 123)
+      expect(mockAcceptCode).toHaveBeenCalledWith({
+        where: {
+          userId: 'user-1',
+          enabledAt: { not: null },
+          secretCiphertext: 'ciphertext',
+          OR: [{ lastLoginCounter: null }, { lastLoginCounter: { lt: 123 } }],
+        },
+        data: { lastLoginCounter: 123, loginAttempts: 0, loginAttemptsUntil: null },
+        select: { userId: true },
+      })
+    })
+
+    it('rejects reused codes or a changed secret', async () => {
+      mockAcceptCode.mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('Record not found', { code: 'P2025', clientVersion: '7.10.1' }),
+      )
+      await expect(acceptMfaLoginCode('user-1', 'ciphertext', 123)).rejects.toThrow('MFA_INVALID_CODE')
+    })
+
+    it('propagates other database failures', async () => {
+      mockAcceptCode.mockRejectedValueOnce(new Error('Database unavailable'))
+      await expect(acceptMfaLoginCode('user-1', 'ciphertext', 123)).rejects.toThrow('Database unavailable')
+    })
   })
 
   describe('MFA setup confirmation', () => {
@@ -87,10 +170,10 @@ describe('savePendingMfaSetup', () => {
     )
 
     it('only activates the same unexpired secret and clears its reminder', async () => {
-      await enablePendingMfa('user-1', 'ciphertext')
+      await enablePendingMfa('user-1', 'ciphertext', 123)
       expect(transactionClient.userMfa.update).toHaveBeenCalledWith({
         where: { userId: 'user-1', enabledAt: null, setupExpiresAt: { gt: now }, secretCiphertext: 'ciphertext' },
-        data: { enabledAt: now, setupExpiresAt: null },
+        data: { enabledAt: now, setupExpiresAt: null, lastLoginCounter: 123 },
       })
       expect(transactionClient.user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },
@@ -102,13 +185,15 @@ describe('savePendingMfaSetup', () => {
       transactionClient.userMfa.update.mockRejectedValueOnce(
         new Prisma.PrismaClientKnownRequestError('Record not found', { code: 'P2025', clientVersion: '7.10.1' }),
       )
-      await expect(enablePendingMfa('user-1', 'old-secret')).rejects.toThrow('MFA setup is missing, expired or changed')
+      await expect(enablePendingMfa('user-1', 'old-secret', 123)).rejects.toThrow(
+        'MFA setup is missing, expired or changed',
+      )
       expect(transactionClient.user.update).not.toHaveBeenCalled()
     })
 
     it('propagates other database failures', async () => {
       transactionClient.userMfa.update.mockRejectedValueOnce(new Error('Database unavailable'))
-      await expect(enablePendingMfa('user-1', 'ciphertext')).rejects.toThrow('Database unavailable')
+      await expect(enablePendingMfa('user-1', 'ciphertext', 123)).rejects.toThrow('Database unavailable')
       expect(transactionClient.user.update).not.toHaveBeenCalled()
     })
   })

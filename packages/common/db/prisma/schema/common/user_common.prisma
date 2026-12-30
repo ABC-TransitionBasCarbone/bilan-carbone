@@ -48,6 +48,9 @@ model UserMfa {
   setupExpiresAt     DateTime? @map("setup_expires_at")
   setupAttempts      Int       @default(0) @map("setup_attempts")
   setupAttemptsUntil DateTime? @map("setup_attempts_until")
+  loginAttempts      Int       @default(0) @map("login_attempts")
+  loginAttemptsUntil DateTime? @map("login_attempts_until")
+  lastLoginCounter   Int?      @map("last_login_counter")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 

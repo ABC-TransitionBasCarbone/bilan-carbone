@@ -339,6 +339,8 @@
   },
   "mfa": {
     "title": "Double authentification",
+    "loginCode": "Code à 6 chiffres de votre application d'authentification",
+    "MFA_ERROR": "Une erreur est survenue lors de l'authentification. Veuillez réessayer plus tard ou contacter le support.",
     "description": "La double authentification protège votre compte avec un code supplémentaire en plus de votre mot de passe. Vous pourrez l'activer depuis votre profil.",
     "availability": "L'activation sera bientôt disponible.",
     "activate": "Configurer la double authentification",

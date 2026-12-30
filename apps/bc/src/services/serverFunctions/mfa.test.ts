@@ -119,13 +119,16 @@ describe('MFA reminder', () => {
       setupExpiresAt: new Date('2026-01-01T12:10:00Z'),
       setupAttempts: 0,
       setupAttemptsUntil: null,
+      loginAttempts: 0,
+      loginAttemptsUntil: null,
+      lastLoginCounter: null,
       createdAt: now,
       updatedAt: now,
     })
     const code = new TOTP({ secret }).generate()
 
     await expect(confirmMfaSetup(code)).resolves.toEqual({ success: true, data: undefined })
-    expect(mockEnablePendingMfa).toHaveBeenCalledWith('user-id', encrypted.ciphertext)
+    expect(mockEnablePendingMfa).toHaveBeenCalledWith('user-id', encrypted.ciphertext, new TOTP({ secret }).counter())
   })
 
   it('does not activate MFA with an incorrect code', async () => {
@@ -139,6 +142,9 @@ describe('MFA reminder', () => {
       setupExpiresAt: new Date('2026-01-01T12:10:00Z'),
       setupAttempts: 0,
       setupAttemptsUntil: null,
+      loginAttempts: 0,
+      loginAttemptsUntil: null,
+      lastLoginCounter: null,
       createdAt: now,
       updatedAt: now,
     })

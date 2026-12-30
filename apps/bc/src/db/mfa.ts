@@ -1,5 +1,6 @@
 import { Prisma } from '@abc-transitionbascarbone/common/db'
 import { prismaClient } from '@abc-transitionbascarbone/common/db/client'
+import { MIN, TIME_IN_MS } from '@abc-transitionbascarbone/common/utils'
 
 export const getMfaReminder = (userId: string) =>
   prismaClient.user.findUniqueOrThrow({
@@ -12,6 +13,53 @@ export const updateMfaReminder = (userId: string, mfaReminderAt: Date | null) =>
     where: { id: userId },
     data: { mfaReminderAt },
   })
+
+export const getMfaLoginStatus = (userId: string) =>
+  prismaClient.userMfa.findUnique({ where: { userId }, select: { enabledAt: true } })
+
+export const reserveMfaLoginAttempt = (userId: string) =>
+  prismaClient.$transaction(
+    async (transaction) => {
+      const now = new Date()
+      const mfa = await transaction.userMfa.findUnique({ where: { userId } })
+      if (!mfa?.enabledAt) {
+        throw new Error('MFA_LOGIN_CHANGED')
+      }
+      const withinWindow = mfa.loginAttemptsUntil && mfa.loginAttemptsUntil > now
+      if (withinWindow && mfa.loginAttempts >= 5) {
+        throw new Error('MFA_TOO_MANY_ATTEMPTS')
+      }
+      await transaction.userMfa.update({
+        where: { userId },
+        data: {
+          loginAttempts: withinWindow ? mfa.loginAttempts + 1 : 1,
+          loginAttemptsUntil: withinWindow ? mfa.loginAttemptsUntil : new Date(now.getTime() + 10 * MIN * TIME_IN_MS),
+        },
+      })
+      return mfa
+    },
+    { isolationLevel: 'Serializable' },
+  )
+
+export const acceptMfaLoginCode = async (userId: string, secretCiphertext: string, counter: number) => {
+  try {
+    await prismaClient.userMfa.update({
+      where: {
+        userId,
+        enabledAt: { not: null },
+        secretCiphertext,
+        OR: [{ lastLoginCounter: null }, { lastLoginCounter: { lt: counter } }],
+      },
+      data: { lastLoginCounter: counter, loginAttempts: 0, loginAttemptsUntil: null },
+      select: { userId: true },
+    })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      throw new Error('MFA_INVALID_CODE')
+    }
+    throw error
+  }
+}
 
 export const savePendingMfaSetup = (
   userId: string,
@@ -66,7 +114,9 @@ export const reserveMfaSetupAttempt = (userId: string) =>
         where: { userId },
         data: {
           setupAttempts: withinWindow ? pending.setupAttempts + 1 : 1,
-          setupAttemptsUntil: withinWindow ? pending.setupAttemptsUntil : new Date(now.getTime() + 10 * 60 * 1000),
+          setupAttemptsUntil: withinWindow
+            ? pending.setupAttemptsUntil
+            : new Date(now.getTime() + 10 * MIN * TIME_IN_MS),
         },
       })
       return pending
@@ -74,7 +124,7 @@ export const reserveMfaSetupAttempt = (userId: string) =>
     { isolationLevel: 'Serializable' },
   )
 
-export const enablePendingMfa = (userId: string, secretCiphertext: string) =>
+export const enablePendingMfa = (userId: string, secretCiphertext: string, counter: number) =>
   prismaClient.$transaction(async (transaction) => {
     const now = new Date()
     try {
@@ -85,7 +135,7 @@ export const enablePendingMfa = (userId: string, secretCiphertext: string) =>
           setupExpiresAt: { gt: now },
           secretCiphertext,
         },
-        data: { enabledAt: now, setupExpiresAt: null },
+        data: { enabledAt: now, setupExpiresAt: null, lastLoginCounter: counter },
       })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {

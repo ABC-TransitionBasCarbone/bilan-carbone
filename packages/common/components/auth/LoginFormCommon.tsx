@@ -4,7 +4,7 @@ import { clearMessageBannerDismissals } from '@abc-transitionbascarbone/common/u
 import { zodResolver } from '@hookform/resolvers/zod'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
-import { FormControl, IconButton, InputAdornment } from '@mui/material'
+import { FormControl, IconButton, InputAdornment, TextField } from '@mui/material'
 import classNames from 'classnames'
 import { signIn } from 'next-auth/react'
 import Link from 'next/link'
@@ -23,15 +23,18 @@ interface Props {
   getResetLink: (email: string) => string
   getActivationLink: (email: string) => string
   t: (key: string) => string
+  tMfa?: (key: 'loginCode' | 'MFA_ERROR') => string
 }
 
-const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, t }: Props) => {
+const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, t, tMfa }: Props) => {
   'use memo'
 
   const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState<'' | 'error' | 'MFA_ERROR'>('')
+  const [mfaRequired, setMfaRequired] = useState(false)
+  const [mfaCode, setMfaCode] = useState('')
 
   const { getValues, control, handleSubmit } = useForm<LoginCommand>({
     resolver: zodResolver(LoginCommandValidation),
@@ -47,11 +50,32 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
     setSubmitting(true)
 
     const values = getValues()
-    const result = await signIn('credentials', { ...values, email: values.email.toLowerCase(), redirect: false })
-
-    if (result?.error) {
+    let result
+    try {
+      result = await signIn('credentials', {
+        ...values,
+        email: values.email.toLowerCase(),
+        ...(tMfa && mfaRequired ? { totp: mfaCode } : {}),
+        redirect: false,
+      })
+    } catch (error) {
+      console.error('LoginForm: sign-in failed', error)
       setSubmitting(false)
       setErrorMessage('error')
+      return
+    }
+
+    if (!result || result.error) {
+      setSubmitting(false)
+      if (tMfa && result?.error === 'MFA_REQUIRED') {
+        setMfaRequired(true)
+      } else if (tMfa && result?.error === 'MFA_ERROR') {
+        setMfaRequired(true)
+        setMfaCode('')
+        setErrorMessage(result.error)
+      } else {
+        setErrorMessage('error')
+      }
     } else {
       clearMessageBannerDismissals()
       router.push('/?fromLogin')
@@ -89,15 +113,30 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
           iconPosition="after"
           data-testid="input-password"
           type={showPassword ? 'text' : 'password'}
-          error={!!errorMessage}
+          error={errorMessage === 'error'}
         />
+        {tMfa && mfaRequired && (
+          <TextField
+            label={tMfa('loginCode')}
+            value={mfaCode}
+            onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            autoComplete="one-time-code"
+            slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]{6}', maxLength: 6 } }}
+            required
+            fullWidth
+          />
+        )}
         <Link data-testid="reset-password-link" className={styles.link} href={getResetLink(email)} prefetch={false}>
           {t('forgotPassword')}
         </Link>
         <LoadingButton data-testid="login-button" type="submit" loading={submitting} fullWidth>
           {t('login')}
         </LoadingButton>
-        {errorMessage && <p className="error">{errorMessageCustom(errorMessage)}</p>}
+        {errorMessage && (
+          <p className="error" role="alert">
+            {tMfa && errorMessage !== 'error' ? tMfa(errorMessage) : errorMessageCustom(errorMessage)}
+          </p>
+        )}
         <div className={authStyles.bottomLink}>
           {t('firstConnection')}
           <Link data-testid="activation-button" className="ml-2" href={getActivationLink(email)} prefetch={false}>
