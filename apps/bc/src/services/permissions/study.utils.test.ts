@@ -4,24 +4,21 @@ import {
   type CorrectionRecipient,
 } from '@/services/studyCorrectionSharing'
 import { Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
-import {
-  canArchiveCorrectionStudy,
-  canTriggerSpecialActionsOnStudy,
-  partitionCorrectionStudiesByArchive,
-} from './study.utils'
+import { canArchiveCorrectionStudy, partitionCorrectionStudiesByArchive } from './study.utils'
 
 const professor = { environment: Environment.COURSE_BC, organizationVersionId: 'professor-org' }
 const correction = {
   organizationVersion: {
+    id: 'correction-space',
     environment: Environment.COURSE_BC,
     parentId: professor.organizationVersionId,
     parent: { professorCourseSessions: [{ id: 'session' }] },
   },
 }
 
-describe('canTriggerSpecialActionsOnStudy', () => {
+describe('canArchiveCorrectionStudy', () => {
   it('allows the professor organization to share its own correction with remaining recipients', () => {
-    expect(canTriggerSpecialActionsOnStudy(professor, correction)).toBe(true)
+    expect(canArchiveCorrectionStudy(professor, correction, 'correction-space', StudyRole.Validator)).toBe(true)
 
     const recipients: CorrectionRecipient[] = (['notSent', 'withoutPlan', 'withPlan'] as const).map((status) => ({
       id: status,
@@ -39,10 +36,7 @@ describe('canTriggerSpecialActionsOnStudy', () => {
   })
 
   describe('correction archives', () => {
-    const correctionSpace = {
-      ...correction,
-      organizationVersion: { ...correction.organizationVersion, id: 'correction-space' },
-    }
+    const correctionSpace = correction
 
     it('allows a validator to archive a study in their correction space', () => {
       expect(canArchiveCorrectionStudy(professor, correctionSpace, 'correction-space', StudyRole.Validator)).toBe(true)
@@ -114,20 +108,35 @@ describe('canTriggerSpecialActionsOnStudy', () => {
   })
 
   it('does not allow another organization or training environment to share it', () => {
-    expect(canTriggerSpecialActionsOnStudy({ ...professor, organizationVersionId: 'other-org' }, correction)).toBe(
-      false,
-    )
-    expect(canTriggerSpecialActionsOnStudy({ ...professor, environment: Environment.COURSE_TILT }, correction)).toBe(
-      false,
-    )
+    expect(
+      canArchiveCorrectionStudy(
+        { ...professor, organizationVersionId: 'other-org' },
+        correction,
+        'correction-space',
+        StudyRole.Validator,
+      ),
+    ).toBe(false)
+    expect(
+      canArchiveCorrectionStudy(
+        { ...professor, environment: Environment.COURSE_TILT },
+        correction,
+        'correction-space',
+        StudyRole.Validator,
+      ),
+    ).toBe(false)
   })
 
   it('does not allow sharing when the parent organization has no professor sessions', () => {
     expect(
-      canTriggerSpecialActionsOnStudy(professor, {
-        ...correction,
-        organizationVersion: { ...correction.organizationVersion, parent: { professorCourseSessions: [] } },
-      }),
+      canArchiveCorrectionStudy(
+        professor,
+        {
+          ...correction,
+          organizationVersion: { ...correction.organizationVersion, parent: { professorCourseSessions: [] } },
+        },
+        'correction-space',
+        StudyRole.Validator,
+      ),
     ).toBe(false)
   })
 })

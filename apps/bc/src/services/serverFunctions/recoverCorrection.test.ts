@@ -1,8 +1,9 @@
+import { getProfessorCorrectionClient } from '@/db/organizationVersions'
 import { getStudyById, getStudyForNavbar, getStudyTemplates } from '@/db/study'
-import { canTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
+import { canArchiveCorrectionStudy } from '@/services/permissions/study.utils'
 import { copyProfessorCorrections } from '@/services/trainingCorrection'
 import { getAccountRoleOnStudy } from '@/utils/study'
-import { Environment } from '@abc-transitionbascarbone/common/db/enums'
+import { Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
 import { recoverCorrection } from './recoverCorrection'
 
 const mockTransaction = {}
@@ -12,12 +13,13 @@ jest.mock('@abc-transitionbascarbone/common/db/client', () => ({
     $transaction: (callback: (tx: typeof mockTransaction) => Promise<unknown>) => callback(mockTransaction),
   },
 }))
+jest.mock('@/db/organizationVersions', () => ({ getProfessorCorrectionClient: jest.fn() }))
 jest.mock('@/db/study', () => ({
   getStudyById: jest.fn(),
   getStudyForNavbar: jest.fn(),
   getStudyTemplates: jest.fn(),
 }))
-jest.mock('@/services/permissions/study.utils', () => ({ canTriggerSpecialActionsOnStudy: jest.fn() }))
+jest.mock('@/services/permissions/study.utils', () => ({ canArchiveCorrectionStudy: jest.fn() }))
 jest.mock('@/services/trainingCorrection', () => ({ copyProfessorCorrections: jest.fn() }))
 jest.mock('@/utils/study', () => ({ getAccountRoleOnStudy: jest.fn() }))
 jest.mock('@/utils/userAccounts', () => ({
@@ -52,8 +54,15 @@ describe('recoverCorrection', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockStudyForNavbar.mockResolvedValue({})
-    jest.mocked(canTriggerSpecialActionsOnStudy).mockReturnValue(true)
-    jest.mocked(getAccountRoleOnStudy).mockReturnValue('Validator')
+    jest
+      .mocked(getProfessorCorrectionClient)
+      .mockResolvedValue({ id: 'correction-client', organizationId: 'client-org' })
+    jest
+      .mocked(canArchiveCorrectionStudy)
+      .mockImplementation(
+        (_user, _study, clientId, role) => clientId === 'correction-client' && role === StudyRole.Validator,
+      )
+    jest.mocked(getAccountRoleOnStudy).mockReturnValue(StudyRole.Validator)
     mockStudyById.mockImplementation(async (id) => (id === studyId ? current : template))
     mockTemplates.mockResolvedValue([{ studyId: template.id }])
     mockRecover.mockResolvedValue([{ id: 'new-copy' }])
@@ -61,6 +70,17 @@ describe('recoverCorrection', () => {
 
   it('creates a new copy from the official template, not the modified study', async () => {
     await expect(recoverCorrection(studyId)).resolves.toEqual({ success: true, data: { id: 'new-copy' } })
+    expect(getProfessorCorrectionClient).toHaveBeenCalledWith(
+      'trainer-organization',
+      Environment.COURSE_BC,
+      mockTransaction,
+    )
+    expect(canArchiveCorrectionStudy).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      'correction-client',
+      StudyRole.Validator,
+    )
     expect(copyProfessorCorrections).toHaveBeenCalledWith(
       mockTransaction,
       [template],
@@ -69,12 +89,16 @@ describe('recoverCorrection', () => {
     )
   })
 
-  it.each(['permission', 'study role'])('rejects requests without %s', async (missing) => {
-    if (missing === 'permission') {
-      jest.mocked(canTriggerSpecialActionsOnStudy).mockReturnValue(false)
-    } else {
-      jest.mocked(getAccountRoleOnStudy).mockReturnValue(null)
-    }
+  it.each([StudyRole.Editor, StudyRole.Reader, null])('rejects recovery for role %s', async (role) => {
+    jest.mocked(getAccountRoleOnStudy).mockReturnValue(role)
+    const log = jest.spyOn(console, 'error').mockImplementation()
+    await expect(recoverCorrection(studyId)).rejects.toThrow()
+    expect(copyProfessorCorrections).not.toHaveBeenCalled()
+    log.mockRestore()
+  })
+
+  it('rejects recovery outside the correction space', async () => {
+    jest.mocked(getProfessorCorrectionClient).mockResolvedValue({ id: 'other-client', organizationId: 'client-org' })
     const log = jest.spyOn(console, 'error').mockImplementation()
     await expect(recoverCorrection(studyId)).rejects.toThrow()
     expect(copyProfessorCorrections).not.toHaveBeenCalled()

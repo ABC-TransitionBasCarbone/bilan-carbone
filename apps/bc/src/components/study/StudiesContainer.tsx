@@ -38,11 +38,16 @@ const StudiesContainer = async ({ user, organizationVersionId, isCR, isProfessor
 
   const mainStudyOrganizationVersionId = organizationVersionId ?? user.organizationVersionId
 
-  const [organizationVersion, studies, correctionOrganizationId] = await Promise.all([
+  const [organizationVersion, studies, correctionOrganizationResponse] = await Promise.all([
     getOrganizationVersionForRightsCheck(mainStudyOrganizationVersionId),
     getStudyCards(allowedStudyIds),
     isCourseEnvironment(user.environment) && user.organizationVersionId ? getCorrectionOrganizationId() : null,
   ])
+
+  if (correctionOrganizationResponse && !correctionOrganizationResponse.success) {
+    throw new Error(correctionOrganizationResponse.errorMessage)
+  }
+  const correctionOrganizationId = correctionOrganizationResponse?.data ?? null
 
   const { active: visibleStudies, archived: archivedStudies } = partitionCorrectionStudiesByArchive(
     user,

@@ -1,7 +1,8 @@
 'use server'
 
+import { getProfessorCorrectionClient } from '@/db/organizationVersions'
 import { getStudyById, getStudyForNavbar, getStudyTemplates } from '@/db/study'
-import { canTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
+import { canArchiveCorrectionStudy } from '@/services/permissions/study.utils'
 import { copyProfessorCorrections } from '@/services/trainingCorrection'
 import { withServerResponse } from '@/utils/serverResponse'
 import { getAccountRoleOnStudy } from '@/utils/study'
@@ -20,30 +21,33 @@ export const recoverCorrection = async (input: string) =>
     const user = accountWithUserToUserSession(account)
     return prismaClient.$transaction(
       async (tx) => {
-        const study = await getStudyForNavbar(studyId, tx)
-        if (!study || !canTriggerSpecialActionsOnStudy(user, study) || !getAccountRoleOnStudy(user, study)) {
+        const [study, client] = await Promise.all([
+          getStudyForNavbar(studyId, tx),
+          getProfessorCorrectionClient(account.organizationVersionId, account.environment, tx),
+        ])
+        if (!study || !canArchiveCorrectionStudy(user, study, client?.id ?? null, getAccountRoleOnStudy(user, study))) {
           console.error('recoverCorrection: study not authorized', { studyId, accountId: account.id })
           throw new Error(NOT_AUTHORIZED)
         }
-        const current = await getStudyById(studyId, account.organizationVersionId, tx)
-        if (!current?.sourceTemplateStudyId) {
+        const currentStudy = await getStudyById(studyId, account.organizationVersionId, tx)
+        if (!currentStudy?.sourceTemplateStudyId) {
           throw new Error(`Study ${studyId} is not a correction copy`)
         }
         const environment = getEnvironmentHandlingGenericEnvs(account.environment)
         const templates = await getStudyTemplates(DuplicableStudy.TrainingCorrectionExercise, environment, tx)
-        if (!templates.some(({ studyId }) => studyId === current.sourceTemplateStudyId)) {
-          throw new Error(`Correction template ${current.sourceTemplateStudyId} is no longer available`)
+        if (!templates.some(({ studyId }) => studyId === currentStudy.sourceTemplateStudyId)) {
+          throw new Error(`Correction template ${currentStudy.sourceTemplateStudyId} is no longer available`)
         }
-        const source = await getStudyById(current.sourceTemplateStudyId, null, tx)
+        const source = await getStudyById(currentStudy.sourceTemplateStudyId, null, tx)
         if (!source || source.organizationVersion.environment !== environment) {
-          throw new Error(`Invalid correction template ${current.sourceTemplateStudyId}`)
+          throw new Error(`Invalid correction template ${currentStudy.sourceTemplateStudyId}`)
         }
         const [copy] = await copyProfessorCorrections(
           tx,
           [source],
           {
-            organizationVersionId: current.organizationVersionId,
-            organizationId: current.organizationVersion.organization.id,
+            organizationVersionId: currentStudy.organizationVersionId,
+            organizationId: currentStudy.organizationVersion.organization.id,
           },
           {
             accountId: account.id,

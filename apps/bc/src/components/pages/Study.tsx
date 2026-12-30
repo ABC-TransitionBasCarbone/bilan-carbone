@@ -2,9 +2,10 @@ import { isOrganizationVersionCR } from '@/db/organization'
 import type { FullStudy } from '@/db/study'
 import { getUserApplicationSettings } from '@/db/user'
 import { canDeleteStudy, canDuplicateStudy, getEnvironmentsForDuplication } from '@/services/permissions/study'
-import { canArchiveCorrectionStudy, canTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
+import { canArchiveCorrectionStudy } from '@/services/permissions/study.utils'
 import { getCorrectionOrganizationId } from '@/services/serverFunctions/archiveCorrection'
 import { getAccountRoleOnStudy } from '@/utils/study'
+import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import { UserSession } from 'next-auth'
 import { getTranslations } from 'next-intl/server'
 import Breadcrumbs from '../breadcrumbs/Breadcrumbs'
@@ -17,15 +18,20 @@ interface Props {
 
 const StudyPage = async ({ study, user }: Props) => {
   const tNav = await getTranslations('nav')
-  const [canDelete, canDuplicate, duplicableEnvironments, settings, userOrgIsCR, correctionOrganizationId] =
+  const [canDelete, canDuplicate, duplicableEnvironments, settings, userOrgIsCR, correctionOrganizationResponse] =
     await Promise.all([
       canDeleteStudy(study.id),
       canDuplicateStudy(study.id),
       getEnvironmentsForDuplication(study.id),
       getUserApplicationSettings(user.accountId),
       isOrganizationVersionCR(user.organizationVersionId),
-      canTriggerSpecialActionsOnStudy(user, study) ? getCorrectionOrganizationId() : null,
+      isCourseEnvironment(user.environment) ? getCorrectionOrganizationId() : null,
     ])
+
+  if (correctionOrganizationResponse && !correctionOrganizationResponse.success) {
+    throw new Error(correctionOrganizationResponse.errorMessage)
+  }
+  const correctionOrganizationId = correctionOrganizationResponse?.data ?? null
 
   return (
     <>

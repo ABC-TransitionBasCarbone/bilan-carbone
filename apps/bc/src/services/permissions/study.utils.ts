@@ -11,11 +11,12 @@ export const isAdminOnStudyOrga = (
   },
 ) => isAdminOnOrga(user, studyOrganizationVersion)
 
-export const canTriggerSpecialActionsOnStudy = (
+const isStudyInCorrectionSpace = (
   user: Pick<UserSession, 'environment' | 'organizationVersionId'>,
   study: {
-    organizationVersion: { environment: Environment; parentId: string | null; parent: CourseAccess | null }
+    organizationVersion: { id: string; environment: Environment; parentId: string | null; parent: CourseAccess | null }
   },
+  correctionOrganizationId: string | null,
 ) => {
   const isProfessor =
     isCourseEnvironment(user.environment) && !!study.organizationVersion.parent?.professorCourseSessions?.length
@@ -23,16 +24,8 @@ export const canTriggerSpecialActionsOnStudy = (
     study.organizationVersion.environment === user.environment &&
     study.organizationVersion.parentId === user.organizationVersionId
 
-  return isProfessor && isStudyFromRightEnvAndOrga
+  return isProfessor && isStudyFromRightEnvAndOrga && study.organizationVersion.id === correctionOrganizationId
 }
-
-const isStudyInCorrectionSpace = (
-  user: Pick<UserSession, 'environment' | 'organizationVersionId'>,
-  study: Parameters<typeof canTriggerSpecialActionsOnStudy>[1] & {
-    organizationVersion: { id: string }
-  },
-  correctionOrganizationId: string | null,
-) => canTriggerSpecialActionsOnStudy(user, study) && study.organizationVersion.id === correctionOrganizationId
 
 export const canArchiveCorrectionStudy = (
   user: Parameters<typeof isStudyInCorrectionSpace>[0],

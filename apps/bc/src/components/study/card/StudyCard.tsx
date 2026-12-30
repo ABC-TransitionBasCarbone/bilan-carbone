@@ -1,10 +1,7 @@
 import ProgressBar from '@/components/base/ProgressBar'
 import { StudyCardItem } from '@/db/study'
 import { hasAccessToEmissionSourceValidation, hasRoleOnStudy } from '@/services/permissions/environment'
-import {
-  canArchiveCorrectionStudy,
-  canTriggerSpecialActionsOnStudy as userCanTriggerSpecialActionsOnStudy,
-} from '@/services/permissions/study.utils'
+import { canArchiveCorrectionStudy } from '@/services/permissions/study.utils'
 import { getAccountRoleOnStudy, getDisplayedRoleOnStudy } from '@/utils/study'
 import Box from '@abc-transitionbascarbone/common/components/base/Box'
 import { Button } from '@abc-transitionbascarbone/common/ui'
@@ -31,7 +28,12 @@ const StudyCard = async ({ study, user, simplified, correctionOrganizationId = n
 
   const showRoleInChip = hasRoleOnStudy(user.environment)
   const accountRoleOnStudy = getDisplayedRoleOnStudy(user, study)
-  const canTriggerSpecialActionsOnStudy = userCanTriggerSpecialActionsOnStudy(user, study)
+  const canArchive = canArchiveCorrectionStudy(
+    user,
+    study,
+    correctionOrganizationId,
+    getAccountRoleOnStudy(user, study),
+  )
 
   if (!accountRoleOnStudy) {
     return null
@@ -44,19 +46,14 @@ const StudyCard = async ({ study, user, simplified, correctionOrganizationId = n
   return (
     <li data-testid="study" className="flex">
       <Box className={classNames(styles.card, 'flex-col grow w100')}>
-        <div className={canTriggerSpecialActionsOnStudy ? styles.actionsHeader : 'justify-center'}>
+        <div className={canArchive ? styles.actionsHeader : 'justify-center'}>
           <StudyName studyId={id} name={name} role={showRoleInChip ? accountRoleOnStudy : null} clickable />
-          {canTriggerSpecialActionsOnStudy && (
+          {canArchive && (
             <StudyCorrectionActions
               studyId={id}
               isCorrection={!!study.sourceTemplateStudyId}
               archived={study.archived}
-              canArchive={canArchiveCorrectionStudy(
-                user,
-                study,
-                correctionOrganizationId,
-                getAccountRoleOnStudy(user, study),
-              )}
+              canArchive={canArchive}
             />
           )}
         </div>

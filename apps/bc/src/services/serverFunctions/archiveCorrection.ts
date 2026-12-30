@@ -11,14 +11,15 @@ import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/envi
 import z from 'zod'
 import { getAuthenticatedAccountWithOrga } from '../auth'
 
-export const getCorrectionOrganizationId = async () => {
-  const account = await getAuthenticatedAccountWithOrga()
-  if (!isCourseEnvironment(account.environment) || !account.organizationVersion.professorCourseSessions.length) {
-    return null
-  }
-  const client = await getProfessorCorrectionClient(account.organizationVersionId, account.environment)
-  return client?.id ?? null
-}
+export const getCorrectionOrganizationId = async () =>
+  withServerResponse('getCorrectionOrganizationId', async () => {
+    const account = await getAuthenticatedAccountWithOrga()
+    if (!isCourseEnvironment(account.environment) || !account.organizationVersion.professorCourseSessions.length) {
+      return null
+    }
+    const client = await getProfessorCorrectionClient(account.organizationVersionId, account.environment)
+    return client?.id ?? null
+  })
 
 export const setCorrectionArchived = async (input: { studyId: string; archived: boolean }) =>
   withServerResponse('setCorrectionArchived', async () => {

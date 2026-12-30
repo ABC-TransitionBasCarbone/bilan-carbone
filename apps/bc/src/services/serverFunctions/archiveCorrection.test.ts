@@ -64,7 +64,7 @@ describe('setCorrectionArchived', () => {
   })
 
   it('finds the same correction organization as the import', async () => {
-    await expect(getCorrectionOrganizationId()).resolves.toBe('client')
+    await expect(getCorrectionOrganizationId()).resolves.toEqual({ success: true, data: 'client' })
     expect(getProfessorCorrectionClient).toHaveBeenCalledWith('trainer-org', Environment.COURSE_BC)
   })
 
@@ -73,7 +73,7 @@ describe('setCorrectionArchived', () => {
       environment: Environment.COURSE_BC,
       organizationVersion: { professorCourseSessions: [] },
     })
-    await expect(getCorrectionOrganizationId()).resolves.toBeNull()
+    await expect(getCorrectionOrganizationId()).resolves.toEqual({ success: true, data: null })
     expect(getProfessorCorrectionClient).not.toHaveBeenCalled()
   })
 

@@ -1,7 +1,6 @@
 'use client'
 
 import type { FullStudy } from '@/db/study'
-import { canTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
 import { getAccountRoleOnStudy } from '@/utils/study'
 import Block from '@abc-transitionbascarbone/common/components/base/Block'
 import { Environment } from '@abc-transitionbascarbone/common/db/enums'
@@ -77,7 +76,7 @@ const StudyDetailsHeader = ({
           rightComponent={
             <div className="flex align-center gapped1">
               <SelectStudySite sites={study.sites} defaultValue={studySite} setSite={setSite} />
-              {canTriggerSpecialActionsOnStudy(user, study) && (
+              {canArchive && (
                 <StudyCorrectionActions
                   studyId={study.id}
                   isCorrection={!!study.sourceTemplateStudyId}

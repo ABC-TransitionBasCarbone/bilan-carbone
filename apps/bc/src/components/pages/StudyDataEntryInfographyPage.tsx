@@ -1,10 +1,8 @@
 'use client'
 
 import type { FullStudy } from '@/db/study'
-import { canTriggerSpecialActionsOnStudy } from '@/services/permissions/study.utils'
 import Block from '@abc-transitionbascarbone/common/components/base/Block'
 import { Environment, StudyRole } from '@abc-transitionbascarbone/common/db/enums'
-import { UserSession } from 'next-auth'
 import { useTranslations } from 'next-intl'
 import Breadcrumbs from '../breadcrumbs/Breadcrumbs'
 import StudyManagementActions from '../study/StudyManagementActions'
@@ -16,7 +14,6 @@ import useStudySite from '../study/site/useStudySite'
 interface Props {
   study: FullStudy
   userRole: StudyRole
-  user: UserSession
   canDeleteStudy?: boolean
   canDuplicateStudy?: boolean
   duplicableEnvironments: Environment[]
@@ -27,7 +24,6 @@ interface Props {
 const StudyDataEntryInfographyPage = ({
   study,
   userRole,
-  user,
   canDeleteStudy,
   canDuplicateStudy,
   duplicableEnvironments,
@@ -71,7 +67,7 @@ const StudyDataEntryInfographyPage = ({
             rightComponent={
               <div className="flex align-center gapped1">
                 <SelectStudySite sites={study.sites} defaultValue={siteId} setSite={setSite} showAllOption={false} />
-                {canTriggerSpecialActionsOnStudy(user, study) && (
+                {canArchive && (
                   <StudyCorrectionActions
                     studyId={study.id}
                     isCorrection={!!study.sourceTemplateStudyId}
