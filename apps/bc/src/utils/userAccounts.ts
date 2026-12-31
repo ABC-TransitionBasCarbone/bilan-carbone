@@ -27,7 +27,7 @@ export const accountWithUserToUserSession = (
 
 export const userSessionToDbUser = (
   userSession: UserSession,
-): Omit<User, 'createdAt' | 'updatedAt' | 'password' | 'resetToken' | 'source' | 'formationFormStartTime'> => ({
+): Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'level'> => ({
   id: userSession.userId,
   email: userSession.email,
   firstName: userSession.firstName,

@@ -1,8 +1,130 @@
-.gapped {
-  gap: 0.5rem;
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 72rem;
 }
 
-.nameButton {
-  height: 3.5rem;
-  margin-top: 1.75rem !important;
+.card {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.5fr) minmax(12rem, auto);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--grayscale-300);
+  border-radius: 0.75rem;
+  background-color: var(--white);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cardContent {
+  min-width: 0;
+}
+
+.cardAction {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.625rem;
+  color: var(--primary-700);
+  background-color: var(--primary-50);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.label,
+.description {
+  color: var(--grayscale-800);
+}
+
+.label,
+.value,
+.description,
+.availability,
+.subtitle {
+  margin: 0;
+}
+
+.label {
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.value {
+  overflow-wrap: anywhere;
+}
+
+.editForm {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 1rem;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.subtitle {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.description,
+.availability {
+  margin-top: 0.375rem;
+}
+
+.availability {
+  font-size: 0.875rem;
+  color: var(--grayscale-800);
+}
+
+.legalLink {
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .card {
+    padding: 1rem;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .cardAction,
+  .formActions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .details,
+  .editForm {
+    grid-template-columns: 1fr;
+  }
 }
