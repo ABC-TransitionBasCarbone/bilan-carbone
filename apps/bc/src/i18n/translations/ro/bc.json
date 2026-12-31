@@ -70,7 +70,23 @@
       "error": {
         "missingDefaultEmissionFactorVersions": "Versiunile factorilor de emisie pentru acest mediu nu sunt configurate corect. Vă rugăm să contactați suportul."
       }
-    }
+    },
+    "actionsMenu": "Acțiunile studiului",
+    "recoverCorrection": {
+      "title": "Recuperați corectura oficială",
+      "description": "Un nou studiu va fi creat pe baza corecturii oficiale actuale. Studiul dumneavoastră și modificările sale vor fi păstrate. Corecturile deja trimise cursanților nu vor fi modificate.",
+      "sharingWarning": "Noua copie va putea fi trimisă din nou acelorași cursanți.",
+      "success": "Corectura oficială a fost recuperată.",
+      "archiveError": "Corectura a fost recuperată, dar arhivarea studiului anterior nu a putut fi confirmată.",
+      "withoutArchiving": "Recuperați fără arhivare",
+      "withArchiving": "Recuperați și arhivați"
+    },
+    "archive": "Arhivați",
+    "unarchive": "Dezarhivați",
+    "archivedStudies": "Studii arhivate",
+    "archiveDescription": "Arhivarea clasează acest studiu pentru formatorii acestei organizații. Drepturile și acțiunile disponibile rămân neschimbate.",
+    "archivedSuccess": "Studiul a fost arhivat.",
+    "unarchivedSuccess": "Studiul a fost dezarhivat."
   },
   "emissionFactors": {
     "table": {

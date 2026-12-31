@@ -70,7 +70,23 @@
       "error": {
         "missingDefaultEmissionFactorVersions": "Az emissziós faktorok verziói ehhez a környezethez nincsenek megfelelően beállítva. Kérjük, vegye fel a kapcsolatot az ügyfélszolgálattal."
       }
-    }
+    },
+    "actionsMenu": "Tanulmány műveletei",
+    "recoverCorrection": {
+      "title": "A hivatalos javítókulcs lekérése",
+      "description": "Egy új tanulmány jön létre a jelenlegi hivatalos javítókulcs alapján. Az Ön tanulmánya és annak módosításai megmaradnak. A gyakornokoknak már elküldött javítókulcsok nem módosulnak.",
+      "sharingWarning": "Az új példány újra elküldhető ugyanazoknak a gyakornokoknak.",
+      "success": "A hivatalos javítókulcs lekérése megtörtént.",
+      "archiveError": "A javítókulcs lekérése megtörtént, de a régi tanulmány archiválása nem volt megerősíthető.",
+      "withoutArchiving": "Lekérés archiválás nélkül",
+      "withArchiving": "Lekérés és archiválás"
+    },
+    "archive": "Archiválás",
+    "unarchive": "Archiválás visszavonása",
+    "archivedStudies": "Archivált tanulmányok",
+    "archiveDescription": "Az archiválás ennek a szervezetnek az oktatói számára rendszerezi ezt a tanulmányt. A jogosultságok és az elérhető műveletek változatlanok maradnak.",
+    "archivedSuccess": "A tanulmány archiválva lett.",
+    "unarchivedSuccess": "A tanulmány archiválása visszavonva."
   },
   "emissionFactors": {
     "table": {

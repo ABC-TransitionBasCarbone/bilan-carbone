@@ -1492,7 +1492,23 @@
       "changed": "Los destinatarios, la sesión, las versiones de factores de emisión o la disponibilidad del plan han cambiado. Verifique el envío antes de confirmar nuevamente.",
       "recorded": "Envío registrado.",
       "incompatibleVersions": "Esta corrección no puede enviarse: Las versiones de los factores de emisión no coinciden con las disponibles para los participantes."
-    }
+    },
+    "actionsMenu": "Acciones del estudio",
+    "recoverCorrection": {
+      "title": "Recuperar la corrección oficial",
+      "description": "Se creará un nuevo estudio a partir de la corrección oficial actual. Su estudio y sus modificaciones se conservarán. Las correcciones ya enviadas a los alumnos no se modificarán.",
+      "sharingWarning": "La nueva copia podrá enviarse nuevamente a los mismos alumnos.",
+      "success": "La corrección oficial ha sido recuperada.",
+      "archiveError": "La corrección ha sido recuperada, pero no se pudo confirmar el archivado del estudio anterior.",
+      "withoutArchiving": "Recuperar sin archivar",
+      "withArchiving": "Recuperar y archivar"
+    },
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "archivedStudies": "Estudios archivados",
+    "archiveDescription": "El archivado clasifica este estudio para los formadores de esta organización. Los derechos y las acciones disponibles permanecen sin cambios.",
+    "archivedSuccess": "El estudio ha sido archivado.",
+    "unarchivedSuccess": "El estudio ha sido desarchivado."
   },
   "importFileModal": {
     "incompatibleSubPosts": "Subcategoría(s) incompatible(s) con su categoría: {value}",

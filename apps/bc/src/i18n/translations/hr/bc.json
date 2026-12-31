@@ -70,7 +70,23 @@
       "error": {
         "missingDefaultEmissionFactorVersions": "Verzije emisijskih faktora za ovo okruženje nisu ispravno konfigurirane. Molimo kontaktirajte podršku."
       }
-    }
+    },
+    "actionsMenu": "Radnje studije",
+    "recoverCorrection": {
+      "title": "Dohvati službeno rješenje",
+      "description": "Nova studija bit će kreirana na temelju trenutnog službenog rješenja. Vaša studija i njezine izmjene bit će sačuvane. Rješenja koja su već poslana polaznicima neće biti izmijenjena.",
+      "sharingWarning": "Nova kopija može se ponovno poslati istim polaznicima.",
+      "success": "Službeno rješenje je dohvaćeno.",
+      "archiveError": "Rješenje je dohvaćeno, ali arhiviranje stare studije nije moglo biti potvrđeno.",
+      "withoutArchiving": "Dohvati bez arhiviranja",
+      "withArchiving": "Dohvati i arhiviraj"
+    },
+    "archive": "Arhiviraj",
+    "unarchive": "Vrati iz arhive",
+    "archivedStudies": "Arhivirane studije",
+    "archiveDescription": "Arhiviranje razvrstava ovu studiju za voditelje obuke ove organizacije. Prava i dostupne radnje ostaju nepromijenjeni.",
+    "archivedSuccess": "Studija je arhivirana.",
+    "unarchivedSuccess": "Studija je vraćena iz arhive."
   },
   "emissionFactors": {
     "table": {
