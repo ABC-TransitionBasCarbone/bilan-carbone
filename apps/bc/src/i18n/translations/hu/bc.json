@@ -117,8 +117,10 @@
   },
   "mfa": {
     "title": "Kétlépcsős azonosítás",
+    "loginCode": "A hitelesítő alkalmazás 6 számjegyű kódja",
+    "MFA_ERROR": "Hiba történt a hitelesítés során. Próbálja újra később, vagy forduljon az ügyfélszolgálathoz.",
     "description": "A kétlépcsős azonosítás a jelszó mellett egy további kóddal védi a fiókját. A profiljában aktiválhatja majd.",
-    "availability": "Az aktiválás hamarosan elérhető lesz.",
+    "activeOnAccount": "A kétlépcsős azonosítás aktív a fiókjában",
     "activate": "Aktiválás (hamarosan)",
     "later": "Később",
     "remind": "Emlékeztessen egy hét múlva",

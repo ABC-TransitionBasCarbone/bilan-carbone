@@ -6,6 +6,7 @@ import LoadingButton from '@abc-transitionbascarbone/common/components/base/Load
 import { useServerFunction } from '@abc-transitionbascarbone/common/components/hooks/useServerFunction'
 import { Button } from '@abc-transitionbascarbone/common/ui'
 import { zodResolver } from '@hookform/resolvers/zod'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import CloseIcon from '@mui/icons-material/Close'
 import DoneIcon from '@mui/icons-material/Done'
 import EditIcon from '@mui/icons-material/Edit'
@@ -16,6 +17,7 @@ import { TextField } from '@mui/material'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import LocaleSelector from './LocaleSelector'
@@ -25,10 +27,12 @@ import ProfileCard from './ProfileCard'
 interface Props {
   version: string
   mfaEnabled: boolean
+  mfaActive: boolean
 }
 
-const Profile = ({ version, mfaEnabled }: Props) => {
+const Profile = ({ version, mfaEnabled, mfaActive }: Props) => {
   const { data: session, update: updateSession } = useSession()
+  const router = useRouter()
 
   const t = useTranslations('profile')
   const tMfa = useTranslations('mfa')
@@ -179,22 +183,28 @@ const Profile = ({ version, mfaEnabled }: Props) => {
           title={t('security')}
           icon={<ShieldOutlinedIcon />}
           action={
-            <Button
-              data-testid="open-mfa-prompt"
-              onClick={() => setMfaOpen(true)}
-              variant="outlined"
-              startIcon={<HelpOutlineIcon />}
-            >
-              {t('learnMore')}
-            </Button>
+            mfaActive ? (
+              <span className={styles.mfaActive}>
+                <CheckCircleOutlineIcon aria-hidden="true" />
+                {tMfa('activeOnAccount')}
+              </span>
+            ) : (
+              <Button
+                data-testid="open-mfa-prompt"
+                onClick={() => setMfaOpen(true)}
+                variant="outlined"
+                startIcon={<HelpOutlineIcon />}
+              >
+                {t('learnMore')}
+              </Button>
+            )
           }
         >
           <div>
             <h3 className={styles.subtitle}>{tMfa('title')}</h3>
             <p className={styles.description}>{t('securityDescription')}</p>
-            <p className={styles.availability}>{tMfa('availability')}</p>
           </div>
-          {mfaOpen && <MfaPrompt onClose={() => setMfaOpen(false)} />}
+          {mfaOpen && <MfaPrompt onClose={() => setMfaOpen(false)} onActivated={() => router.refresh()} />}
         </ProfileCard>
       )}
       <Link data-testid="legal-notices-link" href="/mentions-legales" className={styles.legalLink}>

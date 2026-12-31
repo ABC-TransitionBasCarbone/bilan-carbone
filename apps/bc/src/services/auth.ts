@@ -2,6 +2,7 @@ import 'server-only'
 
 import { getAccountById, getAccountsFromUser } from '@/db/account'
 import { getUserByEmailWithSensibleInformations } from '@/db/user'
+import { verifyMfaLogin } from '@/services/mfa/login'
 import { AccountWithUser } from '@/types/account.types'
 import { Environment, Level, Role, UserStatus } from '@abc-transitionbascarbone/common/db/enums'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
@@ -138,6 +139,7 @@ export const authOptions: NextAuthOptions = {
         email: { label: 'email', type: 'text' },
         password: { label: 'password', type: 'password' },
         accountId: { label: 'accountId', type: 'text' },
+        totp: { label: 'totp', type: 'text' },
       },
       async authorize(credentials) {
         if (!credentials) {
@@ -183,6 +185,16 @@ export const authOptions: NextAuthOptions = {
         const passwordMatch = await bcrypt.compare(credentials.password, user.password)
         if (!passwordMatch) {
           return null
+        }
+
+        try {
+          await verifyMfaLogin(user.id, credentials.totp)
+        } catch (error) {
+          if (error instanceof Error && error.message === 'MFA_REQUIRED') {
+            throw error
+          }
+          console.error('MFA login verification failed', { userId: user.id, error })
+          throw new Error('MFA_ERROR')
         }
 
         const accounts = user.accounts.filter((a) => a.status === UserStatus.ACTIVE)

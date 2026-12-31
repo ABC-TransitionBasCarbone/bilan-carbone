@@ -117,8 +117,10 @@
   },
   "mfa": {
     "title": "Dvofaktorska autentifikacija",
+    "loginCode": "Šesteroznamenkasti kod iz aplikacije za autentifikaciju",
+    "MFA_ERROR": "Došlo je do pogreške pri autentifikaciji. Pokušajte ponovno kasnije ili se obratite podršci.",
     "description": "Dvofaktorska autentifikacija štiti vaš račun dodatnim kodom uz lozinku. Moći ćete je aktivirati u svojem profilu.",
-    "availability": "Aktivacija će uskoro biti dostupna.",
+    "activeOnAccount": "Dvofaktorska autentifikacija aktivirana je na vašem računu",
     "activate": "Aktiviraj (uskoro)",
     "later": "Kasnije",
     "remind": "Podsjeti me za tjedan dana",

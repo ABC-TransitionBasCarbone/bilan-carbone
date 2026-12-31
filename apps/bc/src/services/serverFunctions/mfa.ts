@@ -2,6 +2,7 @@
 
 import {
   enablePendingMfa,
+  getMfaLoginStatus,
   getMfaReminder,
   reserveMfaSetupAttempt,
   savePendingMfaSetup,
@@ -27,6 +28,13 @@ const getAuthenticatedUser = async () => {
   }
   return session.user
 }
+
+export const getMfaStatus = async () =>
+  withServerResponse('getMfaStatus', async () => {
+    const user = await getAuthenticatedUser()
+    const status = await getMfaLoginStatus(user.id)
+    return !!status?.enabledAt
+  })
 
 export const shouldDisplayMfaPrompt = async () =>
   withServerResponse('shouldDisplayMfaPrompt', async () => {
@@ -81,8 +89,10 @@ export const confirmMfaSetup = async (code: string) =>
       user.id,
     )
     const totp = new TOTP({ secret, algorithm: 'SHA1', digits: 6, period: 30 })
-    if (totp.validate({ token: code, window: 1 }) === null) {
+    const timestamp = Date.now()
+    const delta = totp.validate({ token: code, timestamp, window: 1 })
+    if (delta === null) {
       throw new Error('Invalid MFA code')
     }
-    await enablePendingMfa(user.id, pending.secretCiphertext)
+    await enablePendingMfa(user.id, pending.secretCiphertext, totp.counter({ timestamp }) + delta)
   })

@@ -117,8 +117,10 @@
   },
   "mfa": {
     "title": "Autentificare în doi pași",
+    "loginCode": "Codul din 6 cifre din aplicația de autentificare",
+    "MFA_ERROR": "A apărut o eroare în timpul autentificării. Încercați din nou mai târziu sau contactați asistența.",
     "description": "Autentificarea în doi pași vă protejează contul cu un cod suplimentar, pe lângă parolă. O veți putea activa din profil.",
-    "availability": "Activarea va fi disponibilă în curând.",
+    "activeOnAccount": "Autentificarea în doi pași este activată în contul dumneavoastră",
     "activate": "Activează (în curând)",
     "later": "Mai târziu",
     "remind": "Amintește-mi peste o săptămână",

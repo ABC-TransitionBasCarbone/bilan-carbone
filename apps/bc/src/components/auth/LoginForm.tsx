@@ -18,6 +18,7 @@ const LoginForm = ({ environment = Environment.BC }: Props) => {
 
   const support = getEnvVarClient('SUPPORT_EMAIL', environment)
   const t = useTranslations('login.form')
+  const tMfa = useTranslations('mfa')
 
   const getResetLink = (email: string) => getEnvRoute(`reset-password?email=${email}`, environment)
   const getActivationLink = (email: string) =>
@@ -36,6 +37,7 @@ const LoginForm = ({ environment = Environment.BC }: Props) => {
       getResetLink={getResetLink}
       getActivationLink={getActivationLink}
       t={t}
+      tMfa={tMfa}
     />
   )
 }
