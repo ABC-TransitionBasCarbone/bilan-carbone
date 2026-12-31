@@ -1,5 +1,6 @@
 import {
   enablePendingMfa,
+  getMfaLoginStatus,
   getMfaReminder,
   reserveMfaSetupAttempt,
   savePendingMfaSetup,
@@ -11,10 +12,18 @@ import { getMockedDbActualizedAuth } from '@/tests/utils/models/user'
 import { NOT_AUTHORIZED } from '@abc-transitionbascarbone/common/services/permissions/check'
 import { TOTP } from 'otpauth'
 import QRCode from 'qrcode'
-import { confirmMfaSetup, delayMfaPrompt, dismissMfaPrompt, shouldDisplayMfaPrompt, startMfaSetup } from './mfa'
+import {
+  confirmMfaSetup,
+  delayMfaPrompt,
+  dismissMfaPrompt,
+  getMfaStatus,
+  shouldDisplayMfaPrompt,
+  startMfaSetup,
+} from './mfa'
 
 jest.mock('@/db/mfa', () => ({
   enablePendingMfa: jest.fn(),
+  getMfaLoginStatus: jest.fn(),
   getMfaReminder: jest.fn(),
   reserveMfaSetupAttempt: jest.fn(),
   savePendingMfaSetup: jest.fn(),
@@ -61,6 +70,21 @@ describe('MFA reminder', () => {
       process.env.MFA_ENCRYPTION_KEY = originalEncryptionKey
     }
     jest.useRealTimers()
+  })
+
+  it.each([
+    [null, false],
+    [{ enabledAt: null }, false],
+    [{ enabledAt: new Date('2026-01-01T10:00:00Z') }, true],
+  ])('returns the authenticated user MFA status', async (status, expected) => {
+    jest.mocked(getMfaLoginStatus).mockResolvedValueOnce(status)
+    await expect(getMfaStatus()).resolves.toEqual({ success: true, data: expected })
+    expect(getMfaLoginStatus).toHaveBeenCalledWith('user-id')
+  })
+
+  it('reports a failure when the MFA status cannot be loaded', async () => {
+    jest.mocked(getMfaLoginStatus).mockRejectedValueOnce(new Error('Database unavailable'))
+    await expect(getMfaStatus()).resolves.toEqual({ success: false, errorMessage: 'Database unavailable' })
   })
 
   it.each([
@@ -167,16 +191,20 @@ describe('MFA reminder', () => {
   it('rejects reminders when MFA is disabled or the user is not authenticated', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined)
     process.env.MFA_ENABLED = 'false'
+    await expect(getMfaStatus()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     await expect(delayMfaPrompt()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     await expect(startMfaSetup()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     process.env.MFA_ENABLED = 'true'
     mockAuth.mockResolvedValue(null)
+    await expect(getMfaStatus()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     await expect(delayMfaPrompt()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     await expect(startMfaSetup()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     mockAuth.mockResolvedValue(getMockedDbActualizedAuth(undefined, { needsAccountSelection: true }))
+    await expect(getMfaStatus()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     await expect(delayMfaPrompt()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     await expect(startMfaSetup()).resolves.toEqual({ success: false, errorMessage: NOT_AUTHORIZED })
     expect(mockUpdateMfaReminder).not.toHaveBeenCalled()
+    expect(getMfaLoginStatus).not.toHaveBeenCalled()
     expect(mockSavePendingMfaSetup).not.toHaveBeenCalled()
     jest.restoreAllMocks()
   })

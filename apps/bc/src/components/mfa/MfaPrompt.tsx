@@ -20,10 +20,11 @@ const setupErrors: Record<string, string> = {
 
 interface Props {
   onClose?: () => void
+  onActivated?: () => void
   children?: ReactNode
 }
 
-const MfaPrompt = ({ onClose, children }: Props) => {
+const MfaPrompt = ({ onClose, onActivated, children }: Props) => {
   const t = useTranslations('mfa')
   const tError = useTranslations('error')
   const { callServerFunction } = useServerFunction()
@@ -77,6 +78,7 @@ const MfaPrompt = ({ onClose, children }: Props) => {
           setQrCode(null)
           setCode('')
           setActivated(true)
+          onActivated?.()
         },
         getErrorMessage: (message) => t(setupErrors[message] ?? 'setupError'),
       })

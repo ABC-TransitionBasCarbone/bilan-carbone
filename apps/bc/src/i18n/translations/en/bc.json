@@ -342,7 +342,7 @@
     "loginCode": "6-digit code from your authenticator app",
     "MFA_ERROR": "An error occurred during authentication. Please try again later or contact support.",
     "description": "Two-factor authentication protects your account with an additional code alongside your password. You will be able to enable it from your profile.",
-    "availability": "Activation will be available soon.",
+    "activeOnAccount": "Two-factor authentication enabled on your account",
     "activate": "Set up two-factor authentication",
     "scan": "Scan this QR code with your authenticator app, then enter its 6-digit code. Setup expires after 10 minutes. Do not share this QR code.",
     "qrAlt": "Two-factor authentication setup QR code",

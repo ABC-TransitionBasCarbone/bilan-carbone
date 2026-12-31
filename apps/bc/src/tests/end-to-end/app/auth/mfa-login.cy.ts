@@ -7,11 +7,11 @@ describe('MFA login', () => {
     cy.intercept('GET', '/api/auth/csrf', { csrfToken: 'test-token' })
   })
 
-  it('clears the challenge and code when changing accounts', () => {
+  it('keeps the password only for the MFA request and clears it when going back', () => {
     let attempts = 0
     cy.intercept('POST', '/api/auth/callback/credentials', (request) => {
       attempts += 1
-      const error = attempts === 2 ? 'CredentialsSignin' : 'MFA_REQUIRED'
+      const error = attempts === 2 ? 'MFA_ERROR' : attempts === 3 ? 'CredentialsSignin' : 'MFA_REQUIRED'
       request.reply({ statusCode: 401, body: { url: `${new URL(request.url).origin}/api/auth/error?error=${error}` } })
     }).as('mfaLogin')
 
@@ -21,8 +21,18 @@ describe('MFA login', () => {
     cy.getByTestId('login-button').click()
     cy.wait('@mfaLogin')
     cy.get('input[autocomplete="one-time-code"]').type('123456')
+    cy.getByTestId('login-button').click()
+    cy.wait('@mfaLogin').then(({ request }) => {
+      const body = new URLSearchParams(request.body)
+      cy.wrap(body.get('email')).should('eq', 'mfa@example.com')
+      cy.wrap(body.get('password'), { log: false }).should('eq', 'password')
+      cy.wrap(body.get('totp'), { log: false }).should('eq', '123456')
+    })
 
+    cy.getByTestId('mfa-back').click()
+    cy.getByTestId('input-password').find('input').should('have.value', '')
     cy.getByTestId('input-email').find('input').clear().type('other@example.com')
+    cy.getByTestId('input-password').find('input').type('other-password')
     cy.get('input[autocomplete="one-time-code"]').should('not.exist')
     cy.getByTestId('login-button').click()
     cy.wait('@mfaLogin').then(({ request }) => {
@@ -32,6 +42,7 @@ describe('MFA login', () => {
     })
 
     cy.getByTestId('input-email').find('input').clear().type('mfa@example.com')
+    cy.getByTestId('input-password').find('input').clear().type('password')
     cy.getByTestId('login-button').click()
     cy.wait('@mfaLogin')
     cy.get('input[autocomplete="one-time-code"]').should('have.value', '')

@@ -2429,7 +2429,7 @@
     "loginCode": "Código de 6 dígitos de tu aplicación de autenticación",
     "MFA_ERROR": "Se ha producido un error durante la autenticación. Vuelve a intentarlo más tarde o contacta con soporte.",
     "description": "La autenticación de dos factores protege tu cuenta con un código adicional además de tu contraseña. Podrás activarla desde tu perfil.",
-    "availability": "La activación estará disponible pronto.",
+    "activeOnAccount": "Autenticación de dos factores activada en tu cuenta",
     "activate": "Activar (próximamente)",
     "later": "Más tarde",
     "remind": "Recordármelo en una semana",

@@ -2,6 +2,7 @@
 
 import {
   enablePendingMfa,
+  getMfaLoginStatus,
   getMfaReminder,
   reserveMfaSetupAttempt,
   savePendingMfaSetup,
@@ -27,6 +28,13 @@ const getAuthenticatedUser = async () => {
   }
   return session.user
 }
+
+export const getMfaStatus = async () =>
+  withServerResponse('getMfaStatus', async () => {
+    const user = await getAuthenticatedUser()
+    const status = await getMfaLoginStatus(user.id)
+    return !!status?.enabledAt
+  })
 
 export const shouldDisplayMfaPrompt = async () =>
   withServerResponse('shouldDisplayMfaPrompt', async () => {
