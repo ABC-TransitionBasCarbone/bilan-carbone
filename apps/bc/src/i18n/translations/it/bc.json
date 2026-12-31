@@ -1548,7 +1548,23 @@
       "changed": "I destinatari, la sessione, le versioni dei fattori di emissione o la disponibilità del piano sono cambiati. Verifica l'invio prima di confermare nuovamente.",
       "recorded": "Invio registrato.",
       "incompatibleVersions": "Questa correzione non può essere inviata: le versioni dei fattori di emissione non corrispondono a quelle disponibili per i tirocinanti."
-    }
+    },
+    "actionsMenu": "Azioni dello studio",
+    "recoverCorrection": {
+      "title": "Recuperare la correzione ufficiale",
+      "description": "Un nuovo studio sarà creato a partire dalla correzione ufficiale attuale. Il tuo studio e le sue modifiche saranno conservati. Le correzioni già inviate ai partecipanti non saranno modificate.",
+      "sharingWarning": "La nuova copia potrà essere inviata nuovamente agli stessi partecipanti.",
+      "success": "La correzione ufficiale è stata recuperata.",
+      "archiveError": "La correzione è stata recuperata, ma l'archiviazione del vecchio studio non ha potuto essere confermata.",
+      "withoutArchiving": "Recuperare senza archiviare",
+      "withArchiving": "Recuperare e archiviare"
+    },
+    "archive": "Archiviare",
+    "unarchive": "Ripristinare",
+    "archivedStudies": "Studi archiviati",
+    "archiveDescription": "L'archiviazione classifica questo studio per i formatori di questa organizzazione. I diritti e le azioni disponibili rimangono invariati.",
+    "archivedSuccess": "Lo studio è stato archiviato.",
+    "unarchivedSuccess": "Lo studio è stato ripristinato."
   },
   "importFileModal": {
     "downloadTemplate": "Scarica il modello di importazione",
