@@ -33,8 +33,7 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<'' | 'error' | 'MFA_ERROR'>('')
-  const [mfaRequired, setMfaRequired] = useState(false)
-  const [mfaCode, setMfaCode] = useState('')
+  const [mfaChallenge, setMfaChallenge] = useState<{ email: string; code: string } | null>(null)
 
   const { getValues, control, handleSubmit } = useForm<LoginCommand>({
     resolver: zodResolver(LoginCommandValidation),
@@ -44,6 +43,13 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
   })
 
   const email = useWatch({ control, name: 'email', defaultValue: '' })
+
+  if (mfaChallenge && mfaChallenge.email !== email) {
+    setMfaChallenge(null)
+    if (errorMessage === 'MFA_ERROR') {
+      setErrorMessage('')
+    }
+  }
 
   const onSubmit = async () => {
     setErrorMessage('')
@@ -55,7 +61,7 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
       result = await signIn('credentials', {
         ...values,
         email: values.email.toLowerCase(),
-        ...(tMfa && mfaRequired ? { totp: mfaCode } : {}),
+        ...(tMfa && mfaChallenge?.email === values.email ? { totp: mfaChallenge.code } : {}),
         redirect: false,
       })
     } catch (error) {
@@ -68,10 +74,9 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
     if (!result || result.error) {
       setSubmitting(false)
       if (tMfa && result?.error === 'MFA_REQUIRED') {
-        setMfaRequired(true)
+        setMfaChallenge({ email: values.email, code: '' })
       } else if (tMfa && result?.error === 'MFA_ERROR') {
-        setMfaRequired(true)
-        setMfaCode('')
+        setMfaChallenge({ email: values.email, code: '' })
         setErrorMessage(result.error)
       } else {
         setErrorMessage('error')
@@ -115,11 +120,13 @@ const LoginFormCommon = ({ errorMessageCustom, getResetLink, getActivationLink, 
           type={showPassword ? 'text' : 'password'}
           error={errorMessage === 'error'}
         />
-        {tMfa && mfaRequired && (
+        {tMfa && mfaChallenge?.email === email && (
           <TextField
             label={tMfa('loginCode')}
-            value={mfaCode}
-            onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+            value={mfaChallenge.code}
+            onChange={(event) =>
+              setMfaChallenge({ ...mfaChallenge, code: event.target.value.replace(/\D/g, '').slice(0, 6) })
+            }
             autoComplete="one-time-code"
             slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]{6}', maxLength: 6 } }}
             required

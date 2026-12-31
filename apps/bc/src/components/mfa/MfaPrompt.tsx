@@ -161,7 +161,6 @@ const MfaPrompt = ({ onClose, children }: Props) => {
       ) : (
         <p>{t('description')}</p>
       )}
-      <p>{t('connectionWarning')}</p>
     </Modal>
   )
 }

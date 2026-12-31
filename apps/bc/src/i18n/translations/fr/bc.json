@@ -350,7 +350,6 @@
     "confirm": "Confirmer l'activation",
     "restart": "Générer un nouveau QR code",
     "activated": "Votre application d'authentification a bien été associée à votre compte.",
-    "connectionWarning": "La vérification à la connexion n'est pas encore disponible : cette configuration ne protège pas encore vos connexions.",
     "invalidCode": "Ce code est incorrect. Saisissez le code actuellement affiché dans votre application.",
     "tooManyAttempts": "Trop de tentatives. Patientez 10 minutes avant de réessayer.",
     "expired": "La configuration a expiré ou a changé. Générez un nouveau QR code et scannez-le à nouveau.",

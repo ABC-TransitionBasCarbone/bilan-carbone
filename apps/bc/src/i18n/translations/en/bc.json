@@ -350,7 +350,6 @@
     "confirm": "Confirm activation",
     "restart": "Generate a new QR code",
     "activated": "Your authenticator app has been linked to your account.",
-    "connectionWarning": "Sign-in verification is not available yet: this setup does not protect your sign-ins yet.",
     "invalidCode": "This code is incorrect. Enter the code currently displayed in your app.",
     "tooManyAttempts": "Too many attempts. Wait 10 minutes before trying again.",
     "expired": "Setup has expired or changed. Generate a new QR code and scan it again.",
