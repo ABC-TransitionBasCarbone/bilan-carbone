@@ -28,7 +28,8 @@ const setTemplate = async () => {
     await setStudyTemplate(params.template as DuplicableStudy, params.env as Environment, params.value)
     console.log('Success')
   } catch (e) {
-    console.log(e)
+    console.error(e)
+    process.exitCode = 1
   }
 }
 

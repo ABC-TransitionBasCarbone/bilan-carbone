@@ -23,7 +23,7 @@ interface Props {
   collaborations?: boolean
   simplified?: boolean
   showBetaBanner?: boolean
-  courseSession?: boolean
+  correctionOrganizationId?: string | null
 }
 
 const Studies = async ({
@@ -34,7 +34,7 @@ const Studies = async ({
   collaborations,
   simplified,
   showBetaBanner,
-  courseSession,
+  correctionOrganizationId = null,
 }: Props) => {
   const t = await getTranslations('study')
   const tResults = await getTranslations('study.results')
@@ -102,7 +102,13 @@ const Studies = async ({
         {studies.length > 0 && (
           <ul className={styles.grid}>
             {studies.map((study) => (
-              <StudyCard key={study.id} study={study} user={user} simplified={simplified ?? study.simplified} />
+              <StudyCard
+                key={study.id}
+                study={study}
+                user={user}
+                simplified={simplified ?? study.simplified}
+                correctionOrganizationId={correctionOrganizationId}
+              />
             ))}
           </ul>
         )}

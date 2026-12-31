@@ -1,0 +1,7 @@
+.modal[role='dialog'] {
+  min-width: min(34rem, calc(100% - 2rem));
+}
+
+.modal > :last-child {
+  flex-wrap: wrap;
+}

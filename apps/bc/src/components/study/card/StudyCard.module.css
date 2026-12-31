@@ -2,7 +2,7 @@
   gap: 1rem;
 }
 
-.shareHeader {
+.actionsHeader {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
   align-items: start;

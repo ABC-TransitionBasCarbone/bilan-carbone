@@ -187,6 +187,8 @@ export const buildStudyForDuplication = (
     sourceTemplateStudyId,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     receivedCorrectionDelivery,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    archived,
     ...study
   }: Omit<FullStudy, 'id' | 'createdById' | 'organizationVersionId' | 'allowedUsers'>,
   userAccountId: string,

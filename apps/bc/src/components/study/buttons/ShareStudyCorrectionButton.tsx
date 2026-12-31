@@ -30,7 +30,7 @@ import Tooltip from '@mui/material/Tooltip'
 import classNames from 'classnames'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { useId, useState, useTransition } from 'react'
+import { ReactNode, useId, useState, useTransition } from 'react'
 import styles from './ShareStudyCorrectionButton.module.css'
 
 type Preview = Extract<Awaited<ReturnType<typeof previewCorrectionSharing>>, { success: true }>['data']
@@ -55,11 +55,11 @@ const statusIcons = {
   withPlan: <BarChartIcon color="success" fontSize="small" />,
 }
 
-type Props = { compact?: boolean } & (
+type Props = { compact?: boolean; renderTrigger?: (openDialog: () => void) => ReactNode } & (
   { studyId: string; courseSessionId?: never } | { courseSessionId: string; studyId?: never }
 )
 
-const ShareStudyCorrectionButton = ({ studyId, courseSessionId, compact = false }: Props) => {
+const ShareStudyCorrectionButton = ({ studyId, courseSessionId, compact = false, renderTrigger }: Props) => {
   const t = useTranslations()
   const tSharing = useTranslations('study.correctionSharing')
   const format = useFormatter()
@@ -198,30 +198,34 @@ const ShareStudyCorrectionButton = ({ studyId, courseSessionId, compact = false 
 
   return (
     <>
-      <Tooltip title={label}>
-        {compact ? (
-          <IconButton
-            className={styles.compactButton}
-            color="primary"
-            aria-label={label}
-            aria-haspopup="dialog"
-            onClick={openDialog}
-          >
-            <ShareOutlinedIcon />
-          </IconButton>
-        ) : (
-          <Button
-            className="h100"
-            variant="outlined"
-            color="secondary"
-            aria-label={label}
-            aria-haspopup="dialog"
-            onClick={openDialog}
-          >
-            <ShareOutlinedIcon />
-          </Button>
-        )}
-      </Tooltip>
+      {renderTrigger ? (
+        renderTrigger(openDialog)
+      ) : (
+        <Tooltip title={label}>
+          {compact ? (
+            <IconButton
+              className={styles.compactButton}
+              color="primary"
+              aria-label={label}
+              aria-haspopup="dialog"
+              onClick={openDialog}
+            >
+              <ShareOutlinedIcon />
+            </IconButton>
+          ) : (
+            <Button
+              className="h100"
+              variant="outlined"
+              color="secondary"
+              aria-label={label}
+              aria-haspopup="dialog"
+              onClick={openDialog}
+            >
+              <ShareOutlinedIcon />
+            </Button>
+          )}
+        </Tooltip>
+      )}
       <Modal
         label={`share-study-correction-${selectId}`}
         title={label}

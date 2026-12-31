@@ -1,13 +1,14 @@
 'use server'
 
 import { getCourseSessionForProfessor } from '@/db/courseSession'
+import { getProfessorCorrectionClient } from '@/db/organizationVersions'
 import { getStudiesForCorrectionSharing, getStudyById, getStudyForNavbar } from '@/db/study'
 import {
   getCorrectionDeliverySession,
   getCorrectionEmissionFactorVersions,
   recordCorrectionDelivery,
 } from '@/db/studyCorrectionDelivery'
-import { canShareStudyCorrection } from '@/services/permissions/study.utils'
+import { canArchiveCorrectionStudy } from '@/services/permissions/study.utils'
 import {
   areCorrectionEmissionFactorVersionsCompatible,
   getCorrectionTargets,
@@ -35,8 +36,15 @@ const getCorrectionSharingPreview = async (
   account: UserSession,
   { studyId, courseSessionId }: CorrectionSharingSelection,
 ) => {
-  const study = await getStudyForNavbar(studyId, tx)
-  if (!study || !canShareStudyCorrection(account, study) || !getAccountRoleOnStudy(account, study)) {
+  if (!account.organizationVersionId) {
+    console.error('getCorrectionSharingPreview: missing organization', { studyId, accountId: account.accountId })
+    throw new Error(NOT_AUTHORIZED)
+  }
+  const [study, client] = await Promise.all([
+    getStudyForNavbar(studyId, tx),
+    getProfessorCorrectionClient(account.organizationVersionId, account.environment, tx),
+  ])
+  if (!study || !canArchiveCorrectionStudy(account, study, client?.id ?? null, getAccountRoleOnStudy(account, study))) {
     console.error('getCorrectionSharingPreview: study not authorized', { studyId, accountId: account.accountId })
     throw new Error(NOT_AUTHORIZED)
   }
@@ -100,9 +108,12 @@ export const getCorrectionStudiesForSession = async (input: string) =>
     }
 
     const user = accountWithUserToUserSession(account)
-    const studies = await getStudiesForCorrectionSharing(user)
+    const [studies, client] = await Promise.all([
+      getStudiesForCorrectionSharing(user),
+      getProfessorCorrectionClient(account.organizationVersionId, account.environment),
+    ])
     return studies
-      .filter((study) => canShareStudyCorrection(user, study) && getAccountRoleOnStudy(user, study))
+      .filter((study) => canArchiveCorrectionStudy(user, study, client?.id ?? null, getAccountRoleOnStudy(user, study)))
       .map(({ id, name }) => ({ id, name }))
   })
 

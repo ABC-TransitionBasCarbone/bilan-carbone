@@ -9,6 +9,8 @@ import {
 import { canCreateStudyOnlyAsAdministrator, isTilt } from '@/services/permissions/environment'
 import { isTiltSimplifiedFeatureActive } from '@/services/permissions/environmentFeature'
 import { canCreateAStudy } from '@/services/permissions/study'
+import { partitionCorrectionStudiesByArchive } from '@/services/permissions/study.utils'
+import { getCorrectionOrganizationId } from '@/services/serverFunctions/archiveCorrection'
 import { hasActiveLicence } from '@/utils/organization'
 import { isCourseEnvironment } from '@abc-transitionbascarbone/common/utils/environments'
 import { UserSession } from 'next-auth'
@@ -36,23 +38,34 @@ const StudiesContainer = async ({ user, organizationVersionId, isCR, isProfessor
 
   const mainStudyOrganizationVersionId = organizationVersionId ?? user.organizationVersionId
 
-  const [organizationVersion, studies] = await Promise.all([
+  const [organizationVersion, studies, correctionOrganizationResponse] = await Promise.all([
     getOrganizationVersionForRightsCheck(mainStudyOrganizationVersionId),
     getStudyCards(allowedStudyIds),
+    isCourseEnvironment(user.environment) && user.organizationVersionId ? getCorrectionOrganizationId() : null,
   ])
 
+  if (correctionOrganizationResponse && !correctionOrganizationResponse.success) {
+    throw new Error(correctionOrganizationResponse.errorMessage)
+  }
+  const correctionOrganizationId = correctionOrganizationResponse?.data ?? null
+
+  const { active: visibleStudies, archived: archivedStudies } = partitionCorrectionStudiesByArchive(
+    user,
+    studies,
+    correctionOrganizationId,
+  )
   const isOrgaHomePage = !organizationVersionId && !isCR
   const [orgaStudies, otherStudies] = isOrgaHomePage
-    ? studies.reduce(
+    ? visibleStudies.reduce(
         (res, study) => {
           res[study.organizationVersion.id === user.organizationVersionId ? 0 : 1].push(study)
           return res
         },
         [[] as StudyCardItem[], [] as StudyCardItem[]],
       )
-    : [studies, [] as StudyCardItem[]]
+    : [visibleStudies, [] as StudyCardItem[]]
 
-  const mainStudies = isOrgaHomePage ? orgaStudies : studies
+  const mainStudies = isOrgaHomePage ? orgaStudies : visibleStudies
   const collaborationStudies = isOrgaHomePage ? otherStudies : []
   const advancedStudies = mainStudies.filter((study) => !study.simplified)
   const simplifiedStudies = mainStudies.filter((study) => study.simplified)
@@ -69,7 +82,7 @@ const StudiesContainer = async ({ user, organizationVersionId, isCR, isProfessor
   } else {
     displaySimplifiedStudies = await isTiltSimplifiedFeatureActive(user.environment)
     if (!displaySimplifiedStudies) {
-      hasStudies = advancedStudies.length > 0 || collaborationStudies.length > 0
+      hasStudies = advancedStudies.length > 0 || collaborationStudies.length > 0 || archivedStudies.length > 0
     }
   }
 
@@ -80,6 +93,8 @@ const StudiesContainer = async ({ user, organizationVersionId, isCR, isProfessor
         advancedStudies={advancedStudies}
         simplifiedStudies={simplifiedStudies}
         collaborationStudies={collaborationStudies}
+        archivedStudies={archivedStudies}
+        correctionOrganizationId={correctionOrganizationId}
         displaySimplifiedStudies={displaySimplifiedStudies}
         activeLicence={activeLicence}
         creationUrl={creationUrl}

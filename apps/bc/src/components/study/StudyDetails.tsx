@@ -22,6 +22,7 @@ interface Props {
   study: FullStudy
   validatedOnly: boolean
   organizationVersionId: string | null
+  canArchive: boolean
 }
 
 const StudyDetails = ({
@@ -32,6 +33,7 @@ const StudyDetails = ({
   study,
   validatedOnly,
   organizationVersionId,
+  canArchive,
 }: Props) => {
   const { siteId, setSite } = useStudySite(study, true)
 
@@ -46,6 +48,7 @@ const StudyDetails = ({
         studySite={siteId}
         setSite={setSite}
         user={user}
+        canArchive={canArchive}
       />
       <Block>
         <DynamicComponent

@@ -4,3 +4,25 @@
   gap: 1rem;
   align-items: stretch;
 }
+
+.archivedStudies:global(.MuiAccordion-root) {
+  background-color: transparent;
+}
+
+.archivedStudies::before {
+  display: none;
+}
+
+.archivedStudies :global(.MuiAccordionSummary-root) {
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+.archivedStudies :global(.MuiAccordionSummary-content) {
+  flex-grow: 0;
+}
+
+.archivedStudies :global(.MuiAccordionDetails-root) {
+  padding: 0 0 2rem;
+}
